@@ -1,0 +1,12 @@
+The value instance of preference "SEEC_Synchronize_ItemNumbers" will not be updated since it has identical values in the database.
+
+The value instance of preference "TC_BR4BruningRevision_release_procedure" has been updated.
+
+The value instance of preference "TC_BR4FerramentaRevision_release_procedure" has been updated.
+
+A total of 4 preferences has been imported successfully!
+
+------------------------------------------------------
+All requested preferences have been imported.
+------------------------------------------------------
+

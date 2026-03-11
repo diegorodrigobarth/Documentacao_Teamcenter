@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="Bruning Tecnometal (T4S)">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_OrdemVendaFieldMapping2BR4PrototipoRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_PrototipoFieldMapping2BR4PrototipoRevision</preference_description>
+      <context name="Teamcenter">
+        <value>br4Gateway_1</value>
+        <value>br4Gateway_2</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrdemVendaMapping2BR4PrototipoRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_PrototipoMapping2BR4PrototipoRevision</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:BR4PrototipoRevisionMaster</value>
+        <value>items_tag:BR4Prototipo</value>
+        <value>items_tag:BR4Prototipo:IMAN_master_form:BR4PrototipoMaster</value>
+        <value>BR4PrototipoRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrdemVendaMapping4BR4PrototipoRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_PrototipoMapping4BR4PrototipoRevision</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Prototipo</value>
+        <value>items_tag:BR4Prototipo:IMAN_master_form:BR4PrototipoMaster</value>
+        <value>items_tag:BR4Prototipo:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BR4PrototipoRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrdemVendaTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_PrototipoTypeList</preference_description>
+      <context name="Teamcenter">
+        <value>BR4PrototipoRevision</value>
+		<value>BR4FerramentaRevision</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

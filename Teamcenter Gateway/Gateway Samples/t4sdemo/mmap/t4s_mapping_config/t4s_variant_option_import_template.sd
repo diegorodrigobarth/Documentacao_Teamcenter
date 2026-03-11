@@ -1,0 +1,803 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file          t4s_variant_option_import_template.sd
+# @brief         Customer specific namespace template for generic object based
+#                Tc item import/update.
+#
+# @author        J.S., 20081202
+#
+#
+namespace eval ::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT {
+  namespace export getObjectInfo
+  namespace export selectTC_Object
+  namespace export createTC_Object
+  namespace export updateTC_Object
+
+  variable ImportInfo
+##
+#
+  proc initImportInfo {args} {
+    variable ImportInfo
+
+    set ImportInfo(SourceObjectType) "UNKNOWN"
+    set ImportInfo(TargetObjectType) "UNKNOWN"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::getObjectInfo
+  # @brief     Customer specific Mapping function for retrieving the object information
+  #
+  # @author         J.S., 20081202
+  # @return
+  #
+  #
+  #
+  ##
+  proc getObjectInfo { ObjectKeyDict AdditionalInfo args } {
+
+      variable ImportInfo
+
+      array unset ImportInfo
+      set Status [list OK $ObjectKeyDict]
+
+      # Init globals: 1.
+      set ::__CSVLineEnd "\u000D\u000A" ; # \u000D = carriage return ; \u000A = line feed
+      set ::__CSVColumnSeparator "\u0009" ; # \u0009 = tab
+      set ::__CSVValueSeparator "\u002C" ; # \u002C = comma
+
+      # Init globals: 2.
+      set ::__inputOptionFlavour [dict get $ObjectKeyDict OPTION_FLAVOUR]
+      set ::__inputSAPClassName [dict get $ObjectKeyDict CLASS_NUM]
+      set ::__inputSAPClassType [dict get $ObjectKeyDict CLASS_TYPE]
+      set SAPDate [dict get $ObjectKeyDict KEY_DATE]
+      if { $SAPDate == "" } {
+          set ::__inputSAPDate [clock format [clock seconds] -format "%Y%m%d"]
+      } else {
+          set ::__inputSAPDate $SAPDate
+      }
+      set ::__inputSAPLanguageIso [string range [dict get $ObjectKeyDict LANGUAGE_ISO] 0 1]
+      switch $::__inputSAPLanguageIso {
+          "EN" { set ::__inputSAPLanguageInt "E" }
+          "DE" { set ::__inputSAPLanguageInt "D" }
+          "ES" { set ::__inputSAPLanguageInt "S" }
+      }
+      set ::__inputCSVOptionFile [dict get $ObjectKeyDict CSV_FILE]
+      set ::__inputTCItemId [dict get $ObjectKeyDict item_id]
+      set ::__inputTCItemRevisionId [dict get $ObjectKeyDict item_revision_id]
+      set ::__inputTCRevisionRule [dict get $ObjectKeyDict REVISION_RULE]
+      set ::__inputTCDeleteUnmatchedOptions [dict get $ObjectKeyDict DELETE_UNMATCHED_OPTIONS]
+
+      # Init globals: 3.
+      set ::__mode ""
+      set ::__SAPClass ""
+      set ::__SAPCharacteristicList [list]
+      set ::__CSVFile ""
+      set ::__CSVLineList [list]
+      set ::__TCItem ""
+      set ::__TCOptionList [list]
+      set ::__TCItemRevisionTag ""
+      set ::__TCBOMWindowTag ""
+      set ::__TCBOMTopLineTag ""
+
+      # Log arguments.
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Arguments:"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- Option flavour: $::__inputOptionFlavour"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- SAP class name: $::__inputSAPClassName"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- SAP class type: $::__inputSAPClassType"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- SAP date: $::__inputSAPDate"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- SAP class language iso: $::__inputSAPLanguageIso"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- SAP class language int: $::__inputSAPLanguageInt"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- CSV option file: $::__inputCSVOptionFile"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- TC item id: $::__inputTCItemId"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- TC item revision id: $::__inputTCItemRevisionId"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- TC revision rule: $::__inputTCRevisionRule"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- Delete unmatched options: $::__inputTCDeleteUnmatchedOptions"
+
+      # Return.
+      return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::selectTC_Object
+  # @brief     Customer specific select function to identify the corresponding target object.
+  #
+  # @author         JS., 20081119
+  # @return
+  #
+  #
+  #
+  ##
+  proc selectTC_Object {Function ObjectKeyDict AdditionalInfo args} {
+    variable ImportInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::selectTC_Object Starts with $Function $ObjectKeyDict"
+    set Status "ERROR"
+    set Mode   "NORMAL"
+    set item_id    [dict get $ObjectKeyDict item_id]
+    #
+    # Check the connection to Tc
+    #
+    if {[string length $item_id] > 0} {
+      if {[string toupper $Mode] == "QUERY" } {
+        #
+        # Example code sequence for a query based item revision selection selection
+        #
+        set QueryResult [::ITK::executeQuery "T4S SAPMatNo Query" "SAPMatNo" $MaterialNumber]
+        if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+          if {[llength [lindex $QueryResult 1]] == 0} {
+            set Status ERROR
+            lappend Status "ItemRevision not found!"
+          } else {
+            #
+            # if get more than one hit, we have to define the update target
+            #
+            set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+          }
+        } elseif {[llength $QueryResult] == 2} {
+          set Status ERROR
+          lappend Status [lindex $QueryResult 1]
+        }
+      } else {
+        #
+        # Example code sequence for an item id based item revision selection
+        #
+        #
+        # We check if the Item is already created
+        #
+        set ItemStatus [::ITK::ITEM_exists "item_id" $item_id]
+        if {[::ITK::isITK_ok $ItemStatus]} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object->ItemId already exists"
+
+          set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object LATEST "item_id" $item_id]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object->Status $Status"
+        } else {
+          #
+          # ItemId doesnt exist
+          #
+          set Status ERROR
+        }
+      }
+    } else {
+      #
+      # Material Number is invalid
+      #
+      set Status ERROR
+    }
+    tpwrite  "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::selectTC_Object Returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::createTC_Object
+  # @brief     Customer specific function for the creation of the Tc object based on a given objectId.
+  #
+  # @author         JS., 20081119
+  # @return
+  #
+  #
+  #
+  ##
+  proc createTC_Object {Function ObjectKeyDict AdditionalInfo args} {
+    variable ImportInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::createTC_Object Starts with $Function $ObjectKeyDict"
+    set Status "ERROR"
+    set item_id     [dict get $ObjectKeyDict item_id]
+    set object_name [dict get $ObjectKeyDict object_name]
+    #
+    # ItemId doesnt exist, so we create a new Item
+    #
+    set NewItemId         $item_id
+    set NewItemName       $object_name
+    set NewItemRevisionId "A"
+    #
+    set NewItemType       {Item}
+    #
+    set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::createTC_Object $NewItemId $NewItemName $NewItemRevisionId $NewItemType]
+
+    tpwrite  "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::createTC_Object Returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object
+  # @brief     Customer specific function to update the selected Tc target object
+  #
+  # @author         JS., 20081119
+  # @return
+  #
+  #
+  #
+  ##
+  proc updateTC_Object { Function ObjectTag ObjectRevisionTag ObjectType ObjectRevisionType ObjectId AdditionalInfo args } {
+
+      variable ImportInfo
+
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object Starts with $Function $ObjectId"
+      set Status "OK"
+
+      # Set mode.
+      if { $::__inputCSVOptionFile == "" } {
+          set ::__mode "SAP"
+      } else {
+          set ::__mode "CSV"
+      }
+
+      # Check connectivity.
+      switch $::__mode {
+          "SAP" {
+              #set isSAPDatabaseAvailable [isSAPDatabaseAvailable]
+              set isSAPDatabaseAvailable 1
+              if { $isSAPDatabaseAvailable == 0 } {
+                  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object Error. Not connected to SAP database"
+                  tpwrite "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object Returns ERROR"
+                  return "ERROR"
+              }
+          }
+          "CSV" {
+              if { [file exists $::__inputCSVOptionFile] == 0 } {
+                  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object Error. CSV file does not exist. File name: $::__inputCSVOptionFile"
+                  tpwrite "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object Returns ERROR"
+                  return "ERROR"
+              }
+          }
+      }
+
+      # Open BOM window.
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Opening TC BOM window..."
+      set TCBOMWindow [::T4S::BOM::Options::OpenBOMWindow $::__inputTCItemId $::__inputTCItemRevisionId $::__inputTCRevisionRule]
+      if { $TCBOMWindow == 0 } {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Error. Could not open TC BOM window"
+          tpwrite "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object Returns ERROR"
+          return "ERROR"
+      }
+      set ::__TCBOMWindowTag [dict get $TCBOMWindow "windowTag"]
+      set ::__TCBOMTopLineTag [dict get $TCBOMWindow "topLineTag"]
+      set ::__TCItemRevisionTag [dict get $TCBOMWindow "itemRevisionTag"]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC BOM window opened"
+
+      # Main.
+      set exitCode [synchronizeMain]
+
+      # Close BOM window.
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Closing TC BOM window..."
+      set TCBOMWindow [::T4S::BOM::Options::CloseBOMWindow $::__TCBOMWindowTag]
+      if { $TCBOMWindow == 0 } {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Error. Could not close TC BOM window"
+          tpwrite "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object Returns ERROR"
+          return "ERROR"
+      }
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC BOM window closed"
+
+      # Success.
+      if { $exitCode == 1 } {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER SUCCESS #####"
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+      } else {
+          set Status "ERROR"
+      }
+
+      tpwrite "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::updateTC_Object Returns $Status"
+      return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::cleanUp
+  # @brief     Customer specific function to start an additional customer specific cleanUp after the normal update
+  #
+  # @author         JS., 20081119
+  # @return
+  #
+  #
+  #
+  ##
+  proc cleanUp {Function ObjectKeyDict BatchJobStatus AdditionalInfo args} {
+    variable ImportInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::cleanUp Starts with $Function $ObjectKeyDict $BatchJobStatus $AdditionalInfo"
+    set Status "OK"
+
+    array unset ImportInfo
+
+    tpwrite  "::T4S::VARIANT_OPTIONS::CUSTOM::OBJECT::IMPORT::cleanUp Returns $Status"
+    return $Status
+  }
+}
+
+# ---------------------------------------------------------
+# #########################################################
+# ---------------------------------------------------------
+# Funtions.
+# ---------------------------------------------------------
+# #########################################################
+# ---------------------------------------------------------
+
+proc isSAPDatabaseAvailable {} {
+
+    # Call function.
+    set connection [::T4X::CONNECTION2EA::testEALogin T4S SAP]
+    if { $connection == "OK" } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "SAP database available"
+        return 1
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "No SAP database available"
+        return 0
+    }
+}
+
+proc isTCDatabaseAvailable {} {
+
+    # Call function.
+    set connection [::ITK::connect2TcDB]
+    if { $connection == 0 } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC database available"
+        return 1
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Error. No TC database available"
+        return 0
+    }
+}
+
+proc findInDictionaryListByKeyValue { dictionaryList key value } {
+
+    # Iterate.
+    set indexList [list]
+    set index 0
+    foreach dictionary $dictionaryList {
+        if { [dict exists $dictionary $key] && [dict get $dictionary $key] == $value } {
+            lappend indexList $index
+        }
+        incr index
+    }
+
+    # Return.
+    return $indexList
+}
+
+proc synchronizeMain {} {
+
+    # Retrieve data.
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+    switch $::__mode {
+        "SAP" {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Retrieving SAP data..."
+            if { $::__inputOptionFlavour == "classic" } {
+                if { [::T4S::BOM::Options::Classic::ReadSAP $::__inputSAPClassName $::__inputSAPClassType $::__inputSAPDate $::__inputSAPLanguageIso ::__SAPClass ::__SAPCharacteristicList] != 1 } {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+                    return 0
+                }
+            } else {
+                if { [::T4S::BOM::Options::Modular::ReadSAP $::__inputSAPClassName $::__inputSAPClassType $::__inputSAPDate $::__inputSAPLanguageIso ::__SAPClass ::__SAPCharacteristicList] != 1 } {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+                    return 0
+                }
+            }
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "SAP data retrieved"
+        }
+        "CSV" {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Retrieving CSV data..."
+            if { $::__inputOptionFlavour == "classic" } {
+                if { [::T4S::BOM::Options::Classic::ReadCSV $::__inputCSVOptionFile $::__CSVLineEnd $::__CSVColumnSeparator $::__CSVValueSeparator ::__CSVFile ::__CSVLineList] != 1 } {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+                    return 0
+                }
+            } else {
+                if { [::T4S::BOM::Options::Modular::ReadCSV $::__inputCSVOptionFile $::__CSVLineEnd $::__CSVColumnSeparator $::__CSVValueSeparator ::__CSVFile ::__CSVLineList] != 1 } {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+                    return 0
+                }
+            }
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "CSV data retrieved"
+        }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Retrieving TC data..."
+    if { $::__inputOptionFlavour == "classic" } {
+        if { [::T4S::BOM::Options::Classic::ReadTC $::__TCBOMWindowTag $::__inputTCItemId $::__inputTCItemRevisionId ::__TCItem ::__TCOptionList] != 1 } {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+            return 0
+        }
+    } else {
+        if { [::T4S::BOM::Options::Modular::ReadTC $::__TCBOMWindowTag $::__inputTCItemId $::__inputTCItemRevisionId ::__TCItem ::__TCOptionList] != 1 } {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+            return 0
+        }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC data retrieved"
+
+    # Show data.
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+    switch $::__mode {
+        "SAP" {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Retrieved SAP data:"
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "------------------------------"
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- SAPClass: $::__SAPClass"
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "------------------------------"
+            foreach SAPCharacteristic $::__SAPCharacteristicList {
+                tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- SAPCharacteristic: $SAPCharacteristic"
+            }
+        }
+        "CSV" {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Retrieved CSV data:"
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "------------------------------"
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- CSVFile: $::__CSVFile"
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "------------------------------"
+            foreach CSVLine $::__CSVLineList {
+                tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- CSVLine: $CSVLine"
+            }
+        }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Retrieved TC data:"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "------------------------------"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- TCItem: $::__TCItem"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "------------------------------"
+    foreach TCOption $::__TCOptionList {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "- TCOption: $TCOption"
+    }
+
+    # Synchronize options.
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##################################################"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Synchronizing data..."
+    switch $::__mode {
+        "SAP" {
+            if { $::__inputOptionFlavour == "classic" } {
+                if { [synchronizeOptionsForSAPForClassic] != 1 } {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+                    return 0
+                }
+            } else {
+                if { [synchronizeOptionsForSAPForModular] != 1 } {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+                    return 0
+                }
+            }
+        }
+        "CSV" {
+            if { $::__inputOptionFlavour == "classic" } {
+                if { [synchronizeOptionsForCSVForClassic] != 1 } {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+                    return 0
+                }
+            } else {
+                if { [synchronizeOptionsForCSVForModular] != 1 } {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "##### TRANSFER FAILURE #####"
+                    return 0
+                }
+            }
+        }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Data synchronized"
+
+    # Return.
+    return 1
+}
+
+proc synchronizeOptionsForSAPForClassic {} {
+
+    # Locals.
+    set exitCode 1
+
+    # Iterate.
+    foreach SAPCharacteristic $::__SAPCharacteristicList {
+        set SAPCharacteristicName [dict get $SAPCharacteristic "name"]
+        set indexList [findInDictionaryListByKeyValue $::__TCOptionList "name" $SAPCharacteristicName]
+        if { [llength $indexList] == 0 } {
+            if { [synchronizeCreateOptionForSAPForClassic $SAPCharacteristic] == 0 } {
+                set exitCode 0
+            }
+        }
+        if { [llength $indexList] >= 1 } {
+            foreach index $indexList {
+                set TCOption [lindex $::__TCOptionList $index]
+                if { [synchronizeUpdateOptionForSAPForClassic $TCOption $SAPCharacteristic] == 0 } {
+                    set exitCode 0
+                }
+            }
+        }
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeOptionsForCSVForClassic {} {
+
+    # Locals.
+    set exitCode 1
+
+    # Iterate.
+    foreach CSVLine $::__CSVLineList {
+        set CSVLineName [dict get $CSVLine "name"]
+        set indexList [findInDictionaryListByKeyValue $::__TCOptionList "name" $CSVLineName]
+        if { [llength $indexList] == 0 } {
+            if { [synchronizeCreateOptionForCSVForClassic $CSVLine] == 0 } {
+                set exitCode 0
+            }
+        }
+        if { [llength $indexList] >= 1 } {
+            foreach index $indexList {
+                set TCOption [lindex $::__TCOptionList $index]
+                if { [synchronizeUpdateOptionForCSVForClassic $TCOption $CSVLine] == 0 } {
+                    set exitCode 0
+                }
+            }
+        }
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeCreateOptionForSAPForClassic { SAPCharacteristic } {
+
+    # Locals.
+    set exitCode 1
+
+    # Get infos.
+    set SAPCharacteristicName [dict get $SAPCharacteristic "name"]
+    set SAPCharacteristicDescription [dict get $SAPCharacteristic "description"]
+    set SAPCharacteristicValueList [dict get $SAPCharacteristic "valueList"]
+
+    # Create.
+    if { [::T4S::BOM::Options::Classic::CreateTCOption $::__TCItemRevisionTag $SAPCharacteristicName $SAPCharacteristicDescription $SAPCharacteristicValueList] != 1 } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option could not be created. Option name: $SAPCharacteristicName"
+        set exitCode 0
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option created. Option name: $SAPCharacteristicName"
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeCreateOptionForCSVForClassic { CSVLine } {
+
+    # Locals.
+    set exitCode 1
+
+    # Get infos.
+    set CSVLineName [dict get $CSVLine "name"]
+    set CSVLineDescription [dict get $CSVLine "description"]
+    set CSVLineValueList [dict get $CSVLine "valueList"]
+
+    # Create.
+    if { [::T4S::BOM::Options::Classic::CreateTCOption $::__TCItemRevisionTag $CSVLineName $CSVLineDescription $CSVLineValueList] != 1 } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option could not be created. Option name: $CSVLineName"
+        set exitCode 0
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option created. Option name: $CSVLineName"
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeUpdateOptionForSAPForClassic { TCOption SAPCharacteristic } {
+
+    # Locals.
+    set exitCode 1
+
+    # Get infos.
+    set TCOptionTag [dict get $TCOption "tag"]
+    set TCOptionRevisionTag [dict get $TCOption "revisionTag"]
+    set SAPCharacteristicName [dict get $SAPCharacteristic "name"]
+    set SAPCharacteristicDescription [dict get $SAPCharacteristic "description"]
+    set SAPCharacteristicValueList [dict get $SAPCharacteristic "valueList"]
+
+    # Update.
+    if { [::T4S::BOM::Options::Classic::UpdateTCOption $TCOptionTag $TCOptionRevisionTag $SAPCharacteristicName $SAPCharacteristicDescription $SAPCharacteristicValueList] != 1 } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option could not be updated. Option name: $SAPCharacteristicName"
+        set exitCode 0
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option updated. Option name: $SAPCharacteristicName"
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeUpdateOptionForCSVForClassic { TCOption CSVLine } {
+
+    # Locals.
+    set exitCode 1
+
+    # Get infos.
+    set TCOptionTag [dict get $TCOption "tag"]
+    set TCOptionRevisionTag [dict get $TCOption "revisionTag"]
+    set CSVLineName [dict get $CSVLine "name"]
+    set CSVLineDescription [dict get $CSVLine "description"]
+    set CSVLineValueList [dict get $CSVLine "valueList"]
+
+    # Update.
+    if { [::T4S::BOM::Options::Classic::UpdateTCOption $TCOptionTag $TCOptionRevisionTag $CSVLineName $CSVLineDescription $CSVLineValueList] != 1 } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option could not be updated. Option name: $CSVLineName"
+        set exitCode 0
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option updated. Option name: $CSVLineName"
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeOptionsForSAPForModular {} {
+
+    # Locals.
+    set exitCode 1
+
+    # Iterate.
+    set SAPCharacteristicNameList [list]
+    foreach SAPCharacteristic $::__SAPCharacteristicList {
+        set SAPCharacteristicName [dict get $SAPCharacteristic "name"]
+        lappend SAPCharacteristicNameList $SAPCharacteristicName
+        if { [synchronizeWriteOptionForSAPForModular $SAPCharacteristic] == 0 } {
+            set exitCode 0
+        }
+    }
+
+    # Check.
+    if { $::__inputTCDeleteUnmatchedOptions == 0 } {
+        return $exitCode
+    }
+
+    # Iterate.
+    foreach TCOption $::__TCOptionList {
+    set TCOptionName [dict get $TCOption "name"]
+        if { [lsearch $SAPCharacteristicNameList $TCOptionName] != -1 } {
+            continue
+        }
+        if { [synchronizeDeleteOptionForModular $TCOption] == 0 } {
+            set exitCode 0
+        }
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeOptionsForCSVForModular {} {
+
+    # Locals.
+    set exitCode 1
+
+    # Iterate.
+    set CSVLineNameList [list]
+    foreach CSVLine $::__CSVLineList {
+        set CSVLineName [dict get $CSVLine "name"]
+        lappend CSVLineNameList $CSVLineName
+        if { [synchronizeWriteOptionForCSVForModular $CSVLine] == 0 } {
+            set exitCode 0
+        }
+    }
+
+    # Check.
+    if { $::__inputTCDeleteUnmatchedOptions == 0 } {
+        return $exitCode
+    }
+
+    # Iterate.
+    foreach TCOption $::__TCOptionList {
+        set TCOptionName [dict get $TCOption "name"]
+        if { [lsearch $CSVLineNameList $TCOptionName] != -1 } {
+            continue
+        }
+        if { [synchronizeDeleteOptionForModular $TCOption] == 0 } {
+            set exitCode 0
+        }
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeWriteOptionForSAPForModular { SAPCharacteristic } {
+
+    # Locals.
+    set exitCode 1
+
+    # Get infos.
+    set SAPCharacteristicName [dict get $SAPCharacteristic "name"]
+    set SAPCharacteristicDescription [dict get $SAPCharacteristic "description"]
+    set SAPCharacteristicType [dict get $SAPCharacteristic "type"]
+    set SAPCharacteristicDecimals [dict get $SAPCharacteristic "decimals"]
+    set SAPCharacteristicValueList [dict get $SAPCharacteristic "valueList"]
+
+    # Map.
+    switch $SAPCharacteristicType {
+        "CHAR" {
+            set optionType "string"
+        }
+        "NUM" {
+            if { $SAPCharacteristicDecimals == "0" } {
+                set optionType "integer"
+            } else {
+                set optionType "real"
+            }
+        }
+        "CURR" {
+            set optionType "real"
+        }
+        "DATE" {
+            set optionType "integer"
+        }
+        "TIME" {
+            set optionType "integer"
+        }
+        default {
+            set optionType "string"
+        }
+    }
+
+    # Write.
+    if { [::T4S::BOM::Options::Modular::WriteTCOption $::__TCBOMTopLineTag $SAPCharacteristicName $SAPCharacteristicDescription $optionType "public" $SAPCharacteristicValueList] != 1 } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option could not be written. Option name: $SAPCharacteristicName"
+        set exitCode 0
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option written. Option name: $SAPCharacteristicName"
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeWriteOptionForCSVForModular { CSVLine } {
+
+    # Locals.
+    set exitCode 1
+
+    # Get infos.
+    set CSVLineName [dict get $CSVLine "name"]
+    set CSVLineDescription [dict get $CSVLine "description"]
+    set CSVLineType [dict get $CSVLine "type"]
+    set CSVLineValueList [dict get $CSVLine "valueList"]
+
+    # Write.
+    if { [::T4S::BOM::Options::Modular::WriteTCOption $::__TCBOMTopLineTag $CSVLineName $CSVLineDescription $CSVLineType "public" $CSVLineValueList] != 1 } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option could not be written. Option name: $CSVLineName"
+        set exitCode 0
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option written. Option name: $CSVLineName"
+    }
+
+    # Return.
+    return $exitCode
+}
+
+proc synchronizeDeleteOptionForModular { TCOption } {
+
+    # Locals.
+    set exitCode 1
+
+    # Get infos.
+    set TCOptionId [dict get $TCOption "id"]
+    set TCOptionName [dict get $TCOption "name"]
+
+    # Delete.
+    if { [::T4S::BOM::Options::Modular::DeleteTCOption $::__TCBOMTopLineTag $TCOptionId $TCOptionName] != 1 } {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option could not be deleted. Option name: $TCOptionName"
+        set exitCode 0
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC option deleted. Option name: $TCOptionName"
+    }
+
+    # Return.
+    return $exitCode
+}

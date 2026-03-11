@@ -1,0 +1,1087 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Palette xmlns="http://www.ugsolutions.com/Schemas/2001/UGPalettes" schemaVersion="1.0">
+
+  <Presentation name="Simulation Templates" bitmap="sheet_and_block.bmp" FileNewTab="Simulation" application="All" UsesMasterModel="No" Environment="Managed"/>
+
+  <PaletteEntry id="d1">
+    <References/>
+    <Presentation name="Simcenter Nastran" description="Empty Simcenter Nastran FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+        <Filename>@DB/FemNxNastranEnglish/A/cae_mesh/FemNxNastranEnglish-A</Filename>
+      <Units>English</Units>
+        <ItemType>CAEItem</ItemType>
+        <RelationType>cae_mesh</RelationType>
+        <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d2">
+    <References/>
+    <Presentation name="Simcenter Nastran" description="Empty Simcenter Nastran FEM">
+        <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+        <Filename>@DB/FemNxNastranMetric/A/cae_mesh/FemNxNastranMetric-A</Filename>
+      <Units>Metric</Units>
+        <ItemType>CAEItem</ItemType>
+        <RelationType>cae_mesh</RelationType>
+        <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d3">
+    <References/>
+    <Presentation name="Simcenter Nastran" description="Empty Simcenter Nastran Sim">
+        <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+       <Filename>@DB/SimNxNastranEnglish/A/cae_solution/SimNxNastranEnglish-A</Filename>
+       <Units>English</Units>
+       <ItemType>CAEItem</ItemType>
+       <RelationType>cae_solution</RelationType>
+       <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d4">
+    <References/>
+    <Presentation name="Simcenter Nastran" description="Empty Simcenter Nastran Sim">
+        <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+        <Filename>@DB/SimNxNastranMetric/A/cae_solution/SimNxNastranMetric-A</Filename>
+        <Units>Metric</Units>
+        <ItemType>CAEItem</ItemType>
+        <RelationType>cae_solution</RelationType>
+        <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d5">
+    <References/>
+    <Presentation name="Simcenter Nastran Acoustic" description="Empty Simcenter Nastran Acoustic FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemNxNastranAcousticEnglish/A/cae_mesh/FemNxNastranAcousticEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d6">
+    <References/>
+    <Presentation name="Simcenter Nastran Acoustic" description="Empty Simcenter Nastran Acoustic FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemNxNastranAcousticMetric/A/cae_mesh/FemNxNastranAcousticMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d7">
+    <References/>
+    <Presentation name="Simcenter Nastran Acoustic" description="Empty Simcenter Nastran Acoustic Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimNxNastranAcousticEnglish/A/cae_solution/SimNxNastranAcousticEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d8">
+    <References/>
+    <Presentation name="Simcenter Nastran Acoustic" description="Empty Simcenter Nastran Acoustic Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimNxNastranAcousticMetric/A/cae_solution/SimNxNastranAcousticMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d9">
+    <References/>
+    <Presentation name="Simcenter Nastran Vibro-Acoustic" description="Empty Simcenter Nastran Vibro-Acoustic FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemNxNastranVibroacousticEnglish/A/cae_mesh/FemNxNastranVibroacousticEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d10">
+    <References/>
+    <Presentation name="Simcenter Nastran Vibro-Acoustic" description="Empty Simcenter Nastran Vibro-Acoustic FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemNxNastranVibroacousticMetric/A/cae_mesh/FemNxNastranVibroacousticMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d11">
+    <References/>
+    <Presentation name="Simcenter Nastran Vibro-Acoustic" description="Empty Simcenter Nastran Vibro-Acoustic Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimNxNastranVibroacousticEnglish/A/cae_solution/SimNxNastranVibroacousticEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d12">
+    <References/>
+    <Presentation name="Simcenter Nastran Vibro-Acoustic" description="Empty Simcenter Nastran Vibro-Acoustic Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimNxNastranVibroacousticMetric/A/cae_solution/SimNxNastranVibroacousticMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter Nastran</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+    <PaletteEntry id="d13">
+        <References/>
+        <Presentation name="Simcenter Nastran Rotor Dynamics"
+                      description="Empty Simcenter Nastran Rotor Dynamics FEM">
+            <PreviewImage type="UGPart"
+                          location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemNxNastranRotorDynamicsEnglish/A/cae_mesh/FemNxNastranRotorDynamicsEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter Nastran</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d14">
+        <References/>
+        <Presentation name="Simcenter Nastran Rotor Dynamics"
+                      description="Empty Simcenter Nastran Rotor Dynamics FEM">
+            <PreviewImage type="UGPart"
+                          location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemNxNastranRotorDynamicsMetric/A/cae_mesh/FemNxNastranRotorDynamics-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter Nastran</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d15">
+        <References/>
+        <Presentation name="Simcenter Nastran Rotor Dynamics"
+                      description="Empty Simcenter Nastran Rotor Dynamics Sim">
+            <PreviewImage type="UGPart"
+                          location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimNxNastranRotorDynamicsEnglish/A/cae_solution/SimNxNastranRotorDynamicsEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+            <FilterType>Simcenter Nastran</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d16">
+        <References/>
+        <Presentation name="Simcenter Nastran Rotor Dynamics"
+                      description="Empty Simcenter Nastran Rotor Dynamics Sim">
+            <PreviewImage type="UGPart"
+                          location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimNxNastranRotorDynamicsMetric/A/cae_solution/SimNxNastranRotorDynamicsMetric-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+            <FilterType>Simcenter Nastran</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d17">
+        <References/>
+        <Presentation name="Simcenter Nastran Aeroelastic"
+                      description="Empty Simcenter Nastran Aeroelastic FEM">
+            <PreviewImage type="UGPart"
+                          location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemNxNastranAeroelasticEnglish/A/cae_mesh/FemNxNastranAeroelasticEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter Nastran</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d18">
+        <References/>
+        <Presentation name="Simcenter Nastran Aeroelastic"
+                      description="Empty Simcenter Nastran Aeroelastic FEM">
+            <PreviewImage type="UGPart"
+                          location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemNxNastranAeroelasticMetric/A/cae_mesh/FemNxNastranAeroelastic-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter Nastran</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d19">
+        <References/>
+        <Presentation name="Simcenter Nastran Aeroelastic"
+                      description="Empty Simcenter Nastran Aeroelastic Sim">
+            <PreviewImage type="UGPart"
+                          location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimNxNastranAeroelasticEnglish/A/cae_solution/SimNxNastranAeroelasticEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+            <FilterType>Simcenter Nastran</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d20">
+        <References/>
+        <Presentation name="Simcenter Nastran Aeroelastic"
+                      description="Empty Simcenter Nastran Aeroelastic Sim">
+            <PreviewImage type="UGPart"
+                          location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimNxNastranAeroelasticMetric/A/cae_solution/SimNxNastranAeroelasticMetric-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+            <FilterType>Simcenter Nastran</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d21">
+    <References/>
+    <Presentation name="Simcenter Samcef" description="Empty Simcenter Samcef FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemSamcefMetric/A/cae_mesh/FemSamcefMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter Samcef</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d22">
+    <References/>
+    <Presentation name="Simcenter Samcef" description="Empty Simcenter Samcef FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemSamcefEnglish/A/cae_mesh/FemSamcefEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter Samcef</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d23">
+    <References/>
+    <Presentation name="Simcenter Samcef" description="Empty Simcenter Samcef Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimSamcefMetric/A/cae_solution/SimSamcefMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter Samcef</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d24">
+    <References/>
+    <Presentation name="Simcenter Samcef" description="Empty Simcenter Samcef Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimSamcefEnglish/A/cae_solution/SimSamcefEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter Samcef</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+    <PaletteEntry id="d25">
+        <References/>
+        <Presentation name="Simcenter 3D Thermal/Flow" description="Empty Simcenter 3D Thermal/Flow FEM">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemThermalFlowEnglish/A/cae_mesh/FemThermalFlowEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter 3D Thermal/Flow</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d26">
+        <References/>
+        <Presentation name="Simcenter 3D Thermal/Flow" description="Empty Simcenter 3D Thermal/Flow FEM">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemThermalFlowMetric/A/cae_mesh/FemThermalFlowMetric-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter 3D Thermal/Flow</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d27">
+        <References/>
+        <Presentation name="Simcenter 3D Thermal/Flow" description="Empty Simcenter 3D Thermal/Flow Sim">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimThermalFlowEnglish/A/cae_solution/SimThermalFlowEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+            <FilterType>Simcenter 3D Thermal/Flow</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d28">
+        <References/>
+        <Presentation name="Simcenter 3D Thermal/Flow" description="Empty Simcenter 3D Thermal/Flow Sim">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimThermalFlowMetric/A/cae_solution/SimThermalFlowMetric-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+            <FilterType>Simcenter 3D Thermal/Flow</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d29">
+        <References/>
+        <Presentation name="Simcenter 3D Electronic Systems Cooling" description="Simcenter 3D Empty Electronic Sys Cooling FEM">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemElecSysCoolingMetric/A/cae_mesh/FemElecSysCoolingMetric-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter 3D Electronic Systems Cooling</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d30">
+        <References/>
+        <Presentation name="Simcenter 3D Electronic Systems Cooling" description="Empty Simcenter 3D Electronic Sys Cooling FEM">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemElecSysCoolingEnglish/A/cae_mesh/FemElecSysCoolingEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+          <FilterType>Simcenter 3D Electronic Systems Cooling</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d31">
+        <References/>
+        <Presentation name="Simcenter 3D Electronic Systems Cooling" description="Empty Simcenter 3D Electronic Sys Cooling Sim">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimElecSysCoolingMetric/A/cae_solution/SimElecSysCoolingMetric-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+          <FilterType>Simcenter 3D Electronic Systems Cooling</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d32">
+        <References/>
+        <Presentation name="Simcenter 3D Electronic Systems Cooling" description="Empty Simcenter 3D Electronic Sys Cooling Sim">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimElecSysCoolingEnglish/A/cae_solution/SimElecSysCoolingEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+          <FilterType>Simcenter 3D Electronic Systems Cooling</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d33">
+        <References/>
+        <Presentation name="Simcenter 3D Space Systems Thermal" description="Empty Simcenter 3D Space System Thermal FEM">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemSpaceSysThermalMetric/A/cae_mesh/FemSpaceSysThermalMetric-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter 3D Space Systems Thermal</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d34">
+        <References/>
+        <Presentation name="Simcenter 3D Space Systems Thermal" description="Empty Simcenter 3D Space System Thermal FEM">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeFemTemplate">
+            <Filename>@DB/FemSpaceSysThermalEnglish/A/cae_mesh/FemSpaceSysThermalEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_mesh</RelationType>
+            <FilterType>Simcenter 3D Space Systems Thermal</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d35">
+        <References/>
+        <Presentation name="Simcenter 3D Space Systems Thermal" description="Empty Simcenter 3D Space System Thermal Sim">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimSpaceSysThermalMetric/A/cae_solution/SimSpaceSysThermalMetric-A</Filename>
+            <Units>Metric</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+            <FilterType>Simcenter 3D Space Systems Thermal</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d36">
+        <References/>
+        <Presentation name="Simcenter 3D Space Systems Thermal" description="Empty Simcenter 3D Space System Thermal Sim">
+            <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+        </Presentation>
+        <ObjectData class="CaeSimTemplate">
+            <Filename>@DB/SimSpaceSysThermalEnglish/A/cae_solution/SimSpaceSysThermalEnglish-A</Filename>
+            <Units>English</Units>
+            <ItemType>CAEItem</ItemType>
+            <RelationType>cae_solution</RelationType>
+            <FilterType>Simcenter 3D Space Systems Thermal</FilterType>
+        </ObjectData>
+    </PaletteEntry>
+
+  <PaletteEntry id="d37">
+    <References/>
+    <Presentation name="Simcenter 3D Multiphysics" description="Empty Simcenter 3D Multiphysics FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemMultiPhysicsMetric/A/cae_mesh/FemMultiPhysicsMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter 3D Multiphysics</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d38">
+    <References/>
+    <Presentation name="Simcenter 3D Multiphysics" description="Empty Simcenter 3D Multiphysics FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemMultiPhysicsEnglish/A/cae_mesh/FemMultiPhysicsEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter 3D Multiphysics</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d39">
+    <References/>
+    <Presentation name="Simcenter 3D Multiphysics" description="Empty Simcenter 3D Multiphysics Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimMultiPhysicsMetric/A/cae_solution/SimMultiPhysicsMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter 3D Multiphysics</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d40">
+    <References/>
+    <Presentation name="Simcenter 3D Multiphysics" description="Empty Simcenter 3D Multiphysics Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimMultiPhysicsEnglish/A/cae_solution/SimMultiPhysicsEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter 3D Multiphysics</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+  
+  <PaletteEntry id="d41">
+    <References/>
+    <Presentation name="Simcenter 3D Acoustics BEM" description="Empty Simcenter 3D Acoustics BEM FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemAcousticBEMMetric/A/cae_mesh/FemAcousticBEMMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter 3D Acoustics BEM</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d42">
+    <References/>
+    <Presentation name="Simcenter 3D Acoustics BEM" description="Empty Simcenter 3D Acoustics BEM FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemAcousticBEMEnglish/A/cae_mesh/FemAcousticBEMEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter 3D Acoustics BEM</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d43">
+    <References/>
+    <Presentation name="Simcenter 3D Acoustics BEM" description="Empty Simcenter 3D Acoustics BEM Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimAcousticBEMMetric/A/cae_solution/SimAcousticBEMMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter 3D Acoustics BEM</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d44">
+    <References/>
+    <Presentation name="Simcenter 3D Acoustics BEM" description="Empty Simcenter 3D Acoustics BEM Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimAcousticBEMEnglish/A/cae_solution/SimAcousticBEMEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter 3D Acoustics BEM</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d45">
+    <References/>
+    <Presentation name="Simcenter 3D Transient Acoustics BEM" description="Empty Simcenter 3D Transient Acoustics BEM FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemTransientAcousticBEMMetric/A/cae_mesh/FemTransientAcousticBEMMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter 3D Transient Acoustics BEM</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d46">
+    <References/>
+    <Presentation name="Simcenter 3D Transient Acoustics BEM" description="Empty Simcenter 3D Transient Acoustics BEM FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemTransientAcousticBEMEnglish/A/cae_mesh/FemTransientAcousticBEMEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter 3D Transient Acoustics BEM</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d47">
+    <References/>
+    <Presentation name="Simcenter 3D Transient Acoustics BEM" description="Empty Simcenter 3D Transient Acoustics BEM Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimTransientAcousticBEMMetric/A/cae_solution/SimTransienmtAcousticBEMMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter 3D Transient Acoustics BEM</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d48">
+    <References/>
+    <Presentation name="Simcenter 3D Transient Acoustics BEM" description="Empty Simcenter 3D Transient Acoustics BEM Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimTransientAcousticBEMEnglish/A/cae_solution/SimTransientAcousticBEMEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter 3D Transient Acoustics BEM</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d49">
+    <References/>
+    <Presentation name="Simcenter 3D Ray Acoustics" description="Empty Simcenter 3D Ray Acoustics FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemAcousticRayMetric/A/cae_mesh/FemAcousticRayMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter 3D Ray Acoustics</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d50">
+    <References/>
+    <Presentation name="Simcenter 3D Ray Acoustics" description="Empty Simcenter 3D Ray Acoustics FEM">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeFemTemplate">
+      <Filename>@DB/FemAcousticRayEnglish/A/cae_mesh/FemAcousticRayEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_mesh</RelationType>
+      <FilterType>Simcenter 3D Ray Acoustics</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d51">
+    <References/>
+    <Presentation name="Simcenter 3D Ray Acoustics" description="Empty Simcenter 3D Ray Acoustics Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimAcousticRayMetric/A/cae_solution/SimAcousticRayMetric-A</Filename>
+      <Units>Metric</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter 3D Ray Acoustics</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d52">
+    <References/>
+    <Presentation name="Simcenter 3D Ray Acoustics" description="Empty Simcenter 3D Ray Acoustics Sim">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+    </Presentation>
+    <ObjectData class="CaeSimTemplate">
+      <Filename>@DB/SimAcousticRayEnglish/A/cae_solution/SimAcousticRayEnglish-A</Filename>
+      <Units>English</Units>
+      <ItemType>CAEItem</ItemType>
+      <RelationType>cae_solution</RelationType>
+      <FilterType>Simcenter 3D Ray Acoustics</FilterType>
+    </ObjectData>
+  </PaletteEntry>
+  
+  <PaletteEntry id="d53">
+      <References/>
+      <Presentation name="NX Design Simulation" description="Empty NX Design Simulation FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/des_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemNxNastranDesignEnglish/A/cae_mesh/FemNxNastranDesignEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>Simcenter Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d54">
+      <References/>
+      <Presentation name="NX Design Simulation" description="Empty NX Design Simulation FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/des_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemNxNastranDesignMetric/A/cae_mesh/FemNxNastranDesignMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>Simcenter Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d55">
+      <References/>
+      <Presentation name="NX Design Simulation" description="Empty NX Design Simulation Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/des_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimNxNastranDesignEnglish/A/cae_solution/SimNxNastranDesignEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>Simcenter Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d56">
+      <References/>
+      <Presentation name="NX Design Simulation" description="Empty NX Design Simulation Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/des_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimNxNastranDesignMetric/A/cae_solution/SimNxNastranDesignMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>Simcenter Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>  
+  
+  <PaletteEntry id="d57">
+      <References/>
+      <Presentation name="MSC Nastran" description="Empty MSC Nastran FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemMscNastranEnglish/A/cae_mesh/FemMscNastranEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>MSC Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d58">
+      <References/>
+      <Presentation name="MSC Nastran" description="Empty MSC Nastran FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemMscNastranMetric/A/cae_mesh/FemMscNastranMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>MSC Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d59">
+      <References/>
+      <Presentation name="MSC Nastran" description="Empty MSC Nastran Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimMscNastranEnglish/A/cae_solution/SimMscNastranEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>MSC Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d60">
+      <References/>
+      <Presentation name="MSC Nastran" description="Empty MSC Nastran Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimMscNastranMetric/A/cae_solution/SimMscNastranMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>MSC Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d61">
+      <References/>
+      <Presentation name="MSC Nastran Vibro-Acoustic" description="Empty MSC Nastran Vibro-Acoustic FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemMscNastranVibroAcousticEnglish/A/cae_mesh/FemMscNastranVibroAcousticEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>MSC Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d62">
+      <References/>
+      <Presentation name="MSC Nastran Vibro-Acoustic" description="Empty MSC Nastran Vibro-Acoustic FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemMscNastranVibroAcousticMetric/A/cae_mesh/FemMscNastranVibroAcousticMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>MSC Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d63">
+      <References/>
+      <Presentation name="MSC Nastran Vibro-Acoustic" description="Empty MSC Nastran Vibro-Acoustic Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimMscNastranVibroAcousticEnglish/A/cae_solution/SimMscNastranVibroAcousticEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>MSC Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d64">
+      <References/>
+      <Presentation name="MSC Nastran Vibro-Acoustic" description="Empty MSC Nastran Vibro-Acoustic Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimMscNastranVibroAcousticMetric/A/cae_solution/SimMscNastranVibroAcousticMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>MSC Nastran</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d65">
+      <References/>
+      <Presentation name="ANSYS" description="Empty ANSYS FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemAnsysEnglish/A/cae_mesh/FemAnsysEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>ANSYS</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d66">
+      <References/>
+      <Presentation name="ANSYS" description="Empty ANSYS FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemAnsysMetric/A/cae_mesh/FemAnsysMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>ANSYS</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d67">
+      <References/>
+      <Presentation name="ANSYS" description="Empty ANSYS Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimAnsysEnglish/A/cae_solution/SimAnsysEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>ANSYS</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d68">
+      <References/>
+      <Presentation name="ANSYS" description="Empty ANSYS Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimAnsysMetric/A/cae_solution/SimAnsysMetric-A</Filename>
+          <Units>Metric</Units>
+<ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>ANSYS</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d69">
+      <References/>
+      <Presentation name="Abaqus" description="Empty Abaqus FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemAbaqusEnglish/A/cae_mesh/FemAbaqusEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>Abaqus</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d70">
+      <References/>
+      <Presentation name="Abaqus" description="Empty Abaqus FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemAbaqusMetric/A/cae_mesh/FemAbaqusMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>Abaqus</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d71">
+      <References/>
+      <Presentation name="Abaqus" description="Empty Abaqus Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimAbaqusEnglish/A/cae_solution/SimAbaqusEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>Abaqus</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d72">
+      <References/>
+      <Presentation name="Abaqus" description="Empty Abaqus Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimAbaqusMetric/A/cae_solution/SimAbaqusMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>Abaqus</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d73">
+      <References/>
+      <Presentation name="LS-DYNA" description="Empty LS-DYNA FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemLSDynaMetric/A/cae_mesh/FemLSDynaMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>LS-DYNA</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d74">
+      <References/>
+      <Presentation name="LS-DYNA" description="Empty LS-DYNA FEM">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_fem_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeFemTemplate">
+          <Filename>@DB/FemLSDynaEnglish/A/cae_mesh/FemLSDynaEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_mesh</RelationType>
+          <FilterType>LS-DYNA</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d75">
+      <References/>
+      <Presentation name="LS-DYNA" description="Empty LS-DYNA Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimLSDynaMetric/A/cae_solution/SimLSDynaMetric-A</Filename>
+          <Units>Metric</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>LS-DYNA</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d76">
+      <References/>
+      <Presentation name="LS-DYNA" description="Empty LS-DYNA Sim">
+          <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/simulation/templates/adv_sim_template.jpg"/>
+      </Presentation>
+      <ObjectData class="CaeSimTemplate">
+          <Filename>@DB/SimLSDynaEnglish/A/cae_solution/SimLSDynaEnglish-A</Filename>
+          <Units>English</Units>
+          <ItemType>CAEItem</ItemType>
+          <RelationType>cae_solution</RelationType>
+          <FilterType>LS-DYNA</FilterType>
+      </ObjectData>
+  </PaletteEntry>
+
+</Palette>

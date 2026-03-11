@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+
+// @<COPYRIGHT>@
+
+// ==================================================
+
+// Copyright 2014.
+
+// Siemens Product Lifecycle Management Software Inc.
+
+// All Rights Reserved.
+
+// ==================================================
+
+// @<COPYRIGHT>@
+
+-->
+
+<!-- Style sheet rendering for special Document creation (#1). -->
+
+<rendering>
+
+  <page>
+
+    <section>
+
+      <property name="item_id" renderingHint="textfield"/>
+
+      <property name="revision:item_revision_id" />
+
+      <property name="object_name"/>
+
+      <property name="object_desc" />
+
+      <property name="revision:br4Finalidadeprojeto" />
+      
+    <property name="revision:br4Setoratividade" />
+
+      <property name="br4Cliente"  />
+      
+      <property name="revision:br4NovoouAdaptacao" />
+
+      <property name="revision:br4Codigoreferencia" />      
+
+      <property name="revision:br4Tipodeprojetorev" />
+
+      <property name="revision:br4Mascaradeprojetorev" />
+
+      <property name="revision:br4Familiaferramentarev" />
+
+      <property name="revision:br4Linhasproducao" />
+
+      <property name="revision:br4Centrodetrabalho" />
+      
+      <property name="revision:br4CTcomRobo" />
+
+      <property name="revision:br4Centrodetrabalhobackup" />
+
+      <property name="revision:br4Volumemensal" />
+
+      <property name="revision:br4RNCrev" />
+
+      <property name="revision:br4RAI" />  
+      
+      <property name="revision:br4Programainvestimento" />
+      <property name="revision:br4programainvestimentoano" />
+    <property name="revision:br4IDposicaoCarta" />
+    <property name="revision:br4Valororcamentoorginal" />
+    
+      <property name="revision:DocumentTitle" />
+
+      <property name="revision:DocumentAuthor" />
+
+      <property name="revision:DocumentSubject" /> 
+
+    </section>
+
+    </page>
+
+</rendering>
+
+
+
+
+
+
+
+
+
+

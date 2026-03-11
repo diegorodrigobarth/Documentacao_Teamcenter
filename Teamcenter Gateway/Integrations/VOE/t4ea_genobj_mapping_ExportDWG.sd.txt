@@ -1,0 +1,378 @@
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:        T4EA
+# \file           t4ea_genobj_mapping_ExportDocument_demo.sd
+# \brief          Generic Object Mapping for TargetTypeName ExportDocument
+
+namespace eval ::T4EA::GENOBJ::CUSTOM::MAPPING::ExportDWG {
+  namespace export TC_Object2EA_Object
+  namespace export performTransfer
+  namespace export getObjectInfo
+  namespace export EA_Object2TC_Object
+  namespace export checkConnection2EA4Transaction
+  namespace export callCustomerRuleHandler
+  
+  variable irType
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object mapping function for TargetTypeName ExportDocument
+  # \details        Prepares input dict for file export call.
+  #
+  # \param          TransactionId     TC session id
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+	variable irType
+    
+    set FunctionName [lindex [info level 0] 0]
+
+	set irType				$ItemRevisionType
+	set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRev              $ItemRevisionType
+	set ItemMaster          "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+	# Getting some attributes
+    set ItemID               [::T4X::TC::MAPPING::FieldMapping $Item "item_id"]
+	#
+	set ItemRevID              [::T4X::TC::MAPPING::FieldMapping $ItemRev "item_revision_id"]
+	set ItemRevName            [::T4X::TC::MAPPING::FieldMapping $ItemRev "object_name"]
+	set ItemRevTag             [::T4X::TC::MAPPING::FieldMapping $ItemRev "object_tag"]
+	#
+	set ItemFamilia			 [::T4X::TC::MAPPING::FieldMapping $ItemMaster "vae4_familia"];
+    set ItemRevComplete      "${ItemID}-${ItemRevID}"  ;# Any separator
+	#
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ ItemRevComplete: '$ItemRevComplete' ++++++++++"
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ ItemRevisionType: '$ItemRevisionType' ++++++++++"
+	#
+	::T4X::TC::MAPPING::printIndexTcData $TransactionId
+	#
+    # the navigation path to the PDF information
+    set FileType "VAE4_DWG"
+	set DWGType "$ItemRevisionType:IMAN_manifestation:VAE4_DWG:ref_list/VAE4_DWG:ImanFile"
+    # Share used to transfer files to ERP
+	
+    set TransferArea  "${::ERPTransferArea}"
+    # make sure all directories are existent:
+    file mkdir $TransferArea
+	# limita��o de um PDF para o ItemRevision! 
+    set FileName                [::T4X::TC::MAPPING::FieldMapping $DWGType "FileName"]
+    set original_file_name      [::T4X::TC::MAPPING::FieldMapping $DWGType "  "]
+	#
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype DEBUG  "FileName -> $FileName <> original_file_name -> $original_file_name"
+    # get multiple files - if available
+    set file_list [::T4X::TC::MAPPING::findObjectList $DWGType object_tag]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype DEBUG  "file_list: $file_list"
+	#
+    if { [lindex $file_list 0] == "OK" } {
+
+      # any document in Teamcenter?
+      if { [llength $file_list] <= 1 } {
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "$ItemRevComplete: No documents available in Teamcenter."
+        ::T4X::CORE::storeMessage2 MAPPING "$ItemRevComplete: No documents available in Teamcenter." INFO
+        return ERROR
+      }
+
+      # fill dictionary
+      set ERPInputDict                       [dict create]
+      dict set ERPInputDict ItemID           $ItemID
+      dict set ERPInputDict ItemRevID        $ItemRevID
+	  dict set ERPInputDict ItemRevName		 $ItemRevName
+	  dict set ERPInputDict ItemRevTag		 $ItemRevTag
+	  dict set ERPInputDict Familia	         $ItemFamilia
+      dict set ERPInputDict Documents        [dict create]
+
+      foreach elem [lrange $file_list 1 end] {
+
+        set fileName          [lindex [::T4X::TC::MAPPING::getObjectAttributeValue $elem $DWGType "FileName"] 1]
+        set fileNameOriginal  [lindex [::T4X::TC::MAPPING::getObjectAttributeValue $elem $DWGType "original_file_name"] 1]
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype NOTE  "$ItemRevComplete: Found document file $elem: $DWGType $fileName"
+
+        dict set ERPInputDict Documents $elem          [dict create]
+        dict set ERPInputDict Documents $elem File     $fileName
+        dict set ERPInputDict Documents $elem Original $fileNameOriginal
+        dict set ERPInputDict Documents $elem Type     $FileType
+      }
+      set ::T4EA::GENOBJ::CUSTOM::MAPPING::ERPInputDat $ERPInputDict
+      
+    } else {
+
+      ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "$ItemRevComplete: No documents available in Teamcenter."
+      ::T4X::CORE::storeMessage2 MAPPING "$ItemRevComplete: No documents available in Teamcenter." INFO
+      return ERROR
+    }
+	
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ TC_Object2EA_Object finished with OK ++++++++++"
+
+    return OK
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific function to perform the actual transfer to the EA system
+  #
+  # \param          TransactionId   TC session id
+  #
+  # \return         OK, ERROR OR CREATED
+  #
+  proc performTransfer { TransactionId TargetTypeName args } {
+
+    set FunctionName [lindex [info level 0] 0]
+	variable irType
+    set Status "OK"
+
+    set ERPInputDict $::T4EA::GENOBJ::CUSTOM::MAPPING::ERPInputDat
+    
+    # check dict for ID
+    if {![dict exists $ERPInputDict ItemID]} {
+      ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId ERROR "Missing ID!"
+      ::T4X::CORE::storeMessage2 MAPPING "Missing ID!" ERROR
+      set Status ERROR
+    }
+
+    # check dict for RevisionID
+    if {![dict exists $ERPInputDict ItemRevID]} {
+      ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId ERROR "Missing RevisionID!"
+      ::T4X::CORE::storeMessage2 MAPPING "Missing RevisionID!" ERROR
+      set Status ERROR
+    }
+	
+	set Connection [::ITK::connect2TcDB]
+    
+	if {$Status ne "ERROR"} {
+
+      # Share used to transfer files to ERP
+      set TransferArea [lindex [lindex [::ITK::getPreference "ERPTransferArea"] 1] 0]
+	  tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype DEBUG	"TransferArea=>$TransferArea"
+      # make sure all directories are existent:
+      file mkdir $TransferArea
+    
+      # Read dictionary and copy file
+      set item_id           [dict get $ERPInputDict "ItemID"]
+      set item_revision_id  [dict get $ERPInputDict "ItemRevID"]
+	  set item_name		    [dict get $ERPInputDict "ItemRevName"]
+	  set ItemRevTag		[dict get $ERPInputDict "ItemRevTag"]
+	  set Familia			[dict get $ERPInputDict "Familia"]
+	  set Folha01			"01"
+      set docDict           [dict get $ERPInputDict "Documents"]
+	    
+    
+		foreach dkey [dict keys $docDict] {
+			set fileDict      [dict get $docDict $dkey]
+			set fileName      [dict get $fileDict "File"]
+			set originalName  [dict get $fileDict "Original"]
+			set item_id_suffix [string range $item_id end-4 end]
+			set first3ID	 	[string range $item_id 0 2]
+			#
+			set buildedFinalName "${Familia}-${item_id_suffix}-${Folha01}-${item_revision_id}"
+			set newFileName   "$TransferArea/${buildedFinalName}.dwg"
+			#
+			if {$first3ID eq "157" && [string match "*PL BASE*" $item_name]} {		
+
+				file rename -force -- $fileName $newFileName		
+				#
+				tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype NOTE  "Exported file: $newFileName"
+				::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "Exported file: $newFileName"
+			}
+		
+
+			set DWGDataset "$irType:IMAN_manifestation:VAE4_DWG"
+			set DWGTagToWrite [::T4X::TC::MAPPING::FieldMapping $DWGDataset "object_tag"]
+
+			# Include to rename PDF files after revision B
+			set bypass [::ITK::ADMIN_set_bypass TRUE]		
+			set ItkStatus [::ITK::AOM_refresh_lock $DWGTagToWrite]
+			set ItkStatus [::ITK::AOM_set_value $DWGTagToWrite "object_name" "$buildedFinalName"]
+
+			tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype DEBUG	[::ITK::getITKStatusNumber $ItkStatus]
+			tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype DEBUG	[::ITK::getErrorMessage4Status $ItkStatus]
+			set ItkStatus [::ITK::AOM_save $DWGTagToWrite]
+			set ItkStatus [::ITK::AOM_refresh_unlock $DWGTagToWrite]
+			#
+			set ItkStatus [::ITK::AOM_refresh_lock $ItemRevTag]
+			set ItkStatus [::ITK::AOM_refresh_unlock $ItemRevTag]
+
+		}
+      set Status "CREATED"
+    }
+		
+    set ::StatusInfo(TransferStatus) [lindex $Status 0]
+	
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName $::StatusInfo(TransferStatus)"
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific Mapping function to retrieve the object information from EA
+  #
+  # \param          TransactionId   TC session id
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK, NOT_FOUND, ERROR OR UNKNOWN
+  #
+  proc getObjectInfo { TransactionId ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    # we do not need to get any info here, since we already have it available...
+    set Status OK
+
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object reverse mapping function for TargetTypeName ExportDocument
+  # \details        Defines reverse mapping.
+  #
+  # \param          TransactionId   TC session id
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK
+  #
+  proc EA_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+
+    set ItemType       [string trim $ItemType]
+    if {$ItemType eq "Item"} {
+      set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    } else {
+      set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:${ItemRevisionType}Master"
+    }
+
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment  "ExportDocument $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment  "ExportDocument sent to soapUI - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    }
+
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific connection check
+  #
+  # \param          SessionId         unique session ID for the users teamcenter session
+  # \param          TransactionId     unique ID for the transfer transaction
+  # \param          Mode              Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...; default = "*" for all.
+  # \param          ObjectType        EA target object type like MM, ECM, ...; default = "*" for all.
+  # \param          Action            transfer action in the GUI like CREATE, CHANGE, ...; default = "*" for all.
+  # \param          ItemType          type of item to transfer
+  # \param          ItemRevisionType  type of item revision to transfer
+  #
+  # \return         LOGON_OK, LOGON_ERROR, MISSING_LOGIN_DATA, ERROR_CONNECTION_MISMATCH or ERROR_NO_ACTIVE_CONNECTION
+  #
+  proc checkConnection2EA4Transaction {SessionId TransactionId Mode TargetTypeName ObjectType Action ItemType ItemRevisionType} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    # no connection check needed
+    set Status "LOGON_OK"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object RuleHandler function template
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Decision "EPM_nogo"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName $ItemType $ItemRevisionType"
+
+    # add your test conditions here (see the other mapping files for examples)
+    set Decision "EPM_go"
+
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "$FunctionName returns $Decision"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+    return $Decision
+  }
+  
+  proc get_item_approvers_via_signoff_tasks {item_id item_revision_id} {
+		set user_name ""
+		
+		set Connection [::ITK::connect2TcDB]
+		
+		# Get item revision
+		set item_tag [::ITK::ITEM_find $item_id]
+		if {$item_tag == ""} {
+			puts "Error: Item not found - $item_id"
+			return $approvers_list
+		}
+		
+		set item_rev_tag [::ITK::ITEM_find_revision [string trim [lindex $item_tag 1]] $item_revision_id]
+		if {$item_rev_tag == ""} {
+			puts "Error: Cannot get latest revision"
+			return ""
+		}
+		#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Found item_tag: $item_tag, item_rev_tag:$item_rev_tag"
+		# Get fnd0ActuatedInteractiveTsks relation
+		#set interactive_tasks [::ITK::GRM_list_secondary_objects_only_by_name [string trim [lindex $item_rev_tag 1]] "fnd0AllWorkflows"]
+		set fnd0AllWorkflows [::ITK::AOM_ask_values [string trim [lindex $item_rev_tag 1]] "fnd0AllWorkflows"]
+		set AllWorkflows [split [string trim [lindex $fnd0AllWorkflows 1]]]
+		#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Found AllWorkflows: $AllWorkflows"
+		foreach wf $AllWorkflows {
+			set wf_name [::ITK::AOM_ask_values [tpco_formatHEX16 $wf] "object_name"]
+			set comparewfname [split [string trim [lindex $wf_name 1]]]
+			#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Found wf_name:$comparewfname..."
+			
+			if {$comparewfname == "Aprovacao_Item_new_dispatcher"} {
+				#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Buscando Tarefas do Workflow"
+				set ChildTasks [::ITK::AOM_ask_values [tpco_formatHEX16 $wf] "child_tasks"]
+				#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Found ChildTasks: $ChildTasks"
+				foreach task [split [string trim [lindex $ChildTasks 1]]] {
+					# Check if it's a signoff type task
+					set task_name [::ITK::AOM_ask_values [tpco_formatHEX16 $task] "object_name"]
+					#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Found task_name: $task_name"
+					if {[split [string trim [lindex $task_name 1]]] eq "Aprovacao"} {
+						# Get fndAssigner relation
+						#set assigners [::ITK::GRM_list_secondary_objects_only_by_name [tpco_formatHEX16 $task] "fnd0Assignee"]
+						set assigners [::ITK::AOM_ask_values [tpco_formatHEX16 $task] "fnd0Assignee"]
+						#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Found assigners: $assigners"
+						# Get user_name property from the User object
+						set user_name [::ITK::AOM_ask_values [string trim [lindex $assigners 1]] "user_name"]
+						
+						if {$user_name != ""} {
+							tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Found approver: $user_name"
+							break
+						}
+					}
+				}
+				break
+			}
+		}
+		
+		set Connection [::ITK::disconnectTcDB]
+		return [string trim [lindex $user_name 1]]
+	}
+}

@@ -1,0 +1,731 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# \file          t4s_bom_item_import_template.sd
+# \brief         Customer specific namespace template for the bill of material based
+#                Tc item import/update.
+#
+# \author        J.S., 20060417
+#
+#
+namespace eval ::T4S::WBS_BOM::CUSTOM::IMPORT {
+  namespace export SAP_WBS_BillOfMaterialMapping2TC_Object
+  namespace export getImportBomInfo
+  namespace export getCurrentTcBomInfo
+  namespace export importBOM2TcBOM
+
+  namespace export selectTCBOMview_Object
+  namespace export createTCBOMview_Object
+
+  namespace export selectTC_Object
+  namespace export createTC_Object
+  namespace export updateTC_Object
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief 
+  #
+  #
+  # \author         J.S., 20061129
+  # \param          ObjectKey        dict containing PSPNR
+  #                                                    MATNR
+  #                                                    WERKS
+  #                                                    STLAN
+  #                                                    STLAL
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getImportBomInfo {ObjectKey AdditionalInfo args} {
+
+    set FunctionName "[lindex [info level 0] 0]"
+	
+    if {[dict exists $ObjectKey PSPNR]} {
+      set WBSElement     [dict get $ObjectKey PSPNR]
+      set MaterialNumber [dict get $ObjectKey MATNR]
+      set Plant          [dict get $ObjectKey WERKS]
+      set BomUsage       [dict get $ObjectKey STLAN]
+      set BomAlternative [dict get $ObjectKey STLAL]
+      #
+      set DECIMALSIGN [::TPSAP::getDecimalSigns]
+      #
+      # just make sure that we are using the internal WBS element id
+      #
+      set ::SAPDat(WBS_BOM:ECSIN:PSPNR)                 [::TPSAP::PROJECT::getInternalPSPNR $WBSElement] ; # internal WBS Element Id
+      if {[string length $::SAPDat(WBS_BOM:ECSIN:PSPNR)] == 0} {
+        set ::SAPDat(WBS_BOM:ECSIN:PSPNR)               $WBSElement; # internal WBS Element Id
+      }
+      puts "XXXX ::SAPDat(WBS_BOM:ECSIN:PSPNR) $::SAPDat(WBS_BOM:ECSIN:PSPNR)"
+      set ::SAPDat(WBS_BOM:ECSIN:MATNR)                 [::TPSAP::MM::getInternalMaterialNumber $MaterialNumber]; # Material Number
+      set ::SAPDat(WBS_BOM:ECSIN:WERKS)                 $Plant ; # Plant
+      set ::SAPDat(WBS_BOM:ECSIN:STLAN)                 $BomUsage ; # Bom Usage
+      set ::SAPDat(WBS_BOM:ECSIN:STLTY)                 "P"; #BOM Type
+      set ::SAPDat(WBS_BOM:ECSIN:STLAL)                 $BomAlternative ; # Bom Alternative
+      #
+      set SAP_BillOfMaterialList {}
+
+      if {[lindex [::TPSAP::WBS_BOM::readBillOfMaterial $FunctionName] 0] eq "BOM_FOUND"} {
+        if {[info exists ::BOMResultDat(T_STPOB:POSNR:1)]} {
+          foreach BomLine [lsort [array names ::BOMResultDat T_STPOB:POSNR:*]] {
+            set Index [lindex [split $BomLine ":"] end]
+            set ItemNo       [string trim $::BOMResultDat(T_STPOB:POSNR:$Index)]
+            set ItemCateg    [string trim $::BOMResultDat(T_STPOB:POSTP:$Index)]
+            set Component    [string trim $::BOMResultDat(T_STPOB:IDNRK:$Index)]
+            puts "MENGE [string trim $::BOMResultDat(T_STPOB:MENGE:$Index)] "
+            set Quantity     [string trim $::BOMResultDat(T_STPOB:MENGE:$Index)]
+            # remove right-hand zeros and dot
+            set Quantity [string trimright $Quantity 0]
+            if {[string range $Quantity end end] eq {.}} {
+              set Quantity [string trimright $Quantity {.}]
+            }
+            puts "MENGE-x $Quantity"
+            set CadInd       [string trim $::BOMResultDat(T_STPOB:CADPO:$Index)]
+            set BomLine      [list $ItemNo $ItemCateg $Component $Quantity $CadInd]
+            lappend SAP_BillOfMaterialList $BomLine
+          }
+          return [list "OK" $SAP_BillOfMaterialList]
+        } else {
+          return "ERROR"
+        }
+      } else {
+        return "ERROR"
+      }
+    } else {
+      return "ERROR"
+    }
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief 
+  # \author         J.S., 20040512
+  # \param          BomViewTag     
+  # \param          AdditionalInfo additional information    
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getCurrentTcBomInfo {BomViewTag AdditionalInfo args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::IMPORT::getCurrentTcBomInfo Starts with $AdditionalInfo"
+    set Status "UNKNOWN"
+    set TcBom  {}
+    #
+    # Initialize Bom Header Info
+    #
+    set BomDataStatus [::ITK::getObjectData $BomViewTag T4S BOM WBS_BillOfMaterial MaterialMaster]
+    if {[llength $BomDataStatus] == 2 && [lindex $BomDataStatus 0] == 0} {
+      #::T4X::TC::MAPPING::printIndexTcData TEST_MAPPING
+      if {[llength [array names ::TcData *:ItemInfo]] > 0} {
+        set Status "OK"
+        foreach BomElement [lsort -dictionary [array names ::TcData *:ItemInfo:ImanPosition]] {
+          set PositionIndex [lindex [split $BomElement :] 0]
+          if {$::TcData($PositionIndex:ItemInfo:ImanPosition) ne "Header"} {
+            #
+            # Initialize Bom Position Info
+            #
+            set ItemRevisionType $::TcData($PositionIndex:ItemInfo:TypeName)
+            regsub -all "Revision" $ItemRevisionType {} ItemType
+            set ItemType [string trim $ItemType]
+            #
+            set MaterialNumber [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "${ItemRevisionType}:items_tag:${ItemType}" "item_id"]
+            set Position       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_sequence_no"]
+            set Quantity       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_quantity"]
+            set BOMLINETAG     $::TcData($PositionIndex:ItemInfo:BomLineTag)
+            set BOMWINDOWTAG   $::TcData($PositionIndex:ItemInfo:BomWindowTag)
+            lappend TcBom [list $Position $MaterialNumber $Quantity $BOMLINETAG $BOMWINDOWTAG]
+            #
+          }
+        }
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::WBS_BOM::CUSTOM::IMPORT::getCurrentTcBomInfo Returns $Status $TcBom"
+    return [list $Status $TcBom]
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief 
+  # \author         js, 20061128
+  # \param          BomViewTag     
+  # \param          CurrentTcBomList Teamcenter BOM lines data
+  # \param          SAPBOMList       SAP BOM lines data
+  # \param          AdditionalInfo   additional information      
+  # \return         Status of the action (OK or Error)
+  #
+  #
+  # 
+  ##
+  proc importBOM2TcBOM {BomViewTag CurrentTcBomList SAPBOMList AdditionalInfo args} {
+
+    set FunctionName "[lindex [info level 0] 0]"
+    set MessageInfoPrefix    "T4S-INFO"
+    set MessageErrorPrefix   "T4S-ERROR"
+    set MessageSuccessPrefix "T4S-SUCCESS"
+    set LogChannelName       "tmp/import_sap_wbs_bom.log"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "${MessageInfoPrefix}: resequenceTcBOM starts ..."
+
+    set TcWindowTag $::TcData(0:ItemInfo:BomWindowTag)
+    #
+    # first we have to remove all not needed positions from the TcBOM
+    #
+
+    foreach TcBomLine $CurrentTcBomList {
+      #
+      set TcPositionNo [lindex $TcBomLine 0]
+      set TcMaterial   [lindex $TcBomLine 1]
+      set TcQuantity   [lindex $TcBomLine 2]
+      set TcLineTag    [lindex $TcBomLine 3]
+      set TcWindowTag  [lindex $TcBomLine 4]
+
+      set LineFound "FALSE"
+
+      foreach SAPBomLine $SAPBOMList {
+        set SapPositionNo   [string trimleft [lindex $SAPBomLine 0] 0]
+        set SapPositionType [lindex $SAPBomLine 1]
+        set SapMaterial     [::TPSAP::MM::getExternalMaterialNumber [lindex $SAPBomLine 2]]
+        set SapQuantity     [lindex $SAPBomLine 3]
+        set SapCadIndicator [lindex $SAPBomLine 4]
+        if {$TcMaterial == $SapMaterial} {
+          set LineFound "TRUE"
+          break;
+        }
+      }
+      if {$LineFound eq "FALSE"} {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Delete TcBomLine $TcPositionNo $TcMaterial for bom view"
+        ::ITK::BOM_line_cut $TcLineTag
+      }
+    }
+    #
+    # Now we resequence the bomlines and add the missing items
+    #
+    foreach SAPBomLine $SAPBOMList {
+      set SapPositionNo   [string trimleft [lindex $SAPBomLine 0] 0]
+      set SapPositionType [lindex $SAPBomLine 1]
+      set SapMaterial     [::TPSAP::MM::getExternalMaterialNumber [lindex $SAPBomLine 2]]
+      set SapQuantity     [lindex $SAPBomLine 3]
+      set SapCadIndicator [lindex $SAPBomLine 4]
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Check SAPBOM-Line $SapPositionNo $SapMaterial $SapQuantity"
+      #
+      set LastFoundLine 0
+
+      foreach TcBomLine $CurrentTcBomList {
+        #
+        set TcPositionNo [lindex $TcBomLine 0]
+        set TcMaterial   [lindex $TcBomLine 1]
+        set TcQuantity   [lindex $TcBomLine 2]
+        set TcLineTag    [lindex $TcBomLine 3]
+        set TcWindowTag  [lindex $TcBomLine 4]
+        #
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Check SAPBOM-Line $SapPositionNo $SapMaterial $SapQuantity ?? $TcPositionNo $TcMaterial $TcQuantity"
+        #
+        if {[string length $TcMaterial] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Missing MaterialNumber in line $TcPositionNo "
+          return "ERROR"
+        }
+        if {$TcMaterial == $SapMaterial} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Quantity for TcBomLine $TcMaterial  $TcQuantity > $SapQuantity"
+          #
+          # transform tcl floating to PSE floating format
+          #
+          #regsub -all {\.} $SapQuantity "," bl_quantity
+          set bl_quantity $SapQuantity
+          ::ITK::BOMLINE_update_occurrence_notes $TcLineTag bl_sequence_no $SapPositionNo bl_quantity $bl_quantity
+          set SapQuantity 0
+        }
+      }
+      #
+      if {($SapQuantity > 0) && ($LastFoundLine > 0)} {
+        set TcPositionNo $::SAPDat(Bom:Position:POSNR:$LastFoundLine) ; # BOM item number
+        set TcMaterial [string toupper $::SAPDat(Bom:Position:IDNRK:$LastFoundLine)] ; # BOM component
+        set TcQuantity [string toupper $::SAPDat(Bom:Position:MENGE:$LastFoundLine)] ; # Component quantity (BTCI)
+        set TcLineTag [string toupper $::SAPDat(Bom:PositionMergeData:BOMLINETAG:$LastFoundLine)] ; # Component quantity (BTCI)
+        set TcWindowTag [string toupper $::SAPDat(Bom:PositionMergeData:BOMWINDOWTAG:$LastFoundLine)]
+        #
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Update TcBomLine $TcPositionNo $TcMaterial >>to>> $SapPositionNo $SapMaterial [expr {$SapQuantity + $TcQuantity}]"
+        #
+        # transform tcl floating to PSE floating format
+        #
+        #regsub -all {\.} [expr {$SapQuantity + $TcQuantity}] "," bl_quantity
+        set bl_quantity [expr {$SapQuantity + $TcQuantity}]
+        ::ITK::BOMLINE_update_occurrence_notes $TcLineTag bl_sequence_no $SapPositionNo bl_quantity $bl_quantity
+      } elseif {($SapQuantity > 0) && ($LastFoundLine == 0)} {
+        #
+        set ItemRevisionTag ""
+        #
+        # Try to find the missing ItemRevision
+        #
+        set ItemStatus [::ITK::ITEM_exists "item_id" $SapMaterial]
+		    puts "ItemStatus $ItemStatus for $SapMaterial"
+        if {[llength $ItemStatus] == 2 && [lindex $ItemStatus 1] == 1} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "${MessageInfoPrefix}: resequenceTcBOM->ItemId already exists"
+          set ItemRevStatus [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object LATEST "item_id" $SapMaterial]
+          if {[lindex $ItemRevStatus 0] eq "OK" && [llength $ItemRevStatus] == 2} {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "${MessageInfoPrefix}: resequenceTcBOM->ItemRevStatus $ItemRevStatus"
+            set ItemRevisionTag [lindex $ItemRevStatus 1]
+          }
+        } else {
+          dict set MaterialDict MATNR $SapMaterial
+          set ItemStatus [createTC_Object $FunctionName $MaterialDict $AdditionalInfo]
+          if {[lindex $ItemStatus 0] eq "OK"} {
+            set ItemRevisionTag [lindex $ItemStatus 1]
+          }
+        }
+        #
+        if {[string length $ItemRevisionTag] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageErrorPrefix}: resequenceTcBOM->Create New TcBomLine >>for>> $SapPositionNo $SapMaterial $SapQuantity failed (Tc object not found!)"
+        } else {
+          #
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Create New TcBomLine >>for>> $SapPositionNo $SapMaterial $SapQuantity"
+          #
+          # transform tcl floating to PSE floating format
+          #
+          #regsub -all {\.} $SapQuantity "," bl_quantity
+          set bl_quantity $SapQuantity
+          ::ITK::BOMLINE_addbomline_occurrence_notes_with_window $BomViewTag $TcWindowTag $ItemRevisionTag bl_sequence_no $SapPositionNo bl_quantity $bl_quantity
+        }
+      }
+    }
+    ::ITK::BOM_close_window $TcWindowTag
+    tpwrite -logchannel $LogChannelName "${MessageInfoPrefix}: resequenceTcBOM returns ... OK"
+    return "OK"
+  }  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific Mapping function for the selection of the correct IR from a given list of IR's
+  #
+  # \author         J.S., 20060427
+  # \param          ItemRevisionTagList    list with hexed itemRevision tags found by the selectTC_Object   
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getTargetRevisionFromList {ItemRevisionTagList args} {
+
+
+    if {[llength $ItemRevisionTagList] == 1} {
+      set Status OK
+      lappend Status [lindex $ItemRevisionTagList 0]
+    } else {
+      #
+      # if get more than one hit, we have to define the update target
+      #
+      set ItemRevisionIdList {}
+      foreach HexItemRevisionTag $ItemRevisionTagList {
+        set ObjectStatus [::ITK::getObjectMetaData $HexItemRevisionTag]
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          set ItemRevisionId [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 3]]
+          lappend ItemRevisionIdList "$ItemRevisionId:$HexItemRevisionTag"
+        }
+      }
+      set ItemRevisionIdList [lsort -dictionary $ItemRevisionIdList]
+      set TargetRevision [lindex $ItemRevisionIdList end]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::IMPORT::getTargetRevisionFromList->TargetRevision $TargetRevision"
+      set Status OK
+      lappend Status [lindex [split $TargetRevision :] end]
+    }
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific select function to identify the corresponding target item revision.
+  #
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKey        dict containing PSPNR
+  #                                                    MATNR
+  #                                                    WERKS
+  #                                                    STLAN
+  #                                                    STLAL
+  # \param          AdditionalInfo   additional information     
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \n \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c selectTCBOMview_Object  
+  #                 \n \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c selectTCBOMview_Object
+  #                 \n \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using search query)
+  #                 \n \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using ::ITK::ITEM_exists)
+  #                 \n \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \n \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  #
+  #
+  proc selectTC_Object {Function ObjectKey AdditionalInfo args} {
+  
+    if {[dict exists $ObjectKey PSPNR]} {
+      set WBSElement     [dict get $ObjectKey PSPNR]
+      set MaterialNumber [dict get $ObjectKey MATNR]
+      set Plant          [dict get $ObjectKey WERKS]
+      set BomUsage       [dict get $ObjectKey STLAN]
+      set BomAlternative [dict get $ObjectKey STLAL]
+  
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::IMPORT::selectTC_Object Starts with $Function $MaterialNumber $AdditionalInfo"
+      set Status "NOT_FOUND"
+      set Mode   "NORMAL"
+      #
+      # Check the connection to Tc
+      #
+      if {[string length $MaterialNumber] > 0} {
+        if {[string toupper $Mode] eq "QUERY" } {
+          #
+          # Example code sequence for a query based item revision selection selection
+          #
+          set QueryResult [::ITK::executeQuery "T4S SAPMatNo Query" "SAPMatNo" $MaterialNumber]
+          if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::WBS_BOM::CUSTOM::IMPORT::selectTC_Object->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+            if {[llength [lindex $QueryResult 1]] == 0} {
+              set Status NOT_FOUND
+              lappend Status "ItemRevision not found!"
+            } else {
+              #
+              # if get more than one hit, we have to define the update target
+              #
+              set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+            }
+          } elseif {[llength $QueryResult] == 2} {
+            set Status ERROR
+            lappend Status [lindex $QueryResult 1]
+          }
+        } else {
+          #
+          # Example code sequence for an item id based item revision selection
+          #
+
+          # We check if the Item is already created
+          set ItemStatus [::ITK::ITEM_exists "item_id" $MaterialNumber]
+          if {[llength $ItemStatus] == 2 && [lindex $ItemStatus 1] == 1} {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::WBS_BOM::CUSTOM::IMPORT::selectTC_Object->ItemId already exists"
+        
+            set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object LATEST "item_id" $MaterialNumber]          
+          } else {
+            # ItemId doesnt exist
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::WBS_BOM::CUSTOM::IMPORT::selectTC_Object -> INFO: ItemId doesnt exist!"
+            set Status ITEMID_DOESNT_EXIST			
+          }
+        }
+      } else {
+        # Material Number is invalid
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4S::WBS_BOM::CUSTOM::IMPORT::selectTC_Object -> ERROR: Material Number is invalid!"
+        set Status MATERIAL_NUMBER_INVALID 		
+      }
+    } else {
+    }
+
+    tpwrite "::T4S::WBS_BOM::CUSTOM::IMPORT::selectTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific function for the creation of a Tc item based on a material number.
+  #
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKey        dict containing PSPNR
+  #                                                    MATNR
+  #                                                    WERKS
+  #                                                    STLAN
+  #                                                    STLAL
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  proc createTC_Object {Function ObjectKey AdditionalInfo args} {
+
+    if {[dict exists $ObjectKey PSPNR]} {
+      set WBSElement     [dict get $ObjectKey PSPNR]
+      set MaterialNumber [dict get $ObjectKey MATNR]
+      set Plant          [dict get $ObjectKey WERKS]
+      set BomUsage       [dict get $ObjectKey STLAN]
+      set BomAlternative [dict get $ObjectKey STLAL]
+    } elseif {[dict exists $ObjectKey MATNR]} {
+      set MaterialNumber [dict get $ObjectKey MATNR]
+    } else {
+      set Status "ERROR"
+      return $Status
+    }
+	
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::IMPORT::createTC_Object Starts with $Function $MaterialNumber $AdditionalInfo"
+    set FunctionName "[lindex [info level 0] 0]"
+
+    set Status "ERROR"
+    #
+    # ItemId doesnt exist, so we create a new Item
+    #
+    set NewItemId         $MaterialNumber
+    set SAPVERSION [::TPSAP::getReleaseInfo]
+    #
+    # Set a new default name
+    #
+    set NewItemName       $MaterialNumber
+    #
+    # Try to get the name from SAP
+    #
+    if {$SAPVERSION eq "46A" || $SAPVERSION eq "46B" || $SAPVERSION eq "46C" } {
+      set Status [::TPSAP::MM::getMaterialMasterInfo $MaterialNumber]
+      set NewItemName       [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber MATL_DESC]
+    } else {
+      set Status [::TPSAP::MM::getAllMaterialMasterInfos $MaterialNumber]
+      set NewItemName       [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber MATERIALDESCRIPTION:MATL_DESC:1]
+    }
+    set NewItemRevisionId "A"
+    #
+    if {[info exists ::T4S_Defaults(TestConfig)]} {
+      set NewItemType       "SAP2_T4S_Item"
+    } else {
+      set NewItemType       "Item"
+    }
+    #
+	
+	  set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::createTC_Object $NewItemId $NewItemName $NewItemRevisionId $NewItemType]
+    
+    if {[dict exists $ObjectKey MATNR]} {
+      if {[lindex $Status 0] eq "OK"} {
+        set ItemRevisionTag [lindex $Status 1]
+        set ObjectStatus [::ITK::getObjectMetaData $ItemRevisionTag]
+        if {[llength $ObjectStatus] == 2 && [::ITK::isITK_ok $ObjectStatus]} {
+          set ItemRevisionType [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SAPMatNo $MaterialNumber
+          set UpdateStatus [::T4X::TC::MAPPING::storeReverseMapping2TcObject2 $ItemRevisionTag]
+        }
+      }    
+    }
+    tpwrite "::T4S::WBS_BOM::CUSTOM::IMPORT::createTC_Object Returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific select function to identify the corresponding target BOM view revision.
+  #
+  # \author         JS., 20061128
+  # \param          ItemRevisionTag
+  # \param          AdditionalInfo   additional information     
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \n \c FOUND \c $BomViewRevisionTag -> T4X will continue the import execution with proc \c importBOM2TcBOM  
+  #                 \n \c OK \c $BomViewRevisionTag -> T4X will continue the import execution with proc \c importBOM2TcBOM
+  #                 \n \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTCBOMview_Object 
+  #                 \n \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTCBOMview_Object 
+  #                 \n \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \n \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  #
+  #
+  proc selectTCBOMview_Object {ItemRevisionTag AdditionalInfo args} {
+
+    set Status      "NOT_FOUND"
+    set BomViewName "view"
+    set BomViewStatus [::ITK::ITEM_rev_list_bom_view_revs $ItemRevisionTag]
+    if {[llength $BomViewStatus] == 2 && [lindex $BomViewStatus 0] == 0} {
+      #
+      foreach BomViewTag [lindex $BomViewStatus 1] {
+        set ObjectStatus [::ITK::getObjectMetaData $BomViewTag]
+        tpwrite "ObjectStatus $ObjectStatus"
+        tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+        tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          if {$BomViewName eq "[tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"} {
+            set Status     "OK"
+            lappend Status $BomViewTag
+            break
+          }
+        }
+      }
+    }
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific create function to create the corresponding target BOM view revision.
+  #
+  # \author         JS., 20061128
+  # \param          ItemRevisionTag
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  proc createTCBOMview_Object {ItemRevisionTag AdditionalInfo args} {
+
+    set Status "ERROR"
+    set BomViewName $::T4S_Defaults(BOMViewName) ; #"view"
+    
+    set ItkStatus [::ITK::PS_find_view_type $BomViewName]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::WBS_BOM::CUSTOM::IMPORT::createTCBOMview_Object ItkStatus $ItkStatus"
+    if {[llength $ItkStatus] == 2 && [lindex $ItkStatus 0] == 0} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::WBS_BOM::CUSTOM::IMPORT::createTCBOMview_Object PS_find_view_type >$BomViewName< found, try to update it ([lindex $ItkStatus 1])"
+      set ObjectTag [lindex $ItkStatus 1]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::WBS_BOM::CUSTOM::IMPORT::createTCBOMview_Object call ::ITK::BOM_create_bom_view_window $ItemRevisionTag $ObjectTag"
+      
+      set BomViewStatus [::ITK::BOM_create_bom_view_window $ItemRevisionTag $ObjectTag]
+      tpwrite "XXXX"
+      tpwrite "XXXX BomViewStatus $BomViewStatus!"
+      tpwrite "XXXX"
+      if {[lindex $BomViewStatus 0] == 0} {
+        ::ITK::BOM_close_window [lindex $BomViewStatus 1]
+      }
+      set BomViewStatus [::ITK::ITEM_rev_list_bom_view_revs $ItemRevisionTag]
+      tpwrite "XXXX BomViewStatus >$BomViewStatus<"
+      if {[llength $BomViewStatus] == 2 && [lindex $BomViewStatus 0] == 0} {
+        #
+        foreach BomViewTag [lindex $BomViewStatus 1] {
+          set ObjectStatus [::ITK::getObjectMetaData $BomViewTag]
+          tpwrite "ObjectStatus $ObjectStatus"
+          tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+          tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"
+          if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+            if {$BomViewName eq "[tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"} {
+              set Status "OK"
+              lappend Status $BomViewTag
+              break
+            }
+          }
+        }
+      }
+    }
+    return $Status
+  }   
+  
+  ##
+  # \brief          Customer specific Mapping function for the import/update of SAP bill of material
+  #                 info to a tc item 
+  #
+  # \author         jk, 20120717
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKey        dict containing PSPNR
+  #                                                    MATNR
+  #                                                    WERKS
+  #                                                    STLAN
+  #                                                    STLAL
+  # \param          AdditionalInfo   additional information      
+  # \return         OK
+  #
+  #
+  proc SAP_WBS_BillOfMaterialMapping2TC_Object {Function ItemType ItemRevisionType ObjectKey AdditionalInfo args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::IMPORT::SAP_WBS_BillOfMaterialMapping2TC_Object starts with $Function $ItemType $ItemRevisionType $ObjectKey $AdditionalInfo"
+
+    if {[dict exists $ObjectKey PSPNR]} {
+      set WBSElement     [dict get $ObjectKey PSPNR]
+      set MaterialNumber [dict get $ObjectKey MATNR]
+      set Plant          [dict get $ObjectKey WERKS]
+      set BomUsage       [dict get $ObjectKey STLAN]
+      set BomAlternative [dict get $ObjectKey STLAL]
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute BillOfMaterial "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SAPMatNo $MaterialNumber
+    } else {
+      set Status "ERROR"
+      return $Status
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::IMPORT::SAP_WBS_BillOfMaterialMapping2TC_Object Returns"
+    
+    return "OK"
+  }    
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific function to start an additional customer specific post-action after the normal update
+  #     
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemTag          hexed import item tag
+  # \param          ItemRevisionTag  hexed import item revision tag
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKey        dict containing PSPNR
+  #                                                    MATNR
+  #                                                    WERKS
+  #                                                    STLAN
+  #                                                    STLAL
+  # \param          AdditionalInfo   additional information     
+  # \return         OK or errorMsg
+  #
+  #
+  proc updateTC_Object {Function ItemTag ItemRevisionTag ItemType ItemRevisionType ObjectKey AdditionalInfo args} {
+    set Status "OK"    
+
+    if {[dict exists $ObjectKey PSPNR]} {
+      set WBSElement     [dict get $ObjectKey PSPNR]
+      set MaterialNumber [dict get $ObjectKey MATNR]
+      set Plant          [dict get $ObjectKey WERKS]
+      set BomUsage       [dict get $ObjectKey STLAN]
+      set BomAlternative [dict get $ObjectKey STLAL]
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SAPMatNo $MaterialNumber
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" sap2WBS_ElementId $WBSElement
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" sap2Plant $Plant
+      set Status [::T4X::TC::MAPPING::storeReverseMapping2TcObject2 $ItemRevisionTag]
+    } else {
+      set Status "ERROR"
+      return $Status
+    }
+    
+
+    #::T4S::WBS_BOM::CUSTOM::IMPORT::SAP_WBS_BillOfMaterialMapping2TC_Object $Function $ItemType $ItemRevisionType $ObjectKey
+    
+    # try to save the item (to satisfy TC complex properties)
+    set ItemInfo [::ITK::AOM_refresh_lock $ItemTag]
+    if {[lindex $ItemInfo 0] != 0} {
+      set Status [list ERROR [tpco_formatHEX16 [lindex $ItemInfo 1]]]
+    } else {
+      set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::saveItemWithUnlock $ItemTag]
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::IMPORT::updateTC_Object Starts with $Function $MaterialNumber"
+    
+    tpwrite "::T4S::WBS_BOM::CUSTOM::IMPORT::updateTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         KH., 20061130
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKey        dict containing PSPNR
+  #                                                    MATNR
+  #                                                    WERKS
+  #                                                    STLAN
+  #                                                    STLAL
+  # \param          BatchJobStatus   end state of the import batch job
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc cleanUp {Function ObjectKey BatchJobStatus AdditionalInfo args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::IMPORT::cleanUp Starts with $Function $ObjectKey $BatchJobStatus $AdditionalInfo"
+    set Status "OK"
+
+    if {[dict exists $ObjectKey PSPNR]} {
+      set WBSElement     [dict get $ObjectKey PSPNR]
+      set MaterialNumber [dict get $ObjectKey MATNR]
+      set Plant          [dict get $ObjectKey WERKS]
+      set BomUsage       [dict get $ObjectKey STLAN]
+      set BomAlternative [dict get $ObjectKey STLAL]
+    } else {
+      set Status "ERROR"
+    }
+
+    tpwrite "::T4S::WBS_BOM::CUSTOM::IMPORT::cleanUp Returns $Status"
+    return $Status
+  }
+}

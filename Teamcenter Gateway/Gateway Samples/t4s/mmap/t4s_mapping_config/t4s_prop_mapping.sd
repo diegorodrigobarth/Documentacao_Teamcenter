@@ -1,0 +1,1841 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for SAP data view to show attributes from SAP in the Teamcenter GUI
+#
+# \details       The namespace contains the custom specific part of the SAP data view. \n
+#                Procedures with fixed name \c GetSAPData_<TargetType> are defined for the following target types: 
+#                \li \c MaterialMaster
+#                \li \c BillOfMaterial 
+#                \li \c DocumentInfoRecord
+#                \li \c ChangeMaster
+#                \li \c EquipmentMaster
+#                \li \c FunctionalLocation
+#                \li \c Vendor
+#                \li \c BusinessPartner
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::PROP::CUSTOM::MAPPING {
+  namespace export GetSAPData_MaterialMaster
+  namespace export GetSAPData_EquipmentMaster
+  namespace export GetSAPData_FunctionalLocation
+  namespace export GetSAPData_Vendor
+  namespace export GetSAPData_BusinessPartner
+  namespace export GetSAPData_BillOfMaterial
+  namespace export GetSAPData_ChangeMaster
+  namespace export GetSAPData_DocumentInfoRecord
+  namespace export GetSAPData_QueryResultObject
+  
+  namespace import ::T4X::PROP::MAPPING::*
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::defineStyle
+  ##
+  #
+  # \brief         Customer specific auxiliary function to define the GUI style
+  #
+  # \details       The procedure is called by \c GetSAPData_<TargetType>. 
+  #                It defines some global variables used for GUI style.
+  #
+  # \return        No return code required
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc defineStyle {} {
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts"
+
+    set ::page_style             [list -backgroundColor "255-255-255" -tabBackgroundColor1 "102-102-102" -tabBackgroundColor2 "255-255-255"]
+    set ::section_style          [list -expanded true]
+    
+    # Standard label style used for text widgets defined as labels
+    set ::label_style            [list -font "calibri-bold-10"  -foregroundColor "0-35-149"]
+    set ::col_header_style      $::label_style
+
+    # Necessary to suppress the default label defined by -name for property, chooser or checkbox widgets
+    set ::no_label              [list -name "" -nameDelimiter ""]
+
+    # Standard style for all text widgets containing values 
+    set ::value_style             [list -font "calibri-bold-10" -foregroundColor "102-102-102"]
+    set ::col1_value_style         $::value_style
+    set ::col2_value_style         $::value_style
+
+    # Standard style for all separators
+    set ::separator_style           [list -foregroundColor "102-102-102"] 
+    
+    set ::prop_style [list -nameFont "calibri-bold-10"  -nameForegroundColor "0-35-149" -font "calibri-bold-10" -foregroundColor "102-102-102"]
+  }
+ 
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::asBoolean
+  ##
+  #
+  # \brief         Interpret the letter X as true
+  #
+  # \param         string string that may or may not contain the letter X
+  #
+  # \return        true if the string contains the letter X; false otherwise
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc asBoolean {string} {
+    switch $string {
+      X {
+        return true
+      }
+      default {
+        return false
+      }
+    }
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetMMData
+  ##
+  #
+  # \brief         Customer specific auxiliary function to read the material master information from SAP
+  #
+  # \details       The procedure is called by \c GetSAPData_MaterialMaster.
+  #
+  # \param         ObjectKey SAP Id
+  #
+  # \return        \c OK or \c NOT_FOUND
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetMMData {ObjectKey} {
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey"
+    
+    # Retrieve SAP material master information. Result is stored in tcl array ::MMResultDat.
+    set rc [::TPSAP::MM::getAllMaterialMasterInfos $ObjectKey]
+ 
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    
+    return $rc
+  }
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetEQUIData
+  ##
+  #
+  # \brief         Customer specific auxiliary function to read the equipment master information from SAP
+  #
+  # \details       The procedure is called by \c GetSAPData_EquipmentMaster.
+  #
+  # \param         ObjectKey SAP Id
+  #
+  # \return        \c OK or \c NOT_FOUND
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetEQUIData {ObjectKey} {
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey"
+    
+    # Retrieve SAP equipment master information. Result is stored in tcl array ::EquiResult.
+    set ::SAPDat(EQUI:PARAMETER:EQUIPMENT) $ObjectKey
+    set rc [::TPSAP::EQUI::Equi_getDetail]
+ 
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    
+    return $rc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetFUNCLOCData
+  ##
+  #
+  # \brief         Customer specific auxiliary function to read the functional location information from SAP
+  #
+  # \details       The procedure is called by \c GetSAPData_FunctionalLocation.
+  #
+  # \param         ObjectKey SAP Id
+  #
+  # \return        \c OK or \c NOT_FOUND
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetFUNCLOCData {ObjectKey} {
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey"
+    
+    # Retrieve SAP functional location information. Result is stored in tcl array ::FuncLocResult.
+    set ::SAPDat(FUNCLOC:PARAMETER:FUNCLOC) $ObjectKey
+    set rc [::TPSAP::FUNCLOC::FuncLoc_getDetail]
+ 
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    
+    return $rc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetVENDORData
+  ##
+  #
+  # \brief         Customer specific auxiliary function to read the vendor information from SAP
+  #
+  # \details       The procedure is called by \c GetSAPData_Vendor.
+  #
+  # \param         ObjectKey SAP Id
+  #
+  # \return        \c OK or \c NOT_FOUND
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetVENDORData {ObjectKey} {
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey"
+    
+    # Retrieve SAP vendor information. Result is stored in tcl array ::sap_result_array.
+    set rc [::TPSAP::VENDOR::getDetail $ObjectKey $::T4S_Defaults(VendorCompanyCode)]
+ 
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    
+    return $rc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetBUSINESSPARTNERData
+  ##
+  #
+  # \brief         Customer specific auxiliary function to read the Business Partner information from SAP
+  #
+  # \details       The procedure is called by \c GetSAPData_BusinessPartner.
+  #
+  # \param         ObjectKey SAP Id
+  #
+  # \return        \c OK or \c NOT_FOUND
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetBUSINESSPARTNERData {ObjectKey} {
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey"
+    
+    # Retrieve SAP Business Partner information. Result is stored in tcl array ::BusinessPartnerResultDat.
+    set rc [::TPSAP::BUSINESS_PARTNER::getBusinessPartnerInfo $ObjectKey]
+    # Retrieve SAP Business Partner address information. Result is stored in tcl array ::BusinessPartnerAddressResultDat.
+    set rc [::TPSAP::BUSINESS_PARTNER::getBusinessPartnerAddressInfo $ObjectKey]
+ 
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    
+    return $rc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetBOMData
+  ##
+  #
+  # \brief         Customer specific auxiliary function to read the bill of material information from SAP
+  #
+  # \details       The procedure is called by \c GetSAPData_BillOfMaterial.
+  #
+  # \param         ObjectKey SAP Id
+  #
+  # \return        \c OK or \c NOT_FOUND
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetBOMData {ObjectKey} {
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey"
+    
+    # Retrieve SAP bill of material information. Result is stored in tcl array ::BOMResultDat.
+    ::TPSAP::BOM::BAPI::initSAPBomHeaderStructure TEST
+    set ::SAPDat(BillOfMaterial:Parameter:MATERIAL)        $ObjectKey
+    set ::SAPDat(BillOfMaterial:Parameter:PLANT)           ""
+    set ::SAPDat(BillOfMaterial:Parameter:BOM_USAGE)       $::T4S_Defaults(BomUsage)
+    set ::SAPDat(BillOfMaterial:Parameter:VALID_FROM)      ""
+    set ::SAPDat(BillOfMaterial:Parameter:VALID_TO)        ""
+    set ::SAPDat(BillOfMaterial:Parameter:CHANGE_NO)       ""
+    set ::SAPDat(BillOfMaterial:Parameter:REVISION_LEVEL)  ""
+    set ::SAPDat(BillOfMaterial:Parameter:ALTERNATIVE)     $::T4S_Defaults(BomAlternative)
+    set ::SAPDat(BillOfMaterial:Parameter:BOM_ACTION)      ""
+    set ::SAPDat(BillOfMaterial:Parameter:BOM_APPLICATION) ""
+    set BomReadStatusDict [::TPSAP::BOM::BAPI::readBillOfMaterial2]
+    #
+    if {![dict exists $BomReadStatusDict Status] || ![dict exists $BomReadStatusDict BomExists]} {
+      set rc NOT_FOUND
+    } elseif {[dict get $BomReadStatusDict Status] ne "OK"} {
+      set rc NOT_FOUND
+    } else {
+      set rc [dict get $BomReadStatusDict BomExists]
+    }
+ 
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    
+    return $rc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetECMData
+  ##
+  #
+  # \brief         Customer specific auxiliary function to read the engineering change master information from SAP
+  #
+  # \details       The procedure is called by \c GetSAPData_ChangeMaster.
+  #
+  # \param         ObjectKey SAP Id
+  #
+  # \return        \c OK or \c NOT_FOUND
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetECMData {ObjectKey} {
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey"
+    
+    # Retrieve SAP engineering change master information including list of attached objects. 
+    # Result is stored in tcl array ::ECMResultDat.
+    set rc [::TPSAP::ECM::getChangeMasterInfo $ObjectKey true false]
+ 
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    
+    return $rc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetDIRData
+  ##
+  #
+  # \brief         Customer specific auxiliary function to read the document info record information from SAP
+  #
+  # \details       The procedure is called by \c GetSAPData_DocumentInfoRecord.
+  #
+  # \param         ObjectTypeName Teamcenter object type
+  # \param         ObjectKey SAP Id
+  # \param         DocumentType SAP Document type
+  # \param         DocumentPart SAP Document part
+  # \param         DocumentVersion SAP Document version
+  #
+  # \return        \c OK or \c NOT_FOUND
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetDIRData {ObjectTypeName ObjectKey DocumentType DocumentPart DocumentVersion} {
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectTypeName $ObjectKey $DocumentType $DocumentPart $DocumentVersion"
+    
+    # Retrieve SAP document info record information. Result is stored in tcl array ::DIRResultDat.
+    ::TPSAP::DIR::initSAPDocumentStructure TEST
+    set ::SAPDat(Document:DrawData:DOCUMENTNUMBER)         $ObjectKey
+    set ::SAPDat(Document:DrawData:DOCUMENTTYPE)           $DocumentType
+    set ::SAPDat(Document:DrawData:DOCUMENTPART)           $DocumentPart
+    set ::SAPDat(Document:DrawData:DOCUMENTVERSION)        $DocumentVersion
+    
+    ::T4S::DIR::MAPPING::checkSAPDocumentKey $ObjectTypeName; # Check the document key fields and add needed defaults
+   
+    set rc [::TPSAP::DIR::getDocumentInfoRecordInfo $::SAPDat(Document:DrawData:DOCUMENTNUMBER) $::SAPDat(Document:DrawData:DOCUMENTTYPE) $::SAPDat(Document:DrawData:DOCUMENTPART) $::SAPDat(Document:DrawData:DOCUMENTVERSION)]
+ 
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    
+    return $rc
+  }
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetMMDataView
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the XML payload for the SAP data view for SAP Material Master
+  #
+  # \details       The procedure is called by \c GetSAPData_MaterialMaster.
+  #
+  # \param         ObjectKey SAP Id
+  # \param         Parameters Parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetMMDataView {ObjectKey Parameters} {
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey $Parameters"
+
+    # Define style
+    defineStyle
+    
+    # -- Create an expandable section General Data
+    begin -doc doc section -title "General Data" {*}$::section_style
+
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Material Number" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:MATERIAL] {*}$::prop_style
+        create -doc doc property -name "Base Unit of Measure" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:BASE_UOM] {*}$::prop_style
+        create -doc doc property -name "Dimension" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:SIZE_DIM] {*}$::prop_style
+        create -doc doc property -name "Net Weight" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:NET_WEIGHT] {*}$::prop_style
+        create -doc doc checkbox -name "CAD Indicator" -value [asBoolean [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:CAD_ID]] {*}$::prop_style
+      end -doc doc column
+    
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Material Type" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:MATL_TYPE] {*}$::prop_style
+        create -doc doc property -name "Industry Sector" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:IND_SECTOR] {*}$::prop_style
+        create -doc doc property -name "Basic Material" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:BASIC_MATL] {*}$::prop_style
+        create -doc doc property -name "Unit of Weight" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:UNIT_OF_WT] {*}$::prop_style
+      end -doc doc column
+      
+    # -- End of expandable section General Data
+    end -doc doc section
+
+
+    # -- Create an expandable section Material Short Descriptions
+    begin -doc doc section -title "Material Short Descriptions" {*}$::section_style
+      
+      # Get all material languages and short descriptions
+      foreach Line [::PL4X::CORE::sortIndexedInterfaceTable [array names ::MMResultDat MATERIALDESCRIPTION:LANGU_ISO:*]] {
+        set LineList   [split $Line :]
+        set LineIndex  [lindex $LineList end]
+        lappend lLang [string trim $::MMResultDat(MATERIALDESCRIPTION:LANGU_ISO:$LineIndex)]
+        set paramArray([string trim $::MMResultDat(MATERIALDESCRIPTION:LANGU_ISO:$LineIndex)]) [string trim $::MMResultDat(MATERIALDESCRIPTION:MATL_DESC:$LineIndex)]
+      }
+      
+      # --- Create a two column layout with column headers containing the language and the short descriptions 
+      # ----------------------------------------------
+      # |    Language    |     Short Description      |
+      # ----------------------------------------------
+      
+      # ---- first column containing Language Code
+      begin -doc doc column -resizable true
+
+        # ----- create column header as text widget
+        create -doc doc text -value "Language" {*}$::col_header_style
+        # ----- create text widgets for language codes
+        foreach lang $lLang {
+          create -doc doc text -value $lang {*}$::col1_value_style
+        }
+      end -doc doc column
+     
+      # ---- second column containing Short Description
+      begin -doc doc column -resizable true 
+
+        # ----- create column header as text widget
+        create -doc doc text -value "Short Description" {*}$::col_header_style
+        # ----- create text widgets for short decsription
+        foreach lang $lLang {
+          create -doc doc text -value $paramArray($lang) {*}$::col2_value_style
+        }  
+      end -doc doc column
+
+    # -- End of expandable section Material Short Descriptions
+    end -doc doc section
+        
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetEQUIDataView
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the XML payload for the SAP data view for SAP Equipment Master
+  #
+  # \details       The procedure is called by \c GetSAPData_EquipmentMaster.
+  #
+  # \param         ObjectKey SAP Id
+  # \param         Parameters Parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetEQUIDataView {ObjectKey Parameters} {
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey $Parameters"
+    
+    # Define style
+    defineStyle
+    
+    # -- Create an expandable section General Data
+    begin -doc doc section -title "General Data" {*}$::section_style
+
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Equipment" -value $::EquiResult(EQUIPMENT) {*}$::prop_style
+        create -doc doc property -name "Work Center" -value $::EquiResult(WORK_CTR) {*}$::prop_style
+        create -doc doc property -name "Maintenance Plant" -value $::EquiResult(MAINTPLANT) {*}$::prop_style
+        create -doc doc property -name "Serial No" -value $::EquiResult(SERIALNO) {*}$::prop_style
+        create -doc doc property -name "Weight" -value [string trim $::EquiResult(OBJ_WEIGHT)] {*}$::prop_style
+      end -doc doc column
+
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Description" -value $::EquiResult(DESCRIPT) {*}$::prop_style
+        create -doc doc property -name "Cost Center" -value $::EquiResult(COSTCENTER) {*}$::prop_style
+        create -doc doc property -name "Material" -value $::EquiResult(MATERIAL) {*}$::prop_style
+        create -doc doc property -name "Company Code" -value $::EquiResult(COMP_CODE) {*}$::prop_style
+        create -doc doc property -name "Unit of Weight" -value $::EquiResult(UNIT_OF_WT) {*}$::prop_style
+      end -doc doc column
+
+    # -- End of expandable section General Data
+    end -doc doc section
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+    
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetFUNCLOCDataView
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the XML payload for the SAP data view for SAP Functional Location
+  #
+  # \details       The procedure is called by \c GetSAPData_FunctionalLocation.
+  #
+  # \param         ObjectKey SAP Id
+  # \param         Parameters Parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc GetFUNCLOCDataView {ObjectKey Parameters} {
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey $Parameters"
+
+    # Define style
+    defineStyle
+
+    # -- Create an expandable section General Data
+    begin -doc doc section -title "General Data" {*}$::section_style
+      
+      create -doc doc property -name "Functional Location" -value $ObjectKey {*}$::prop_style
+      create -doc doc property -name "Description" -value $::FuncLocResult(DATA_GENERAL_EXP:DESCRIPT) {*}$::prop_style
+      create -doc doc property -name "Creation Date" -value $::FuncLocResult(DATA_GENERAL_EXP:READ_CRDAT) {*}$::prop_style
+      create -doc doc property -name "Structure Indicator" -value $::FuncLocResult(DATA_SPECIFIC_EXP:STRIND) {*}$::prop_style
+      create -doc doc property -name "Category" -value $::FuncLocResult(DATA_SPECIFIC_EXP:CATEGORY) {*}$::prop_style
+    
+    # -- End of expandable section General Data
+    end -doc doc section
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+    
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetVENDORDataView
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the XML payload for the SAP data view for SAP Vendor
+  #
+  # \details       The procedure is called by \c GetSAPData_Vendor.
+  #
+  # \param         ObjectKey SAP Id
+  # \param         Parameters Parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc GetVENDORDataView {ObjectKey Parameters} {
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey $Parameters"
+
+    # Define style
+    defineStyle
+
+    # -- Create an expandable section General Data
+    begin -doc doc section -title "General Data" {*}$::section_style
+    
+      create -doc doc property -name "Vendor" -value $::VendorResultDat(GENERALDETAIL:VENDOR) {*}$::prop_style
+      create -doc doc property -name "Name" -value $::VendorResultDat(GENERALDETAIL:NAME)       {*}$::prop_style
+      create -doc doc property -name "Street" -value $::VendorResultDat(GENERALDETAIL:STREET)     {*}$::prop_style
+      create -doc doc property -name "City" -value $::VendorResultDat(GENERALDETAIL:CITY)       {*}$::prop_style
+      create -doc doc property -name "Postal code" -value $::VendorResultDat(GENERALDETAIL:POSTL_CODE) {*}$::prop_style
+      create -doc doc property -name "Country" -value $::VendorResultDat(GENERALDETAIL:COUNTRY)    {*}$::prop_style
+    
+    # -- End of expandable section General Data
+    end -doc doc section
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+    
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetBUSINESSPARTNERDataView
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the XML payload for the SAP data view for SAP Business Partner
+  #
+  # \details       The procedure is called by \c GetSAPData_BusinessPartner.
+  #
+  # \param         ObjectKey SAP Id
+  # \param         Parameters Parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc GetBUSINESSPARTNERDataView {ObjectKey Parameters} {
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey $Parameters"
+
+    # Define style
+    defineStyle
+
+    # -- Create an expandable section General Data
+    begin -doc doc section -title "General Data" {*}$::section_style
+      #
+      # Get the Business Partner name depending on the partner type "1 = Person, 2 = Organization"
+      #
+      set strBusinessPartnerName $::BusinessPartnerResultDat(CENTRALDATAPERSON:FULLNAME)
+      #
+      if { $strBusinessPartnerName eq "" } {
+        set strBusinessPartnerName $::BusinessPartnerResultDat(CENTRALDATAORGANIZATION:NAME1)
+      }
+      #
+      create -doc doc property -name "Full Name" -value $strBusinessPartnerName       {*}$::prop_style
+      create -doc doc property -name "Street" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:STREET)     {*}$::prop_style
+      create -doc doc property -name "House Number" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:HOUSE_NO)     {*}$::prop_style
+      create -doc doc property -name "City" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:CITY)       {*}$::prop_style
+      create -doc doc property -name "Postal code" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:POSTL_COD1) {*}$::prop_style
+      create -doc doc property -name "Country" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:COUNTRY)    {*}$::prop_style
+    
+    # -- End of expandable section General Data
+    end -doc doc section
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetBOMDataView
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the XML payload for the SAP data view for SAP Bill of Material
+  #
+  # \details       The procedure is called by \c GetSAPData_BillOfMaterial.
+  #
+  # \param         ObjectKey SAP Id
+  # \param         Parameters Parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc GetBOMDataView {ObjectKey Parameters} {
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey $Parameters"
+
+    # Define style
+    defineStyle
+    
+    # -- Create an expandable section BOM Header
+    begin -doc doc section -title "BOM Header" {*}$::section_style
+    
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Material Number" -value $ObjectKey {*}$::prop_style
+        create -doc doc property -name "Plant" -value "" {*}$::prop_style
+        create -doc doc property -name "BOM Usage" -value $::T4S_Defaults(BomUsage) {*}$::prop_style
+        create -doc doc property -name "Base Unit of Measure" -value $::BOMResultDat(T_STKO:BASE_UNIT:1) {*}$::prop_style
+      end -doc doc column
+    
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Created by" -value $::BOMResultDat(T_STKO:CREATED_BY:1) {*}$::prop_style
+        create -doc doc property -name "Change No" -value "" {*}$::prop_style
+        create -doc doc property -name "Valid from" -value $::BOMResultDat(T_STKO:VALID_FROM:1) {*}$::prop_style
+        create -doc doc property -name "Valid to" -value $::BOMResultDat(T_STKO:VALID_TO:1) {*}$::prop_style
+      end -doc doc column
+
+      create -doc doc separator {*}$::separator_style
+    
+      begin -doc doc column -resizable true
+        create -doc doc property -name "BOM Group" -value $::BOMResultDat(T_STKO:BOM_GROUP:1) {*}$::prop_style
+        create -doc doc property -name "BOM No." -value $::BOMResultDat(T_STKO:BOM_NO:1) {*}$::prop_style
+      end -doc doc column
+    
+      begin -doc doc column -resizable true
+        create -doc doc property -name "BOM Status" -value $::BOMResultDat(T_STKO:BOM_STATUS:1) {*}$::prop_style
+        create -doc doc property -name "BOM Text" -value $::BOMResultDat(T_STKO:BOM_TEXT:1) {*}$::prop_style
+      end -doc doc column
+      
+    # -- End of expandable section BOM Header
+    end -doc doc section
+
+
+    # -- Create an expandable section BOM Positions
+    begin -doc doc section -title "BOM Positions" {*}$::section_style
+      
+      begin -doc doc table -id "T_STPO" -name "BOM Positions"
+        create -doc doc tableColumn -id ITEM_NO -name "Position"
+        create -doc doc tableColumn -id ITEM_CATEG -name "Type"
+        create -doc doc tableColumn -id COMPONENT -name "Component"
+        create -doc doc tableColumn -id COMP_QTY -name "Quantity"
+        create -doc doc tableColumn -id COMP_UNIT -name "UoM"
+        create -doc doc tableColumn -id CAD_IND -name "CAD ind"
+        create -doc doc tableColumn -id VALID_FROM -name "Valid from"
+        create -doc doc tableColumn -id VALID_TO -name "Valid to"
+        #
+        foreach Line [::PL4X::CORE::sortIndexedInterfaceTable [array names ::BOMResultDat T_STPO:COMPONENT:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          #
+          begin -doc doc tableRow
+            create -doc doc tableItem -id item_no -value [string trim $::BOMResultDat(T_STPO:ITEM_NO:$LineIndex)]
+            create -doc doc tableItem -id category -value [string trim $::BOMResultDat(T_STPO:ITEM_CATEG:$LineIndex)]
+            create -doc doc tableItem -id component -value [string trim $::BOMResultDat(T_STPO:COMPONENT:$LineIndex)]
+            create -doc doc tableItem -id quantity -value [string trim $::BOMResultDat(T_STPO:COMP_QTY:$LineIndex)]
+            create -doc doc tableItem -id uom -value [string trim $::BOMResultDat(T_STPO:COMP_UNIT:$LineIndex)]
+            create -doc doc tableItem -id valid_from -value [string trim $::BOMResultDat(T_STPO:VALID_FROM:$LineIndex)]
+            create -doc doc tableItem -id valid_to -value [string trim $::BOMResultDat(T_STPO:VALID_TO:$LineIndex)]
+            create -doc doc tableItem -id cad_ind -value [string trim $::BOMResultDat(T_STPO:CAD_IND:$LineIndex)]
+          end -doc doc tableRow
+        }
+      end -doc doc table
+
+    # -- End of expandable section BOM Positions
+    end -doc doc section
+        
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetECMDataView
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the XML payload for the SAP data view for SAP Engineering Change Master
+  #
+  # \details       The procedure is called by \c GetSAPData_ChangeMaster.
+  #
+  # \param         ObjectKey SAP Id
+  # \param         Parameters Parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc GetECMDataView {ObjectKey Parameters} {
+
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey $Parameters"
+
+    # Define style
+    defineStyle
+    
+    begin -doc doc section -title "General Data" {*}$::section_style
+
+      create -doc doc property -name "Change Number" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ObjectKey CHANGE_NO] {*}$::prop_style
+      create -doc doc property -name "Valid From" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ObjectKey VALID_FROM] {*}$::prop_style
+      create -doc doc property -name "Created by" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ObjectKey CREATED_BY] {*}$::prop_style
+      create -doc doc property -name "Status" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ObjectKey STATUS] {*}$::prop_style
+      create -doc doc property -name "Authorization Group" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ObjectKey AUTH_GROUP] {*}$::prop_style
+      create -doc doc property -name "Reason for change" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ObjectKey REASON_CHG] {*}$::prop_style
+    
+    end -doc doc section
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetDIRDataView
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the XML payload for the SAP data view for SAP Document Info Record
+  #
+  # \details       The procedure is called by \c GetSAPData_DocumentInfoRecord.
+  #
+  # \param         ObjectTypeName Teamcenter object type
+  # \param         ObjectKey SAP Id
+  # \param         DocumentType SAP Document type
+  # \param         DocumentPart SAP Document part
+  # \param         DocumentVersion SAP Document version
+  # \param         Parameters Parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc GetDIRDataView {ObjectTypeName ObjectKey DocumentType DocumentPart DocumentVersion Parameters} {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectTypeName $ObjectKey $DocumentType $DocumentPart $DocumentVersion $Parameters"
+
+    # Define style
+    defineStyle
+    
+    # Define DocumentKey
+    set DocumentKey "${ObjectKey}_${DocumentType}_${DocumentPart}_[string trim ${DocumentVersion}]"
+    
+    # -- Create an expandable section General Data
+    begin -doc doc section -title "General Data" {*}$::section_style
+    
+      create -doc doc property -name "Document Number" -value [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDATA:DOCUMENTNUMBER] {*}$::prop_style
+      create -doc doc property -name "Document Type" -value [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDATA:DOCUMENTTYPE] {*}$::prop_style
+      create -doc doc property -name "Document Part" -value [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDATA:DOCUMENTPART] {*}$::prop_style
+      create -doc doc property -name "Document Version" -value [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDATA:DOCUMENTVERSION] {*}$::prop_style
+    
+    end -doc doc section
+
+
+    # -- Create an expandable section Document Descriptions
+    begin -doc doc section -title "Document Descriptions" {*}$::section_style
+      
+      # Get all document languages and descriptions
+      foreach Line [::PL4X::CORE::sortIndexedInterfaceTable [array names ::DIRResultDat DOCUMENTDESCRIPTIONS:LANGUAGE_ISO:*]] {
+        set LineList   [split $Line :]
+        set LineIndex  [lindex $LineList end]
+        lappend lLang [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDESCRIPTIONS:LANGUAGE_ISO:$LineIndex]
+        set paramArray([::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDESCRIPTIONS:LANGUAGE_ISO:$LineIndex]) [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDESCRIPTIONS:DESCRIPTION:$LineIndex]
+      }
+      
+      # --- Create a two column layout with column headers containing the language and the descriptions 
+      # -----------------------------------------
+      # |    Language    |     Description      |
+      # -----------------------------------------
+      
+      # ---- first column containing Language Code
+      begin -doc doc column -resizable true
+
+        # ----- create column header as text widget
+        create -doc doc text -value "Language" {*}$::col_header_style
+        # ----- create text widgets for language codes
+        foreach lang $lLang {
+          create -doc doc text -value $lang {*}$::col1_value_style
+        }
+      end -doc doc column
+     
+      # ---- second column containing Short Description
+      begin -doc doc column -resizable true 
+
+        # ----- create column header as text widget
+        create -doc doc text -value "Description" {*}$::col_header_style
+        # ----- create text widgets for short decsription
+        foreach lang $lLang {
+          create -doc doc text -value $paramArray($lang) {*}$::col2_value_style
+        }  
+      end -doc doc column
+
+    # -- End of expandable section Document Descriptions
+    end -doc doc section
+        
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:        MMQueryPage
+  # \brief         Sample implementation using of an MM Query implementation based on the grid feature
+  #
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #            
+  #
+  proc MMQueryPage {Parameters} {
+  
+    # Define style
+    defineStyle
+  
+    #
+    # Material Query
+    #    
+    begin -doc doc page -title "Material Query" {*}$::page_style
+    
+      #create -doc doc property -name "Material Number" -value $ProcType {*}$::prop_style
+      
+      array set paramArray $Parameters
+      if {![info exists paramArray(MatNoFilter)]} {
+        set paramArray(MatNoFilter) ""
+      }        
+      create -doc doc text -value "Matrerial number not stored on selected object"
+
+      create  -doc doc separator {*}$::separator_style
+
+      create -doc doc property -width 40 -name "Material Number" -parameter MatNoFilter -value $paramArray(MatNoFilter)
+
+      create -doc doc button -name "Trigger Query" -value "MatNoFilter" -submitOn DEFAULT_EVENT
+
+      create  -doc doc separator {*}$::separator_style
+      
+      if { [llength [array names ::MMResultDat BAPIMATLST:MATERIAL:*]] > 0 } {
+          
+        begin -doc doc section -title "Found Materials"
+          begin -doc doc column
+            begin -doc doc gridRow
+              create -doc doc text -value "Material No." 
+              create -doc doc text -value "Material Desc."
+            end -doc doc gridRow
+
+            create  -doc doc separator -continueAlignment true {*}$::separator_style
+          
+            foreach idx [::PL4X::CORE::sortIndexedInterfaceTable [array names ::MMResultDat BAPIMATLST:MATERIAL:*]] {
+
+              set index [lindex [split $idx :] 2]
+              
+              tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "idx $idx"
+              
+              begin -doc doc gridRow
+                create -doc doc text -value $::MMResultDat(BAPIMATLST:MATERIAL:$index)
+                create -doc doc text -value $::MMResultDat(BAPIMATLST:MATL_DESC:$index)
+                create -doc doc button -id $::MMResultDat(BAPIMATLST:MATERIAL:$index) -value "Import to Teamcenter" -parameter "ImportMaterial" -submitOn DEFAULT_EVENT
+              end -doc doc gridRow
+            }
+          end -doc doc column
+        end -doc doc section 
+      } else {
+        create -doc doc text -value "No Materials found"
+      }
+      end -doc doc page
+    
+    return $doc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         importMatertialViaBatch
+  # \brief          Sample implementation for import job trigger based on the Query results
+  #
+  # \param          SessionId       Teamcenter session id
+  # \param          ItemRevisionTag Item Reivsion Tag
+  # \param          MaterialNumber  Material Number
+  #
+  # @author         js, 20200916
+  # \return         OK
+  #        
+  #
+  proc importMatertialViaBatch {SessionId ItemRevisionTag MaterialNumber} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for MaterialMaster: $MaterialNumber"
+
+    set AdditionalInfo    [list ItemRevisionTag ${ItemRevisionTag}]
+
+    set rc [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_MM $MaterialNumber "SAP2TC" NONE $AdditionalInfo]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc  
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:        MMDataview
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view based Material Master Query
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #        
+  #
+  proc MMQueryDataview {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+    
+    #
+    set doc {}
+    #
+    array set paramArray $Parameters
+    if {![info exists paramArray(MatNoFilter)]} {
+      set paramArray(MatNoFilter) "*"
+    }
+    #
+    if {[info exists paramArray(ImportMaterial)]} {
+      # get the object tag of the selected ItemRevision
+      set ObjectTag  [string trim [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType object_tag]];   
+      importMatertialViaBatch $SessionId $ObjectTag $paramArray(ImportMaterial)
+    }
+    #
+    set ::SAPDat(MaterialSelection:PARAMETER:MAX_ROWS)          100
+    #
+    # MATNRSELECTION->Structure for Material Master BAPI Interface: Matl No. Range
+    #
+    set ::SAPDat(MaterialSelection:MATNRSELECTION:SIGN:1)       "I" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:MATNRSELECTION:OPTION:1)     "CP" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:MATNRSELECTION:MATNR_LOW:1)  $paramArray(MatNoFilter)   ;# From material number
+    set ::SAPDat(MaterialSelection:MATNRSELECTION:MATNR_HIGH:1) "" ; # To material number
+    #
+    # MATERIALSHORTDESCSEL->Structure for Material Master BAPI Interface: Short Description Range
+    #
+    #set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:SIGN:1)       "I" ; # Inclusion/exclusion criterion SIGN for range tables
+    #set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:OPTION:1)     "CP" ; # Selection operator OPTION for range tables
+    #set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:DESCR_LOW:1)  ""; # Material description from
+    #set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:DESCR_HIGH:1) "" ; # Material description to
+    #
+    # MANUFACTURERPARTNUMB->BAPI Structure for Material
+    #
+    set ::SAPDat(MaterialSelection:MANUFACTURERPARTNUMB:MANU_MAT:1) "" ; # Manufacturer part number
+    set ::SAPDat(MaterialSelection:MANUFACTURERPARTNUMB:MFR_NO:1)   "" ; # Manufacturer number
+    #
+    # PLANTSELECTION->Structure for BAPI interface mat.master: Range - plant
+    #
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:SIGN:1)       "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:OPTION:1)     "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:PLANT_LOW:1)  "" ; # From plant
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:PLANT_HIGH:1) "" ; # To plant
+    #
+    # STORAGELOCATIONSELECT->Structure for BAPI interface mat. master: Range SLoc
+    #
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:SIGN:1)        "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:OPTION:1)      "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:STLOC_LOW:1)   "" ; # From storage location
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:STLOC_HIGH:1)  "" ; # To storage location
+    #
+    # SALESORGANISATIONSELECTION->Structure for Material Master BAPI Interface: SOrg. Range
+    #
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SIGN:1)          "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:OPTION:1)        "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SALESORG_LOW:1)  "" ; # Sales Organization From
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SALESORG_HIGH:1) "" ; # Sales Organization To
+    #
+    # DISTRIBUTIONCHANNELSELECTION->Structure for Material Master BAPI Interface: DChannel Range
+    #
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:SIGN:1)            "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:OPTION:1)          "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:DISTR_CHAN_LOW:1)  "" ; # Distribution Channel From
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:DISTR_CHAN_HIGH:1) "" ; # Distribution Channel To
+    #
+    if {$paramArray(MatNoFilter) ne "*"} {
+      ::TPSAP::MM::getMaterialList $SessionId
+    }
+    #
+    #
+    # create ObjectLink Page
+    #
+    append doc     [MMQueryPage $Parameters]
+    #
+    # style chooser
+    #
+    return $doc  
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_MaterialMaster
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for SAP Material Master
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc GetSAPData_MaterialMaster {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+
+    #
+    #  Define that a query page is shown or not if no material number was found
+    set showQuery true
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Define some relation name strings
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      
+    # Read SAPId from Teamcenter object
+    set SAPId  [string trim [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster user_data_1]];   # contains SAP Id if data exist in SAP
+    set ItemId [::T4X::TC::MAPPING::FieldMapping $Item "item_id"]
+
+    # Check if SAPId is empty
+    #
+    if {[string length $SAPId] == 0} {
+      # Check if SAPId is empty and show MM Query in the dataview, if enabled
+      #
+      if {$showQuery} {
+        set doc [createMainEntry $ObjectType "OK" ""]
+        append doc [MMQueryDataview $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters]
+        append doc [createMainEndEntry]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "GetSAPData_MaterialMaster ends [clock format [clock seconds] -format "%Y-%m-%d %T" ]"
+      } else {
+        # Check if SAPId is empty and show missing SAP Id message
+        #
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName: SAP Id is missing for Item Id $ItemId"
+        # Prepare error message and return
+        set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing for Item Id $ItemId"]
+        append doc [createMainEndEntry]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      }
+      return $doc
+    }
+    
+    # Retrieve data from SAP
+    set Status [GetMMData $SAPId]
+    if {$Status ne "OK"} {
+      # Prepare error message and return
+      if {[string length [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $SAPId RETURN:MESSAGE:1]] > 0} {
+        set doc [createMainEntry $ObjectType "ERROR" [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $SAPId RETURN:MESSAGE:1]]
+      } elseif {[info exists ::MMResultDat(RETURN:MESSAGE:1)]} {
+        set doc [createMainEntry $ObjectType "ERROR" $::MMResultDat(RETURN:MESSAGE:1)]
+      } else {
+        set doc [createMainEntry $ObjectType "ERROR" "GetMMData for Material >$SAPId< finished with >$Status<"]
+      }
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+  
+    # Prepare the XML payload for the SAP data view 
+    set doc [createMainEntry $ObjectType "OK" ""]
+    append doc [GetMMDataView $SAPId $Parameters]
+    #
+    # [DEMO]: More pages to demonstrate new features
+    #
+    #append doc [DEMO::createDemoPage $Parameters]
+    append doc [createMainEndEntry]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_EquipmentMaster
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for SAP Equipment Master
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetSAPData_EquipmentMaster {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Define some relation name strings
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      
+    # Read SAPId from Teamcenter object
+    set SAPId  [string trim [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster user_data_1]];   # contains SAP Id if data exist in SAP
+    set ItemId [::T4X::TC::MAPPING::FieldMapping $Item "item_id"]
+
+    # Check if SAPId is empty
+    if {$SAPId eq ""} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing for Item Id $ItemId"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+    
+    # Retrieve data from SAP
+    set Status [GetEQUIData $SAPId]
+    if {[lindex $Status 0] ne "OK"} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "GetEQUIData for SAP Id >$SAPId< finished with >[tpco_formatHEX16 [lindex $Status 2]]<"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+  
+    # Prepare the XML payload for the SAP data view 
+    set doc [createMainEntry $ObjectType "OK" ""]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "+++++++++++++++++ call GetEQUIDataView++++++++++++++"
+    append doc [GetEQUIDataView $SAPId $Parameters]
+    append doc [createMainEndEntry]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_FunctionalLocation
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for SAP Functional Location
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetSAPData_FunctionalLocation {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Define some relation name strings
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      
+    # Read SAPId from Teamcenter object
+    set SAPId  [string trim [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster user_data_1]];   # contains SAP Id if data exist in SAP
+    set ItemId [::T4X::TC::MAPPING::FieldMapping $Item "item_id"]
+
+    # Check if SAPId is empty
+    if {$SAPId eq ""} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing for Item Id $ItemId"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+    
+    # Retrieve data from SAP
+    set Status [GetFUNCLOCData $SAPId]
+    if {[lindex $Status 0] ne "OK"} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "GetFUNCLOCData for SAP Id >$SAPId< finished with >[tpco_formatHEX16 [lindex $Status 2]]<"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+  
+    # Prepare the XML payload for the SAP data view 
+    set doc [createMainEntry $ObjectType "OK" ""]
+    append doc [GetFUNCLOCDataView $SAPId $Parameters]
+    append doc [createMainEndEntry]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_Vendor
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for SAP Vendor
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type (target type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetSAPData_Vendor {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Define some relation name strings
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRev              $ItemRevisionType
+      
+    # Read SAPId from Teamcenter object
+    set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev object_desc] ;                     # contains SAP Id if data exist in SAP and transfer status
+    set listDesc          [split $SAPDesc "\n"]
+    set SAPId             ""
+    if {[llength $listDesc] > 0} {
+      set SAPId             [lindex $listDesc 0];  # contains SAP Id if data exist in SAP
+    }
+    set ItemId [::T4X::TC::MAPPING::FieldMapping $Item "item_id"]
+
+
+    # Check if SAPId is empty
+    if {$SAPId eq ""} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing for Item Id $ItemId"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+    
+    # Retrieve data from SAP
+    set Status [GetVENDORData $SAPId]
+    if {[lindex $Status 0] ne "OK"} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "GetVENDORData for SAP Id >$SAPId< finished with >[tpco_formatHEX16 [lindex $Status 1]]<"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+  
+    # Prepare the XML payload for the SAP data view 
+    set doc [createMainEntry $ObjectType "OK" ""]
+    append doc [GetVENDORDataView $SAPId $Parameters]
+    append doc [createMainEndEntry]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_BusinessPartner
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for SAP BusinessPartner
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type (target type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc GetSAPData_BusinessPartner {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Define some relation name strings
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRev              $ItemRevisionType
+    #
+    # Read the SapBusinessPartnerId from the Teamcenter object
+    #
+    set SapBusinessPartnerId [::T4X::TC::MAPPING::FieldMapping $Item fnd0OriginalLocationCode]
+    #
+    set ItemId [::T4X::TC::MAPPING::FieldMapping $Item "item_id"]
+
+    # Check if SapBusinessPartnerId is empty
+    if {$SapBusinessPartnerId eq ""} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing for Item Id $ItemId"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+    
+    # Retrieve data from SAP
+    set Status [GetBUSINESSPARTNERData $SapBusinessPartnerId]
+    if {[lindex $Status 0] ne "OK"} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "GetBUSINESSPARTNERData for SAP Id >$SapBusinessPartnerId< finished with >[tpco_formatHEX16 [lindex $Status 1]]<"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+  
+    # Prepare the XML payload for the SAP data view 
+    set doc [createMainEntry $ObjectType "OK" ""]
+    append doc [GetBUSINESSPARTNERDataView $SapBusinessPartnerId $Parameters]
+    append doc [createMainEndEntry]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_BillOfMaterial
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for SAP Bill of Material
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetSAPData_BillOfMaterial {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Define some relation name strings
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      
+    # Read SAPId from Teamcenter object
+    set SAPId  [string trim [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster user_data_1]];   # contains SAP Id if data exist in SAP
+    set ItemId [::T4X::TC::MAPPING::IndexedFieldMapping "0" $Item "item_id"]
+
+    # Check if SAPId is empty
+    if {$SAPId eq ""} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing for Item Id $ItemId"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+    
+    # Retrieve data from SAP
+    set Status [GetBOMData $SAPId]
+    if {[lindex $Status 0] ne "BOM_FOUND"} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "GetBOMData for SAP Id >$SAPId< finished with >$Status<"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+  
+    # Prepare the XML payload for the SAP data view 
+    set doc [createMainEntry $ObjectType "OK" ""]
+    append doc [GetBOMDataView $SAPId $Parameters]
+    append doc [createMainEndEntry]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_ChangeMaster
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for SAP Engineering Change Master
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetSAPData_ChangeMaster {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Define some relation name strings
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$Item:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      
+    # Read SAPId from Teamcenter object
+    if {$ItemType eq "ChangeNotice"} {
+      set SAPDesc                 [::T4X::TC::MAPPING::FieldMapping $ItemRev object_desc] ;    # contains SAP Id if data exist in SAP and transfer status
+      set ItemId                  [::T4X::TC::MAPPING::FieldMapping $Item item_id]
+      set MessageItemId           "ChangeNotice Id"
+
+      # Decode SAPDesc
+      set SAPReason         ""
+      set SAPValidFrom      ""
+      set SAPId             ""
+      set T4STransferStatus ""
+      set listDesc          [split $SAPDesc "\n"]
+      if {[llength $listDesc] == 4} { ;# Otherwise it is a description
+        set SAPReason         [lindex $listDesc 0];  # contains reason
+        set SAPValidFrom      [lindex $listDesc 1];  # contains valid from date
+        set SAPId             [lindex $listDesc 2];  # contains SAP Id if data exist in SAP
+        set T4STransferStatus [lindex $listDesc 3];  # it is empty if item was never transferred before
+      }
+      
+    } elseif {$ItemType eq "EngChange"} {
+      set SAPId             [string trim [::T4X::TC::MAPPING::FieldMapping $ItemMaster user_data_1]];   # contains SAP Id if data exist in SAP
+      set ItemId            [::T4X::TC::MAPPING::FieldMapping $Item item_id]
+      set MessageItemId     "Item Id"
+
+    } else { ;# ($ItemType eq "Item")
+      set SAPId             [string trim [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster user_data_1]];   # contains SAP Id if data exist in SAP
+      set ItemId            [::T4X::TC::MAPPING::FieldMapping $Item item_id]
+      set MessageItemId     "Item Id"
+    }
+    
+    # Check if SAPId is empty
+    if {$SAPId eq ""} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing for $MessageItemId $ItemId"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+    
+    # Retrieve data from SAP
+    set Status [GetECMData $SAPId]
+    if {$Status ne "OK"} {
+      # Prepare error message and return
+      set ErrorMessageFound false
+      foreach ErrorInfo [array names ::ECMResultDat MESSAGES:MSG_TYPE:*] {
+        if {$::ECMResultDat($ErrorInfo) eq "E" || $::ECMResultDat($ErrorInfo) eq "A"} {
+          set Index [lindex [split $ErrorInfo :] end]
+          set doc [createMainEntry $ObjectType "ERROR" $:::ECMResultDat(MESSAGES:MSG_TXT:$Index)]
+          set ErrorMessageFound true
+          break
+        }
+      }
+      if {$ErrorMessageFound == false} {
+        set doc [createMainEntry $ObjectType "ERROR" "GetECMData for SAP Id >$SAPId< finished with >$Status<"]
+      }
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+  
+    # Prepare the XML payload for the SAP data view 
+    set doc [createMainEntry $ObjectType "OK" ""]
+    append doc [GetECMDataView $SAPId $Parameters]
+    append doc [createMainEndEntry]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::DocumentInfoRecord
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for SAP Material Master
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         ObjectTypeName Teamcenter object type
+  # \param         ObjectClassName Teamcenter object class
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectType Teamcenter object type
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc GetSAPData_DocumentInfoRecord {SessionId ObjectTypeName ObjectClassName ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters} {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectTypeName $ObjectClassName $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Define some relation name strings
+    if {$ObjectClassName eq "Dataset"} {
+      set Item                 "$ObjectTypeName:IMAN_specification:$ItemRevisionType:items_tag:$ItemType"
+      set DatasetExtension     "$ObjectTypeName:ref_list/propsync:T4S_DatasetExtensionForm"
+    } else {
+      set Item                 "$ItemRevisionType:items_tag:$ItemType"
+      set DatasetExtension     "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm"
+    }
+    
+    # Read SAPId from Teamcenter object
+    set SAPId             [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SAP_DirNo];       # contains SAP Id if data exist in SAP
+    set SAPDirType        [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SAP_DirType];     # contains SAP DirType if data exist in SAP
+    set SAPDirPart        [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SAP_DirPart];     # contains SAP DirPart if data exist in SAP
+    set SAPDirVersion     [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SAP_DirVersion];  # contains SAP DirVersion if data exist in SAP
+    set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SentDIRToSAP];    # it is empty if item was never transferred before
+    set ItemId            [::T4X::TC::MAPPING::FieldMapping $Item "item_id"]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName --> $SAPId $SAPDirType $SAPDirPart $SAPDirVersion"
+    
+    # Check if SAPId is empty
+    if {$SAPId eq ""} {
+      # Prepare error message and return
+      set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing for Dataset of Item Id $ItemId"]
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+
+    # Retrieve data from SAP
+    set Status [GetDIRData $ObjectTypeName $SAPId $SAPDirType $SAPDirPart $SAPDirVersion]
+    if {$Status ne "OK"} {
+      # Prepare error message and return
+      if {[info exists ::DIRResultDat(RETURN:MESSAGE)]} {
+        set doc [createMainEntry $ObjectType "ERROR" $::DIRResultDat(RETURN:MESSAGE)]
+      } else {
+        set doc [createMainEntry $ObjectType "ERROR" "GetDIRData for SAP Id >$SAPId< finished with >$Status<"]
+      }
+      append doc [createMainEndEntry]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+      return $doc
+    }
+ 
+    # Prepare the XML payload for the SAP data view 
+    set doc [createMainEntry $ObjectType "OK" ""]
+    append doc [GetDIRDataView $ObjectTypeName $SAPId $SAPDirType $SAPDirPart $SAPDirVersion $Parameters]
+    append doc [createMainEndEntry]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_QueryResultObject
+  ##
+  #
+  # \brief         Customer specific mapping function to create the XML payload for the SAP data view for an external query object
+  #
+  # \param         SessionId Teamcenter session id
+  # \param         QueryName Query name to be executed
+  # \param         ObjectKey SAP object key used for query
+  # \param         TCUser Teamcenter user who initiated the data view call
+  # \param         TCLanguage Language which will be used for the data view call
+  # \param         ContainerId Optional parameter which defines the current display container
+  # \param         Parameters Optional parameter which defines the used parameters for the data retrieval
+  #
+  # \return        XML-Payload used to render the data view
+  #
+  # ------------------------------------------------------------------------------------------------------
+
+  proc GetSAPData_QueryResultObject {SessionId QueryName ObjectKey TCUser TCLanguage ContainerId Parameters } {
+
+    # Define default return code
+    set doc "ERROR"
+
+    # Store procedure name in variable
+    set FunctionName [lindex [info level 0] 0]
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $QueryName $ObjectKey $TCUser $TCLanguage $ContainerId $Parameters"
+ 
+    # Check query name
+    if {$QueryName eq "Find_MaterialMaster_in_SAP"} {
+    
+      # Define ObjectType
+      set ObjectType "MaterialMaster"
+
+      # Get SAPId from ObjectKey
+      set SAPId [string trim [lindex [split $ObjectKey :] 0]]
+
+      # Check if SAPId is empty
+      if {$SAPId eq ""} {
+        # Prepare error message and return
+        set doc [createMainEntry $ObjectType "ERROR" "SAP Id is missing"]
+        append doc [createMainEndEntry]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+        return $doc
+      }
+    
+      # Retrieve data from SAP
+      set Status [GetMMData $SAPId]
+      if {$Status ne "OK"} {
+        # Prepare error message and return
+        set doc [createMainEntry $ObjectType "ERROR" "GetMMData for SAP Id >$SAPId< finished with >$Status<"]
+        append doc [createMainEndEntry]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+        return $doc
+      }
+  
+      # Prepare the XML payload for the SAP data view 
+      set doc [createMainEntry $ObjectType "OK" ""]
+      append doc [GetMMDataView $SAPId $Parameters]
+      append doc [createMainEndEntry]
+   
+    } else {
+      # Prepare error message and return
+      set doc [createMainEntry $QueryName "ERROR" "Query ($QueryName) not supported"]
+      append doc [createMainEndEntry]
+    }
+  
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    
+    return $doc
+  }
+}

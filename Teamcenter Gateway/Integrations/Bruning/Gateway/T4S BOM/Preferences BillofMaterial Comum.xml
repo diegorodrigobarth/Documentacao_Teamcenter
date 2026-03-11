@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="SAP Gateway">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_BillOfMaterialHeaderTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+        <value>CommercialPart Revision</value>
+        <value>ManufacturerPart Revision</value>
+        <value>BR4PrototipoRevision</value>
+        <value>BR4ProdutoRevision</value>
+        <value>BR4BruningRevision</value>
+        <value>BR4GancheiraRevision</value>
+        <value>BR4InfraestrutRevision</value>
+        <value>BR4FerrramentaRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+	    <value>structure_revisions:BR4PrototipoRevision</value>
+        <value>structure_revisions:BR4ProdutoRevision</value>
+		<value>structure_revisions:BR4BruningRevision</value>
+		<value>structure_revisions:BR4GancheiraRevision</value>
+		<value>structure_revisions:BR4InfraestrutRevision</value>
+		<value>structure_revisions:BR4FerramentaRevision</value>
+		<value>structure_revisions:BR4EmbalagemRevision</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

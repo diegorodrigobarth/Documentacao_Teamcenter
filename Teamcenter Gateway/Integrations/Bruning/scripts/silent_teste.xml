@@ -1,0 +1,1196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+     <tem engine="2008.0.0" />
+     <settings>
+          <sourceDir value="V:\\apps\\TeamCenter\\TeamCenter12.4.0.5\\Tc12.0.0.0_wntx64" />
+          <application value="tceng" />
+          <installLanguage value="ENGLISH" />
+          <silentMaintenance value="false" />
+          <aboutFullVersion value="12.4.0.5" />
+          <installingUser value="diego.barth" />
+          <installDir value="C:\\Siemens\\Teamcenter12" />
+          <version value="12000.4.1.14" />
+     </settings>
+     <sourceLocations>
+          <coreLocations>
+               <directory value="V:/apps/TeamCenter/TeamCenter12.4.0.5/Tc12.0.0.0_wntx64" />
+               <directory value="V:/apps/TeamCenter/TeamCenter12.4.0.5/Tc12.4.0_patch_5_wntx64/wntx64" />
+               <directory value="V:/apps/TeamCenter/Tc12.2.0.0_ActiveWorkspace5.1.2_wntx64/wntx64" />
+          </coreLocations>
+          <browsedLocations>
+               <directory value="V:/apps/TeamCenter/Integracoes/appmodel" />
+               <directory value="V:/apps/TeamCenter/Integracoes/PlantSimulationIntegration_15.2_12.0_wntx64/PlantSimulationIntegration_15.2_12.0_wntx64/tem_contributions" />
+               <directory value="V:/apps/TeamCenter/Integracoes/PlantSimulationIntegration_15.2_12.0_wntx64/PlantSimulationIntegration_15.2_12.0_wntx64/tem_contributions/bundle" />
+               <directory value="V:/apps/TeamCenter/Integracoes/PlantSimulationIntegration_15.2_12.0_wntx64/PlantSimulationIntegration_15.2_12.0_wntx64/artifacts" />
+               <directory value="V:/apps/TeamCenter/Integracoes/PlantSimulationIntegration_15.2_12.0_wntx64/PlantSimulationIntegration_15.2_12.0_wntx64" />
+               <directory value="V:/apps/TeamCenter/Integracoes/iPEM_BMIDE_Package12/tem_contributions" />
+               <directory value="V:/apps/TeamCenter/Integracoes/iPEM_BMIDE_Package12/tem_contributions/bundle" />
+               <directory value="V:/apps/TeamCenter/Integracoes/iPEM_BMIDE_Package12/artifacts" />
+               <directory value="V:/apps/TeamCenter/Integracoes/iPEM_BMIDE_Package12" />
+               <directory value="V:/apps/TeamCenter/Integracoes/SWIM_BMIDE_Package12/tem_contributions" />
+               <directory value="V:/apps/TeamCenter/Integracoes/SWIM_BMIDE_Package12/tem_contributions/bundle" />
+               <directory value="V:/apps/TeamCenter/Integracoes/SWIM_BMIDE_Package12/artifacts" />
+               <directory value="V:/apps/TeamCenter/Integracoes/SWIM_BMIDE_Package12" />
+               <directory value="V:/apps/TeamCenter/Integracoes/catia/template/tem_contributions" />
+               <directory value="V:/apps/TeamCenter/Integracoes/catia/template/tem_contributions/bundle" />
+               <directory value="V:/apps/TeamCenter/Integracoes/catia/template/artifacts" />
+               <directory value="V:/apps/TeamCenter/Integracoes/catia/template" />
+          </browsedLocations>
+     </sourceLocations>
+     <config name="My Configuration 1" id="config1" maintenance="false">
+          <mode type="install" clone="false" />
+          <comments />
+          <data>
+               <RACSettings guid="5556237F3F54D1DD059F0A385B88CA46">
+                    <tempFolder value="" />
+                    <browserLoc value="" />
+               </RACSettings>
+               <RACFCCSettings guid="8BC34CE71B738026DF2B3D94A83A836C">
+                    <buildTccs value="true" />
+                    <doMerge value="false" />
+                    <newHome value="C:\\Siemens\\Teamcenter12\\tccs" />
+                    <existingHome value="C:\\Siemens\\Teamcenter12\\tccs" />
+                    <needToSetFmsHome value="true" />
+               </RACFCCSettings>
+               <NxRc guid="3AC7295FE31CCFE6D8F8E37B0695D76A">
+                    <installLocation value="C:\\Siemens\\NX1965" />
+                    <maxNumberOfPorts value="1" />
+                    <graphicsBuilderBasePort value="2300" />
+               </NxRc>
+               <CharacterEncoding guid="5DC9A91F385448965CD1EDE3200A15E9">
+                    <charEncoding value="Cp1252" />
+               </CharacterEncoding>
+               <AwsClientSettings guid="1678A34F0692E39C075F5AA5D1ADF373">
+                    <tcSSOAppID value="Teamcenter" />
+                    <gatewayUseLocalNodeJS value="false" />
+                    <publishToGateway value="true" />
+                    <tcSSOURL value="" />
+                    <assignedUrlsWithQuotes value="" />
+                    <ngpURL value="" />
+                    <svcDispatchPort value="9090" />
+                    <easyplanURL value="" />
+                    <visualizationURL value="" />
+                    <gatewayTSLCertPathNormalized value="" />
+                    <appPath_fs value="C:/Siemens/Teamcenter12" />
+                    <urls value="http://&lt;HOSTNAME1&gt;:4544,http://&lt;HOSTNAME2&gt;:4544" />
+                    <gatewayMaxAge value="15552000" />
+                    <artifactURL value="http://&lt;HOSTNAME&gt;:3001/" />
+                    <gatewayTSLKeyPathNormalized value="" />
+                    <darsiProxyport value="" />
+                    <gatewayTSLCertPath value="" />
+                    <urlsAsBootstrapUrls value="true" />
+                    <bootstrapClientIP value="" />
+                    <artifactPort value="3001" />
+                    <gatewayTSLKeyPath value="" />
+                    <gatewayAwURL value="http://srvtccorp-dev:3000" />
+                    <svcDispatchURLs value="http://&lt;HOSTNAME&gt;:9090/" />
+                    <fourTierUrl value="http://&lt;HOSTNAME&gt;:7001/tc" />
+                    <darsiProxyRedirectURL value="ENDPOINT_DARSI" />
+                    <gatewayPort value="3000" />
+                    <darsiProxyRepositoryPath value="" />
+                    <configurableCacheTimeValue value="Months" />
+                    <tcSSOEnabled value="false" />
+                    <clientLocales value="en_US,pt_BR" />
+                    <urlsWithQuotes value="\&quot;http://&lt;HOSTNAME1&gt;:4544\&quot;,\&quot;http://&lt;HOSTNAME2&gt;:4544\&quot;" />
+                    <customRoutes value="" />
+                    <configurableCacheMaxAge value="6" />
+               </AwsClientSettings>
+               <RichClient2-tierSettings guid="FD83D83E316B865D4AFA06E24C106EC3">
+                    <webServer value="" />
+               </RichClient2-tierSettings>
+               <keymanager guid="UPR42W982WC4MMNE6EC6RVDHXV86XQIO">
+                    <enableKeyManager value="false" />
+                    <location value="" />
+               </keymanager>
+               <director guid="661AA2A766CA975D998EBE61455F3EA3">
+                    <saveStateOnFail value="true" />
+                    <status value="0" />
+                    <script>
+                         <temBase />
+                         <copyFeature feature="A0CF69C3A0BC61770EB81BD22667EA52" name="Microsoft Visual C++ Runtimes" />
+                         <copyFeature feature="D1D683A8B2CE1EB821B97CD2EE5D7627" name="Flex License Server" />
+                         <copyFeature feature="TGSSZN9SXBMIAK6I0128T2OXOY25H2R8" name="Key Manager" />
+                         <copyFeature feature="NJCMQH3ZMYTPPPGA8BS4Q1C7OV6IXVXU" name="VC 2013 Redistributables" />
+                         <copyFeature feature="Z9ICW073V9QXU4H5F8BK6CXG6KFYWBQZ" name="VC 2012 Redistributables" />
+                         <copyFeature feature="DPBL8RC6MUS0LCPS10NIPGR85RI7HPHQ" name="VC 2008 Redistributables" />
+                         <copyFeature feature="R08U30BA5KZYSNDFKMGXKKHWEYOOVD7V" name="VC 2010 Redistributables" />
+                         <copyFeature feature="UDR4NG0DEZ1TN9XHKG7Z8AFDPVVTZXL2" name="VC 2005 Redistributables" />
+                         <copyFeature feature="BC76F9D1AB7C93A848D0FE3602F59097" name="Teamcenter File Services" />
+                         <copyFeature feature="A9CECD82127A11DB9804B622A1EF5492" name="Business Modeler IDE" />
+                         <copyFeature feature="A909338A1CB411DB8AF6B622A1EF5492" name="Business Modeler Templates" />
+                         <copyFeature feature="90C2A1C96F6A61FAB397AF88ABE4AAC1" name="FMS Server Cache" />
+                         <copyFeature feature="8C061DD51E13E0CB9DC4687B1A3348BE" name="Teamcenter Foundation" />
+                         <copyFeature feature="B176F6B6E9E91D9804EFB0D2010FD613" name="NX Part Family Classification Integration" />
+                         <copyFeature feature="DB57677C9C6456C44F9E1B3F260A0BAA" name="Workflow to Scheduling Integration" />
+                         <copyFeature feature="E2564114E1B964BB23D78078DBA34EEF" name="XpresReview Integration for Rich Client" />
+                         <copyFeature feature="D0CB65B15B612F5D5E826DB25C36BBE3" name="Log Manager Query Service" />
+                         <copyFeature feature="F198327D035C27E82A2E7C67A1971BA7" name="Active Workspace Indexing Engine" />
+                         <copyFeature feature="BF0E78AFE4280DCB08594EA2F3671BE8" name="Server Manager" />
+                         <copyFeature feature="DD8422137D2E5E68816A03115FC84CFA" name=".NET Based Server Manager" />
+                         <copyFeature feature="198F327035DC2782AE2E767AC197BA71" name="Active Workspace Indexer" />
+                         <copyFeature feature="EO4YH6HHHRMZX17MO6U4UVSTDLOJ2LPR" name="Visualization Server Pool Assigner" />
+                         <copyFeature feature="E2564104E1B964BB23D78078DBA34EE2" name="Resource Manager - Import Content Kit Data" />
+                         <copyFeature feature="15CB3E81DB098FE311D83EE78162E58D" name="Teamcenter Task Manager Service" />
+                         <copyFeature feature="49DB4E82CF098BE332C83AB78122E5B8" name="Action Manager Service" />
+                         <copyFeature feature="50DB3E81CB098FE302D83EF78162E5D8" name="Subscription Manager Service" />
+                         <copyFeature feature="51AB3E11DB083FE3D1283FE78662E58D" name="Tessellation Manager Service" />
+                         <copyFeature feature="D25881B5D67467D85164B0334D441259" name="Remote Workflow" />
+                         <copyFeature feature="79E7EACA15B11142CB2857185AB58469" name="Teamcenter for Reporting and Analytics" />
+                         <copyFeature feature="90C7E167F193EE77FB5FDF1BDDDE193B" name="EDA for Business Modeler IDE" />
+                         <copyFeature feature="E06BC676B5FFF7910552AFC256C6B537" name="Teamcenter Extensions for Microsoft Office" />
+                         <copyFeature feature="050C602E296911E089088DF4DED72085" name="Business Modeler IDE Standalone" />
+                         <copyFeature feature="TL12UWCANR4UXG6HYGLJXBHZVBE3GKDI" name="Advanced PLM Services Core for Active Workspace Client" />
+                         <copyFeature feature="KC36GEJBF89QQPLWDKHE1BBHCKR2RO0J" name="Acrobat/Reader Plugin" />
+                         <copyFeature feature="42791A48DCBDD23FF08668F5847C96CC" name="JtUtilities Support" />
+                         <copyFeature feature="E7F776ACC1F19834334FE879899B785A" name="Mapping Designer" />
+                         <copyFeature feature="EAB3ECEBDF0A862AD68B45429FE5402E" name="File Client Cache" />
+                         <copyFeature feature="E136DFF3B9BE439F895E38D4A1095FEE" name="Systems Engineering Base/SE Base for Rich Client" />
+                         <copyFeature feature="37E395BDF9DB56B53B161BDF703E8DD5" name="Sample files" />
+                         <copyFeature feature="1DE5E693FCAA39F85E23398FD7D26468" name="Teamcenter Multisite Collaboration NobleNet Portmapper Service" />
+                         <copyFeature feature="2317AB198FD7035C2AE2E767AC287791" name="Active Workspace Object Data FTSI" />
+                         <copyFeature feature="A234BB1CE3FE44E9CEB2DD3259734DF2" name="CAD BOM Alignment" />
+                         <copyFeature feature="833DCDB249D349C8AA890BFB1C2FB35F" name="Review Package" />
+                         <copyFeature feature="49BD4E81FC098BE233C83B7A81EB25B8" name="Database Daemons" />
+                         <copyFeature feature="A99522AC5D43F765014218AEFC1F92D9" name="ms.title" />
+                         <copyFeature feature="B856BBF3665AC80A8F8F23F86EB80FE0" name="Global Services Preferences" />
+                         <copyFeature feature="DADD704280EF4F10B79E75E6A25BECE3" name="Hierarchical Storage Management (HSM)" />
+                         <copyFeature feature="6O6A3KQKM1Q1ZU9D14NJPY6OGAPG9XKU" name="Data Share Manager" />
+                         <copyFeature feature="K8UXRUS99KEBJT92NOLP4WX2198HT6RM" name="Teamcenter Management Console" />
+                         <copyFeature feature="34C312D00ADA4C91AFAEBC78877E1893" name="Systems Engineering Base" />
+                         <copyFeature feature="9BD9BA7EA062ECD5F19B8E8C744851FE" name="feature.fts" />
+                         <copyFeature feature="6A55016BDB3EA53E8051B1EA0DC91A44" name="Web Tier for .NET" />
+                         <copyFeature feature="E6BE32EBDFCC32D5F00E52BFEEAFC590" name="2-tier server configurations" />
+                         <copyFeature feature="AA59960FF0FAF079CE8555E0BA4AFDB4" name="Viewer Tool" />
+                         <copyFeature feature="A9CECD82127A11DB9804B622A1EF5599" name="Digital Dashboard" />
+                         <copyFeature feature="WV56WDWGQRW3NDGOS4YEXNF55EKZHUEN" name="Client Communication System" />
+                         <copyFeature feature="EBBE5A49062A4CF8B9F8D44DB1B58B0A" name="Search for Active Workspace Client" />
+                         <copyFeature feature="DEAB60C088864AE15812DD245D956136" name="4-tier Teamcenter server configurations" />
+                         <copyFeature feature="7X3MT0CUL3SKKF50R5CCFZT7PFOQYFM2" name="JT Editor Integration for Rich Client" />
+                         <copyFeature feature="3DA4C305411945D682337B481373CFF4" name="Easy Plan" />
+                         <copyFeature feature="DC2EC27B206942B58E31904985DE230A" name="Shape Search for Active Workspace Client" />
+                         <copyFeature feature="C636B8BF212A350EF068FEEFA8F7C8D6" name="Clearance DB" />
+                         <copyFeature feature="BFD8083B08D3055BC90800BE15F200A3" name="ASP.NET State Service" />
+                         <copyFeature feature="9CDEI6GEJYOOJCUQ595IDBWOAH09ZR86" name="Change Scope Markup" />
+                         <copyFeature feature="1XD1UZ9161XAH6RMKLOIADZ7BP20W43I" name="tcrs" />
+                         <copyFeature feature="9J67FMJW457OPP92THWSEO2RP38DSKS6" name="Teamcenter Shared Metadata Cache Service" />
+                         <copyFeature feature="9AF11ACFE6A6D0CF6EABDFEB300D0E00" name="Global Services Adapter" />
+                         <copyFeature feature="6712CD0D4D5DD7A2E29844E3158BA08A" name="Configure Resource Browser and NC Package Browser" />
+                         <copyFeature feature="BC5056A6B667D206C8158831E5144703" name="Online Help" />
+                         <copyFeature feature="02543765ED994FC9853D7746ED6859C8" name="In-Context Change for Active Workspace Client" />
+                         <copyFeature feature="FC7470F50B7D04347904245D1E3C06F1" name="2-tier Servers (Shared Disk Deployment)" />
+                         <copyFeature feature="7EE5008B4669E5D4A1C13AE60D25AA7E" name="Active Content Structure FTSI/Active Content Structure Indexer" />
+                         <copyFeature feature="E24684E2CA725A251A924E6E66D3BC75" name="Multisite Collaboration IDSM Service" />
+                         <copyFeature feature="F39C2C57E264DCB227F06EF55A75981C" name="Classification AI Serving" />
+                         <copyFeature feature="ACECC7701A9EDD73A9AC31F0C382B72E" name="EDA Standalone Client" />
+                         <copyFeature feature="AC529AFCF83F0C9C228905FF58639DE5" name="Teamcenter Excel Import" />
+                         <copyFeature feature="MP0Q4BUYF3MVNVUOSHD0OZAMS0TIDPV3" name="Requirements Management Compare Service" />
+                         <copyFeature feature="VDR04GFQPHUG7SBBS91XYV1E1A41UJ6Y" name="Visualization Server Manager" />
+                         <copyFeature feature="5BDF14A4256BDB326A57477D6BF3E2AD" name="Active Workspace Client" />
+                         <copyFeature feature="5BDF14A4256BDB326A57477D6BF3E2AE" name="Active Workspace Gateway" />
+                         <copyFeature feature="P2ZMYZEG30HLK4WVG7HFB9IJI7V4V3LA" name="Teamcenter Rich Client (2-tier and 4-tier)" />
+                         <copyFeature feature="801F3843DAE4452EABB59A9F11DF40B5" name="Command Prediction Service" />
+                         <copyFeature feature="C10846D4E83C11DBB817239D55D89593" name="Business Modeler IDE 2-tier" />
+                         <copyFeature feature="G42LN4HNMZYB608ILKC3B5HPVIOMWOWZ" name="Teamcenter GraphQL Service" />
+                         <copyFeature feature="640272785D1C6B8CADF6D65BF2D7AC0D" name="Multisite Collaboration ODS Service" />
+                         <copyFeature feature="BOLDHY00ZCKZS3AKE4O5PRMC1TBOKIJZ" name="Requirements Management Export Service" />
+                         <copyFeature feature="CHUWLBTUGQY4TUU1VN2SYYE806STPJO2" name="Requirements Management Import Service" />
+                         <copyFeature feature="E02564B198124A40A41A836FCEFB04B1" name="Java EE Based Linked Data Web Services" />
+                         <copyFeature feature="FF18D25DA73019F880BCFFBC0029CA28" name="Teamcenter Rich Client 4-tier" />
+                         <copyFeature feature="E2564104E1B964BB23D78078DBA34EEA" name="Teamcenter Rich Client 2-tier" />
+                         <copyFeature feature="E277D26EC8A8DBB63F59AAC04EC0A8C7" name="Teamcenter Client for Microsoft Office" />
+                         <copyFeature feature="T5SPTBZLLZKJHHIJF43KXLR6VLXCYHNI" name="Teamcenter Office Online Microservice" />
+                         <copyFeature feature="616ADEEAE84011DBBB7C38A455D89593" name="Business Modeler IDE 4-tier" />
+                         <copyFeature feature="05E0B2ED4F1C462FAA8FE59AA68238D2" name="4th Generation Foundation for Active Workspace Client" />
+                         <copyFeature feature="41UJ6YFQPHUG7SBBS91XYV1E1AVDR04G" name="Visualization Data Server" />
+                         <copyFeature feature="MP0Q4BUYF3MVNVU7SHD02ZAMS0TIDPV3" name="iModel Viewer Service" />
+                         <copyFeature feature="A2564824E1B434AC23D70178DBA34BCA" name="Teamcenter Rich Client (Shared Disk Deployment)" />
+                         <copyFeature feature="8E1C299958584097B3A291C8B09DC75F" name="Declarative Artifact Service" />
+                         <copyFeature feature="A467EE916A97817ED32D748464A9740F" name="SRM Integration" />
+                         <copyFeature feature="F501DEFB9DA048129125BA1F4156973A" name="Solid Edge Integration" />
+                         <copyFeature feature="C999EF289C41357C27677C7CB5B5506B" name="Advance Planner/Data Model" />
+                         <copyFeature feature="712514KCI066SJ4YJUOL6JJ6A6YV54VQ" name="4D Planning/FOURDPLANNING For Rich Client" />
+                         <copyFeature feature="A52AA4DB0FEB7542EA001E35D7F44B12" name="Security" />
+                         <copyFeature feature="72FAB4CD0A6603C6ED62021566762C46" name="Content Management Base/Data Model" />
+                         <copyFeature feature="3BFF9272581BBF8614108FFC21173265" name="Classification L10N/Data Model" />
+                         <copyFeature feature="684AEBE559B1FDF2D2302B88C24B800D" name="MRO Core" />
+                         <copyFeature feature="9E8AC568D6003599A90064DB42BCA8AF" name="Logistic Process Planning" />
+                         <copyFeature feature="2BB3CC5B56985ABD997C76642A191CAC" name="PlantSimulationIntegration/Data Model" />
+                         <copyFeature feature="3645D0D80B399B9544D9642F0292347C" name="NX Rich Client Integration" />
+                         <copyFeature feature="B0990732D90ADDB185435B0A1168DA4A" name="ERP Connect/Data Model" />
+                         <copyFeature feature="84256A04CD5DA76A080265940A7786FB" name="Order Management" />
+                         <copyFeature feature="3EA141F1D705886B52BC2FBCF0BB7F8B" name="Configurable PMI Visualization" />
+                         <copyFeature feature="AI8Z2TKFRCMPIHDXQ680UVIHB1TT757F" name="Active Collaboration Client" />
+                         <copyFeature feature="E4CD1EDE20C3F82E69DF9D3EE2A89D2D" name="MRO Core/MROCore for Rich Client" />
+                         <copyFeature feature="E616440FEEAB4C00A517A02AAF3AF06D" name="Branch Data Organization/Runtime Server" />
+                         <copyFeature feature="53ACD8066B3C91CC98717854D9B73C0A" name="SCM ClearCase for Foundation/Data Model" />
+                         <copyFeature feature="63926058F0B8026AE4BEE538F027252F" name="Simulation Process Management/Data Model" />
+                         <copyFeature feature="4FF970313813975F79306DF81D3C4A6B" name="Dispatcher Client for Rich Client" />
+                         <copyFeature feature="E256BAEFD3284827814915675AE6B269" name="Finish Management/Runtime Server" />
+                         <copyFeature feature="F25FD8C1B9DB7DF40C588AD06A702659" name="Integration for SolidWorks/Data Model" />
+                         <copyFeature feature="363892FEFE364D409333B4E44D616F97" name="Mentor Expedition Library Support" />
+                         <copyFeature feature="6FF546FE37A6E0110A01C0F19F5742A0" name="Material Management" />
+                         <copyFeature feature="5A0B50B2777A4A779C279A878BD86172" name="Access Controls Administration Client" />
+                         <copyFeature feature="810386E0BF421E1BCFA9DFFBBA0AB9FB" name="Configurable Validation/Data Model" />
+                         <copyFeature feature="4823E3A0D3469796EE0F3267C0B8F084" name="Composite Part Laminate Definitions/Data Model" />
+                         <copyFeature feature="EC6107D1EC554A2AB8704157C409C293" name="Active Collaboration for Retail Solution Client" />
+                         <copyFeature feature="CDBE47C7856018B971CABB24CAE70A07" name="MS Office for Rich Client" />
+                         <copyFeature feature="9474F850F5094BCABD47CA6587AA29FA" name="Color and Visual Appearance Management/Color Appearance module for Rich Client" />
+                         <copyFeature feature="2EA13DB5904C44AEAAA9ED0379FDBAA1" name="Reporting for Active Workspace Client" />
+                         <copyFeature feature="NAIZGV7N8WBTQAF0U2FKLFGURECQOKJO" name="Teamcenter Office Online/Runtime Server" />
+                         <copyFeature feature="B021413FCA884F4CA074016F279FCEE8" name="APS Configured Search Framework/Data Model" />
+                         <copyFeature feature="F0F047BFE0FE55C22E9EBBEF05092D0D" name="TcRS Multisite Enablement/Data Model" />
+                         <copyFeature feature="829109366708A4E5FF390869490F27EE" name="Test Manager" />
+                         <copyFeature feature="EF6284519D32B8DADCF0F05213AF807B" name="Active Workspace/Active Workspace" />
+                         <copyFeature feature="3455E69ACD077FDD9908E976C8FC01FB" name="Stock Material" />
+                         <copyFeature feature="C83322AC0B965077F19A3CA4042B7814" name="Weld Management/Data Model" />
+                         <copyFeature feature="E5E50AD7FDAED384D9746B3DA0D835EA" name="Sample Document Management" />
+                         <copyFeature feature="E44895C6FFB14F3FABAAD5C9AE6CE035" name="Electronic Design Automation for Active Workspace Client" />
+                         <copyFeature feature="B590830219214E4CB23BB3E61034A672" name="Relations Component" />
+                         <copyFeature feature="443A25558F8A2140DC9D406EFB636672" name="Teamcenter Integration for I-deas - Database Extensions" />
+                         <copyFeature feature="5B996EE101BDA16D35C53EBBFD084BD5" name="Finish Management/Finish Management For Rich Client" />
+                         <copyFeature feature="5B996EE101BDA16D35C53EBBFD084BD9" name="Contract Data Management/Contract Management For Rich Client" />
+                         <copyFeature feature="UR62GKMTVMIHYFJUNI5DX6XVL2QJ5BKG" name="Office Online Viewer Client" />
+                         <copyFeature feature="32D35BD60859043CDDCF26BA87C606B7" name="Work Package Management/Data Model" />
+                         <copyFeature feature="5AFBC7836BB2158725C9B909217BF743" name="Part Manufacturing Shopfloor Integration, e.g., Presetter and Activity User Data" />
+                         <copyFeature feature="B11302CB9B5A5D5E920EE08CB05A3EB6" name="Integration for Creo/Runtime Server" />
+                         <copyFeature feature="9OGV83I03IW5G86OQ4HTCMFE5QNHXMJ2" name="Preference Management" />
+                         <copyFeature feature="DA7402491E784D1A8596C05BB068E39C" name="Rich Text Editor for Active Workspace Client" />
+                         <copyFeature feature="BD495E9BBE6D9024297B5BBDA07BE16C" name="bda0bomdesignalignment.name/Runtime Server" />
+                         <copyFeature feature="B03AA2CDF38FA4D38F63CBC5FC00E05C" name="Software Component Defect Tracking" />
+                         <copyFeature feature="0DAD776F3D90A1AAEC5F57821A5B012D" name="Mentor Board Station Support" />
+                         <copyFeature feature="83BE1890E9A8F382C47C404DAC1FCB01" name="Oracle Manufacturing Integration" />
+                         <copyFeature feature="8F180F62F64F2C25EEB830B376A74294" name="Teamcenter integration for Intosite" />
+                         <copyFeature feature="DEE81FE34BFE4942B7F73D13D1AC2D2C" name="Markup for Active Workspace Client" />
+                         <copyFeature feature="62577921488D11AA1D9D7DC97C976DFF" name="Team Collaboration Integration/Data Model" />
+                         <copyFeature feature="DB478DCFDDA70C823A7061D080229CD0" name="Symbolica Integration" />
+                         <copyFeature feature="5865DE1F5AF1E20970BCE6643762E753" name="Engineering Views" />
+                         <copyFeature feature="3368D3FAF00F1C6539551648BAE056E1" name="Mentor PADS Support" />
+                         <copyFeature feature="1XW9RM0DKGC9N2GBOREZXC62YLZQIC5N" name="Product Configurator for Active Workspace Client" />
+                         <copyFeature feature="360277D5519E322CF0E5B050816E154B" name="Specification Manager" />
+                         <copyFeature feature="E9B8A3F6B7B53AE540DCC54C13B3C201" name="Change Management/Data Model" />
+                         <copyFeature feature="1A4C20CFAB9F7C7D6FFA9B0D9903877D" name="Customization for eM-Server Integration" />
+                         <copyFeature feature="7E2678B8498B40A8B378759C85B18929" name="Control and Inspection Plan" />
+                         <copyFeature feature="7E2678B8498B40A8B378759C85B18928" name="Quality Manager" />
+                         <copyFeature feature="524997CD934C2E4CDDAE5F947ED68EFD" name="4D Planning/Data Model" />
+                         <copyFeature feature="18567E1E655BAB40E5189E5F57A51679" name="Product Line Planning/Data Model" />
+                         <copyFeature feature="C84BFC90FBAE586D7F612DE59B5428AE" name="Catia Non BOM/Data Model" />
+                         <copyFeature feature="408579C11CFBD85308B4A8520653FDAF" name="Vendor Management/VendorManagement for Rich Client" />
+                         <copyFeature feature="8C7E9376745DB772BD6C410B771913BD" name="ESM Base/Embedded Software Manager for Rich Client" />
+                         <copyFeature feature="87B8620S790J58HI0FDE90FE6CB8DG3E" name="Composites Process Planning/Runtime Server" />
+                         <copyFeature feature="7B4E51FA115D41269D6BE155908F08E3" name="Color and Visual Appearance Management/Runtime Server" />
+                         <copyFeature feature="79D47DD8E36708C0A7475E57721EDCCE" name="Mentor Board Station Library Support" />
+                         <copyFeature feature="1ED8CC1D27CA8EEA88F6C10A972C179C" name="Contract Data Management" />
+                         <copyFeature feature="E05732F405A3E9BA61F8A7F70A77631B" name="Embedded Software Management" />
+                         <copyFeature feature="7781FEACD11102AFEDC952FBA92692AA" name="Logical Object" />
+                         <copyFeature feature="024C0ED69CF814A4BEFB3258D0EB646A" name="Engineering Translation Service for Rich Client" />
+                         <copyFeature feature="5EF9B6A89EA13DB075F9206B93A34EF1" name="Program Planning Infrastructure" />
+                         <copyFeature feature="9D99D8834C1CAE2997268B45A414C2B9" name="Teamcenter Automotive Edition" />
+                         <copyFeature feature="C1A617755ABF607020A6A3649B73ADB5" name="Active Workspace Client (.NET)" />
+                         <copyFeature feature="FEB875B7AA2187E57508D6B9D6119713" name="Quality Base/Runtime Server" />
+                         <copyFeature feature="BFT4WROQU6UKEVQFUL4WNU7WIHHWPM5F" name="Reactive Logging" />
+                         <copyFeature feature="04E69C2A7FE5ED9BBBF881F09F7B4CBB" name="Content Management System for Rich Client" />
+                         <copyFeature feature="76RIMZKCI066SJ4YJUOL6JJ6A6YV54VQ" name="Work Instructions/CMTMES For Rich Client" />
+                         <copyFeature feature="VNJ05PMAHVBUK6BZZF4OFS4GWLWA12Z9" name="Classification Interface/Runtime Server" />
+                         <copyFeature feature="215B8380E5C6DC9FD01B1EC2A9100BE3" name="Teamcenter Link for Rich Client" />
+                         <copyFeature feature="C0127361414C44D1B4B8062BB236E337" name="Classification Client" />
+                         <copyFeature feature="DE5D6063C9144905A63584CD0475EBEF" name="Easy Plan - mbc0mfgbvrcore client" />
+                         <copyFeature feature="750315D3BEB2810D3A4FA698D8EAED8A" name="NX Foundation" />
+                         <copyFeature feature="4C91A6B1D80B7C60C132BB300CC32D15" name="Teamcenter Visualization" />
+                         <copyFeature feature="B1620489E92315F22C10DD7349BD4320" name="Product Master Automation" />
+                         <copyFeature feature="0F6DE2660F0752911E8E714F487F6A23" name="ESM Base/Data Model" />
+                         <copyFeature feature="A94F476A35E6E0EB152263D37FBA18ED" name="EDA Server Support/Data Model" />
+                         <copyFeature feature="T7PJUBI5CEABZC6L99JZH1K2NCJCHBU5" name="Test Manager/Test Manager for Rich Client" />
+                         <copyFeature feature="EBBE5A49062A4CF8B9F8D44DB1B58B0B" name="UI Builder" />
+                         <copyFeature feature="8AA64B9D306A404FA8DB76E53EA97EFC" name="Program Planning for Active Workspace Client" />
+                         <copyFeature feature="7E73298E9022E02C1EA5BA4715B4A6CA" name="bda0bomdesignalignment.name/4th Generation BOM Design Alignment integration for Rich Client" />
+                         <copyFeature feature="63B2F7328C5509ECD76554EA00E32879" name="Content Migration Manager" />
+                         <copyFeature feature="6P059Y5C10A2FLQDN4MMVL2PK5YT48V0" name="Multisite Integration" />
+                         <copyFeature feature="0BBB1F4059A5451F8D362CBE69A7CF8D" name="Requirements Management for Rich Client" />
+                         <copyFeature feature="845EC8CD9FDBDDE21AAE36C5C448CDCE" name="Content Management Base/Content Management Base for Rich Client" />
+                         <copyFeature feature="301F12B06B3EAAB18DC0C2B9444F3B20" name="Translation Service Database Module/Data Model" />
+                         <copyFeature feature="E55610E8ECDB81520D8DAFD99D6BF542" name="Teamcenter Single Sign-on for Rich Client" />
+                         <copyFeature feature="E49D9A25DD68C3A0340D1B4EF0AF4769" name="SRM Integration/SRM Integration For Rich Client" />
+                         <copyFeature feature="D244B55F64024DC2B092C76F0048D174" name="Active Workspace Visualization 2D Viewer" />
+                         <copyFeature feature="2D8226A99A3B3464DADCA7C5F3CEFB20" name="Object Data Services" />
+                         <copyFeature feature="BC5056A6B667D206C8158831E5144753" name="Self Paced Training" />
+                         <copyFeature feature="307887BF21720CDB88169FCF80F23B46" name="Advanced PLM Services core Template/Runtime Server" />
+                         <copyFeature feature="42601F497B99BAEB661CEBA61E272323" name="Vendor Management" />
+                         <copyFeature feature="110686D6C4787CAB33827472564C49BE" name="EMPS - Foundation/Data Model" />
+                         <copyFeature feature="1D946E1FBC437A8CF8F13376214BFCB4" name="Product Variants/Product Variant for Rich Client" />
+                         <copyFeature feature="33CDCD1DD1CC9FC4F501E081A0DBB553" name="Project Assignment" />
+                         <copyFeature feature="2C6C5AF0C3B042AAAAF0E35EF8FCFD57" name="Content Management Active Workspace" />
+                         <copyFeature feature="A5FBE787BFBF2931B2B5617D9CC75332" name="ECAD Part Library for Rich Client" />
+                         <copyFeature feature="416D1B63989E4D5CB528C3C268860135" name="Work Package Management for Active Workspace" />
+                         <copyFeature feature="8CA0C8D5FE1CCA285011ECBC894990F7" name="EDA for Rich Client" />
+                         <copyFeature feature="E2564104E1B964BB23D78078DBA34EEF" name="Configure Part Planner" />
+                         <copyFeature feature="BE70691A8CB7AED81EABC49ABD9DC855" name="Finished Product Management" />
+                         <copyFeature feature="E2564104E1B964BB23D78078DBA34EE3" name="Configure Resource Manager" />
+                         <copyFeature feature="C10834BBD63EF769D68A6BA712308FF3" name="Teamcenter Integration Interface to iWay for Rich Client" />
+                         <copyFeature feature="933948209BEB469C87114DF6F1413CAC" name="Subscription" />
+                         <copyFeature feature="380158E63FFFB001623EEA109AA851A6" name="Attribute and Parameter Base Definitions/Data Model" />
+                         <copyFeature feature="621D6789A15245BEA63C841B9602755A" name="Stock Material for Active Workspace" />
+                         <copyFeature feature="8K0XBXSILNEFPA8F2L18KJT45BB6GPN4" name="DPV for Active Workspace Client" />
+                         <copyFeature feature="O7TABWRH2N5WM5IW9729BOM8WXCI8G0M" name="Active Modeler" />
+                         <copyFeature feature="70E3D236E117DB49920EDAD9566777AC" name="Teamcenter Visualization (Embedded) for Rich Client" />
+                         <copyFeature feature="4F413272A02448E3A4E923213C5E718B" name="Dashboard" />
+                         <copyFeature feature="AYKG5Z50GJC42R4ZVU30D8UUI5QM6E07" name="3D Visualization" />
+                         <copyFeature feature="59B926EA93441782FB857D63FD203531" name="Integration for CATIA/Data Model" />
+                         <copyFeature feature="84BD42805B31EC68B30A95B0E0E3BC9A" name="Stock Material/Stock Material for Rich Client" />
+                         <copyFeature feature="CYS00XMLCEUQKYONKSQOJWFKP2GOHQ0D" name="Document Management for Active Workspace Client" />
+                         <copyFeature feature="CB9BF23848AD4A3FB98B465BFFE195C7" name="Easy Plan - Graphics Client" />
+                         <copyFeature feature="0156EB29F6D0476CA951AD1CDA32035E" name="Document Management for Active Workspace Client" />
+                         <copyFeature feature="FA9D553110BF1962F4F2950B7FA840A5" name="Quality Action Management" />
+                         <copyFeature feature="FA9D553110B51962F4F2950B7FA840A5" name="Failure Mode Effect and Analysis (FMEA)" />
+                         <copyFeature feature="F1F2DE68B8C1529D9CF57153CC3EE76F" name="Product Variants/Data Model" />
+                         <copyFeature feature="AA902D75895F37CEEED25AEF30764B1C" name="Consumer Products and Retail Foundation" />
+                         <copyFeature feature="426293E52803AD96D8311536C8BBEC17" name="Work Instructions" />
+                         <copyFeature feature="2AF08820CA3CA873CD89121D61B754FA" name="SCM ClearCase for Foundation/SCM ClearCase for Rich Client" />
+                         <copyFeature feature="GMXLEGZT8SKZCVT0LUJHMCPAJ2WJBDHV" name="Material Management/Material Management For Rich Client" />
+                         <copyFeature feature="722D79824F24DFC004CDE702E91E9202" name="Specification Manager/Specification Manager For Rich Client" />
+                         <copyFeature feature="3E8FC40CA30FBBDD9616CFF519B853E4" name="Teamcenter Linking for Rich Client" />
+                         <copyFeature feature="A9F161BCCC68429E8E8B7A75F2541D59" name="Gateway for EDA Library" />
+                         <copyFeature feature="64CEBF1C7240417A9AE43733BF8D7EDG" name="Schedule Manager" />
+                         <copyFeature feature="B5400043A525403BBA8004220A508FB3" name="Advanced PLM Services core Template/Advanced PLM Services Core For Rich Client" />
+                         <copyFeature feature="16BD419F18854355BCF1168198507CAA" name="Requirements Management for Rich Client/Requirements Management for Rich Client" />
+                         <copyFeature feature="4ACAC477B4677D631DC5AACD032752D7" name="PS Component" />
+                         <copyFeature feature="A22E1FC6EA1C4824BED64B2115B60FA5" name="MTM Data Card" />
+                         <copyFeature feature="D2E2D591EBEB29F96CD11670D137A529" name="Teamcenter Visualization (Stand-alone) for Rich Client" />
+                         <copyFeature feature="DD3EFA3C5DDD48449B06159DDD3BB08D" name="Project for Active Workspace Client" />
+                         <copyFeature feature="17I7UEEMCX4I7RLX3MD46BXKJHQ12D0M" name="Audit" />
+                         <copyFeature feature="2E7UOM34KFRHKEUJFND68R2L35ML72VK" name="Team Collaboration Integration" />
+                         <copyFeature feature="25F5E231A4D27CC30232CF609CD8FF0A" name="Global Services Monitoring GUI for Rich Client" />
+                         <copyFeature feature="461B194228F0B9BE094F83F369D3D59B" name="LOGISTICS For Rich Client" />
+                         <copyFeature feature="E0A1FC0D5424E410133A40DCE98D05FF" name="Active Workspace Assistant" />
+                         <copyFeature feature="6V835B13E6B350VGVM8KTN9CSX06YYNV" name="Part Manufacturing" />
+                         <copyFeature feature="FD2A139FB3DC4B559757DA430D67CA8E" name="Advance Planner/Rich Client Advance Planner Support for MPP" />
+                         <copyFeature feature="0C04270A8BFE4D5A9C9CA591B9D5AC3B" name="Manufacturing Characteristics Information cannot be upgraded to this release" />
+                         <copyFeature feature="31530FE7D29D5CAA843762A8F94DEAE4" name="Content Management DITA" />
+                         <copyFeature feature="505BB83F9265437CAD16D7A4FB51C03C" name="OAR Active Workspace/Runtime Server" />
+                         <copyFeature feature="965BB5F2A4E44FF5B7CC00E871A8F05D" name="Teamcenter Manufacturing Access" />
+                         <copyFeature feature="93A06E513A7F3D8D3C266EBB6DECF199" name="ESM Software/Data Model" />
+                         <copyFeature feature="06E71EE1D9564C1D9B0612A693ABE098" name="TcX ERP-AXAPTA INTEGRATION/Data Model" />
+                         <copyFeature feature="53E443A1E11FB10E635B0AA6285DB63F" name="Active Collaboration/Data Model" />
+                         <copyFeature feature="BF1DC0AB2E00C422EC2DB63F3B960562" name="Build Conditions/Data Model" />
+                         <copyFeature feature="6EC78EE3BA26C47CCDF0F881AC250D56" name="Extended Simulation Process Management" />
+                         <copyFeature feature="AD90B833E79E5B8214CA76152C66D601" name="CPG Materials" />
+                         <copyFeature feature="4A92C722DB582B5EF0EF2970F7B57ACA" name="Parameter Management/Data Model" />
+                         <copyFeature feature="F35DD650F3016F5DD08C5A491F883BB0" name="Control and Inspection Plan Data Model" />
+                         <copyFeature feature="1D2F53EC9507B75848DDEE60D1004AF4" name="Brand Management" />
+                         <copyFeature feature="B08E644149BBE4CF18E004D72E984505" name="Active Collaboration for Retail Solution" />
+                         <copyFeature feature="17831A16F52AFB49F4C7AFED9AEDE697" name="Teamcenter Rapid Start Configuration/Teamcenter Express" />
+                         <copyFeature feature="3C1CBF433B9EBCEB654AF496A26E0C6A" name="MES Integration/Data Model" />
+                         <copyFeature feature="6318338DDC2A9AFAFDE84AB9B7E536B6" name="TcX ERP-GP INTEGRATION/Data Model" />
+                         <copyFeature feature="746C36C6D77CCFBA734884AF416C59B5" name="Service Planning/Service Planning" />
+                         <copyFeature feature="AE4CE86951AE586C4BF107E08C441E3E" name="GM Overlay/Data Model" />
+                         <copyFeature feature="CF220DF19CD041955E35DBDD4174E4AA" name="Content Management S1000D/Runtime Server" />
+                         <copyFeature feature="5EA9640C2BFA40249EFB42C45695B69F" name="LDF Foundation/Lifecycle Interoperability Services Framework For Rich Client" />
+                         <copyFeature feature="E4FEEA21B65873535FB16A137F7188C5" name="eBOP Reports Customization/Data Model" />
+                         <copyFeature feature="F7CBDB2C3D52F517BBBB6703F221B841" name="Quality Action Management data model/Runtime Server" />
+                         <copyFeature feature="AE4481483E7E1E0A4B7486F62EEAE101" name="Schedule Manager for Active Workspace/Data Model" />
+                         <copyFeature feature="RRABEZPGL2KTSB9K4WIZIZAJQWIZU6S6" name="Active Workspace Document Management/Runtime Server" />
+                         <copyFeature feature="RSDPG5KEZC086BD4FT3A2JMCQSEZ69KM" name="Classification Server/Runtime Server" />
+                         <copyFeature feature="3916D4B72D5DFB5B46DE5610492ADBC0" name="Active Architect Core" />
+                         <copyFeature feature="66EE90C33B871771D00B23D7D01A9E4D" name="Geometric Tool" />
+                         <copyFeature feature="F6FE70FBD4923E25628142FC42CBF9C1" name="NX Machining Line Planner Integration/Data Model" />
+                         <copyFeature feature="A66DA1DA1116896B8F028F7DDDC8E491" name="Active Admin Core/Data Model" />
+                         <copyFeature feature="F7E5C24FA8684FD8A20B135371994BCB" name="Workflow" />
+                         <copyFeature feature="4B056E036F003D836BFCA783858AFD82" name="As-Maintained Management/As-Maintained Management for Service Manager" />
+                         <copyFeature feature="69ACC5C9DAB521FBB849F0B2E5139207" name="Service Planning/Runtime Server" />
+                         <copyFeature feature="071FB8DF2D4A5781F68F60D3183F2C42" name="In-Context Change for Active Workspace" />
+                         <copyFeature feature="0E01B5C5E11D1DA159432AE8A64A71DA" name="ECAD Part Library Management" />
+                         <copyFeature feature="5ZQ5OTN5JL75RD30B90YDZEH64GAIJDF" name="NX Fixed Plane Additive Manufacturing Integration/Data Model" />
+                         <copyFeature feature="841B43626F01810EE89A04FF22C744D4" name="Reporting for Active Workspace/Data Model" />
+                         <copyFeature feature="F48016E4FBF7F866155FC83B3845DC6F" name="Advanced PLM Services for Applications/Data Model" />
+                         <copyFeature feature="BFF8EB05752C481CA45D7CB1CFDF26CB" name="Stock Material/Runtime Server" />
+                         <copyFeature feature="EBB13202744A11E1B1B240504824019B" name="Change and Schedule Management Interface/Change and Schedule Management Interface" />
+                         <copyFeature feature="C1DB81C17CAA998C7CDD78DFFFA5890E" name="Active Content Structure" />
+                         <copyFeature feature="09727A512F368A1E9CB0472AFDB39FCF" name="As-Maintained Management" />
+                         <copyFeature feature="D968571397F5F4EA6E967D859AA670C4" name="Active Workspace Assistant" />
+                         <copyFeature feature="3D2B93D359D142F7B0566AE6DF18E896" name="CPG Materials/CPG Materials for Rich Client" />
+                         <copyFeature feature="898522D9E3DF2B24011350F411A38672" name="As-Built Management/Data Model" />
+                         <copyFeature feature="6FE48291523DB8DCDAF0F05213AF8B70" name="Subscription/Data Model" />
+                         <copyFeature feature="B014195991DB8D1787296AE370C2F980" name="Library Management for Active Workspace Client" />
+                         <copyFeature feature="EBBBEFBE89C408C9CD36E4C18F185B4F" name="Active Workspace Advanced PLM Services Core" />
+                         <copyFeature feature="4EDC5452D742438089B2C562C2B24EB0" name="Teamcenter Manufacturing Access Client" />
+                         <copyFeature feature="N1FO33ZTJU83HEFYAEZXEIH7N9809D5M" name="MES Integration/CMTMES INTEG For Rich Client" />
+                         <copyFeature feature="048C11409704765031D236ECE973C933" name="LDF Foundation/Data Model" />
+                         <copyFeature feature="88C423BEB0944614936EA6B5504349A2" name="Work Package Management/Runtime Server" />
+                         <copyFeature feature="DF33A64E2898A9CD1EC4A7B9A9F3C51B" name="Calibration and Configuration Data Management/Data Model" />
+                         <copyFeature feature="CRYTP05W8RNATTT7HFHVNECQLRIXH5D4" name="Audit/Runtime Server" />
+                         <copyFeature feature="115EA2D072AE11E19424D3DD4724019B" name="Change and Schedule Management Interface/Runtime Server" />
+                         <copyFeature feature="S5ZPI4HRDKTJIP1YFM2LB912UV699YJK" name="Office Online Viewer" />
+                         <copyFeature feature="F75669CE9BE56076882E5F3F00A34F35" name="Database Configuration for DPV" />
+                         <copyFeature feature="A7C0BC6777BF4128A38185A34AA2E3EF" name="Easy Plan - Process Planning for BTO/BTS/CTO Client" />
+                         <copyFeature feature="2448846B5A3447DCB22346863B018486" name="Advanced PLM Services for Applications/Advanced PLM Services for Applications For Rich Client" />
+                         <copyFeature feature="FD6055741FAA81B2E0CE0EEBBD051C0F" name="Teamcenter Integration for NX Change Management/Data Model" />
+                         <copyFeature feature="521E05750AEB408A18C16A1CFC0872CD" name="Manufacturing Characteristics Information" />
+                         <copyFeature feature="E1E096E53D94727BA3CA73DE9318D00C" name="Shape Search for Active Workspace" />
+                         <copyFeature feature="76ADXPACI077SJ4NDAOL6JJ6A6YV79VN" name="Manufacturing Characteristics Information/Manufacturing Product Characteristics solution Rich Client" />
+                         <copyFeature feature="75316003BA5162EFA94C6C205E068586" name="Relationship Viewer/Data Model" />
+                         <copyFeature feature="6CC44514DE164A22860B0BBE8616E6A2" name="Database Configuration for DPV/GDIS for Rich Client" />
+                         <copyFeature feature="708DA830BE2F600C05515AF4CF1D69B6" name="Packaging and Artwork/Data Model" />
+                         <copyFeature feature="5C7A514764544E5F960B04F2B57177A5" name="Branching and Versioning Foundation" />
+                         <copyFeature feature="F5039CE6B1B56F5C525FF0BB7F1DA0D0" name="Viewer Tool Client Utilities" />
+                         <copyFeature feature="77E9596F849365259472E29537BEE9C2" name="Customization for Process Simulate Integration" />
+                         <copyFeature feature="7O2X9P6JO925LFXGSQFNFS5ON13JRONH" name="Viewer Snapshot Tool" />
+                         <copyFeature feature="E5F45EFFA34DA47F2CD8E4F150F81C11" name="Authorization Active Workspace/Data Model" />
+                         <copyFeature feature="6FFAC6FF676A979CAD9CBCCBCDA371EF" name="Viewer Administration" />
+                         <copyFeature feature="C7AF74058ACA6A7778D859742719ED3F" name="Program Planning for Active Workspace/Data Model" />
+                         <copyFeature feature="6DBA387D64C642758628EA045761B8B5" name="EasyPlan Active Workspace Infrastructure/Runtime Server" />
+                         <copyFeature feature="AB97AAAC46471B7D5DC94C8A46E528ED" name="Issue Management/Data Model" />
+                         <copyFeature feature="25B2B500111E9BCE307EF233A85B9C89" name="Content Management DITA/Content Management DITA for Rich Client" />
+                         <copyFeature feature="0B1C34ECB6A9459B8E6B836BF450673B" name="As-Built Management/As-Built Manager" />
+                         <copyFeature feature="80D5DFD46740BDFFCD8A2B3341DF5594" name="Relationship Browser" />
+                         <copyFeature feature="6B268DE9FBCB4C0091C3B7F3AB0426E4" name="Contract Data Management for Active Workspace" />
+                         <copyFeature feature="C1E16C1BB1BCB579D7361D87C2B07BB5" name="Electrical and Wire Harness Configuration" />
+                         <copyFeature feature="82EE71652C7FDA149264D6EC935264AA" name="ESM Processor" />
+                         <copyFeature feature="A8015D42EE7924EC0F86743E6EB381A6" name="Calibration and Configuration Data Management/Calibration and Configuration Data Management for Rich Client" />
+                         <copyFeature feature="278A6BF6EFC36B33A25B1C719E7C7B63" name="Embedded Software Design Data Management/Embedded Software Design Data Management for Rich Client" />
+                         <copyFeature feature="FGNPGJ6P0967TEPWSCTGKNVWLIS8CSTX" name="Teamcenter Manufacturing Access/TCMAccess for Rich Client" />
+                         <copyFeature feature="879190DAAF57E2F1AD63EB1A0B2649D2" name="Digital Signatures" />
+                         <copyFeature feature="85B3827CD5A0FA61220398F6C60C21AB" name="GM Overlay/GM Overlay for Rich Client" />
+                         <copyFeature feature="6E4A1CBD89884B92A7FDEC67AA5AB370" name="Easy Plan - Process Planning for ETO Client" />
+                         <copyFeature feature="416544BB51E44ADA873E93CE6A5C7CDF" name="Easy Plan - Product Configurator Client" />
+                         <copyFeature feature="93B204840EA1C3397C9F0FA793AD2079" name="Aerospace and Defense Foundation/Aerospace and Defense Foundation for Rich Client" />
+                         <copyFeature feature="0C650337B2836CFF6DB5E4267D119C69" name="Embedded Software Design Data Management/Data Model" />
+                         <copyFeature feature="578D7098A51A42579DAA49746482628D" name="PMI Tool" />
+                         <copyFeature feature="3224587CC01DE671BE52FE0C5D6BC91C" name="Render Document for Rich Client" />
+                         <copyFeature feature="0ABA1E359F2DB1BBBA86E9A01BEF27BC" name="Aerospace and Defense Foundation" />
+                         <copyFeature feature="DF76D0367CE726B8BA660A3FD3F6E2DA" name="Material Management for Active Workspace" />
+                         <copyFeature feature="CAB03B2D206E45589BD3E0B1717B8154" name="Active Content" />
+                         <copyFeature feature="F963B13EAD973F5BB5FC73A075B0ABDC" name="Closed Loop Integration" />
+                         <copyFeature feature="C1F107F376D71271DE7B88D14CDC01AB" name="Dispatcher Server" />
+                         <copyFeature feature="A87559BB43ECCF5FC0B9B2F2839931C2" name="Visualization Extension for Active Workspace" />
+                         <copyFeature feature="9C70D43FAF8D2F74061F8838068D5E47" name="Configure AutoCAD Integration for GM Overlay/Data Model" />
+                         <copyFeature feature="B2C6E0E6F50D9BBD8C814391B4B56E7C" name="Embedded Software Design Data Management with SCM Clear Case Integration" />
+                         <copyFeature feature="8079675B4F3291941A98F62DFD213E50" name="Verification Management Active Workspace Extension" />
+                         <copyFeature feature="3AH34H0X69QM3KZ409E4DRRUWMCDL7HN" name="Manufacturing Resource Manager (MRL)/Runtime Server" />
+                         <copyFeature feature="TUOZMJU9JEJFM9S3ZFL5X34VXUS4I3QF" name="MRO Core for Active Workspace/Runtime Server" />
+                         <copyFeature feature="4E5E31864D7C986B13708F325714961E" name="NX for Active Workspace/Data Model" />
+                         <copyFeature feature="E2C49BA8787033F315E6D76BF354B16E" name="Product Master Automation for Active Workspace" />
+                         <copyFeature feature="5A1B8263FA2F02FBBFB95FCF8F3A1357" name="System Synthesis Modeling/System Synthesis Modeling/Data Model" />
+                         <copyFeature feature="72BB4928490187C1553C68107401CD21" name="Concurrent Modeling/Data Model" />
+                         <copyFeature feature="F7CBDB2C3D52F517BBBB6703F221B855" name="Quality Issue Management and Problem Solving data model/Runtime Server" />
+                         <copyFeature feature="21ABD8469E6963718B5785A130591DDB" name="LDF Embedded Software Management Integration/LDF Embedded Software Management Integration/Data Model" />
+                         <copyFeature feature="BC29BF83D4CCB76139FB98677481024A" name="Specification Management" />
+                         <copyFeature feature="727FC0BE66DFFC925792C895C9393AED" name="Aerospace and Defense Foundation Training/Data Model" />
+                         <copyFeature feature="3BCCA6B1081A165A5D1F7BD11C8102AB" name="Control and Inspection Plan" />
+                         <copyFeature feature="24AA1903A012432E557C8DD6908DD6C4" name="Preference Management" />
+                         <copyFeature feature="8BFE2F4FE995D5F20BF117F3FBAC2B46" name="Part Manufacturing Active Workspace" />
+                         <copyFeature feature="B1F69767156BA34801ECE1768766C212" name="Active Modeler/Data Model" />
+                         <copyFeature feature="402A68F9A9754C36887FEE65F7F27A1E" name="Systems Engineering/Functional Modeling / Budgets for Rich Client" />
+                         <copyFeature feature="B0A83D5C60767D8E7E794750361B5702" name="Aerospace and Defense Change Management" />
+                         <copyFeature feature="DBE156187A721C3B7619E70E214C40F7" name="Change Management 4th Generation Interface/Data Model" />
+                         <copyFeature feature="7064A5578FB40F08F35BB43EB2968B3C" name="Finished Product Management to CPG Materials Bridge/Data Model" />
+                         <copyFeature feature="A14E44D66F5ACF544933B0F76D96A546" name="DPV Active Workspace/Data Model" />
+                         <copyFeature feature="FFB8AEC466B547D799D502D19DC216AC" name="Active Workspace LDF Server Support/Runtime Server" />
+                         <copyFeature feature="725E7C059BE926687DD112558D1C4CEA" name="Active Workspace Requirements and Systems Engineering" />
+                         <copyFeature feature="BD077B76AD1AB5386EBB132BFC2AB2B3" name="Core services for manufacturing on BVR/Data Model" />
+                         <copyFeature feature="B345C928FE0549E5BB66B6F17807486E" name="Contract Data Management" />
+                         <copyFeature feature="0CF5DA0C37FA280E038773D9C45F39A2" name="Program Change/Data Model" />
+                         <copyFeature feature="945F8A2A969C11D3D27B4DE92DF875C1" name="Dimensional Planning And Validation Multi Field Key/Data Model" />
+                         <copyFeature feature="0E2AFA98B56C2293013678ED143378EE" name="Quality Issue Management and Problem Solving base/Quality Issue Management and Problem Solving base" />
+                         <copyFeature feature="29BB04D9E9D6C34A639B6C6D2D72750E" name="LDF Change Management Integration" />
+                         <copyFeature feature="B33BE99804E726C74CAE2390E8BB9EF7" name="Quality Manager data model/Data Model" />
+                         <copyFeature feature="726D3665740DEB9306F4A27A221859ED" name="GM customization for DPV/Data Model" />
+                         <copyFeature feature="9B856CEBB03043C282D553C9509CA183" name="Packaging and Artwork/Runtime Server" />
+                         <copyFeature feature="C8BB9FABBF96345CFA22384723B52986" name="Content Management Active Workspace/Runtime Server" />
+                         <copyFeature feature="562D6020ABC3885D58060E35CE0FAA7A" name="Aspect Infrastructure Support/Data Model" />
+                         <copyFeature feature="361061EFE8DD42A79CFCB5A8567AC9C9" name="Measurable Attributes and Targets for Active Workspace/Runtime Server" />
+                         <copyFeature feature="2B099B14C6C97C80D0942C60C2C79635" name="Content Management S1000D 4.0/Data Model" />
+                         <copyFeature feature="500274EFA230323AAE39035EFD9536DA" name="Consumer Product Management/Consumer Product Management Data Model" />
+                         <copyFeature feature="11626D835244A853BA878AE7DF24F386" name="Capture Tool" />
+                         <copyFeature feature="70258D3ED19EE1DB17916319B7A89F68" name="Advanced PLM Services for Realization" />
+                         <copyFeature feature="0CB91A0BB62B4EB1FF83228BE4EBC694" name="Verification and Validation Planning and Reporting/Data Model" />
+                         <copyFeature feature="04A9489F7F5D51E0B521903B748C87B3" name="Active Workspace User Management/Data Model" />
+                         <copyFeature feature="E9FD70FEFA705D15626745CF0085A04D" name="Packaging and Artwork to Finished Product Management Bridge/Data Model" />
+                         <copyFeature feature="C250901BA3CBA785E68774122833DABB" name="MES Issue Management/Data Model" />
+                         <copyFeature feature="80097815CCAEAE1BCA1FE603CC1BBECC" name="Transaction Processing" />
+                         <copyFeature feature="5C9E7D54C9134C8BB7B3938AD59A6D58" name="Easy Plan - Electronics Client" />
+                         <copyFeature feature="4008A5CC4ADEE8B11CC6AF124B7B5ED0" name="As-Built and As-Maintained Alignment/Data Model" />
+                         <copyFeature feature="OQMWJMV524U14SU7Q4SCFVMF7CRYDA43" name="Classification AI" />
+                         <copyFeature feature="47783DFBD8FF445495B0385A4C2DFF74" name="Vendor Management for Active Workspace/Runtime Server" />
+                         <copyFeature feature="A2CACF226A82489DBE968A1A0323C52A" name="Change Management Schedule Manager/Runtime Server" />
+                         <copyFeature feature="98D3036198D44F2EAFC1A7BDE6EB492D" name="Engineering Views Active Workspace/Runtime Server" />
+                         <copyFeature feature="AF55DFAC19C7F52A40B0BD14972BACDD" name="EDA Server Support for Active Workspace" />
+                         <copyFeature feature="3D7A17B2250990E30D9F36BCE59F0433" name="Brand Management" />
+                         <copyFeature feature="A1647AF886A233A630A9DCC8CFB60D53" name="Simulation Process Management for Active Workspace/Data Model" />
+                         <copyFeature feature="53946FBA31BD41EA809DF3B9BFA2091B" name="LDF Requirements Management Integration/Runtime Server" />
+                         <copyFeature feature="FB59117432EE902E026BD2BE42759256" name="Product Configurator" />
+                         <copyFeature feature="B551ECE9FCA917D3A82782D4C4D89E76" name="Logical Object" />
+                         <copyFeature feature="EF552F1D8ECDBDEE542A17E67CDF95AF" name="Systems Engineering/Data Model" />
+                         <copyFeature feature="E454E167466047189399A0BFF32B7954" name="Volume Planning/Runtime Server" />
+                         <copyFeature feature="26E120E4EC63A4417DEFC592BA44DA1A" name="PAD/TWP Customization" />
+                         <copyFeature feature="621867822C3BEE45E41BD746D438D8E8" name="As-Built and As-Maintained Alignment/As-Built and As-Maintained Alignment for Service Manager" />
+                         <copyFeature feature="1613792391514CA8B3BB1647CBB9CDE0" name="Closed Loop Integration/CLM INTEG For Rich Client" />
+                         <copyFeature feature="27E4C674808243A686ECAF3BE7EE9670" name="Workflow for Active Workspace" />
+                         <copyFeature feature="E9433EB5143284D8DA5FA5130B7473E3" name="Penetration Request Management/Data Model" />
+                         <copyFeature feature="0D784B27FCD8FD0390193ABBF656D38A" name="Visualization Server Pool Assigner" />
+                         <copyFeature feature="XZ93MXNRWA9JDJSQEMAR2O7YBH4X3IML" name="Client Configuration" />
+                         <copyFeature feature="IP16T0XGUUTIR85UVGBSSZJN5N9EG6D4" name="Weight And Balance Management/Runtime Server" />
+                         <copyFeature feature="58AA1264C879EBBF98E3BD9102E4C80F" name="Wire Harness Configuration in GM Overlay" />
+                         <copyFeature feature="796001576CBB1E2D5B806447C2AD5D44" name="Color Appearance Active Workspace/Data Model" />
+                         <copyFeature feature="B2C4080E170D46A884EC3F625BAEFF29" name="Linked Data Framework for Active Workspace Client" />
+                         <copyFeature feature="9AF5AA5FA6976DF6DAC9E98D71C4275Z" name="Quality Issue Management and Problem Solving" />
+                         <copyFeature feature="EU2OOZH9CGH8YTBG75OO97E8MQH12GNK" name="Content Management S1000D SGML Parser" />
+                         <copyFeature feature="Y0EIYHYPODNV8KKJ141TUYFZ13Z5QQHZ" name="XRT Editor" />
+                         <copyFeature feature="FE901K33O4374MH7JGJAFMJ8LD0Y81O6" name="Change Management 4th Generation Interface/Change Management 4th Generation Interface For Rich Client" />
+                         <copyFeature feature="FBA1E5FB742F4B6D87EDFF3A24E9BFFD" name="Core services for manufacturing on BVR/Easy Plan Interoperability for Rich Client" />
+                         <copyFeature feature="985EC8CD9FDBDDE21AAE36C5C448CDCE" name="Content Management S1000D 4.0/Content Management S1000D 4.0 for Rich Client" />
+                         <copyFeature feature="31361DB1A5E393C39D367B871AF262AD" name="Digital Signatures" />
+                         <copyFeature feature="30A940648B944AFD96930ABF06DD0A14" name="Product Configurator/Product Configurator for Rich Client" />
+                         <copyFeature feature="6D38AB27FCD8FD0390193ABBF650D784" name="Visualization Server Pool Assigner (.NET)" />
+                         <copyFeature feature="50B12CDAD89B0CCFB83C1BC9AC2B1E43" name="LMS System Synthesis Modeling for Active Workspace" />
+                         <copyFeature feature="345F75E1714DABDAFF30ECDF39DB7C51" name="Multi BOM Manager/Data Model" />
+                         <copyFeature feature="P71GJXKJG8XKTWTK26P4GMW1JMVSDW4E" name="Change Management Realization Interface/Runtime Server" />
+                         <copyFeature feature="913E973AD64F8FCC2D82D819D2B2E14A" name="Easy Plan Graphics/Data Model" />
+                         <copyFeature feature="08920391B9C6BB7DED77AAF5BA707AAA" name="As-Built for Active Workspace" />
+                         <copyFeature feature="6BD98F2B1D963F99F11602B82DA2B576" name="Active Workspace LDF Change Management Integration/Data Model" />
+                         <copyFeature feature="2R1RH173Y98VOUY05ZZI49131O41AQ5S" name="Relationship Matrix for Active Workspace Client" />
+                         <copyFeature feature="6BABAB43D0952B0D1A25E6AB3ABCE57B" name="Service Processing" />
+                         <copyFeature feature="9AC695F2BAE442EEB874AB7011E9D42F" name="Aerospace and Defense Foundation/Runtime Server" />
+                         <copyFeature feature="052FB0980036C5A0C69847731FA45FD4" name="Failure Mode Effect and Analysis (FMEA) data model/Data Model" />
+                         <copyFeature feature="4BD2D8A6630E433FA13D533135362497" name="Teamcenter Manufacturing Access" />
+                         <copyFeature feature="4FEEE95690077676754F12D6705258D4" name="Product Configurator for Active Workspace" />
+                         <copyFeature feature="E0105FA1AF2A4BCA89A2F2A75B0FA88E" name="Product Master Automation" />
+                         <copyFeature feature="27DC8227035198F3AE2E77BA7167AC19" name="Active Content Structure Translator" />
+                         <copyFeature feature="OKQQHCYRDKU97JISK80SLUTUV0KDZ2C1" name="Briefcase Export and Import" />
+                         <copyFeature feature="5A09E42C2788DF006CE63A3967A28DFD" name="GM PAD/TWP Customization/Data Model" />
+                         <copyFeature feature="E78C57093AAD4670C6D84ADAE587C6C4" name="Active Workspace Weight And Balance Management" />
+                         <copyFeature feature="9D31691AE9E5477D80F9A013030E3CAC" name="Engineering Views" />
+                         <copyFeature feature="29C7DD03A9DB49A1BC2775D8E0800C03" name="LDF Server Support/Runtime Server" />
+                         <copyFeature feature="F8CE9D5ABBE3C3D08ADECB8EFC84E752" name="Product Master Manager/Data Model" />
+                         <copyFeature feature="769E26A782FDA3AA6FA93F1FA5282E69" name="Finish Management/Data Model" />
+                         <copyFeature feature="01BA0C24064341C0079FE9A560C1B935" name="Product Configurator Support for Structure Manager/Data Model" />
+                         <copyFeature feature="F348F8A068B14223A191294CED8FA5A5" name="Vendor Management Client" />
+                         <copyFeature feature="HM1V5MT6EST294YATNMGR98786AN9O57" name="Viewer Administration" />
+                         <copyFeature feature="75A8E025BB1E45398ECC55E0BACFB3FF" name="Specification Management" />
+                         <copyFeature feature="C649ED34A4FB4167BF47818FFCE19ACF" name="Service Engineering Client" />
+                         <copyFeature feature="BECBF36367084A16B5F3A3A199BF1471" name="Service Processing/Service Processing Extensions for Service Manager" />
+                         <copyFeature feature="DB7020E2729742C79E77B1796EA54B4E" name="Easy Plan Time Analysis/Runtime Server" />
+                         <copyFeature feature="A6C45309775447979F765B68DA92095A" name="Material Management for Active Workspace Client" />
+                         <copyFeature feature="ED30878EED744F3FBFBDC2346E3FD0FE" name="Architecture Modeler" />
+                         <copyFeature feature="BAD4758757FD58107BA3507E13C57054" name="NX Integration" />
+                         <copyFeature feature="FCD37E245AE8ED69797FCCBF4B316813" name="Requirements Management for Active Workspace/Data Model" />
+                         <copyFeature feature="A2C62255890EB95A38F8B741FA41FA48" name="Service Engineering, Active Workspace BOM Interface" />
+                         <copyFeature feature="0B017305DDED4A79B2C532F73CC747B1" name="Advanced PLM Services for Partitioning/Advanced PLM Services for Partitioning For Rich Client" />
+                         <copyFeature feature="0CD2754B9848FA3C5577F34AAE22F42B" name="Easy Plan Change Management" />
+                         <copyFeature feature="6CD260D73F1A6688C9FC406DA1A0E0D1" name="Program Planning Event Change" />
+                         <copyFeature feature="12F26C64A6E945DF87B841755C0BF375" name="Easy Plan Line Balancing/Runtime Server" />
+                         <copyFeature feature="FFCA6941D8784BB6A000C480D082F713" name="Packaging and Artwork" />
+                         <copyFeature feature="ED9E5D4B2BE046A3AF62AAD02668DD7A" name="Color Explosion Rule Management/Runtime Server" />
+                         <copyFeature feature="FFD265B01D07FDEC0B103E4A3E2264EA" name="Parameter Management Active Workspace/Data Model" />
+                         <copyFeature feature="E94462CD9EFC47C3A752FECD45125E5E" name="Extended Simulation Process Management for Active Workspace/Runtime Server" />
+                         <copyFeature feature="30A940648B944AFD96930ABF06DD0B14" name="Product Configurator Support for Structure Manager/Rich Client Product Configurator Support for Structure Manager" />
+                         <copyFeature feature="31B5D9428AA446F6BB00ED4960C81DE4" name="Multi BOM Manager Client" />
+                         <copyFeature feature="NT4EDZ2G5C3H2HUPS5OEK3MFISQY2HFE" name="Briefcase Browser" />
+                         <copyFeature feature="DFA9669BBB9F4006AD672DA93A81650C" name="4th Generation Product Master" />
+                         <copyFeature feature="AC0579B564635C6BB4638FDAD90D985C" name="Consumer Product Management Active Workspace/Data Model" />
+                         <copyFeature feature="B27A1B7F4A7B4525A2C770B8E53E0372" name="Service Manager for Active Workspace Client" />
+                         <copyFeature feature="D79063F385A34686B1A97467BB840355" name="Systems Engineering for Active Workspace/Runtime Server" />
+                         <copyFeature feature="250063F4FB5A449AA3AF4F2C42983620" name="Change Management for Active Workspace Client" />
+                         <copyFeature feature="7AE6140A833847A58E6D156664AB2ED6" name="Advanced PLM Services for Partitioning/Runtime Server" />
+                         <copyFeature feature="57A200BE04F16212ABEE5011A667C213" name="Product Master Manager/Product Master Management module for Rich Client" />
+                         <copyFeature feature="3F760A6B11211E4C88E2122FC4763821" name="As-Maintained for Active Workspace" />
+                         <copyFeature feature="458D7E86153CAA0011DFCA7CA63C755C" name="Electronic Work Instructions" />
+                         <copyFeature feature="11D4CDC23ADB42079B41A567F52E5846" name="Brand Management" />
+                         <copyFeature feature="HW1YDHCO3STCM0UX9LYE8YSW5NKHE8WU" name="Weight And Balance Management for Active Workspace Client" />
+                         <copyFeature feature="72A03247E1348F1A2A66CFFF645FB7D6" name="Quality Issue Management and Problem Solving search/Quality Issue Management and Problem Solving search" />
+                         <copyFeature feature="ED25232D3AEB74E9AC5CE5FED2382B9E" name="Verification Management" />
+                         <copyFeature feature="CE8968FBD3A7E9BB7A704C026851B630" name="Simulation Process Management for Active Workspace Client" />
+                         <copyFeature feature="39F98FB06D4249AAA60FCEF1E3FFE6C6" name="Easy Plan Time Analysis/Time Analysis for Rich Client" />
+                         <copyFeature feature="452D7D54D520411397F1C4F406A5489D" name="4th Generation Design for Active Workspace Client" />
+                         <copyFeature feature="75C7D15EC19C8307DD44895F001A40BD" name="Change Management Configurator Interface" />
+                         <copyFeature feature="E87C9537118F417CB432E8163DC2D497" name="Finish Management for Active Workspace" />
+                         <copyFeature feature="6F179FD5B451AE9A9CA92A983ECF1A6A" name="Active Workspace LDF Requirements Management Integration/Data Model" />
+                         <copyFeature feature="A94D7FA60D554E06AE0C32C48FD2589F" name="Requirements Management for Active Workspace Client" />
+                         <copyFeature feature="3LM9E3KKV5WHOLVHCWRB1ASC87GCLJF6" name="Resource Manager for Active Workspace Client" />
+                         <copyFeature feature="0B70B7CEB1A4C6EFD89B62F7E51A8C40" name="MCAD Integration" />
+                         <copyFeature feature="2FD8E43E0E324F0C824423C44F8275AC" name="Color Explosion Rule Management/Color Rule Management module for Rich Client" />
+                         <copyFeature feature="7BA71198F327035DC2782AE2E767AC19" name="Objdatatransformstep" />
+                         <copyFeature feature="14409658BE63D96F4843FB24EDBF7F4D" name="Structure Viewer" />
+                         <copyFeature feature="7CE8012EDCE348C4958AD53C2252C704" name="Concurrent Modeling for Active Workspace" />
+                         <copyFeature feature="LHN3T7DJF8VSTUZ7MHO5GG4FYSXH4HA3" name="Change Management Configurator Interface/Change Management Configurator Interface" />
+                         <copyFeature feature="56VW6HKTQOQTZNFV4KBB51OQDU2YA3RY" name="Dispatcher Client (4-tier)" />
+                         <copyFeature feature="F7F27777544B476999B6B37A2A727D59" name="LMS System Synthesis Modeling for Active Workspace" />
+                         <copyFeature feature="5CBDA67CF08D4CF6953EB6DB051A6BC6" name="Next Generation Planning Client" />
+                         <copyFeature feature="A0867AA7A20BDE30D84A8A2EB029340D" name="4th Generation Design" />
+                         <copyFeature feature="3AF00C2B1AF66D4F0CF377A5505F8245" name="Service Planning and Service Processing Alignment" />
+                         <copyFeature feature="737AA20A57B058C81ED763B3CEB0DF0B" name="Extended Simulation Process Management for Active Workspace Client" />
+                         <copyFeature feature="9D1CCF5564F90A37FEFF75ECF3181C36" name="Service Event Management/Data Model" />
+                         <copyFeature feature="E1A1035C189398A6B493DF71E376E68B" name="Systems Modeling" />
+                         <copyFeature feature="DA9037E198F24BB99EA6DFAB8F2B2D68" name="Service Request Processing (Requires Change Management)/Service Request Manager" />
+                         <copyFeature feature="4E620991C007B13C6641B55273CC82F7" name="MDConnectivity/Data Model" />
+                         <copyFeature feature="7E0CE4FE775C8A30A386889E81F083F2" name="Cadence Allegro Library Support" />
+                         <copyFeature feature="DCE2898622464372A99BB4D2C11307ED" name="Consumer Product Management Active Workspace" />
+                         <copyFeature feature="3DED9FD8969EFBA7E284D8A266E7FE0B" name="Requirements Management – Quality Module" />
+                         <copyFeature feature="C3559A6805D541338CAEECE091268DBC" name="Manufacturing 4G Core/Runtime Server" />
+                         <copyFeature feature="3555823529242A7C300398CABF484B34" name="Program Schedule Manager/Data Model" />
+                         <copyFeature feature="4472248CAB024712B3CA83283445A0D1" name="Program Change Client" />
+                         <copyFeature feature="0D747C7CBC60E93BED5D728A71C2E699" name="System Modeling/Runtime Server" />
+                         <copyFeature feature="76BB1155546244989DCFA8D4E6BF6206" name="Easy Plan Work Instructions" />
+                         <copyFeature feature="0LY24XWL6NVNSN0219YLHFGF56Q8QO2S" name="Product Master Manager Partition Management Integration" />
+                         <copyFeature feature="087B5F6564BC1DC1A6E14EF073C33373" name="Verification and Validation Planning and Reporting" />
+                         <copyFeature feature="51EC6281B8EFBA9CA8139202A1E92F13" name="Service Scheduler/Service Scheduling" />
+                         <copyFeature feature="1C13C68837D9CDFCAC57C92E3DD6A8C1" name="Color BOM for Product Master Management/Data Model" />
+                         <copyFeature feature="48940B8C5B9844E7822064F3438383AA" name="NX integration for System Driven Product Development/Runtime Server" />
+                         <copyFeature feature="1F01D287E50D1B2622379F21F157719D" name="Multi-Disciplinary Associations" />
+                         <copyFeature feature="3D85937EC9CEAB8E204FD099E8BD873B" name="Next generation Classification foundation/Data Model" />
+                         <copyFeature feature="5B208E0E58FFA94121356F02D164C111" name="Transaction Processing for Active Workspace/Data Model" />
+                         <copyFeature feature="4A45A0802B8C608E5BF8C49E89CB6E74" name="Cadence Allegro Support" />
+                         <copyFeature feature="C0BD38B441FD4676B95A2E591CC08AD8" name="Color BOM for Product Master Management/Product Master Manager Color Management module for Rich Client" />
+                         <copyFeature feature="7AAF47F6192BFDC235719242A07AE525" name="Zuken CR5000 Support" />
+                         <copyFeature feature="E2A7646EC128FEFB34C92D7FBE267976" name="Easy Plan - Product Configurator Extension" />
+                         <copyFeature feature="E75758EF9409A02D35E060487CB7FE91" name="4th Generation Foundation for Active Workspace/Data Model" />
+                         <copyFeature feature="AJ5UT2ADADY3NDLMLER74P1Q393A717S" name="Capital Asset Lifecycle Management for Active Workspace Client" />
+                         <copyFeature feature="3896C4558821EEC4A5F8AE5AD39A2897" name="Embedded Software Management For Active Workspace" />
+                         <copyFeature feature="2B9F8EA8B1F04607A693B18BEC14F64B" name="Configurator Partition Interface/Configurator Architecture Interface for Rich Client" />
+                         <copyFeature feature="88AB7FC95CFFBF4E8640017A90BE7BDB" name="LDF Polarion Types Integration" />
+                         <copyFeature feature="216E8FD6FF42DE7827B35267FFA3210A" name="Easy Plan - Process Planning for BTO/BTS/CTO" />
+                         <copyFeature feature="CD5A72613F0E4A94AB9417CE642E4C7E" name="Service Event Management/Service Event Management Extensions for Service Manager" />
+                         <copyFeature feature="30EB9E3A4FE7755293771CFDFB04542D" name="Service Request Processing (Requires Change Management)" />
+                         <copyFeature feature="F4C2D9AA1334766C65F4E4FB369D8F8D" name="Configurator Partition Interface/Data Model" />
+                         <copyFeature feature="1DBECF6B46F2431C855FBD581552DAB0" name="Change Management Schedule Manager Client" />
+                         <copyFeature feature="EKKN0LNIHO4PWHA6UTGUEHCWJ75FEGO2" name="Product Master Manager Partition Management Integration/Product Master Manager Partition Management Integration module for Rich Client" />
+                         <copyFeature feature="57A200BE04F16212ABEE5011A667C215" name="CAD-BOM Alignment/CAD-BOM Alignment module for Rich Client" />
+                         <copyFeature feature="57A200BE04F16212ABEE5011A667C214" name="CAD-BOM Alignment" />
+                         <copyFeature feature="077A8F6EF2A74C5788B80AE6D7BB4D36" name="Parameter Management for Active Workspace Client" />
+                         <copyFeature feature="0B91CEF0912F5EC65EA590309EF26DD4" name="Manufacturing core using APS/Data Model" />
+                         <copyFeature feature="301F12B06B3EAAB18DC0C2B9444F3B18" name="Dispatcher Client (2-tier)" />
+                         <copyFeature feature="63AA6ADE9C1D4BE9808FBF666B2CE9ED" name="Easy Plan - Central Assembly Planning" />
+                         <copyFeature feature="A54EBDA7BA46A7CBDE2AE14B5C8CD732" name="Service Scheduler" />
+                         <copyFeature feature="70E17FAB9BCB49DD8CC7BD6BAFF84174" name="Aerospace and Defense Foundation for Active Workspace" />
+                         <copyFeature feature="64CEBF1C7240417A9AE43733BF8D7EDC" name="Electronic Work Instructions Client" />
+                         <copyFeature feature="6ML9EV9PRBXF7U2M7KJOT0YRQVJAWNYJ" name="Multi-Disciplinary Associations/Teamcenter Multi-Disciplinary Object RAC" />
+                         <copyFeature feature="A8B19078A58941299A0B5047DA86E92F" name="Mentor PADS Library Support" />
+                         <copyFeature feature="5FF7746CA45B11DFA7A3A39DDFD72085" name="4th Generation Design/4th Generation Design For Rich Client" />
+                         <copyFeature feature="L4COU5JCK8YFCYK3Y8XGCL3CSVAQUSXJ" name="Embedded Software Management" />
+                         <copyFeature feature="732D32C0AF90CCAAE35E8C936E8054C4" name="NX 4th Generation Design/Data Model" />
+                         <copyFeature feature="B0EYXFSIVO396WYUW5X33R19IE0DL0C1" name="4th Generation Design for Active Workspace/Runtime Server" />
+                         <copyFeature feature="51EC6281B8EFBA9CA8139202A1E56G14" name="Service Forecasting/Service Forecasting" />
+                         <copyFeature feature="37A59BF86F82C5F53E55455023F73CA8" name="Classification Standard Taxonomy support/Data Model" />
+                         <copyFeature feature="C3019BD5E4ABF9232D9D750D0CC2A191" name="4th Generation Product Master/Runtime Server" />
+                         <copyFeature feature="A7C21010C4A93ED2B926A2CE174ACE78" name="Service Forecasting" />
+                         <copyFeature feature="F7CBDB2C3D52F517BBBB6703F221B845" name="APQP Program Management data model/Runtime Server" />
+                         <copyFeature feature="E973F66954054807B417F9EE9406D484" name="Easy Plan - Process Planning for ETO" />
+                         <copyFeature feature="12EBCA7ED53D0F5C5761C89EEFF28663" name="Change Management 4th Generation Design Interface/Data Model" />
+                         <copyFeature feature="7A45249D2084592D54DFC8B7F9DA1732" name="Next Generation Service Planning/Data Model" />
+                         <copyFeature feature="3444D9C5C13CD51719FB253BACCC2F05" name="4th Generation Target Management (Deprecated)" />
+                         <copyFeature feature="7A9B07A2F2CFEC8BC763AE7DF2DE6DD2" name="Library Management/Data Model" />
+                         <copyFeature feature="307DE5C0A4A98A14B33A5ED239C714F9" name="4GD Custom Types" />
+                         <copyFeature feature="9FB35AA782A612ECC90034851F8C0316" name="4th Generation Process Planning" />
+                         <copyFeature feature="73B50A8073AF3D6FC73933ADB873D442" name="Change Management Color BOM Interface/Data Model" />
+                         <copyFeature feature="1A05D295A8E01028EDF00E310F33576D" name="Cadence Translation Support" />
+                         <copyFeature feature="21H8H9VW9KUVUT4TUE4JPN449N9WFFT2" name="4GD Change Detection Service" />
+                         <copyFeature feature="C070BA52289EFF35011A78F358ED7F1E" name="Next Generation Classification Server/Data Model" />
+                         <copyFeature feature="8C08A038BDEF49C40EFA42FA982103B4" name="Manufacturing support for 4th Generation Design/Data Model" />
+                         <copyFeature feature="36F5C8F2251147CFB04878D0A9B32D3C" name="Physical Test Verification Management/Runtime Server" />
+                         <copyFeature feature="7C5F931ACE78588F4ED6588A6B5A67FA" name="Mentor Translation Support" />
+                         <copyFeature feature="B7024795D30014A269FE23CD292EAD81" name="Verification and Validation Planning and Reporting" />
+                         <copyFeature feature="D1AB25F965281243EC709062F691A399" name="Active Workspace LDF Embedded Software Management Integration/Data Model" />
+                         <copyFeature feature="0D302863134346A9B012736F0D1CBB93" name="Aerospace and Defense Change Management for Active Workspace" />
+                         <copyFeature feature="305EAF6BD672194D6EE43712EB0D90CD" name="Service Processing for Active Workspace" />
+                         <copyFeature feature="C052B2485355DD34550E9271FCD675F5" name="Feature Planning/Data Model" />
+                         <copyFeature feature="7CAF536DFA684C5ABF61B61C1B95CCD1" name="System Modeler" />
+                         <copyFeature feature="4640F582342F26AF518C389F49B0B11F" name="Diagramming/Data Model" />
+                         <copyFeature feature="58980718A7454A74BF7A7BEDBDD4ABD1" name="Manufacturing support for 4th Generation Design/ RAC Manufacturing support for 4th Generation Design" />
+                         <copyFeature feature="9A767DB808296FA264B6E8975173CEBC" name="Electronics Process Planner" />
+                         <copyFeature feature="E85261F9E49849D091FAE4F4838F3926" name="Program Planning Event Change Client" />
+                         <copyFeature feature="1722EC39B1D8598D103049400FC2BF6D" name="Work Breakdown Structure" />
+                         <copyFeature feature="19EA112FAFCB44798EDB4B3DDA3E7D48" name="Change Management 4th Generation Design Interface/Change Management 4th Generation Design Interface For Rich Client" />
+                         <copyFeature feature="5A995306C63E6C243F9287C22929F60A" name="4th Generation Product Master/4th Generation Product Master For Rich Client" />
+                         <copyFeature feature="7071EB5AE8784633A0C28C90EBE04FA3" name="Product Planning for Active Workspace Client" />
+                         <copyFeature feature="E552012C1F505F4A3A4A0AFEF4EADD89" name="Library Management Server/Data Model" />
+                         <copyFeature feature="05996D021F03DCFD472DF174D80972A2" name="NX Piping and Instrumentation Diagram (P&amp;ID) Design/Runtime Server" />
+                         <copyFeature feature="9F9D2BCFBA674B90AEEB0B26015082A8" name="NX 4GD Validation/Runtime Server" />
+                         <copyFeature feature="97402260F81B6A21B60C9AF289142915" name="Product Planning (Deprecated)/Data Model" />
+                         <copyFeature feature="252D8439F3C5AE719FD6097074FBF6E3" name="Service Event for Active Workspace" />
+                         <copyFeature feature="5FABC2338A22B15F17431C7F14022EAB" name="4th Generation Product Master/Data Model" />
+                         <copyFeature feature="93A7171FABB8E73FFAC33D8B16376C35" name="Test 4th Generation Process Planning/Data Model" />
+                         <copyFeature feature="BD7D9E5AF9C02320E2F677DB32667466" name="Automation Designer" />
+                         <copyFeature feature="WSPRF53HDQU1IE9RZD1P27JAH63GC3WT" name="Physical Test Verification Managementfor Active Workspace Client" />
+                         <copyFeature feature="2714FED4D38P9P769AE1CEBAC535FF6E" name="Service Automated Scheduling/Runtime Server" />
+                         <copyFeature feature="5ED76E937170C2641562085B6EF89441" name="Manufacturing Change Management/Data Model" />
+                         <copyFeature feature="9A56641FBEE9B283684CBA83EF110B91" name="Partitioned Design Guidelines/Data Model" />
+                         <copyFeature feature="ECE795E9DBA04BB98E2F7DC0D01E550B" name="Program Schedule Manager Client" />
+                         <copyFeature feature="A8E79F012998C81D7EDCE33A0FB463AC" name="Change Management 4th Generation Product Master Interface" />
+                         <copyFeature feature="9099AE70096D7256DB4875B93A8287D2" name="4th Generation Design Issue Management/Data Model" />
+                         <copyFeature feature="5EAD3789C48E00BBD545FB09F3E091F4" name="Service Forecasting, Active Workspace BOM Interface/Data Model" />
+                         <copyFeature feature="86CBA1B84EB118F65BB96AF1FDF53D7F" name="Service Planning and Service Processing Alignment, Active Workspace BOM Interface/Data Model" />
+                         <copyFeature feature="51EC6281B8EFBA9CA8131202A1E92F13" name="Service Automated Scheduling/Automated Scheduling" />
+                         <copyFeature feature="E0A8463E3CCE4B519AE6E6C3DC38BA8E" name="Partitioned Design Guidelines/Rich Client for Partitioned Design Guidelines" />
+                         <copyFeature feature="907F771605F448D3B5976AE9EFABB028" name="Product Planning for Active Workspace (Deprecated)/Runtime Server" />
+                         <copyFeature feature="403916DE27FB58F4B47066127DB06AB8" name="NX P&amp;ID Active Workspace/Data Model" />
+                         <copyFeature feature="6B5627B08147ACDF2108A6F938B7BC8B" name="BOM management overlay/Data Model" />
+                         <copyFeature feature="C2B5D522B3BE0B31C42CBACB058F31B8" name="EMPS - ECAD Translation" />
+                         <copyFeature feature="NC22F95OHCJ4KG4NLE2QL22W5501L22X" name="Program Work Breakdown Structure Application for Active Workspace Client" />
+                         <copyFeature feature="8E3C28318BA64D26A810C6D176693257" name="Capital Asset Lifecycle Management/Runtime Server" />
+                         <copyFeature feature="FA9D553110BF1962F4F2950B7FA840A6" name="APQP Program Management" />
+                         <copyFeature feature="05C0DA1C9E5F481183FFE7FE8F6FB964" name="Teamcenter Rich Client (Lite Edition)" />
+                         <copyFeature feature="EAPD322926B2432183084D0F09AFEA45" name="Capital Asset Lifecycle Management for Active Workspace/Runtime Server" />
+                         <copyFeature feature="9C1ABCD88A67436283FE0BE88C45C647" name="PlantCad2Tc and Data Mapping" />
+                         <copyFeature feature="EAC1322926B2432183084D0F09AFEA25" name="Change Management for Active Workspace/Runtime Server" />
+                         <copyFeature feature="DF1113C8B97E7FB6276DA802EA2CFD6F" name="Install Libraries for AIWS Client" />
+                         <copyFeature feature="30EDBA2B5362473E85E0FB8B6B40BF6C" name="Aerospace and Defense Change Management/Runtime Server" />
+                         <copyFeature feature="FEFECFA9AC57AF322155EC82F7D61F33" name="Next Generation Planning Client" />
+                         <copyFeature feature="BEAFB86044265E2347C283EA7D83F0DF" name="Spatial Search" />
+                         <copyFeature feature="JX0A2JMFB8YPTMWWY2X13Y6Z6GU563WC" name="Structure Discovery Indexing" />
+                         <copyFeature feature="16A213558F4BB66FC1A0B50405C551D2" name="Bounding box generation from JT (Requires Dispatch Server)" />
+                         <copyFeature feature="11054A8BA2BBF7EB27EBBC3841C72F8E" name="Trueshape generation from JT (Requires Dispatch Server)" />
+                         <copyFeature feature="BEDB3C42EFA092306C2C3A24C7BCFADE" name="Bounding box generation from NX" />
+                         <copyFeature feature="301F12B06B3EAAB18DC0C2B9444F3B51" name="Server Print" />
+                         <copyFeature feature="C234AA2CF3FF24E8ECB1DD4455938FF2" name="QPL for Repeatable Digital Validation" />
+                         <copyFeature feature="7457BF44AAFF4C07BB28619FE3A99FC1" name="OData Microservice" />
+                         <copyFeature feature="21E1D6695FB332DF61AC478C4FA17C3B" name="Teamcenter Security Service" />
+                         <copyFeature feature="KUU0SDLMXR9HEN7AOO0SUKI4591I54F8" name="Teamcenter Office Online Web Service" />
+                         <copyFeature feature="88E1D6695FB332DF61AC478C4FA17C3B" name="Teamcenter Office Online Connection" />
+                         <unpack feature="A0CF69C3A0BC61770EB81BD22667EA52" name="Microsoft Visual C++ Runtimes" />
+                         <unpack feature="TGSSZN9SXBMIAK6I0128T2OXOY25H2R8" name="Key Manager" />
+                         <unpack feature="WV56WDWGQRW3NDGOS4YEXNF55EKZHUEN" name="Client Communication System" />
+                         <unpack feature="E6BE32EBDFCC32D5F00E52BFEEAFC590" name="2-tier server configurations" />
+                         <unpack feature="EBBE5A49062A4CF8B9F8D44DB1B58B0A" name="Search for Active Workspace Client" />
+                         <unpack feature="E2564104E1B964BB23D78078DBA34EEA" name="Teamcenter Rich Client 2-tier" />
+                         <unpack feature="5BDF14A4256BDB326A57477D6BF3E2AD" name="Active Workspace Client" />
+                         <unpack feature="5A0B50B2777A4A779C279A878BD86172" name="Access Controls Administration Client" />
+                         <unpack feature="AI8Z2TKFRCMPIHDXQ680UVIHB1TT757F" name="Active Collaboration Client" />
+                         <unpack feature="EC6107D1EC554A2AB8704157C409C293" name="Active Collaboration for Retail Solution Client" />
+                         <unpack feature="D244B55F64024DC2B092C76F0048D174" name="Active Workspace Visualization 2D Viewer" />
+                         <unpack feature="2C6C5AF0C3B042AAAAF0E35EF8FCFD57" name="Content Management Active Workspace" />
+                         <unpack feature="8K0XBXSILNEFPA8F2L18KJT45BB6GPN4" name="DPV for Active Workspace Client" />
+                         <unpack feature="CYS00XMLCEUQKYONKSQOJWFKP2GOHQ0D" name="Document Management for Active Workspace Client" />
+                         <unpack feature="DEE81FE34BFE4942B7F73D13D1AC2D2C" name="Markup for Active Workspace Client" />
+                         <unpack feature="6V835B13E6B350VGVM8KTN9CSX06YYNV" name="Part Manufacturing" />
+                         <unpack feature="BFT4WROQU6UKEVQFUL4WNU7WIHHWPM5F" name="Reactive Logging" />
+                         <unpack feature="2EA13DB5904C44AEAAA9ED0379FDBAA1" name="Reporting for Active Workspace Client" />
+                         <unpack feature="933948209BEB469C87114DF6F1413CAC" name="Subscription" />
+                         <unpack feature="9OGV83I03IW5G86OQ4HTCMFE5QNHXMJ2" name="Preference Management" />
+                         <unpack feature="7E2678B8498B40A8B378759C85B18929" name="Control and Inspection Plan" />
+                         <unpack feature="7E2678B8498B40A8B378759C85B18928" name="Quality Manager" />
+                         <unpack feature="3645D0D80B399B9544D9642F0292347C" name="NX Rich Client Integration" />
+                         <unpack feature="B590830219214E4CB23BB3E61034A672" name="Relations Component" />
+                         <unpack feature="A52AA4DB0FEB7542EA001E35D7F44B12" name="Security" />
+                         <unpack feature="33CDCD1DD1CC9FC4F501E081A0DBB553" name="Project Assignment" />
+                         <unpack feature="4ACAC477B4677D631DC5AACD032752D7" name="PS Component" />
+                         <unpack feature="24E2685325021872095B1249CDE5B49B" name="Active Workspace/Runtime Server" />
+                         <unpack feature="B11302CB9B5A5D5E920EE08CB05A3EB6" name="Integration for Creo/Runtime Server" />
+                         <unpack feature="D4CFB69C1AA618C2DF44D1B7C73DD643" name="Integration for SolidWorks/Runtime Server" />
+                         <unpack feature="7FBDF5CAB463AC1366BDFF78978218B2" name="Integration for CATIA/Runtime Server" />
+                         <unpack feature="34B1DB0D5D1D4E7DBE6B901A894C86A7" name="APS Configured Search Framework/Runtime Server" />
+                         <unpack feature="B5400043A525403BBA8004220A508FB3" name="Advanced PLM Services core Template/Advanced PLM Services Core For Rich Client" />
+                         <unpack feature="307887BF21720CDB88169FCF80F23B46" name="Advanced PLM Services core Template/Runtime Server" />
+                         <unpack feature="GKMTGBHHY3BP6OZE5YTWHT66GE8NXD8Y" name="Test Manager/Runtime Server" />
+                         <unpack feature="T7PJUBI5CEABZC6L99JZH1K2NCJCHBU5" name="Test Manager/Test Manager for Rich Client" />
+                         <unpack feature="VNJ05PMAHVBUK6BZZF4OFS4GWLWA12Z9" name="Classification Interface/Runtime Server" />
+                         <unpack feature="D8763B046E4A5DF5C5CA22612756FECF" name="NX Foundation/Runtime Server" />
+                         <unpack feature="80D5DFD46740BDFFCD8A2B3341DF5594" name="Relationship Browser" />
+                         <unpack feature="F7E5C24FA8684FD8A20B135371994BCB" name="Workflow" />
+                         <unpack feature="V7PUQ9AVEURHTQHN60JB7L04VT9XJCP7" name="Active Collaboration/Runtime Server" />
+                         <unpack feature="61QW5SNSWG3PQS38UCD2DKQQAOD9EIAL" name="Active Content Structure/Runtime Server" />
+                         <unpack feature="RRABEZPGL2KTSB9K4WIZIZAJQWIZU6S6" name="Active Workspace Document Management/Runtime Server" />
+                         <unpack feature="6ZP7BHSD5WYX5ARPYQOLUEE9TWR8TKW3" name="Authorization Active Workspace/Runtime Server" />
+                         <unpack feature="75316003BA5162EFA94C6C205E068587" name="Relationship Viewer/Runtime Server" />
+                         <unpack feature="W1Y3MTWBH1DS5MCX0BJKS1Y0R1KJCUJY" name="Reporting for Active Workspace/Runtime Server" />
+                         <unpack feature="EAC1322926B2432183084D0F09AFEA45" name="Schedule Manager for Active Workspace/Runtime Server" />
+                         <unpack feature="DB8DCDA6FE48291523F0F0507B8FA312" name="Subscription/Runtime Server" />
+                         <unpack feature="RSDPG5KEZC086BD4FT3A2JMCQSEZ69KM" name="Classification Server/Runtime Server" />
+                         <unpack feature="2448846B5A3447DCB22346863B018486" name="Advanced PLM Services for Applications/Advanced PLM Services for Applications For Rich Client" />
+                         <unpack feature="EB5010A3CE0C4AED9F2277C2B74EF131" name="Advanced PLM Services for Applications/Runtime Server" />
+                         <unpack feature="2A966AEFF2C74C128C8833807C929063" name="Build Conditions/Runtime Server" />
+                         <unpack feature="CAB03B2D206E45589BD3E0B1717B8154" name="Active Content" />
+                         <unpack feature="D8B2D3601F512789839D3F1F9BD050A9" name="NX for Active Workspace/Runtime Server" />
+                         <unpack feature="E4C71E408B9683B7BE8ADE2B8D763CFC" name="Visualization Extension for Active Workspace/Runtime Server" />
+                         <unpack feature="EAC1322926B2432183084D0F09AFEA28" name="Active Workspace User Management/Runtime Server" />
+                         <unpack feature="36883178D8994930A95F6944244573F0" name="Advanced PLM Services for Realization/Runtime Server" />
+                         <unpack feature="3LM9E3KKV5WHOLVHCWRB1ASC87GCLJF6" name="Resource Manager for Active Workspace Client" />
+                         <unpack feature="C649ED34A4FB4167BF47818FFCE19ACF" name="Service Engineering Client" />
+                         <unpack feature="14409658BE63D96F4843FB24EDBF7F4D" name="Structure Viewer" />
+                         <unpack feature="7AE6140A833847A58E6D156664AB2ED6" name="Advanced PLM Services for Partitioning/Runtime Server" />
+                         <unpack feature="0B017305DDED4A79B2C532F73CC747B1" name="Advanced PLM Services for Partitioning/Advanced PLM Services for Partitioning For Rich Client" />
+                         <unpack feature="48SG3KAX35JYETJ6ZEKABXICZKKPM25A" name="Next generation Classification foundation/Runtime Server" />
+                         <unpack feature="RUQ0FN1CK3AVKNOLVCS1AQDYOXNXALV0" name="Next Generation Classification Server/Runtime Server" />
+                         <preInstall feature="A0CF69C3A0BC61770EB81BD22667EA52" name="Microsoft Visual C++ Runtimes" />
+                         <preInstall feature="TGSSZN9SXBMIAK6I0128T2OXOY25H2R8" name="Key Manager" />
+                         <preInstall feature="WV56WDWGQRW3NDGOS4YEXNF55EKZHUEN" name="Client Communication System" />
+                         <preInstall feature="E6BE32EBDFCC32D5F00E52BFEEAFC590" name="2-tier server configurations" />
+                         <preInstall feature="EBBE5A49062A4CF8B9F8D44DB1B58B0A" name="Search for Active Workspace Client" />
+                         <preInstall feature="E2564104E1B964BB23D78078DBA34EEA" name="Teamcenter Rich Client 2-tier" />
+                         <preInstall feature="5BDF14A4256BDB326A57477D6BF3E2AD" name="Active Workspace Client" />
+                         <preInstall feature="5A0B50B2777A4A779C279A878BD86172" name="Access Controls Administration Client" />
+                         <preInstall feature="AI8Z2TKFRCMPIHDXQ680UVIHB1TT757F" name="Active Collaboration Client" />
+                         <preInstall feature="EC6107D1EC554A2AB8704157C409C293" name="Active Collaboration for Retail Solution Client" />
+                         <preInstall feature="D244B55F64024DC2B092C76F0048D174" name="Active Workspace Visualization 2D Viewer" />
+                         <preInstall feature="2C6C5AF0C3B042AAAAF0E35EF8FCFD57" name="Content Management Active Workspace" />
+                         <preInstall feature="8K0XBXSILNEFPA8F2L18KJT45BB6GPN4" name="DPV for Active Workspace Client" />
+                         <preInstall feature="CYS00XMLCEUQKYONKSQOJWFKP2GOHQ0D" name="Document Management for Active Workspace Client" />
+                         <preInstall feature="DEE81FE34BFE4942B7F73D13D1AC2D2C" name="Markup for Active Workspace Client" />
+                         <preInstall feature="6V835B13E6B350VGVM8KTN9CSX06YYNV" name="Part Manufacturing" />
+                         <preInstall feature="BFT4WROQU6UKEVQFUL4WNU7WIHHWPM5F" name="Reactive Logging" />
+                         <preInstall feature="2EA13DB5904C44AEAAA9ED0379FDBAA1" name="Reporting for Active Workspace Client" />
+                         <preInstall feature="933948209BEB469C87114DF6F1413CAC" name="Subscription" />
+                         <preInstall feature="9OGV83I03IW5G86OQ4HTCMFE5QNHXMJ2" name="Preference Management" />
+                         <preInstall feature="7E2678B8498B40A8B378759C85B18929" name="Control and Inspection Plan" />
+                         <preInstall feature="7E2678B8498B40A8B378759C85B18928" name="Quality Manager" />
+                         <preInstall feature="3645D0D80B399B9544D9642F0292347C" name="NX Rich Client Integration" />
+                         <preInstall feature="B590830219214E4CB23BB3E61034A672" name="Relations Component" />
+                         <preInstall feature="A52AA4DB0FEB7542EA001E35D7F44B12" name="Security" />
+                         <preInstall feature="33CDCD1DD1CC9FC4F501E081A0DBB553" name="Project Assignment" />
+                         <preInstall feature="4ACAC477B4677D631DC5AACD032752D7" name="PS Component" />
+                         <preInstall feature="24E2685325021872095B1249CDE5B49B" name="Active Workspace/Runtime Server" />
+                         <preInstall feature="B11302CB9B5A5D5E920EE08CB05A3EB6" name="Integration for Creo/Runtime Server" />
+                         <preInstall feature="D4CFB69C1AA618C2DF44D1B7C73DD643" name="Integration for SolidWorks/Runtime Server" />
+                         <preInstall feature="7FBDF5CAB463AC1366BDFF78978218B2" name="Integration for CATIA/Runtime Server" />
+                         <preInstall feature="34B1DB0D5D1D4E7DBE6B901A894C86A7" name="APS Configured Search Framework/Runtime Server" />
+                         <preInstall feature="B5400043A525403BBA8004220A508FB3" name="Advanced PLM Services core Template/Advanced PLM Services Core For Rich Client" />
+                         <preInstall feature="307887BF21720CDB88169FCF80F23B46" name="Advanced PLM Services core Template/Runtime Server" />
+                         <preInstall feature="GKMTGBHHY3BP6OZE5YTWHT66GE8NXD8Y" name="Test Manager/Runtime Server" />
+                         <preInstall feature="T7PJUBI5CEABZC6L99JZH1K2NCJCHBU5" name="Test Manager/Test Manager for Rich Client" />
+                         <preInstall feature="VNJ05PMAHVBUK6BZZF4OFS4GWLWA12Z9" name="Classification Interface/Runtime Server" />
+                         <preInstall feature="D8763B046E4A5DF5C5CA22612756FECF" name="NX Foundation/Runtime Server" />
+                         <preInstall feature="80D5DFD46740BDFFCD8A2B3341DF5594" name="Relationship Browser" />
+                         <preInstall feature="F7E5C24FA8684FD8A20B135371994BCB" name="Workflow" />
+                         <preInstall feature="V7PUQ9AVEURHTQHN60JB7L04VT9XJCP7" name="Active Collaboration/Runtime Server" />
+                         <preInstall feature="61QW5SNSWG3PQS38UCD2DKQQAOD9EIAL" name="Active Content Structure/Runtime Server" />
+                         <preInstall feature="RRABEZPGL2KTSB9K4WIZIZAJQWIZU6S6" name="Active Workspace Document Management/Runtime Server" />
+                         <preInstall feature="6ZP7BHSD5WYX5ARPYQOLUEE9TWR8TKW3" name="Authorization Active Workspace/Runtime Server" />
+                         <preInstall feature="75316003BA5162EFA94C6C205E068587" name="Relationship Viewer/Runtime Server" />
+                         <preInstall feature="W1Y3MTWBH1DS5MCX0BJKS1Y0R1KJCUJY" name="Reporting for Active Workspace/Runtime Server" />
+                         <preInstall feature="EAC1322926B2432183084D0F09AFEA45" name="Schedule Manager for Active Workspace/Runtime Server" />
+                         <preInstall feature="DB8DCDA6FE48291523F0F0507B8FA312" name="Subscription/Runtime Server" />
+                         <preInstall feature="RSDPG5KEZC086BD4FT3A2JMCQSEZ69KM" name="Classification Server/Runtime Server" />
+                         <preInstall feature="2448846B5A3447DCB22346863B018486" name="Advanced PLM Services for Applications/Advanced PLM Services for Applications For Rich Client" />
+                         <preInstall feature="EB5010A3CE0C4AED9F2277C2B74EF131" name="Advanced PLM Services for Applications/Runtime Server" />
+                         <preInstall feature="2A966AEFF2C74C128C8833807C929063" name="Build Conditions/Runtime Server" />
+                         <preInstall feature="CAB03B2D206E45589BD3E0B1717B8154" name="Active Content" />
+                         <preInstall feature="D8B2D3601F512789839D3F1F9BD050A9" name="NX for Active Workspace/Runtime Server" />
+                         <preInstall feature="E4C71E408B9683B7BE8ADE2B8D763CFC" name="Visualization Extension for Active Workspace/Runtime Server" />
+                         <preInstall feature="EAC1322926B2432183084D0F09AFEA28" name="Active Workspace User Management/Runtime Server" />
+                         <preInstall feature="36883178D8994930A95F6944244573F0" name="Advanced PLM Services for Realization/Runtime Server" />
+                         <preInstall feature="3LM9E3KKV5WHOLVHCWRB1ASC87GCLJF6" name="Resource Manager for Active Workspace Client" />
+                         <preInstall feature="C649ED34A4FB4167BF47818FFCE19ACF" name="Service Engineering Client" />
+                         <preInstall feature="14409658BE63D96F4843FB24EDBF7F4D" name="Structure Viewer" />
+                         <preInstall feature="7AE6140A833847A58E6D156664AB2ED6" name="Advanced PLM Services for Partitioning/Runtime Server" />
+                         <preInstall feature="0B017305DDED4A79B2C532F73CC747B1" name="Advanced PLM Services for Partitioning/Advanced PLM Services for Partitioning For Rich Client" />
+                         <preInstall feature="48SG3KAX35JYETJ6ZEKABXICZKKPM25A" name="Next generation Classification foundation/Runtime Server" />
+                         <preInstall feature="RUQ0FN1CK3AVKNOLVCS1AQDYOXNXALV0" name="Next Generation Classification Server/Runtime Server" />
+                         <install feature="A0CF69C3A0BC61770EB81BD22667EA52" name="Microsoft Visual C++ Runtimes" />
+                         <install feature="TGSSZN9SXBMIAK6I0128T2OXOY25H2R8" name="Key Manager" />
+                         <install feature="WV56WDWGQRW3NDGOS4YEXNF55EKZHUEN" name="Client Communication System" />
+                         <install feature="E6BE32EBDFCC32D5F00E52BFEEAFC590" name="2-tier server configurations" />
+                         <install feature="EBBE5A49062A4CF8B9F8D44DB1B58B0A" name="Search for Active Workspace Client" />
+                         <install feature="E2564104E1B964BB23D78078DBA34EEA" name="Teamcenter Rich Client 2-tier" />
+                         <install feature="5BDF14A4256BDB326A57477D6BF3E2AD" name="Active Workspace Client" />
+                         <install feature="5A0B50B2777A4A779C279A878BD86172" name="Access Controls Administration Client" />
+                         <install feature="AI8Z2TKFRCMPIHDXQ680UVIHB1TT757F" name="Active Collaboration Client" />
+                         <install feature="EC6107D1EC554A2AB8704157C409C293" name="Active Collaboration for Retail Solution Client" />
+                         <install feature="D244B55F64024DC2B092C76F0048D174" name="Active Workspace Visualization 2D Viewer" />
+                         <install feature="2C6C5AF0C3B042AAAAF0E35EF8FCFD57" name="Content Management Active Workspace" />
+                         <install feature="8K0XBXSILNEFPA8F2L18KJT45BB6GPN4" name="DPV for Active Workspace Client" />
+                         <install feature="CYS00XMLCEUQKYONKSQOJWFKP2GOHQ0D" name="Document Management for Active Workspace Client" />
+                         <install feature="DEE81FE34BFE4942B7F73D13D1AC2D2C" name="Markup for Active Workspace Client" />
+                         <install feature="6V835B13E6B350VGVM8KTN9CSX06YYNV" name="Part Manufacturing" />
+                         <install feature="BFT4WROQU6UKEVQFUL4WNU7WIHHWPM5F" name="Reactive Logging" />
+                         <install feature="2EA13DB5904C44AEAAA9ED0379FDBAA1" name="Reporting for Active Workspace Client" />
+                         <install feature="933948209BEB469C87114DF6F1413CAC" name="Subscription" />
+                         <install feature="9OGV83I03IW5G86OQ4HTCMFE5QNHXMJ2" name="Preference Management" />
+                         <install feature="7E2678B8498B40A8B378759C85B18929" name="Control and Inspection Plan" />
+                         <install feature="7E2678B8498B40A8B378759C85B18928" name="Quality Manager" />
+                         <install feature="3645D0D80B399B9544D9642F0292347C" name="NX Rich Client Integration" />
+                         <install feature="B590830219214E4CB23BB3E61034A672" name="Relations Component" />
+                         <install feature="A52AA4DB0FEB7542EA001E35D7F44B12" name="Security" />
+                         <install feature="33CDCD1DD1CC9FC4F501E081A0DBB553" name="Project Assignment" />
+                         <install feature="4ACAC477B4677D631DC5AACD032752D7" name="PS Component" />
+                         <install feature="24E2685325021872095B1249CDE5B49B" name="Active Workspace/Runtime Server" />
+                         <install feature="B11302CB9B5A5D5E920EE08CB05A3EB6" name="Integration for Creo/Runtime Server" />
+                         <install feature="D4CFB69C1AA618C2DF44D1B7C73DD643" name="Integration for SolidWorks/Runtime Server" />
+                         <install feature="7FBDF5CAB463AC1366BDFF78978218B2" name="Integration for CATIA/Runtime Server" />
+                         <install feature="34B1DB0D5D1D4E7DBE6B901A894C86A7" name="APS Configured Search Framework/Runtime Server" />
+                         <install feature="B5400043A525403BBA8004220A508FB3" name="Advanced PLM Services core Template/Advanced PLM Services Core For Rich Client" />
+                         <install feature="307887BF21720CDB88169FCF80F23B46" name="Advanced PLM Services core Template/Runtime Server" />
+                         <install feature="GKMTGBHHY3BP6OZE5YTWHT66GE8NXD8Y" name="Test Manager/Runtime Server" />
+                         <install feature="T7PJUBI5CEABZC6L99JZH1K2NCJCHBU5" name="Test Manager/Test Manager for Rich Client" />
+                         <install feature="VNJ05PMAHVBUK6BZZF4OFS4GWLWA12Z9" name="Classification Interface/Runtime Server" />
+                         <install feature="D8763B046E4A5DF5C5CA22612756FECF" name="NX Foundation/Runtime Server" />
+                         <install feature="80D5DFD46740BDFFCD8A2B3341DF5594" name="Relationship Browser" />
+                         <install feature="F7E5C24FA8684FD8A20B135371994BCB" name="Workflow" />
+                         <install feature="V7PUQ9AVEURHTQHN60JB7L04VT9XJCP7" name="Active Collaboration/Runtime Server" />
+                         <install feature="61QW5SNSWG3PQS38UCD2DKQQAOD9EIAL" name="Active Content Structure/Runtime Server" />
+                         <install feature="RRABEZPGL2KTSB9K4WIZIZAJQWIZU6S6" name="Active Workspace Document Management/Runtime Server" />
+                         <install feature="6ZP7BHSD5WYX5ARPYQOLUEE9TWR8TKW3" name="Authorization Active Workspace/Runtime Server" />
+                         <install feature="75316003BA5162EFA94C6C205E068587" name="Relationship Viewer/Runtime Server" />
+                         <install feature="W1Y3MTWBH1DS5MCX0BJKS1Y0R1KJCUJY" name="Reporting for Active Workspace/Runtime Server" />
+                         <install feature="EAC1322926B2432183084D0F09AFEA45" name="Schedule Manager for Active Workspace/Runtime Server" />
+                         <install feature="DB8DCDA6FE48291523F0F0507B8FA312" name="Subscription/Runtime Server" />
+                         <install feature="RSDPG5KEZC086BD4FT3A2JMCQSEZ69KM" name="Classification Server/Runtime Server" />
+                         <install feature="2448846B5A3447DCB22346863B018486" name="Advanced PLM Services for Applications/Advanced PLM Services for Applications For Rich Client" />
+                         <install feature="EB5010A3CE0C4AED9F2277C2B74EF131" name="Advanced PLM Services for Applications/Runtime Server" />
+                         <install feature="2A966AEFF2C74C128C8833807C929063" name="Build Conditions/Runtime Server" />
+                         <install feature="CAB03B2D206E45589BD3E0B1717B8154" name="Active Content" />
+                         <install feature="D8B2D3601F512789839D3F1F9BD050A9" name="NX for Active Workspace/Runtime Server" />
+                         <install feature="E4C71E408B9683B7BE8ADE2B8D763CFC" name="Visualization Extension for Active Workspace/Runtime Server" />
+                         <install feature="EAC1322926B2432183084D0F09AFEA28" name="Active Workspace User Management/Runtime Server" />
+                         <install feature="36883178D8994930A95F6944244573F0" name="Advanced PLM Services for Realization/Runtime Server" />
+                         <install feature="3LM9E3KKV5WHOLVHCWRB1ASC87GCLJF6" name="Resource Manager for Active Workspace Client" />
+                         <install feature="C649ED34A4FB4167BF47818FFCE19ACF" name="Service Engineering Client" />
+                         <install feature="14409658BE63D96F4843FB24EDBF7F4D" name="Structure Viewer" />
+                         <install feature="7AE6140A833847A58E6D156664AB2ED6" name="Advanced PLM Services for Partitioning/Runtime Server" />
+                         <install feature="0B017305DDED4A79B2C532F73CC747B1" name="Advanced PLM Services for Partitioning/Advanced PLM Services for Partitioning For Rich Client" />
+                         <install feature="48SG3KAX35JYETJ6ZEKABXICZKKPM25A" name="Next generation Classification foundation/Runtime Server" />
+                         <install feature="RUQ0FN1CK3AVKNOLVCS1AQDYOXNXALV0" name="Next Generation Classification Server/Runtime Server" />
+                         <postInstall feature="A0CF69C3A0BC61770EB81BD22667EA52" name="Microsoft Visual C++ Runtimes" />
+                         <postInstall feature="TGSSZN9SXBMIAK6I0128T2OXOY25H2R8" name="Key Manager" />
+                         <postInstall feature="WV56WDWGQRW3NDGOS4YEXNF55EKZHUEN" name="Client Communication System" />
+                         <postInstall feature="E6BE32EBDFCC32D5F00E52BFEEAFC590" name="2-tier server configurations" />
+                         <postInstall feature="EBBE5A49062A4CF8B9F8D44DB1B58B0A" name="Search for Active Workspace Client" />
+                         <postInstall feature="E2564104E1B964BB23D78078DBA34EEA" name="Teamcenter Rich Client 2-tier" />
+                         <postInstall feature="5BDF14A4256BDB326A57477D6BF3E2AD" name="Active Workspace Client" />
+                         <postInstall feature="5A0B50B2777A4A779C279A878BD86172" name="Access Controls Administration Client" />
+                         <postInstall feature="AI8Z2TKFRCMPIHDXQ680UVIHB1TT757F" name="Active Collaboration Client" />
+                         <postInstall feature="EC6107D1EC554A2AB8704157C409C293" name="Active Collaboration for Retail Solution Client" />
+                         <postInstall feature="D244B55F64024DC2B092C76F0048D174" name="Active Workspace Visualization 2D Viewer" />
+                         <postInstall feature="2C6C5AF0C3B042AAAAF0E35EF8FCFD57" name="Content Management Active Workspace" />
+                         <postInstall feature="8K0XBXSILNEFPA8F2L18KJT45BB6GPN4" name="DPV for Active Workspace Client" />
+                         <postInstall feature="CYS00XMLCEUQKYONKSQOJWFKP2GOHQ0D" name="Document Management for Active Workspace Client" />
+                         <postInstall feature="DEE81FE34BFE4942B7F73D13D1AC2D2C" name="Markup for Active Workspace Client" />
+                         <postInstall feature="6V835B13E6B350VGVM8KTN9CSX06YYNV" name="Part Manufacturing" />
+                         <postInstall feature="BFT4WROQU6UKEVQFUL4WNU7WIHHWPM5F" name="Reactive Logging" />
+                         <postInstall feature="2EA13DB5904C44AEAAA9ED0379FDBAA1" name="Reporting for Active Workspace Client" />
+                         <postInstall feature="933948209BEB469C87114DF6F1413CAC" name="Subscription" />
+                         <postInstall feature="9OGV83I03IW5G86OQ4HTCMFE5QNHXMJ2" name="Preference Management" />
+                         <postInstall feature="7E2678B8498B40A8B378759C85B18929" name="Control and Inspection Plan" />
+                         <postInstall feature="7E2678B8498B40A8B378759C85B18928" name="Quality Manager" />
+                         <postInstall feature="3645D0D80B399B9544D9642F0292347C" name="NX Rich Client Integration" />
+                         <postInstall feature="B590830219214E4CB23BB3E61034A672" name="Relations Component" />
+                         <postInstall feature="A52AA4DB0FEB7542EA001E35D7F44B12" name="Security" />
+                         <postInstall feature="33CDCD1DD1CC9FC4F501E081A0DBB553" name="Project Assignment" />
+                         <postInstall feature="4ACAC477B4677D631DC5AACD032752D7" name="PS Component" />
+                         <postInstall feature="24E2685325021872095B1249CDE5B49B" name="Active Workspace/Runtime Server" />
+                         <postInstall feature="B11302CB9B5A5D5E920EE08CB05A3EB6" name="Integration for Creo/Runtime Server" />
+                         <postInstall feature="D4CFB69C1AA618C2DF44D1B7C73DD643" name="Integration for SolidWorks/Runtime Server" />
+                         <postInstall feature="7FBDF5CAB463AC1366BDFF78978218B2" name="Integration for CATIA/Runtime Server" />
+                         <postInstall feature="34B1DB0D5D1D4E7DBE6B901A894C86A7" name="APS Configured Search Framework/Runtime Server" />
+                         <postInstall feature="B5400043A525403BBA8004220A508FB3" name="Advanced PLM Services core Template/Advanced PLM Services Core For Rich Client" />
+                         <postInstall feature="307887BF21720CDB88169FCF80F23B46" name="Advanced PLM Services core Template/Runtime Server" />
+                         <postInstall feature="GKMTGBHHY3BP6OZE5YTWHT66GE8NXD8Y" name="Test Manager/Runtime Server" />
+                         <postInstall feature="T7PJUBI5CEABZC6L99JZH1K2NCJCHBU5" name="Test Manager/Test Manager for Rich Client" />
+                         <postInstall feature="VNJ05PMAHVBUK6BZZF4OFS4GWLWA12Z9" name="Classification Interface/Runtime Server" />
+                         <postInstall feature="D8763B046E4A5DF5C5CA22612756FECF" name="NX Foundation/Runtime Server" />
+                         <postInstall feature="80D5DFD46740BDFFCD8A2B3341DF5594" name="Relationship Browser" />
+                         <postInstall feature="F7E5C24FA8684FD8A20B135371994BCB" name="Workflow" />
+                         <postInstall feature="V7PUQ9AVEURHTQHN60JB7L04VT9XJCP7" name="Active Collaboration/Runtime Server" />
+                         <postInstall feature="61QW5SNSWG3PQS38UCD2DKQQAOD9EIAL" name="Active Content Structure/Runtime Server" />
+                         <postInstall feature="RRABEZPGL2KTSB9K4WIZIZAJQWIZU6S6" name="Active Workspace Document Management/Runtime Server" />
+                         <postInstall feature="6ZP7BHSD5WYX5ARPYQOLUEE9TWR8TKW3" name="Authorization Active Workspace/Runtime Server" />
+                         <postInstall feature="75316003BA5162EFA94C6C205E068587" name="Relationship Viewer/Runtime Server" />
+                         <postInstall feature="W1Y3MTWBH1DS5MCX0BJKS1Y0R1KJCUJY" name="Reporting for Active Workspace/Runtime Server" />
+                         <postInstall feature="EAC1322926B2432183084D0F09AFEA45" name="Schedule Manager for Active Workspace/Runtime Server" />
+                         <postInstall feature="DB8DCDA6FE48291523F0F0507B8FA312" name="Subscription/Runtime Server" />
+                         <postInstall feature="RSDPG5KEZC086BD4FT3A2JMCQSEZ69KM" name="Classification Server/Runtime Server" />
+                         <postInstall feature="2448846B5A3447DCB22346863B018486" name="Advanced PLM Services for Applications/Advanced PLM Services for Applications For Rich Client" />
+                         <postInstall feature="EB5010A3CE0C4AED9F2277C2B74EF131" name="Advanced PLM Services for Applications/Runtime Server" />
+                         <postInstall feature="2A966AEFF2C74C128C8833807C929063" name="Build Conditions/Runtime Server" />
+                         <postInstall feature="CAB03B2D206E45589BD3E0B1717B8154" name="Active Content" />
+                         <postInstall feature="D8B2D3601F512789839D3F1F9BD050A9" name="NX for Active Workspace/Runtime Server" />
+                         <postInstall feature="E4C71E408B9683B7BE8ADE2B8D763CFC" name="Visualization Extension for Active Workspace/Runtime Server" />
+                         <postInstall feature="EAC1322926B2432183084D0F09AFEA28" name="Active Workspace User Management/Runtime Server" />
+                         <postInstall feature="36883178D8994930A95F6944244573F0" name="Advanced PLM Services for Realization/Runtime Server" />
+                         <postInstall feature="3LM9E3KKV5WHOLVHCWRB1ASC87GCLJF6" name="Resource Manager for Active Workspace Client" />
+                         <postInstall feature="C649ED34A4FB4167BF47818FFCE19ACF" name="Service Engineering Client" />
+                         <postInstall feature="14409658BE63D96F4843FB24EDBF7F4D" name="Structure Viewer" />
+                         <postInstall feature="7AE6140A833847A58E6D156664AB2ED6" name="Advanced PLM Services for Partitioning/Runtime Server" />
+                         <postInstall feature="0B017305DDED4A79B2C532F73CC747B1" name="Advanced PLM Services for Partitioning/Advanced PLM Services for Partitioning For Rich Client" />
+                         <postInstall feature="48SG3KAX35JYETJ6ZEKABXICZKKPM25A" name="Next generation Classification foundation/Runtime Server" />
+                         <postInstall feature="RUQ0FN1CK3AVKNOLVCS1AQDYOXNXALV0" name="Next Generation Classification Server/Runtime Server" />
+                         <featureInstalled feature="A0CF69C3A0BC61770EB81BD22667EA52" name="Microsoft Visual C++ Runtimes" />
+                         <featureInstalled feature="TGSSZN9SXBMIAK6I0128T2OXOY25H2R8" name="Key Manager" />
+                         <featureInstalled feature="WV56WDWGQRW3NDGOS4YEXNF55EKZHUEN" name="Client Communication System" />
+                         <featureInstalled feature="E6BE32EBDFCC32D5F00E52BFEEAFC590" name="2-tier server configurations" />
+                         <featureInstalled feature="EBBE5A49062A4CF8B9F8D44DB1B58B0A" name="Search for Active Workspace Client" />
+                         <featureInstalled feature="E2564104E1B964BB23D78078DBA34EEA" name="Teamcenter Rich Client 2-tier" />
+                         <featureInstalled feature="5BDF14A4256BDB326A57477D6BF3E2AD" name="Active Workspace Client" />
+                         <featureInstalled feature="5A0B50B2777A4A779C279A878BD86172" name="Access Controls Administration Client" />
+                         <featureInstalled feature="AI8Z2TKFRCMPIHDXQ680UVIHB1TT757F" name="Active Collaboration Client" />
+                         <featureInstalled feature="EC6107D1EC554A2AB8704157C409C293" name="Active Collaboration for Retail Solution Client" />
+                         <featureInstalled feature="D244B55F64024DC2B092C76F0048D174" name="Active Workspace Visualization 2D Viewer" />
+                         <featureInstalled feature="2C6C5AF0C3B042AAAAF0E35EF8FCFD57" name="Content Management Active Workspace" />
+                         <featureInstalled feature="8K0XBXSILNEFPA8F2L18KJT45BB6GPN4" name="DPV for Active Workspace Client" />
+                         <featureInstalled feature="CYS00XMLCEUQKYONKSQOJWFKP2GOHQ0D" name="Document Management for Active Workspace Client" />
+                         <featureInstalled feature="DEE81FE34BFE4942B7F73D13D1AC2D2C" name="Markup for Active Workspace Client" />
+                         <featureInstalled feature="6V835B13E6B350VGVM8KTN9CSX06YYNV" name="Part Manufacturing" />
+                         <featureInstalled feature="BFT4WROQU6UKEVQFUL4WNU7WIHHWPM5F" name="Reactive Logging" />
+                         <featureInstalled feature="2EA13DB5904C44AEAAA9ED0379FDBAA1" name="Reporting for Active Workspace Client" />
+                         <featureInstalled feature="933948209BEB469C87114DF6F1413CAC" name="Subscription" />
+                         <featureInstalled feature="9OGV83I03IW5G86OQ4HTCMFE5QNHXMJ2" name="Preference Management" />
+                         <featureInstalled feature="7E2678B8498B40A8B378759C85B18929" name="Control and Inspection Plan" />
+                         <featureInstalled feature="7E2678B8498B40A8B378759C85B18928" name="Quality Manager" />
+                         <featureInstalled feature="3645D0D80B399B9544D9642F0292347C" name="NX Rich Client Integration" />
+                         <featureInstalled feature="B590830219214E4CB23BB3E61034A672" name="Relations Component" />
+                         <featureInstalled feature="A52AA4DB0FEB7542EA001E35D7F44B12" name="Security" />
+                         <featureInstalled feature="33CDCD1DD1CC9FC4F501E081A0DBB553" name="Project Assignment" />
+                         <featureInstalled feature="4ACAC477B4677D631DC5AACD032752D7" name="PS Component" />
+                         <featureInstalled feature="24E2685325021872095B1249CDE5B49B" name="Active Workspace/Runtime Server" />
+                         <featureInstalled feature="B11302CB9B5A5D5E920EE08CB05A3EB6" name="Integration for Creo/Runtime Server" />
+                         <featureInstalled feature="D4CFB69C1AA618C2DF44D1B7C73DD643" name="Integration for SolidWorks/Runtime Server" />
+                         <featureInstalled feature="7FBDF5CAB463AC1366BDFF78978218B2" name="Integration for CATIA/Runtime Server" />
+                         <featureInstalled feature="34B1DB0D5D1D4E7DBE6B901A894C86A7" name="APS Configured Search Framework/Runtime Server" />
+                         <featureInstalled feature="B5400043A525403BBA8004220A508FB3" name="Advanced PLM Services core Template/Advanced PLM Services Core For Rich Client" />
+                         <featureInstalled feature="307887BF21720CDB88169FCF80F23B46" name="Advanced PLM Services core Template/Runtime Server" />
+                         <featureInstalled feature="GKMTGBHHY3BP6OZE5YTWHT66GE8NXD8Y" name="Test Manager/Runtime Server" />
+                         <featureInstalled feature="T7PJUBI5CEABZC6L99JZH1K2NCJCHBU5" name="Test Manager/Test Manager for Rich Client" />
+                         <featureInstalled feature="VNJ05PMAHVBUK6BZZF4OFS4GWLWA12Z9" name="Classification Interface/Runtime Server" />
+                         <featureInstalled feature="D8763B046E4A5DF5C5CA22612756FECF" name="NX Foundation/Runtime Server" />
+                         <featureInstalled feature="80D5DFD46740BDFFCD8A2B3341DF5594" name="Relationship Browser" />
+                         <featureInstalled feature="F7E5C24FA8684FD8A20B135371994BCB" name="Workflow" />
+                         <featureInstalled feature="V7PUQ9AVEURHTQHN60JB7L04VT9XJCP7" name="Active Collaboration/Runtime Server" />
+                         <featureInstalled feature="61QW5SNSWG3PQS38UCD2DKQQAOD9EIAL" name="Active Content Structure/Runtime Server" />
+                         <featureInstalled feature="RRABEZPGL2KTSB9K4WIZIZAJQWIZU6S6" name="Active Workspace Document Management/Runtime Server" />
+                         <featureInstalled feature="6ZP7BHSD5WYX5ARPYQOLUEE9TWR8TKW3" name="Authorization Active Workspace/Runtime Server" />
+                         <featureInstalled feature="75316003BA5162EFA94C6C205E068587" name="Relationship Viewer/Runtime Server" />
+                         <featureInstalled feature="W1Y3MTWBH1DS5MCX0BJKS1Y0R1KJCUJY" name="Reporting for Active Workspace/Runtime Server" />
+                         <featureInstalled feature="EAC1322926B2432183084D0F09AFEA45" name="Schedule Manager for Active Workspace/Runtime Server" />
+                         <featureInstalled feature="DB8DCDA6FE48291523F0F0507B8FA312" name="Subscription/Runtime Server" />
+                         <featureInstalled feature="RSDPG5KEZC086BD4FT3A2JMCQSEZ69KM" name="Classification Server/Runtime Server" />
+                         <featureInstalled feature="2448846B5A3447DCB22346863B018486" name="Advanced PLM Services for Applications/Advanced PLM Services for Applications For Rich Client" />
+                         <featureInstalled feature="EB5010A3CE0C4AED9F2277C2B74EF131" name="Advanced PLM Services for Applications/Runtime Server" />
+                         <featureInstalled feature="2A966AEFF2C74C128C8833807C929063" name="Build Conditions/Runtime Server" />
+                         <featureInstalled feature="CAB03B2D206E45589BD3E0B1717B8154" name="Active Content" />
+                         <featureInstalled feature="D8B2D3601F512789839D3F1F9BD050A9" name="NX for Active Workspace/Runtime Server" />
+                         <featureInstalled feature="E4C71E408B9683B7BE8ADE2B8D763CFC" name="Visualization Extension for Active Workspace/Runtime Server" />
+                         <featureInstalled feature="EAC1322926B2432183084D0F09AFEA28" name="Active Workspace User Management/Runtime Server" />
+                         <featureInstalled feature="36883178D8994930A95F6944244573F0" name="Advanced PLM Services for Realization/Runtime Server" />
+                         <featureInstalled feature="3LM9E3KKV5WHOLVHCWRB1ASC87GCLJF6" name="Resource Manager for Active Workspace Client" />
+                         <featureInstalled feature="C649ED34A4FB4167BF47818FFCE19ACF" name="Service Engineering Client" />
+                         <featureInstalled feature="14409658BE63D96F4843FB24EDBF7F4D" name="Structure Viewer" />
+                         <featureInstalled feature="7AE6140A833847A58E6D156664AB2ED6" name="Advanced PLM Services for Partitioning/Runtime Server" />
+                         <featureInstalled feature="0B017305DDED4A79B2C532F73CC747B1" name="Advanced PLM Services for Partitioning/Advanced PLM Services for Partitioning For Rich Client" />
+                         <featureInstalled feature="48SG3KAX35JYETJ6ZEKABXICZKKPM25A" name="Next generation Classification foundation/Runtime Server" />
+                         <featureInstalled feature="RUQ0FN1CK3AVKNOLVCS1AQDYOXNXALV0" name="Next Generation Classification Server/Runtime Server" />
+                    </script>
+               </director>
+               <FSCParents guid="30E3AC7AF5CA4F82EAE21C80737EE55B">
+                    <assignmentMode value="clientmap" />
+                    <parents value="http,srvtccorp-dev,4544,,0,lan,;" />
+               </FSCParents>
+               <SsoRc guid="E55610E8ECDB81520D8DAFD99D6BF542">
+                    <tssBrowser value="" />
+                    <loginURL value="" />
+                    <appId value="Teamcenter" />
+               </SsoRc>
+               <awmsfData guid="08Q0Z7VLW0CBDTCR2M08VFI2HO4HL5XI">
+                    <appPath_fs value="C:/Siemens/Teamcenter12" />
+                    <classificationAIModelLocation value="C:\\Siemens\\Teamcenter12\\ai_model" />
+                    <tcServerURL value="http://&lt;HOST&gt;:7001/tc" />
+                    <fscURL value="http://&lt;HOST&gt;:4544" />
+                    <webTierUrl value="http://&lt;HOST&gt;:7001/tc" />
+               </awmsfData>
+               <IIOPServers guid="98BB5D37B60CA1D6818A87E53D6200C0">
+                    <servers value="\\\\srvtccorp-dev\\tcdata,Bruning PLM DEV," />
+                    <activationMode value="NORMAL" />
+                    <connectPort value="1572" />
+                    <configFolder value="C:\\Siemens\\Teamcenter12\\iiopservers" />
+               </IIOPServers>
+          </data>
+          <features>
+               <add feature="A0CF69C3A0BC61770EB81BD22667EA52" name="Microsoft Visual C++ Runtimes" />
+               <add feature="TGSSZN9SXBMIAK6I0128T2OXOY25H2R8" name="Key Manager" />
+               <add feature="WV56WDWGQRW3NDGOS4YEXNF55EKZHUEN" name="Client Communication System" />
+               <add feature="E6BE32EBDFCC32D5F00E52BFEEAFC590" name="2-tier server configurations" />
+               <add feature="EBBE5A49062A4CF8B9F8D44DB1B58B0A" name="Search for Active Workspace Client" />
+               <add feature="E2564104E1B964BB23D78078DBA34EEA" name="Teamcenter Rich Client 2-tier" />
+               <add feature="5BDF14A4256BDB326A57477D6BF3E2AD" name="Active Workspace Client" />
+               <add feature="5A0B50B2777A4A779C279A878BD86172" name="Access Controls Administration Client" />
+               <add feature="AI8Z2TKFRCMPIHDXQ680UVIHB1TT757F" name="Active Collaboration Client" />
+               <add feature="EC6107D1EC554A2AB8704157C409C293" name="Active Collaboration for Retail Solution Client" />
+               <add feature="D244B55F64024DC2B092C76F0048D174" name="Active Workspace Visualization 2D Viewer" />
+               <add feature="2C6C5AF0C3B042AAAAF0E35EF8FCFD57" name="Content Management Active Workspace" />
+               <add feature="8K0XBXSILNEFPA8F2L18KJT45BB6GPN4" name="DPV for Active Workspace Client" />
+               <add feature="CYS00XMLCEUQKYONKSQOJWFKP2GOHQ0D" name="Document Management for Active Workspace Client" />
+               <add feature="DEE81FE34BFE4942B7F73D13D1AC2D2C" name="Markup for Active Workspace Client" />
+               <add feature="6V835B13E6B350VGVM8KTN9CSX06YYNV" name="Part Manufacturing" />
+               <add feature="BFT4WROQU6UKEVQFUL4WNU7WIHHWPM5F" name="Reactive Logging" />
+               <add feature="2EA13DB5904C44AEAAA9ED0379FDBAA1" name="Reporting for Active Workspace Client" />
+               <add feature="933948209BEB469C87114DF6F1413CAC" name="Subscription" />
+               <add feature="9OGV83I03IW5G86OQ4HTCMFE5QNHXMJ2" name="Preference Management" />
+               <add feature="7E2678B8498B40A8B378759C85B18929" name="Control and Inspection Plan" />
+               <add feature="7E2678B8498B40A8B378759C85B18928" name="Quality Manager" />
+               <add feature="3645D0D80B399B9544D9642F0292347C" name="NX Rich Client Integration" />
+               <add feature="B590830219214E4CB23BB3E61034A672" name="Relations Component" />
+               <add feature="A52AA4DB0FEB7542EA001E35D7F44B12" name="Security" />
+               <add feature="33CDCD1DD1CC9FC4F501E081A0DBB553" name="Project Assignment" />
+               <add feature="4ACAC477B4677D631DC5AACD032752D7" name="PS Component" />
+               <add feature="24E2685325021872095B1249CDE5B49B" name="Active Workspace/Runtime Server" />
+               <add feature="B11302CB9B5A5D5E920EE08CB05A3EB6" name="Integration for Creo/Runtime Server" />
+               <add feature="D4CFB69C1AA618C2DF44D1B7C73DD643" name="Integration for SolidWorks/Runtime Server" />
+               <add feature="7FBDF5CAB463AC1366BDFF78978218B2" name="Integration for CATIA/Runtime Server" />
+               <add feature="34B1DB0D5D1D4E7DBE6B901A894C86A7" name="APS Configured Search Framework/Runtime Server" />
+               <add feature="B5400043A525403BBA8004220A508FB3" name="Advanced PLM Services core Template/Advanced PLM Services Core For Rich Client" />
+               <add feature="307887BF21720CDB88169FCF80F23B46" name="Advanced PLM Services core Template/Runtime Server" />
+               <add feature="GKMTGBHHY3BP6OZE5YTWHT66GE8NXD8Y" name="Test Manager/Runtime Server" />
+               <add feature="T7PJUBI5CEABZC6L99JZH1K2NCJCHBU5" name="Test Manager/Test Manager for Rich Client" />
+               <add feature="VNJ05PMAHVBUK6BZZF4OFS4GWLWA12Z9" name="Classification Interface/Runtime Server" />
+               <add feature="D8763B046E4A5DF5C5CA22612756FECF" name="NX Foundation/Runtime Server" />
+               <add feature="80D5DFD46740BDFFCD8A2B3341DF5594" name="Relationship Browser" />
+               <add feature="F7E5C24FA8684FD8A20B135371994BCB" name="Workflow" />
+               <add feature="V7PUQ9AVEURHTQHN60JB7L04VT9XJCP7" name="Active Collaboration/Runtime Server" />
+               <add feature="61QW5SNSWG3PQS38UCD2DKQQAOD9EIAL" name="Active Content Structure/Runtime Server" />
+               <add feature="RRABEZPGL2KTSB9K4WIZIZAJQWIZU6S6" name="Active Workspace Document Management/Runtime Server" />
+               <add feature="6ZP7BHSD5WYX5ARPYQOLUEE9TWR8TKW3" name="Authorization Active Workspace/Runtime Server" />
+               <add feature="75316003BA5162EFA94C6C205E068587" name="Relationship Viewer/Runtime Server" />
+               <add feature="W1Y3MTWBH1DS5MCX0BJKS1Y0R1KJCUJY" name="Reporting for Active Workspace/Runtime Server" />
+               <add feature="EAC1322926B2432183084D0F09AFEA45" name="Schedule Manager for Active Workspace/Runtime Server" />
+               <add feature="DB8DCDA6FE48291523F0F0507B8FA312" name="Subscription/Runtime Server" />
+               <add feature="RSDPG5KEZC086BD4FT3A2JMCQSEZ69KM" name="Classification Server/Runtime Server" />
+               <add feature="2448846B5A3447DCB22346863B018486" name="Advanced PLM Services for Applications/Advanced PLM Services for Applications For Rich Client" />
+               <add feature="EB5010A3CE0C4AED9F2277C2B74EF131" name="Advanced PLM Services for Applications/Runtime Server" />
+               <add feature="2A966AEFF2C74C128C8833807C929063" name="Build Conditions/Runtime Server" />
+               <add feature="CAB03B2D206E45589BD3E0B1717B8154" name="Active Content" />
+               <add feature="D8B2D3601F512789839D3F1F9BD050A9" name="NX for Active Workspace/Runtime Server" />
+               <add feature="E4C71E408B9683B7BE8ADE2B8D763CFC" name="Visualization Extension for Active Workspace/Runtime Server" />
+               <add feature="EAC1322926B2432183084D0F09AFEA28" name="Active Workspace User Management/Runtime Server" />
+               <add feature="36883178D8994930A95F6944244573F0" name="Advanced PLM Services for Realization/Runtime Server" />
+               <add feature="3LM9E3KKV5WHOLVHCWRB1ASC87GCLJF6" name="Resource Manager for Active Workspace Client" />
+               <add feature="C649ED34A4FB4167BF47818FFCE19ACF" name="Service Engineering Client" />
+               <add feature="14409658BE63D96F4843FB24EDBF7F4D" name="Structure Viewer" />
+               <add feature="7AE6140A833847A58E6D156664AB2ED6" name="Advanced PLM Services for Partitioning/Runtime Server" />
+               <add feature="0B017305DDED4A79B2C532F73CC747B1" name="Advanced PLM Services for Partitioning/Advanced PLM Services for Partitioning For Rich Client" />
+               <add feature="48SG3KAX35JYETJ6ZEKABXICZKKPM25A" name="Next generation Classification foundation/Runtime Server" />
+               <add feature="RUQ0FN1CK3AVKNOLVCS1AQDYOXNXALV0" name="Next Generation Classification Server/Runtime Server" />
+               <spf feature="A87559BB43ECCF5FC0B9B2F2839931C2" name="Visualization Extension for Active Workspace" />
+               <spf feature="829109366708A4E5FF390869490F27EE" name="Test Manager" />
+               <spf feature="0ECB42E2BAFEA0C4EE861F3DAF13F8F2" name="Active Collaboration" />
+               <spf feature="9D490F9D67C484917EBB91D6B76CC09A" name="Active Workspace User Management" />
+               <spf feature="396E544109B1475E90971058467BFAA9" name="Schedule Manager for Active Workspace" />
+               <spf feature="F610BB1AEF9B8FF5D461E67DC2F0A82E" name="Active Admin Core" />
+               <spf feature="AE72829CDC1E0045DE5D97C2E69CFC92" name="Active Workspace" />
+               <spf feature="D0FD38C99528D4E113550F215129CDB1" name="Next Generation Classification Server" />
+               <spf feature="F0E4FFED30CB5C4183E4B9F3F323B964" name="Integration for SolidWorks" />
+               <spf feature="307463F1D14E08DFF4F0591C4E892837" name="Classification Interface" />
+               <spf feature="C1DB81C17CAA998C7CDD78DFFFA5890E" name="Active Content Structure" />
+               <spf feature="26A1BC190E8F920E413835BFE6897A71" name="Next generation Classification foundation" />
+               <spf feature="53DF2B90C66A54EF62CA7DFEB3BCFC48" name="Integration for Creo" />
+               <spf feature="065A6634845F4446BCBECBABC23D512C" name="Subscription" />
+               <spf feature="70258D3ED19EE1DB17916319B7A89F68" name="Advanced PLM Services for Realization" />
+               <spf feature="47B5E4A8021E1E96DAC88C4E53E2AE61" name="PlantSimulationIntegration" />
+               <spf feature="80D5DFD46740BDFFCD8A2B3341DF5593" name="Relationship Viewer" />
+               <spf feature="F6ACC2591D3631EABF4337D3C11BBA9A" name="NX for Active Workspace" />
+               <spf feature="24AA1903A012432E557C8DD6908DD6C4" name="Preference Management" />
+               <spf feature="77E9596F849365259472E29537BEE9C2" name="Customization for Process Simulate Integration" />
+               <spf feature="2595BAF10CC962E29F0B9BD761631C22" name="Advanced PLM Services for Partitioning" />
+               <spf feature="750315D3BEB2810D3A4FA698D8EAED8A" name="NX Foundation" />
+               <spf feature="326CA27DCABEFBB96D2735397986C1B9" name="Translation Service Database Module" />
+               <spf feature="520CFDE635FF84626013402529D0D179" name="Active Workspace Document Management" />
+               <spf feature="9B6D88C9694788E8F36E79F05AA763FD" name="Authorization Active Workspace" />
+               <spf feature="3B68CA6CD98948DAADA0A7A041376586" name="APS Configured Search Framework" />
+               <spf feature="EFCF00AF5F254BA2AAC66005A612C4D8" name="Build Conditions" />
+               <spf feature="8DD0AF134A4967ECEBF05928CFDFEE29" name="Reporting for Active Workspace" />
+               <spf feature="FB25D8A8EBEE2D3F2C5FFC0DD1A4E21A" name="Integration for CATIA" />
+               <spf feature="7B26FC3F1AC729A311F5AA2FA78CADE5" name="Advanced PLM Services core Template" />
+               <spf feature="4658DF4C86DEFBEA1CA3DEEB949FBFE5" name="Classification Server" />
+               <spf feature="B59D53F9A3BC72123D234A31E9EC2142" name="Advanced PLM Services for Applications" />
+          </features>
+     </config>
+     <updateManager>
+          <patch dir="V:\\apps\\TeamCenter\\TeamCenter12.4.0.5\\Tc12.4.0_patch_5_wntx64\\wntx64" backup="C:\\Siemens\\Teamcenter12\\install\\install\\patches\\backup" date="202109161651" version="12.4.0.5" parentVersion="" applicationId="" />
+          <patch dir="V:\\apps\\TeamCenter\\Tc12.2.0.0_ActiveWorkspace5.1.2_wntx64\\wntx64" backup="C:\\Siemens\\Teamcenter12\\install\\install\\patches\\backup" date="202109161651" version="2.4" parentVersion="" applicationId="" />
+     </updateManager>
+</root>
+

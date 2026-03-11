@@ -1,0 +1,719 @@
+##
+#===================================================
+# \copyright     2025
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+
+#==================================================
+#
+##
+# Project:      T4EA
+# @file         Job_ProcessarMateriasPrimas.tcl
+# @author       Generated Script
+# @date         20250203
+#
+##
+
+::TestScript::setScriptDesc    "Processar Matérias Primas da API"
+::TestScript::setScriptFlavour "T4EA"
+::TestScript::setScriptComment "<h1>Processa matérias primas retornadas pela API REST</h1><p>Este script faz chamada à API REST para obter itens (matérias primas) e processar cada um no Teamcenter</p>"
+catch {
+  ::TestScript::setScriptCategoryList [list "Job Management" "Import" "API Integration"]
+}
+
+#==================================================
+# Procedure: GetObjectTagProperty
+# Description: Obtém propriedade de um objeto do Teamcenter
+#==================================================
+proc GetObjectTagProperty { objectTag propName } {
+  set retorno ""
+  
+  set Connection [::ITK::connect2TcDB]
+  if {[string length $objectTag] > 5} {
+    if {$Connection == 0} {
+      set ItkStatusObj [::ITK::AOM_ask_values $objectTag $propName]
+      if {[::ITK::isITK_ok $ItkStatusObj]} {
+        set retorno [lindex $ItkStatusObj 1]
+      } else {
+        set ErrorNumber   [::ITK::getITKStatusNumber $ItkStatusObj]
+        set ErrorMesssage [::ITK::getErrorMessage4Status $ItkStatusObj]
+        puts "ERROR: GetObjectTagProperty $objectTag $propName Returns - $ErrorNumber:$ErrorMesssage"
+      }
+    }
+  }
+  
+  return $retorno
+}
+
+#==================================================
+# Procedure: CallRestAPI
+# Description: Faz chamada HTTP a API REST com autenticacao basica
+#==================================================
+proc CallRestAPI { url username password } {
+  puts "======================================================================"
+  puts "Iniciando chamada a API REST"
+  puts "URL: $url"
+  puts "Username: $username"
+  puts "Password: $password"
+  puts "======================================================================"
+  
+  # Criar credenciais Basic Authentication
+  set credentials [binary encode base64 "${username}:${password}"]
+  
+  # Fazer requisicao HTTP
+  package require http
+  
+  # Configurar headers
+  set headers [list "Authorization: $credentials" "Content-Type: application/json" "accept: application/json"]
+  puts "Headers: $headers"
+  # Fazer requisicao
+  set token ""
+  set jsonData ""
+  
+  if {[catch {
+    set token [tpco_httpClient -get -exheader $headers $url]
+    puts "token: $token"
+    
+    if {[regexp {"itens"\s*:\s*\[} $token]} {
+      set jsonData $token
+      puts "OK: Resposta recebida com sucesso"
+    } else {
+      puts "ERROR: Falha na requisicao HTTP"
+      set jsonData ""
+    }
+  } error]} {
+    puts "ERROR: Exception durante chamada HTTP - $error"
+    set jsonData ""
+  }
+  return $jsonData
+}
+
+#==================================================
+# Procedure: ParseJSON
+# Description: Parse simples de JSON usando parser manual
+# Retorno esperado: Array de objetos com Empresa, Item, Descricao_Completa, Tipo_Item, etc.
+# Formato esperado: [{"Empresa":"01","Item":"001_ITEM_EXTER","Descricao_Completa":"...","Tipo_Item":"F"},...]
+#==================================================
+proc ParseJSON { jsonString } {
+  set itens [list]
+  
+  puts "Iniciando parse manual do JSON..."
+  puts "Tamanho do JSON: [string length $jsonString] caracteres"
+  
+  # Remove espacos em branco e quebras de linha extras
+  set jsonString [string trim $jsonString]
+  
+  # Extrair o array "itens" do objeto JSON
+  # O JSON tem formato: {"hasNext":true,"itens":[...]}
+  # Precisamos extrair apenas o array de dentro de "itens"
+  
+  if {![regexp {"itens"\s*:\s*\[([^\]]*(?:\][^\]]*)*)\]} $jsonString -> arrayContent]} {
+    puts "ERROR: Não foi possível encontrar o array 'itens' no JSON"
+    puts "JSON recebido: [string range $jsonString 0 200]..."
+    return [list]
+  }
+  
+  puts "Array 'itens' extraído com sucesso"
+  puts "Tamanho do array: [string length $arrayContent] caracteres"
+  
+  # Agora trabalhar com o conteúdo do array
+  set jsonString $arrayContent
+  set jsonString [string trim $jsonString]
+  
+  # Divide em objetos individuais
+  # Procura por padroes {...} considerando objetos aninhados
+  set objetos [list]
+  set nivel 0
+  set objetoAtual ""
+  set dentroString 0
+  
+  for {set i 0} {$i < [string length $jsonString]} {incr i} {
+    set char [string index $jsonString $i]
+    
+    # Controla se esta dentro de uma string (entre aspas)
+    if {$char eq "\""} {
+      # Verifica se a aspa está escapada
+      if {$i > 0 && [string index $jsonString [expr {$i-1}]] ne "\\"} {
+        set dentroString [expr {!$dentroString}]
+      }
+    }
+    
+    # Se nao estiver dentro de string, conta chaves
+    if {!$dentroString} {
+      if {$char eq "\{"} {
+        incr nivel
+        if {$nivel == 1} {
+          set objetoAtual ""
+        }
+      } elseif {$char eq "\}"} {
+        set objetoAtual "${objetoAtual}${char}"
+        incr nivel -1
+        if {$nivel == 0} {
+          lappend objetos $objetoAtual
+          set objetoAtual ""
+          continue
+        }
+      }
+    }
+    
+    if {$nivel > 0} {
+      set objetoAtual "${objetoAtual}${char}"
+    }
+  }
+  
+  puts "Objetos encontrados: [llength $objetos]"
+  
+  # Processa cada objeto
+  set contador 0
+  foreach obj $objetos {
+    incr contador
+    
+    # Remove chaves do objeto
+    set obj [string trim $obj "\{\}"]
+    set obj [string trim $obj]
+    
+    if {$obj eq ""} {
+      puts "  Objeto $contador: vazio - ignorado"
+      continue
+    }
+    
+    # Inicializa dict para este objeto
+    set currentItem [dict create]
+    
+    # Extrai campos usando regex
+    # Empresa
+    if {[regexp {"Empresa"\s*:\s*"([^"]*)"} $obj -> empresa]} {
+      dict set currentItem Empresa [string trim $empresa]
+    } else {
+      puts "  Objeto $contador: campo 'Empresa' não encontrado"
+    }
+    
+    # Item
+    if {[regexp {"Item"\s*:\s*"([^"]*)"} $obj -> item]} {
+      dict set currentItem Item [string trim $item]
+    } else {
+      puts "  Objeto $contador: campo 'Item' não encontrado"
+    }
+    
+    # Descricao_Completa - pode conter espaços e caracteres especiais
+    if {[regexp {"Descricao_Completa"\s*:\s*"([^"]*)"} $obj -> descricao]} {
+      dict set currentItem Descricao_Completa [string trim $descricao]
+    } else {
+      puts "  Objeto $contador: campo 'Descricao_Completa' não encontrado"
+    }
+    
+    # Descricao_Reduzida
+    if {[regexp {"Descricao_Reduzida"\s*:\s*"([^"]*)"} $obj -> descricao_red]} {
+      dict set currentItem Descricao_Reduzida [string trim $descricao_red]
+    }
+    
+    # Tipo_Item
+    if {[regexp {"Tipo_Item"\s*:\s*"([^"]*)"} $obj -> tipo_item]} {
+      dict set currentItem Tipo_Item [string trim $tipo_item]
+    } else {
+      puts "  Objeto $contador: campo 'Tipo_Item' não encontrado"
+    }
+    
+    # Unidade_Medida
+    if {[regexp {"Unidade_Medida"\s*:\s*"([^"]*)"} $obj -> unidade]} {
+      dict set currentItem Unidade_Medida [string trim $unidade]
+    }
+    
+    # Grupo_Estoque
+    if {[regexp {"Grupo_Estoque"\s*:\s*"([^"]*)"} $obj -> grupo]} {
+      dict set currentItem Grupo_Estoque [string trim $grupo]
+    }
+    
+    # Familia
+    if {[regexp {"Familia"\s*:\s*"([^"]*)"} $obj -> familia]} {
+      dict set currentItem Familia [string trim $familia]
+    }
+    
+    # Situacao
+    if {[regexp {"Situacao"\s*:\s*"([^"]*)"} $obj -> situacao]} {
+      dict set currentItem Situacao [string trim $situacao]
+    }
+    
+    # Indicador_Ctrl_Estoque
+    if {[regexp {"Indicador_Ctrl_Estoque"\s*:\s*"([^"]*)"} $obj -> ctrl_estoque]} {
+      dict set currentItem Indicador_Ctrl_Estoque [string trim $ctrl_estoque]
+    }
+    
+    # Indicador_Ctrl_Lote
+    if {[regexp {"Indicador_Ctrl_Lote"\s*:\s*"([^"]*)"} $obj -> ctrl_lote]} {
+      dict set currentItem Indicador_Ctrl_Lote [string trim $ctrl_lote]
+    }
+    
+    # Debug: mostra o que foi extraido
+    if {[dict exists $currentItem Item]} {
+      puts "-----------------------------------------------------------------------"
+      puts "+++ Numero do Objeto: $contador"
+      puts "+++++ Empresa: [dict get $currentItem Empresa]"
+      puts "+++++ Item: [dict get $currentItem Item]"
+      puts "+++++ Descricao Completa: [dict get $currentItem Descricao_Completa]"
+      if {[dict exists $currentItem Tipo_Item]} {
+        puts "+++++ Tipo Item: [dict get $currentItem Tipo_Item]"
+      }
+      lappend itens $currentItem
+    } else {
+      puts "  WARNING: Objeto $contador sem campo Item ignorado"
+      puts "    Conteúdo: [string range $obj 0 100]..."
+    }
+  }
+  puts "-----------------------------------------------------------------------"
+  puts "Total de itens validos parseados: [llength $itens]"
+  return $itens
+}
+
+#==================================================
+# Procedure: CriarItemNoTeamcenter
+# Description: Cria um novo item no Teamcenter quando não encontrado
+# Parâmetros:
+#   itemId      -> Código do item (usado como item_id)
+#   itemName    -> Descrição do item (usado como object_name)
+#   empresa     -> Código da empresa
+#   tipoItem    -> Tipo do item (para propriedade h9_tipo)
+#   familia     -> Família do item (para propriedade h9_familia)
+#==================================================
+proc CriarItemNoTeamcenter { itemId itemName empresa tipoItem familia } {
+  puts ""
+  puts "-----------------------------------------------------------------------"
+  puts "CRIANDO NOVO ITEM NO TEAMCENTER"
+  puts "  Item ID: $itemId"
+  puts "  Nome (Descricao): $itemName"
+  puts "  Empresa: $empresa"
+  puts "  Tipo Item: $tipoItem"
+  puts "  Familia: $familia"
+  puts "-----------------------------------------------------------------------"
+
+  set itemTag ""
+  set revTag  ""
+
+  # Definir tipo de item
+  set itemTypeName "H9_itemCad"
+
+  # Passo 1: Encontrar o tipo usando TCTYPE_find_type
+  puts "  - Buscando tipo de item: $itemTypeName"
+  set FindTypeStatus [::ITK::TCTYPE_find_type $itemTypeName]
+
+  if {![::ITK::isITK_ok $FindTypeStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $FindTypeStatus]
+    puts "   Erro ao encontrar tipo $itemTypeName - $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+
+  set TypeTag [lindex $FindTypeStatus 1]
+  puts "   Tipo encontrado: $TypeTag"
+
+  # Passo 2: Construir o create input usando o TypeTag
+  #          (apenas propriedades padrão do Item — as customizadas
+  #           não existem no create input type H9_itemCadCreI)
+  puts "  - Construindo create input..."
+  set CreateInputStatus [::ITK::TCTYPE_construct_create_input \
+                          $TypeTag \
+                          "item_id"     $itemId         \
+                          "object_name" "MATERIA PRIMA"  \
+                          "object_desc" "MATERIA PRIMA" ]
+
+  if {![::ITK::isITK_ok $CreateInputStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $CreateInputStatus]
+    puts "   Erro ao construir create input - $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+
+  set createInputTag [lindex $CreateInputStatus 1]
+  puts "   Create input tag criado: $createInputTag"
+
+  # Passo 3: Criar o objeto usando o create input tag
+  puts "  - Criando objeto no Teamcenter..."
+  set CreateObjectStatus [::ITK::TCTYPE_create_object $createInputTag]
+
+  if {![::ITK::isITK_ok $CreateObjectStatus]} {
+    set ErrorNumber [::ITK::getITKStatusNumber $CreateObjectStatus]
+    set ErrorMsg    [::ITK::getErrorMessage4Status $CreateObjectStatus]
+    puts "   Falha ao criar item - $ErrorNumber: $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+
+  set itemTag [lindex $CreateObjectStatus 1]
+  puts "   Objeto criado: $itemTag"
+
+  # Passo 4: Obter a revisão criada automaticamente (H9_itemCadRevision)
+  #          pois as propriedades customizadas estão na revisão, não no item
+  puts "  - Obtendo revisão do item criado..."
+  set RevListStatus [::ITK::ITEM_find_revisions $itemTag "*"]
+
+  if {![::ITK::isITK_ok $RevListStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $RevListStatus]
+    puts "  WARNING: Erro ao obter revisões - $ErrorMsg"
+  } else {
+    set revList [lindex $RevListStatus 1]
+    if {[llength $revList] > 0} {
+      set revTag [lindex $revList 0]
+      puts "   Revisão obtida: $revTag"
+
+      # Passo 5: Bloquear a revisão
+      puts "  - Bloqueando revisão..."
+      set LockRevStatus [::ITK::AOM_refresh_lock $revTag]
+      if {![::ITK::isITK_ok $LockRevStatus]} {
+        set ErrorMsg [::ITK::getErrorMessage4Status $LockRevStatus]
+        puts "  WARNING: Erro ao bloquear revisão - $ErrorMsg"
+      } else {
+        puts "   Revisão bloqueada"
+      }
+
+      # Passo 6: Definir propriedades customizadas na revisão H9_itemCadRevision
+      puts "  - Definindo propriedades customizadas na revisão..."
+      foreach {propName propValue} [list \
+        "h9_tipo"           $tipoItem \
+        "h9_mat_prima"      $itemId   \
+        "h9_mat_prima_desc" $itemName \
+        "h9_familia"        $familia  \
+      ] {
+        set SetStatus [::ITK::AOM_set_value $revTag $propName $propValue]
+        if {[::ITK::isITK_ok $SetStatus]} {
+          puts "   Propriedade $propName definida: $propValue"
+        } else {
+          set ErrorMsg [::ITK::getErrorMessage4Status $SetStatus]
+          puts "  WARNING: Erro ao definir $propName - $ErrorMsg"
+        }
+      }
+
+      # Passo 7: Salvar a revisão
+      puts "  - Salvando revisão..."
+      set SaveRevStatus [::ITK::AOM_save $revTag]
+      if {![::ITK::isITK_ok $SaveRevStatus]} {
+        set ErrorMsg [::ITK::getErrorMessage4Status $SaveRevStatus]
+        puts "  WARNING: Erro ao salvar revisão - $ErrorMsg"
+      } else {
+        puts "   Revisão salva com sucesso"
+      }
+
+      # Passo 8: Desbloquear a revisão
+      puts "  - Desbloqueando revisão..."
+      set UnlockRevStatus [::ITK::AOM_refresh_unlock $revTag]
+      if {![::ITK::isITK_ok $UnlockRevStatus]} {
+        set ErrorMsg [::ITK::getErrorMessage4Status $UnlockRevStatus]
+        puts "  WARNING: Erro ao desbloquear revisão - $ErrorMsg"
+      } else {
+        puts "   Revisão desbloqueada"
+      }
+    } else {
+      puts "  WARNING: Nenhuma revisão encontrada para o item criado"
+    }
+  }
+
+  # Passo 7: Salvar o item
+  puts "  - Salvando item..."
+  set SaveStatus [::ITK::AOM_save $itemTag]
+  if {![::ITK::isITK_ok $SaveStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $SaveStatus]
+    puts "  WARNING: Erro ao salvar item - $ErrorMsg"
+  } else {
+    puts "   Item salvo com sucesso"
+  }
+
+  puts "    Item Tag: $itemTag"
+  puts "    Rev Tag:  $revTag"
+  puts "-----------------------------------------------------------------------"
+  puts "ITEM CRIADO COM SUCESSO: $itemId ($itemName)"
+  puts "-----------------------------------------------------------------------"
+
+  return [list $itemTag $revTag]
+}
+
+#==================================================
+# Procedure: ProcessarItem
+# Description: Processa um item (matéria prima) no Teamcenter
+# Parâmetros:
+#   empresa         -> Código da empresa
+#   item            -> Código do item (item_id para busca)
+#   descricao       -> Descrição completa do item (object_name)
+#   tipoItem        -> Tipo do item
+#   familia         -> Família do item
+#   itemDict        -> Dict completo com todos os campos do item
+#==================================================
+proc ProcessarItem { empresa item descricao tipoItem familia itemDict } {
+  puts ""
+  puts "***********************************************************************"
+  puts "Processando Item (Matéria Prima):"
+  puts "  Empresa: $empresa"
+  puts "  Item (Item ID): $item"
+  puts "  Descrição (Item Name): $descricao"
+  puts "  Tipo Item: $tipoItem"
+  puts "  Familia: $familia"
+  puts "***********************************************************************"
+  
+  # Conectar ao Teamcenter
+  set Connection [::ITK::connect2TcDB]
+  
+  if {$Connection == 0} {
+    # Query para buscar itens
+    # Ajuste o nome da query conforme sua configuração no Teamcenter
+    set QueryName "Hergen_Materias_Primas"
+    
+    # Executar query buscando pelo item_id (item)
+    set QueryResult [::ITK::executeQuery $QueryName "ID" $item]
+    if {[lindex $QueryResult 0] == 0} {
+      # Query executada com sucesso
+      set resultTags [lindex $QueryResult 1]
+      set numResults [llength $resultTags]
+      
+      puts "Query por Item ID '$item' retornou $numResults resultado(s)"
+      
+      if {$numResults == 0} {
+        puts "   ITEM NÃO ENCONTRADO - Iniciando criação..."
+        
+        # Criar item no Teamcenter
+        # itemId = código do item (campo "Item" do JSON) -> item_id
+        # itemName = descrição (campo "Descricao_Completa" do JSON) -> object_name
+        set createResult [CriarItemNoTeamcenter $item $descricao $empresa $tipoItem $familia]
+        
+        set newItemTag [lindex $createResult 0]
+        set newRevTag [lindex $createResult 1]
+        
+        if {$newItemTag ne ""} {
+          puts "   Item criado e será processado"
+          
+          # Adicionar novo item à lista para processar
+          set resultTags [list $newItemTag]
+          set numResults 1
+          
+        } else {
+          puts "   Falha ao criar item - pulando processamento"
+          return 1
+        }
+      } else {
+        # Item encontrado - atualizar propriedades na revisão (H9_itemCadRevision)
+        foreach Tag $resultTags {
+          puts "  - Item encontrado, atualizando propriedades..."
+          puts "  - Item Tag: $Tag"
+
+          # Obter a revisão do item (propriedades customizadas estão na revisão)
+          set RevListStatus [::ITK::ITEM_find_revisions $Tag "*"]
+          if {![::ITK::isITK_ok $RevListStatus]} {
+            set ErrorMsg [::ITK::getErrorMessage4Status $RevListStatus]
+            puts "  WARNING: Erro ao obter revisões - $ErrorMsg"
+            continue
+          }
+
+          set revList [lindex $RevListStatus 1]
+          if {[llength $revList] == 0} {
+            puts "  WARNING: Nenhuma revisão encontrada para $Tag - pulando"
+            continue
+          }
+
+          set revTag [lindex $revList end]
+          puts "  - Rev Tag: $revTag"
+
+          # Bloquear a revisão
+          puts "  - Bloqueando revisão..."
+          set LockStatus [::ITK::AOM_refresh_lock $revTag]
+          if {![::ITK::isITK_ok $LockStatus]} {
+            set ErrorMsg [::ITK::getErrorMessage4Status $LockStatus]
+            puts "  WARNING: Erro ao bloquear revisão - $ErrorMsg"
+          } else {
+            puts "   Revisão bloqueada"
+          }
+
+          # Atualizar propriedades customizadas na revisão
+          foreach {propName propValue} [list \
+            "h9_tipo"           $tipoItem  \
+            "h9_mat_prima"      $item      \
+            "h9_mat_prima_desc" $descricao \
+            "h9_familia"        $familia   \
+          ] {
+            set SetStatus [::ITK::AOM_set_value $revTag $propName $propValue]
+            if {[::ITK::isITK_ok $SetStatus]} {
+              puts "   Propriedade $propName atualizada: $propValue"
+            } else {
+              set ErrorMsg [::ITK::getErrorMessage4Status $SetStatus]
+              puts "  WARNING: Erro ao atualizar $propName - $ErrorMsg"
+            }
+          }
+
+          # Salvar revisão
+          set SaveStatus [::ITK::AOM_save $revTag]
+          if {[::ITK::isITK_ok $SaveStatus]} {
+            puts "   Revisão salva com sucesso"
+          } else {
+            set ErrorMsg [::ITK::getErrorMessage4Status $SaveStatus]
+            puts "  WARNING: Erro ao salvar revisão - $ErrorMsg"
+          }
+
+          # Desbloquear revisão
+          puts "  - Desbloqueando revisão..."
+          set UnlockStatus [::ITK::AOM_refresh_unlock $revTag]
+          if {[::ITK::isITK_ok $UnlockStatus]} {
+            puts "   Revisão desbloqueada"
+          } else {
+            set ErrorMsg [::ITK::getErrorMessage4Status $UnlockStatus]
+            puts "  WARNING: Erro ao desbloquear revisão - $ErrorMsg"
+          }
+        }
+      }
+      
+      # Processar cada resultado (encontrado ou recém-criado)
+      foreach Tag $resultTags {
+        puts "  - Processando Tag: $Tag"
+
+        # item_id e object_name estão no item (H9_itemCad)
+        set item_id    [GetObjectTagProperty $Tag "item_id"]
+        set object_name [GetObjectTagProperty $Tag "object_name"]
+
+        # Propriedades customizadas estão na revisão (H9_itemCadRevision)
+        set revTag ""
+        set RevListStatus [::ITK::ITEM_find_revisions $Tag "*"]
+        if {[::ITK::isITK_ok $RevListStatus]} {
+          set revList [lindex $RevListStatus 1]
+          if {[llength $revList] > 0} {
+            set revTag [lindex $revList end]
+          }
+        }
+
+        set h9_tipo           [GetObjectTagProperty $revTag "h9_tipo"]
+        set h9_mat_prima      [GetObjectTagProperty $revTag "h9_mat_prima"]
+        set h9_mat_prima_desc [GetObjectTagProperty $revTag "h9_mat_prima_desc"]
+        set h9_familia        [GetObjectTagProperty $revTag "h9_familia"]
+
+        puts "    Item ID: $item_id"
+        puts "    Object Name: $object_name"
+        puts "    h9_tipo: $h9_tipo"
+        puts "    h9_mat_prima: $h9_mat_prima"
+        puts "    h9_mat_prima_desc: $h9_mat_prima_desc"
+        puts "    h9_familia: $h9_familia"
+        puts "    Item processado com sucesso"
+      }
+      
+    } else {
+      # Erro na query
+      set ErrorNumber [lindex $QueryResult 1]
+      puts "ERROR: Falha ao executar query - Error: $ErrorNumber"
+      return 1
+    }
+    
+  } else {
+    puts "ERROR: Não foi possível conectar ao Teamcenter"
+    return 1
+  }
+  
+  return 0
+}
+
+#==================================================
+# MAIN EXECUTION
+#==================================================
+
+puts "======================================================================"
+puts "INICIO DO JOB - PROCESSAR MATERIAS PRIMAS DA API"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Configurações da API
+set apiUrl "http://192.168.11.245:8299/rest/rest/restlogix/here/v1/item?Empresa=02&TIPO_ITEM=C&SITUACAO=A"
+#&TIPO_ITEM=C&SITUACAO=A
+set apiUsername "admlog";
+set apiPassword "w28r12w2";
+
+# Conectar ao Teamcenter
+puts "\nConectando ao Teamcenter..."
+set Connection [::ITK::connect2TcDB]
+
+if {$Connection != 0} {
+  puts "ERROR: Falha ao conectar ao Teamcenter"
+  exit 1
+}
+
+puts "Conexao estabelecida com sucesso"
+
+# Configurar bypass de permissoes
+set bypass [::ITK::ADMIN_set_bypass TRUE]
+puts "Bypass habilitado: $bypass"
+
+# Fazer chamada a API
+puts "\n======================================================================"
+puts "CHAMANDO API REST"
+puts "======================================================================"
+
+set jsonResponse [CallRestAPI $apiUrl $apiUsername $apiPassword]
+
+if {$jsonResponse eq ""} {
+  puts "ERROR: Nao foi possivel obter resposta da API"
+  exit 1
+}
+
+puts "\nResposta JSON recebida:"
+puts "======================================================================"
+puts $jsonResponse
+puts "======================================================================"
+
+# Parse do JSON
+puts "\nFazendo parse do JSON..."
+set itensList [ParseJSON $jsonResponse]
+set numItens [llength $itensList]
+
+puts "Total de itens encontrados: $numItens"
+
+# Processar cada item
+if {$numItens > 0} {
+  puts "\n======================================================================"
+  puts "PROCESSANDO MATERIAS PRIMAS"
+  puts "======================================================================"
+  
+  set contador 0
+  foreach itemDict $itensList {
+    incr contador
+    
+    # Extrair dados do item
+    set empresa ""
+    set item ""
+    set descricao ""
+    set tipoItem ""
+    set familia ""
+    
+    if {[catch {
+      set empresa [dict get $itemDict Empresa]
+      set item [dict get $itemDict Item]
+      set descricao [dict get $itemDict Descricao_Completa]
+      set tipoItem [dict get $itemDict Tipo_Item]
+      if {[dict exists $itemDict Familia]} {
+        set familia [dict get $itemDict Familia]
+      }
+    } error]} {
+      puts "WARNING: Erro ao extrair dados do item $contador - $error"
+      continue
+    }
+    
+    # Validar dados
+    if {$item eq "" || $descricao eq "" || $tipoItem eq ""} {
+      puts "WARNING: Item $contador com dados incompletos - pulando"
+      continue
+    }
+    
+    # Processar item no Teamcenter
+    # item = item_id
+    # descricao = object_name
+    ProcessarItem $empresa $item $descricao $tipoItem $familia $itemDict
+  }
+  
+  puts "\n======================================================================"
+  puts "PROCESSAMENTO CONCLUÍDO"
+  puts "Total processado: $contador itens"
+  puts "======================================================================"
+  
+} else {
+  puts "WARNING: Nenhum item encontrado no retorno da API"
+}
+
+puts "\n======================================================================"
+puts "FIM DO JOB"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Finalizar conexão
+# ::ITK::disconnect

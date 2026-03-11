@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2001 Electronic Data Systems Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_errors.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<!--  SAP                                            - Error Codes 212000 - 212999 -->
+<errors module="sap" error_base="212000">
+<error id="0">Interner Kommunikationsfehler in T4X-Modul &quot;%1$&quot;</error>
+<error id="1">T4S: SAP-Anmeldung fehlgeschlagen. SAP-Meldung: %1$</error>
+<error id="2">Keine Teamcenter Gateway-Lizenz (T4S/T4S4/T4O/T4EA) verfügbar</error>
+
+<error id="4">Unbekannter Transaktionsfehler</error>
+<error id="5">T4S: Keine gültigen SAP Anmeldedaten vorhanden.</error>
+<error id="6">T4S: SAP Datentransferfehler</error>
+<error id="7">T4X: Der neue Wert des Objektattributs wurde auf die Attributlänge abgeschnitten</error>
+<error id="8">T4X: Fehler in Konfigurationseintrag: %1$</error>
+  
+<error id="9">T4X: Der Objekttypklassentyp wird nicht unterstützt</error>
+<error id="10">T4X: Dieser Modus wird nicht unterstützt</error>
+<error id="11">T4X: Ungültiges Nullzeiger-Argument festgelegt</error>
+<error id="12">T4X: Ungültiges Workflow-Argument=%1$ Wert=%2$</error>
+<error id="13">T4X: Temporäre Änderungsstandregel kann nicht an das Ziel angehängt werden. Grund: %1$</error>
+<error id="14">T4X: Nicht unterstützte Änderungsstandregel-Gültigkeitskonfiguration (%1$)</error>
+<error id="15">%1$: Der angegebenen Referenz (%2$) kann nicht zur temporären Änderungsstandregel gefolgt werden.</error>
+<error id="16">T4X: Angegebene Beziehung oder Referenz (%1$) zum Zielobjekt (%2$) kann nicht verfolgt werden.</error>
+
+<!-- ################################################# -->
+<error id="19">Interner Kommunikationsfehler. Grund: %1$ Authentifizierungsfehler, bitte prüfen Sie die Authentifizierungskonfiguration.</error>
+<error id="20">Interner Kommunikationsfehler. Grund: Der Kommunikationspartner %1$ konnte nicht erreicht werden. Details: %2$</error>
+<error id="21">Interner Kommunikationsfehler. Grund: Es ist eine Zeitüberschreitung für die Kommunikation mit dem externen System aufgetreten.</error>
+<error id="22">%1$: Ungültiger Transferstatus (%2$) erkannt.</error>
+<error id="23">%1$: Die ausgewählte/konfigurierte Menüfunktion wird nicht unterstützt.</error>
+<!-- T4X_MODULE_ERROR for module based messages -  used to bypass Internationalisation -->
+<error id="25">%1$(%2$): %3$</error>
+<!-- T4X_SYSTEM_ERROR for system based messages - used to bypass Internationalisation -->
+<error id="26">%1$: %2$</error>
+
+<!-- ################################################# -->
+<error id="30">Überprüfung des erforderlichen Felds (%1$) ist fehlgeschlagen.</error>
+<error id="31">Geschäftsregeln für Prüfung des Vorhandenseins (%1$) fehlgeschlagen.</error>
+
+<error id="40">%1$: Funktion %2$ kann nicht aufgerufen werden. Funktion ist nicht registriert/verfügbar.</error>
+
+
+<!-- ################################################# -->
+<!-- ## New messages for generic transfer ############ -->
+<!-- ################################################# -->
+<error id="100">Keine gültige %1$ Verbindung</error>
+<error id="101">Keine %1$ Anmeldedaten vorhanden</error>
+<error id="102">%1$: Anmeldung fehlgeschlagen. Grund: %2$</error>
+
+<error id="103">%1$: Aktualisierung von %2$ fehlgeschlagen.</error>
+
+<error id="105">%1$: Die Geschäftsregeln von %2$ wurden für %3$ nicht erfüllt. Grund: %4$</error>
+<error id="106">%1: Der Teamcenter-Objekttyp &quot;%2$&quot; ist für den Transfer &quot;%3$&quot; nicht konfiguriert</error>
+<error id="107">%1$: Warnung: Kein Transferobjekt für den Transfer &quot;%2$&quot; gefunden.</error>
+
+<!-- ################################################# -->
+<error id="110">Import des externen Objekts (%1$) fehlgeschlagen. Grund: %2$</error>
+<error id="111">Die Anlage eines asynchronen Jobs in der Teamcenter Gateway Job Verwaltung ist fehlgeschlagen. Grund: Die Job Verwaltung ist nicht erreichbar.</error>
+<error id="112">Die Anlage eines asynchronen Jobs in der Teamcenter Gateway Job Verwaltung ist fehlgeschlagen. Grund: Die Job Verwaltung ist deaktiviert.</error>
+<error id="113">Die aktive EA-Verbindung stimmt nicht mit der beabsichtigten Aktion überein.</error>
+<error id="114">Keine aktive/bevorzugte EA-Verbindung vorhanden.</error>
+
+
+
+<!-- ################################################# -->
+<error id="200">T4S: Die Aktualisierung des SAP Materialstamms ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="201">T4S: Die Geschäftsregeln der SAP Materialstamm-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="202">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Materialstamm-Transfer konfiguriert</error>
+<error id="203">T4S: Keine gültige SAP Verbindung vorhanden</error>
+<error id="204">T4S: Es wurde kein gültiger SAP Materialstamm gefunden</error>
+<error id="205">T4S: Die Laufzeiteigenschaft für den SAP Materialstamm wurde nicht definiert</error>
+<error id="300">T4S: Die Aktualisierung des SAP Dokumentinfosatzes ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="301">T4S: Die Geschäftsregeln der SAP Dokumentinfosatz-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="302">T4S: Änderungsstandregelfehler in Dokumentinfosatz Transfer Handler</error>
+<error id="303">T4S: Es wurde kein Änderungsstand für die verwendete Änderungsstandregel gefunden; das Element wurde ignoriert</error>
+<error id="304">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Dokumentinfosatz-Transfer konfiguriert</error>
+<error id="400">T4S: Die Aktualisierung der SAP Stückliste ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="401">T4S: Die Geschäftsregeln der SAP Stücklisten-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="403">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Stücklisten-Transfer konfiguriert</error>
+
+<error id="405">%1$: Die Aktualisierung von %2$ ist fehlgeschlagen. Grund: Die Teamcenter-Stückliste für %3$ ist leer, der Transfer wurde deshalb abgebrochen.</error>
+<error id="406">%1$: Die Aktualisierung von %2$ ist fehlgeschlagen. Grund: Die Teamcenter-Stückliste für %3$ (%4$) enthält nichtkonfigurierte Stücklisteneinträge, der Transfer wurde deshalb abgebrochen.</error>
+<error id="407">%1$: Es wurde kein Teamcenter-Stücklisten Objekt für die Variantenregel gefunden, der Transfer wurde deshalb abgebrochen.</error>
+<error id="408">T4X: In den übergeordneten Stücklisten sind widersprüchlicher Produktkonfiguratorkontexte zugewiesen, sodass die Übertragung abgebrochen wurde.</error>
+
+<error id="410">T4S: Die Aktualisierung der SAP Auftragsstückliste ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="411">T4S: Die Geschäftsregeln der SAP Auftragsstücklisten-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="413">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Auftragsstücklisten-Transfer konfiguriert</error>
+<error id="420">T4S: Die Aktualisierung der SAP Equipment-Stückliste ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="421">T4S: Die Geschäftsregeln der SAP Equipment-Stücklisten-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="423">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Equipment-Stücklistentransfer konfiguriert</error>
+<error id="500">T4S: Die Aktualisierung des SAP Änderungsstamm ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="501">T4S: Die Geschäftsregeln der SAP Änderungsstamm-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="502">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Änderungsstamm-Transfer konfiguriert</error>
+<error id="540">T4S: Die Aktualisierung des SAP Equipmentstamms ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="541">T4S: Die Geschäftsregeln der SAP Equipmentstamm-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="542">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Equipmentstamm-Transfer konfiguriert</error>
+<error id="560">T4S: Die Aktualisierung der SAP Technischer Platz ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="561">T4S: Die Geschäftsregeln der SAP Technischer Platz-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="562">T4S: Das Teamcenter Objekt vom Typ %1$ ist nicht für den SAP Transfer eines Technischen Platz konfiguriert</error>
+<error id="563">T4S: Die Aktualisierung des SAP Einkaufsinfosatzes ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="564">T4S: Die Geschäftsregeln der SAP Einkaufsinfosatz-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="565">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Einkaufsinfosatz-Transfer konfiguriert</error>
+<error id="570">T4S: Die Aktualisierung des SAP Lieferanten ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="571">T4S: Die Geschäftsregeln der SAP Lieferanten-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="572">T4S: Der Teamcenter-Objekttyp %1$ wurde nicht für den SAP Lieferantentransfer konfiguriert</error>
+<error id="575">T4S: Die Aktualisierung des SAP Objekts ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="576">T4S: Die Geschäftsregeln für die SAP Objektaktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="580">T4S: Die Aktualisierung der SAP Stückliste ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="581">T4S: Die Geschäftsregeln für die SAP Stücklisten-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="585">T4S: Die Aktualisierung des SAP Material Charge ist fehlgeschlagen. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="586">T4S: Die Geschäftsregeln für die SAP Material Charge-Aktualisierung für %1$ wurden nicht erfüllt. Weitere Informationen erhalten Sie in den entsprechenden Logdateien.</error>
+<error id="701">T4S: Export des AI-Objekts fehlgeschlagen. Grund: %1$</error>
+<error id="702">T4S: Der Import des AI-Objekts ist fehlgeschlagen. Grund: %1$</error>
+<error id="704">T4S: Die Geschäftsregeln für den SAP-Arbeitsplan wurden nicht erfüllt. Weitere Details erhalten Sie in den Protokolldateien.</error>
+<error id="707">T4S: Der Export des Produktionsauftrags ist fehlgeschlagen. Weitere Details erhalten Sie in den Protokolldateien.</error>
+<error id="708">T4X: Das Erstellen des Al-Objekts ist fehlgeschlagen. Weitere Details erhalten Sie in den Protokolldateien.</error>
+<error id="709">T4S: Das Hinzufügen des Formulars ist fehlgeschlagen. Weitere Details erhalten Sie in den Protokolldateien.</error>
+<error id="710">T4S: Der Export des Arbeitsplans ist fehlgeschlagen. Weitere Details erhalten Sie in den Protokolldateien.</error>
+<error id="711">T4S: Der Import des Arbeitsplans ist fehlgeschlagen. Weitere Details erhalten Sie in den Protokolldateien.</error>
+<error id="712">T4S: Der Export der Stückliste ist fehlgeschlagen. Weitere Details erhalten Sie in den Protokolldateien.</error>
+<error id="720">T4S: Nicht unterstützter Typ. Unterstützte Typen: Produktionsauftrag, Routing oder Stückliste</error>
+<error id="721">T4X: Der Export des AI-Objekts ist fehlgeschlagen. Grund: Das Synchronisierungsanforderungsobjekt konnte nicht gefunden werden</error>
+<error id="722">T4X: Der Export des AI-Objekts ist fehlgeschlagen. Grund: Die PLMXML-Datei für den Export konnte nicht gefunden werden</error>
+<error id="723">T4X: Der Export des AI-Objekts ist fehlgeschlagen. Grund: Der Volume-Name der zu exportierenden Datei konnte nicht gefunden werden</error>
+<error id="724">T4X: Der Export des AI-Objekts ist fehlgeschlagen. Grund: Die Umgebungsvariable TEMP konnte nicht gefunden werden</error>
+<error id="725">T4X: Der Export des AI-Objekts ist fehlgeschlagen. Grund: Der Exportpfad- und Dateiname sind zu lang</error>
+<error id="726">T4X: Der Export des AI-Objekts ist fehlgeschlagen. Grund: Der Export der PLMXML-Datei hat einen Fehler verursacht</error>
+<error id="727">T4X: Der Export des AI-Objekts ist fehlgeschlagen. Grund: Der Status des Synchronisierungsanforderungobjekts konnte nicht auf &quot;Abgeschlossen&quot; festgelegt werden</error>
+<error id="728">T4X: Der Import des AI-Objekts ist fehlgeschlagen. Grund: Die Veröffentlichungsanforderung konnte nicht verarbeitet werden</error>
+<error id="729">T4X: Der Import des AI-Objekts ist fehlgeschlagen. Grund: Die Sperre des Anforderungsobjekts konnte nicht aufgehoben werden</error>
+<error id="730">T4X: Der Import des AI-Objekts ist fehlgeschlagen. Grund: Die PLMXML-Datei konnte nicht an das Anforderungsobjekt angehängt werden</error>
+<error id="731">T4X: Der Import des AI-Objekts ist fehlgeschlagen. Grund: Die importierte Datei konnte nicht gespeichert werden</error>
+<error id="732">T4X: Der Import des AI-Objekts ist fehlgeschlagen. Grund: Die PLMXML-Datei konnte nicht importiert werden.</error>
+<error id="733">T4X: Der Import des AI-Objekts ist fehlgeschlagen. Grund: Es ist kein Pfad- und Dateiname für die PLMXML-Datei vorhanden</error>
+<error id="734">T4X: Der Import des AI-Objekts ist fehlgeschlagen. Grund: Das AI-Objekt konnte nicht zur Änderung gesperrt werden.</error>
+<error id="735">T4X: Der Import des AI-Objekts ist fehlgeschlagen. Grund: Das Veröffentlichungsanforderungsobjekt konnte nicht erstellt werden.</error>
+<error id="736">T4X: Das Erstellen des AI-Objekts ist fehlgeschlagen. Grund: Das AI-Objekt vom Typ %1$ konnte nicht erzeugt oder gefunden werden.</error>
+<error id="737">T4X: Die Erstellung des AI-Objekts ist fehlgeschlagen. Grund: Kein Wert für das Handler-Argument '%1$' angegeben</error>
+<error id="738">T4X: Das Erstellen des AI-Objekts ist fehlgeschlagen. Grund: Der Request kann nicht an das existierende AI-Objekt angefügt werden.</error>
+<error id="739">T4S: Der Export der Stückliste war nicht erfolgreich</error>
+<error id="740">T4S: Der Export des Produktionsauftrags war nicht erfolgreich</error>
+<error id="741">T4S: Der Export des Produktionsauftrags ist fehlgeschlagen. Grund: Mit diesem Workflow können nur Objekte vom Typ &quot;Application Interface&quot; verarbeitet werden</error>
+<error id="742">T4S: Der Import des Routings ist fehlgeschlagen. Grund: Fehler beim Import der SAP-Daten, da der Transfer nach SAP nicht erfolgreich war</error>
+<error id="743">T4X: Mit diesem Workflow können nur Objekte des Typs &quot;Application Interface&quot; verarbeitet werden</error>
+<error id="744">T4X: Fehler in einer ITK Funktion. Bitte prüfen Sie die Protokolldatei '%1$'</error>
+<error id="745">T4S: Die Benutzerregeln des SAP-Routings wurden nicht erfüllt. Grund: Das CC-Objekt besitzt kein Formular mit Typ %1$</error>
+<error id="746">T4X: Mit diesem Workflow können nur Objekte des Typs &quot;Collaboration Context&quot; verarbeitet werden</error>
+<error id="800">T4X: Unzureichender Speicher für Zuweisung</error>
+<error id="801">T4X: ITK-Funktion hat einen NULL-Eingabe-Tag weitergeleitet</error>
+<error id="802">T4S: Das Teamcenter-Objekt ist nicht vom Typ &quot;Item&quot;</error>
+<error id="803">T4S: Das Teamcenter-Objekt ist nicht vom Typ &quot;ItemRevision&quot;</error>
+<error id="804">T4S: Das Teamcenter-Objekt ist nicht vom Typ &quot;Dataset&quot;</error>
+<error id="805">T4S: Das Teamcenter-Objekt ist nicht vom Typ &quot;BOMView Revision&quot;</error>
+<error id="806">T4S: Das Teamcenter-Objekt ist nicht vom Typ &quot;Form&quot;</error>
+<error id="807">T4S: Das Objekt %1$ ist ausgecheckt und konnte nicht geändert werden</error>
+<error id="808">T4S: Das Objekt %1$ konnte aufgrund fehlender Schreibberechtigungen nicht geändert werden</error>
+<error id="809">T4S: Das Objekt %1$ konnte nicht geändert werden</error>
+<error id="810">T4S: Das Objekt mit der ID %1$ ist bereits vorhanden. Das Objekt kann nicht geändert werden</error>
+<error id="811">T4S: Das Objekt %1$ wurde nicht umbenannt, weil der Teil '%2$' der alten Element-ID nicht im Namen enthalten ist</error>
+<error id="820">T4S: Das Stücklisteneintragsattribut besitzt nicht den definierten Typ</error>
+<error id="821">T4S: Das Stücklisteneintragsattribut besitzt nicht den Typ &quot;Zeichenfolge&quot;</error>
+<error id="822">T4S: Das Stücklisteneintragsattribut besitzt nicht den Typ &quot;Tag&quot;</error>
+<error id="850">T4S: Das Maßeinheitensymbol %1$ konnte nicht gefunden werden</error>
+<error id="851">T4S: Konvertierungsfehler für Feld %1$, Lokale %2$: Statuslänge %3$ entspricht nicht Wertelänge %4$</error>
+<error id="860">%1$: Die max. Anzahl von Element-ID-Prüfungen wurde erreicht, es wurde keine freie Zahl gefunden.</error>
+<error id="861">%1$: Es wurde keine Benennungsregel für den Elementtyp %2$ angehängt</error>
+<error id="862">T4X: Interner Fehler im IDGEN-Modul %1$</error>
+
+<error id="870">%1$: Keine Implementierung für Benutzerabfrage (%2$) in der Zuordnung gefunden</error>
+</errors>
+</textsrv>

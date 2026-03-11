@@ -1,0 +1,28 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  BRUN-LENOVO-102
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\michelb\AppData\Local\Temp\tcserver.exe5788eb0c.syslog
+LOG-FileName is:  NOR - Aprovar Norma.xml.log
+XML-FileName is:  NOR - Aprovar Norma.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 3 
+ TCObject:: EPMAddStatusTaskTemplate                           Count:: 1 
+ TCObject:: EPMHandler                                         Count:: 6 
+ TCObject:: EPMTaskTemplate                                    Count:: 1 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: WorkflowAction                                     Count:: 3 
+ Element:: WorkflowHandler                                    Count:: 6 
+ Element:: WorkflowTemplate                                   Count:: 2 
+///// Teamcenter Export Summary END: /////
+
+

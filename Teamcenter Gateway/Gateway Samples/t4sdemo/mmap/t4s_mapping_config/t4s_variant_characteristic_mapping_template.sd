@@ -1,0 +1,548 @@
+##
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief          T4S / VARIANT_CHARACTERISTIC Mapping
+#
+# \file          t4s_variant_characteristic_mapping_template.sd
+# \pre           For the VariantCharacteristic support the following preference are used:
+#                  T4S_VariantCharacteristicTypeList
+#                  T4S_VariantCharacteristicMapping4<WorkspaceObject>
+#                  T4S_VariantCharacteristicMapping2<WorkspaceObject>
+#                  T4S_VariantCharacteristicFieldMapping2<RelationInformation>
+#
+namespace eval ::T4S::VARIANT_CHARACTERISTIC::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_VariantCharacteristic
+  namespace export TC_Object2SAP_VariantCharacteristicValues
+  namespace export SAP_VariantCharacteristic2TC_Object
+  namespace export getTcData
+  namespace export getObjectInfo
+  namespace export performTransfer
+  namespace export callCustomerRuleHandler
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          This function is called to extract the Tc data for a given tag, the resulting 
+  #                 Tc data is stored in the TcData buffer.
+  #                 
+  # \author         kh, 20160601
+  #
+  # \param          ObjectTag of the Teamcenter object
+  # \param          args not used
+  #
+  # \return         ITK_ok (=0) or List of ITK status and error message.
+  #
+  #
+  proc getTcData { ObjectTag args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with ObjectTag >$ObjectTag<"
+    #
+    # the rules can be added here
+    # they are evaluated only for batchjobs
+    #
+    set ObjectStatus [::ITK::getObjectData $ObjectTag T4S VARIANT_CHARACTERISTIC VariantCharacteristic]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $ObjectStatus] "$FunctionName finished with >$ObjectStatus<"
+    #
+    return $ObjectStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_CHARACTERISTIC::CUSTOM::MAPPING::TC_Object2SAP_VariantCharacteristic
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20160601
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ADDITIONALUPDATESONLY -> T4S will skip the main transfer but will excecute all additional
+  #                                              transfers (if activated in the mapping)
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_VariantCharacteristic { TransactionId SourceObjectInfo TargetTypeName args } {
+    #
+    set rc "OK"
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo< and TargetTypeName >$TargetTypeName<"
+    #
+    if {[dict exists $SourceObjectInfo object_type]} {
+      #
+      set Cfg0FamilyType [dict get $SourceObjectInfo object_type]
+      #
+      # Before we map anything, we check if this SAP characteristic transfer should be SKIPPED
+      #
+      set rc [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::checkOptionTransfer4Skipped $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0FamilyType]
+      #
+      if { $rc eq "OK" } {
+        #
+        set Cfg0FamilyObjectId  [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getFamilyObjectId $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0FamilyType]
+        set Cfg0FamilyNamespace [::T4X::TC::MAPPING::FieldMapping $Cfg0FamilyType "cfg0FamilyNamespace"]
+        #
+        # Use the TC option family ID as default SAP charateristic name.
+        #
+        # Important: 1) The option family ID is not necessarily unique by itself. Only the combination of
+        #               option family ID and namespace is unique. If this is relevant, the SAP
+        #               characteristic name should be generated using a string concat of these two values.
+        #               The namespace can be extracted using the field name "cfg0FamilyNamespace".
+        #
+        #            2) SAP works uppercase in this area.
+        #
+        #            3) SAP does not allow the characteristic name to begin with a numeric character.
+        #               It must begin with a letter, other SAP will return an error like:
+        #               'Characteristic name 000048-O1 does not begin with a letter'.
+        #
+        set ::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME) [string toupper $Cfg0FamilyObjectId]
+        #
+        # Perform some checks if the SAP charateristic name is valid and which the SAP API ignores...
+        #
+        set strErrorMessage ""
+        #
+        # Check #1 - Max charact name length -> SAP only allows 30 characters and truncates without an error message...
+        #
+        if { [string length $::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME)] > 30 } {
+          append strErrorMessage "SAP characteristic name >$::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME)< exceeds the maximum number of allowed characters (30)!\n"
+        }
+        #
+        # Check #2 - Charact name contains a blank - SAP does not allow blanks but the API ignores that and creates the characteristic
+        #
+        if { [string first " " $::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME)] != -1 } {
+          append strErrorMessage "SAP characteristic name >$::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME)< contains a blank - this is not supported by SAP!\n"
+        }
+        #
+        # Check #3 - Charact name contains a hyphen - even though SAP allows a hyphen in the characteristic name, such characteristics cannot be used in object dependencies
+        #
+        if { [string first "-" $::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME)] != -1 } {
+          append strErrorMessage "SAP characteristic name >$::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME)< contains a hyphen - even though SAP allows a hyphen in the characteristic name, the transfer is cancelled as such characteristics cannot be used in object dependencies. Please check the SAP \"Syntax of Object Dependencies\" documentation for more information!\n"
+        }
+        #
+        if { $strErrorMessage ne "" } {
+          #
+          # Log and return the errror
+          #
+          ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+          #
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+          #
+          set rc "ERROR"
+          #
+        } else {
+          #
+          # Map the TC option family data type to a corresponding SAP data type
+          # and set the number of allowed characters for this characteristic.
+          # The SAP data type also influences the allowed number of characters.
+          # By default we create a CHAR characteristic with the length of 30.
+          #
+          set strDataTypeSAP           "CHAR"
+          set intNumberOfCharacters    "30"
+          set intNumberOfDecimalPlaces ""
+          #
+          set strDataTypeTC [::T4X::TC::MAPPING::FieldMapping $Cfg0FamilyType "cfg0ValueDataType"]
+          #
+          if { $strDataTypeTC eq "Floating Point" || $strDataTypeTC eq "Integer" } {
+            #
+            set strDataTypeSAP "NUM"
+            #
+            # SAP only allows 15 characters for type NUM
+            #
+            set intNumberOfCharacters "10"
+            #
+            if { $strDataTypeTC eq "Floating Point" } {
+              set intNumberOfDecimalPlaces "2"
+            }
+            #
+          } elseif { $strDataTypeTC eq "Date" } {
+            #
+            set strDataTypeSAP "DATE"
+            #
+            # DATE does not need a length at all
+            #
+            set intNumberOfCharacters ""
+            #
+          } elseif { $strDataTypeTC eq "Boolean" } {
+            #
+            # In case of a TC type of boolean we create a characteristic with
+            # CHAR and length 5. This should fit a TRUE or FALSE in SAP.
+            #
+            set intNumberOfCharacters "5"
+          }
+          #
+          set ::SAPDat(Charact:CHARACTDETAIL:DATA_TYPE) $strDataTypeSAP
+          set ::SAPDat(Charact:CHARACTDETAIL:LENGTH)    $intNumberOfCharacters
+          set ::SAPDat(Charact:CHARACTDETAIL:DECIMALS)  $intNumberOfDecimalPlaces
+          #
+          # Create the characteristic with status released
+          #
+          # 0 = in preperation
+          # 1 = released
+          # 2 = locked
+          #
+          set ::SAPDat(Charact:CHARACTDETAIL:STATUS) "1"
+          #
+          # Check if this is a characteristic which requires an entry
+          #
+          set intIsOptionalTC [::T4X::TC::MAPPING::FieldMapping $Cfg0FamilyType "cfg0IsDiscretionary"]
+          #
+          if { $intIsOptionalTC ne "1" } {
+            set ::SAPDat(Charact:CHARACTDETAIL:ENTRY_REQUIRED) "X"
+          }
+          #
+          # Create the characteristic with value assignment "Single-value restrictable"
+          # or "Multiple-value restrictable" based on the multi select setting in TC
+          #
+          set intIsMultiSelectTC [::T4X::TC::MAPPING::FieldMapping $Cfg0FamilyType "cfg0IsMultiselect"]
+          #
+          # You can define the following value assignment attributes:
+          # S - Single-value
+          # M - Multiple-value
+          # R - Single-value restrictable
+          # N - Multiple-value restrictable
+          #
+          if { $intIsMultiSelectTC ne "1" } {
+            set ::SAPDat(Charact:CHARACTDETAIL:VALUE_ASSIGNMENT) "R"
+          } else {
+            set ::SAPDat(Charact:CHARACTDETAIL:VALUE_ASSIGNMENT) "N"
+          }
+          #
+          # This indicator (X = case sensitiv) determines whether lower-case letters can be used in characteristic values.
+          # If this field is blank, the characteristic values entered are automatically converted into upper-case letters.
+          #
+          set ::SAPDat(Charact:CHARACTDETAIL:CASE_SENSITIV)      ""
+          #
+          # This indicator (X = read only) determines whether the characteristic is shown as available for entry on the
+          # characteristic value assignment screen. If you do not want a value to be assigned to a characteristic,
+          # you must activate this indicator. For example, the value may be inferred from object dependencies.
+          #
+          set ::SAPDat(Charact:CHARACTDETAIL:NO_ENTRY)           ""
+          #
+          # Map the UOM - This is an example to map the TC UOM SAP2TC to the SAP UOM KG
+          #
+          set strUomSymbol [::T4X::TC::MAPPING::FieldMapping "${Cfg0FamilyType}:cfg0UOM:UnitOfMeasure" "symbol"]
+          #
+          if { $strUomSymbol eq "SAP2KG" } {
+            set ::SAPDat(Charact:CHARACTDETAIL:UNIT_OF_MEASUREMENT) "KG"
+          }
+          #
+          # SAP needs a description for at least one language
+          #
+          set strDescription [::T4X::TC::MAPPING::FieldMapping $Cfg0FamilyType "object_desc"]
+          #
+          # If there is no description provided by the TC object, we use
+          # the object ID itself. The description is mandatory in SAP...
+          #
+          if { $strDescription eq "" } {
+            set strDescription $::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME)
+          }
+          #
+          set ::SAPDat(Charact:CHARACTDESCR:LANGUAGE_INT:1) "EN"
+          set ::SAPDat(Charact:CHARACTDESCR:DESCRIPTION:1)  $strDescription
+          #
+          # Now we can map all the characteristic values represented by an TC option value
+          #
+          set rc_func [::T4S::VARIANT_CHARACTERISTIC::CUSTOM::MAPPING::TC_Object2SAP_VariantCharacteristicValues $TransactionId $SourceObjectInfo $TargetTypeName $args]
+          #
+          if { $rc ne "ERROR" } {
+            set rc $rc_func
+          }
+        }
+      }
+    } else {
+      #
+      set strErrorMessage "No valid object_type in SourceObjectInfo dictionary found!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_CHARACTERISTIC::CUSTOM::MAPPING::TC_Object2SAP_VariantCharacteristicValues
+  # \brief          Customer specific object mapping function template for VariantCharacteristicValues.
+  #                 This function can be used to assign each value represented by an option value
+  #                 to the parent SAP characteristic mapped using the procedure TC_Object2SAP_VariantCharacteristic.
+  #
+  # \author         kh, 20160602
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ADDITIONALUPDATESONLY -> T4S will skip the main transfer but will excecute all additional
+  #                                              transfers (if activated in the mapping)
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_VariantCharacteristicValues { TransactionId SourceObjectInfo TargetTypeName args } {
+    #
+    set rc "OK"
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo< and TargetTypeName >$TargetTypeName<"
+    #
+    if {[dict exists $SourceObjectInfo object_type]} {
+      #
+      set Cfg0FamilyType [dict get $SourceObjectInfo object_type]
+      #
+      set strDataTypeTC [::T4X::TC::MAPPING::FieldMapping $Cfg0FamilyType "cfg0ValueDataType"]
+      #
+      # Now we can map the family values based on the TC family type
+      #
+      if { $strDataTypeTC eq "Boolean" } {
+        #
+        # In case of a TC family of type Boolean we send hard coded values TRUE and FALSE to SAP.
+        #
+        set ::SAPDat(Charact:CHARACTVALUESCHAR:VALUE_CHAR:1) "TRUE"
+        #
+        set ::SAPDat(Charact:CHARACTVALUESCHAR:VALUE_CHAR:2) "FALSE"
+        #
+      } else {
+        #
+        # Map the given characteristic data type to the right table/structure and field name.
+        # SAP uses different names for each data type (e.g. CHAR -> CHARACTVALUESCHAR)
+        #
+        set strSapTableName [::T4S::VARIANT_CHARACTERISTIC::MAPPING::getSapTableName4DataType $::SAPDat(Charact:CHARACTDETAIL:DATA_TYPE)]
+        set strSapFieldName [::T4S::VARIANT_CHARACTERISTIC::MAPPING::getSapFieldName4DataType $::SAPDat(Charact:CHARACTDETAIL:DATA_TYPE)]
+        #
+        # Map all values assigned to the the TC family to SAP
+        #
+        foreach intTcValuePositionIndex [::T4S::VARIANT_CHARACTERISTIC::MAPPING::getTcOptionValuePositionIndexes] {
+          #
+          incr intSapValuePositionIndex
+          incr intSapValueDescPositionIndex
+          #
+          set strTcOptionValue [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getTcOptionValue $TransactionId $SourceObjectInfo $TargetTypeName $intTcValuePositionIndex $strDataTypeTC]
+          #
+          set ::SAPDat(Charact:$strSapTableName:$strSapFieldName:$intSapValuePositionIndex) $strTcOptionValue
+          #
+          # In case of a string (CHAR) characteristic we add an optional description for each value
+          #
+          if { $::SAPDat(Charact:CHARACTDETAIL:DATA_TYPE) eq "CHAR" } {
+            #
+            set strTcValueDescription [::T4X::TC::MAPPING::IndexedFieldMapping $intTcValuePositionIndex "Cfg0LiteralOptionValue" "object_desc"]
+            #
+            if { $strTcValueDescription eq "" } {
+              set strTcValueDescription $strTcOptionValue
+            }
+            #
+            set ::SAPDat(Charact:CHARACTVALUESDESCR:LANGUAGE_INT:$intSapValueDescPositionIndex) "EN"
+            set ::SAPDat(Charact:CHARACTVALUESDESCR:DESCRIPTION:$intSapValueDescPositionIndex)  $strTcValueDescription
+            set ::SAPDat(Charact:CHARACTVALUESDESCR:VALUE_CHAR:$intSapValueDescPositionIndex)   $strTcOptionValue
+          }
+          #
+          # For numeric characteristics we check for negative values (this needs to be explicitly activated in SAP)
+          #
+          if { $::SAPDat(Charact:CHARACTDETAIL:DATA_TYPE) eq "NUM" && [string range $strTcOptionValue 0 0] eq "-" } {
+            set ::SAPDat(Charact:CHARACTDETAIL:WITH_SIGN) "X"
+          }
+          #
+          # The following attribute and logic can be used in order to create
+          # a value range for numeric or date characteristics in SAP:
+          #
+          # Attribute: VALUE_RELATION
+          # Example: set ::SAPDat(Charact:$strSapTableName:VALUE_RELATION:$intSapValuePositionIndex) "1"
+          #
+          # Possible values for such a value relation like "equal" or "greater equal" from the SAP documentation:
+          #
+          # Short Text
+          # Code for value dependency
+          #
+          # Definition
+          # When defining values, intervals can be defined such that the FROM value or TO value is given an operator.
+          #
+          # Example: 1.54>-<2.088
+          #
+          # The coding of the individual possible entries is described below.
+          #
+          # Code    Operator Value1    Operator Value2
+          # 1       EQ
+          # 2       GE                 LT
+          # 3       GE                 LE
+          # 4       GT                 LT
+          # 5       GT                 LE
+          # 6       LT
+          # 7       LE
+          # 8       GT
+          # 9       GE
+          #
+        }
+      }
+    } else {
+      #
+      set strErrorMessage "No valid object_type in SourceObjectInfo dictionary found!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_CHARACTERISTIC::CUSTOM::MAPPING::SAP_VariantCharacteristic2TC_Object
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  # \author         kh, 20160601
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ADDITIONALUPDATESONLY -> T4S skipped the main transfer but excecuted all additional
+  #                                              transfers (if activated in the mapping)
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          ObjectKey SAP object id information
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_VariantCharacteristic2TC_Object { TransactionId SourceObjectInfo TargetTypeName Status ObjectKey args } {
+    #
+    set rc "OK"
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName<, Status >$Status< and ObjectKey >$ObjectKey<"
+    #
+    if {[dict exists $SourceObjectInfo object_type]} {
+      #
+      set Cfg0FamilyType [dict get $SourceObjectInfo object_type]
+      #
+      set Cfg0FamilyObjectId [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getFamilyObjectId $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0FamilyType]
+      #
+      # This is the place for the reverse mapping...
+      #
+    } else {
+      #
+      set strErrorMessage "No valid object_type in SourceObjectInfo dictionary found!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_CHARACTERISTIC::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         kh, 20160601
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  # \param          ObjectKey SAP object id information
+  # \param          args not used
+  #  
+  # \return         ITK_ok (=0) or List of ITK status and error message.
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+    #
+    set rc "OK"
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TargetTypeName >$TargetTypeName< and ObjectKey >$ObjectKey<"
+    #
+    # This function call can be removed due to performance reasons if no SAP system data is required for the
+    # reverse mapping defined using the proc ::T4S::VARIANT_CHARACTERISTIC::CUSTOM::MAPPING::SAP_VariantCharacteristic2TC_Object.
+    #
+    set rc [::TPSAP::CLASS::charactGetDetail]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_CHARACTERISTIC::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief          Customer specific object RuleHandler function template
+  #
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  # \param          args not used
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId SourceObjectInfo Action RuleName args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, Action >$Action< and RuleName >$RuleName<"
+    #
+    set Decision "EPM_nogo"
+    #
+    # Here you can add your test conditions (see the other mapping files for examples):
+    #
+    set Decision "EPM_go"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$Decision<"
+    #
+    return $Decision
+  }
+}

@@ -1,0 +1,142 @@
+namespace eval ::CUSTOMNAME::CONTENTFILL {
+    proc execute { mode actualTag dataForFormat} {
+        
+        #set bomview_tag [lindex [::ITK::BOM_create_bom_view_window $actualTag] 1]
+		
+		
+		set bomview_tag [::ITK::BOM_create_bom_view_window $actualTag]
+		::CUSTOMNAME::UTILITIES::Log NOTE "bomview_tag=\[$bomview_tag\]"
+		
+		if { ![::ITK::isITK_ok $bomview_tag] } {
+			return ""
+		}
+		set bomview_tag [lindex $bomview_tag 1]
+        set topline	    [lindex [::ITK::BOM_ask_window_top $bomview_tag] 1]
+        set bomlist     [lindex [::ITK::BOM_line_ask_child_lines $topline] 1]
+		
+        ::CUSTOMNAME::UTILITIES::Log NOTE "mode=$mode dataForFormat=$dataForFormat - bomlist=\[$bomlist\]"
+
+        return [$mode $bomlist $dataForFormat]
+
+        
+    }
+
+    proc qtd { bomlist dataformat } {
+        set firstChild [lindex [::ITK::AOM_ask_values [lindex $bomlist 0] "bl_line_object"] 1]
+        set qtd [llength $bomlist]
+        
+        set objects [lindex [::ITK::GRM_list_secondary_objects_only_by_name $firstChild "Pmg0ItemSKUDimensionRel"] 1]
+        #set relationTag [lindex [lindex [::ITK::GRM_list_relations_by_name $actualTag $object $relationName] 1] 0]
+		
+		::CUSTOMNAME::UTILITIES::Log DEBUG "objects=$objects => Id=Objeto Atual=\[[lindex [::ITK::AOM_ask_values $firstChild "object_name"] 1]\]"
+
+        set dimension       ""
+        set dimensionValue  ""
+        set relationValue   ""
+
+        foreach object $objects {
+			set NAME [lindex [::ITK::AOM_ask_values $object "object_name"] 1]
+			::CUSTOMNAME::UTILITIES::Log DEBUG "object=$NAME"
+			if {$NAME ne "MASSA" && $NAME ne "UNIDADE" && $NAME ne "COR" && $NAME ne "VOLUME" && $NAME ne "TAMANHO"} {
+				::CUSTOMNAME::UTILITIES::Log WARNING "Unidade não cadastrada para descrição \[$NAME\]"
+				continue
+			}
+            #tag.pmg0UnitOfMeasure[symbol]
+            set dimension       [lindex [::CUSTOMNAME::UTILITIES::executeITK "AOM_ask_values" $object "pmg0UnitOfMeasure"] 1]
+            set dimensionValue  [lindex [::CUSTOMNAME::UTILITIES::executeITK "AOM_ask_values" $dimension "symbol"] 1]
+            
+            set relationTag     [lindex [lindex [::CUSTOMNAME::UTILITIES::executeITK "GRM_list_relations_by_name" $firstChild $object "Pmg0ItemSKUDimensionRel"] 1] 0]
+            set relationValue   [lindex [::CUSTOMNAME::UTILITIES::executeITK "AOM_ask_values" $relationTag "pmg0DimValue"] 1]
+
+			::CUSTOMNAME::UTILITIES::Log NOTE "dimension=$dimension - dimensionValue=$dimensionValue"
+            ::CUSTOMNAME::UTILITIES::Log NOTE "relationTag=$relationTag - relationValue=$relationValue"
+        }
+        
+        return "${qtd}x${relationValue}${dimensionValue}"
+    }
+    
+    proc qtdFull { bomlist dataformat } {
+        #1xPLM01122 - SIAGE SHAMP TERAP/FIOS 7ml
+        #qtdxItem_id - gb7sap_desc_short
+        set content "\nConteudo"
+        foreach line $bomlist { 
+            set objectTag   [lindex [::ITK::AOM_ask_values $line "bl_line_object"] 1]
+
+
+            set actualLine ""
+            foreach temp [split $dataformat "+"] {
+                set actualLine "${actualLine}[returnLinesValues $objectTag $line $temp]"
+            } 
+            ::CUSTOMNAME::UTILITIES::Log DEBUG "qtdFull => actualLine=$actualLine"
+            set content     "${content}\n${actualLine}"
+        }
+        return $content
+    }
+
+    proc desc { bomlist dataformat } {
+        set content "\nConteudo"
+        foreach line $bomlist { 
+            set objectTag   [lindex [::ITK::AOM_ask_values $line "bl_line_object"] 1]
+            set objItemID   [lindex [::ITK::AOM_ask_values [lindex $objectTag 0] "item_id"] 1]
+            set objDesc     [lindex [::ITK::AOM_ask_values [lindex $objectTag 0] "gb7sap_desc_short"] 1]
+            set content     "${content}\n - ${objItemID} - ${objDesc}"
+        }
+        return $content
+    }
+
+    proc returnLinesValues {ojectTag lineTag attribute } {
+        if { [::CUSTOMNAME::UTILITIES::StartsWith $attribute "\""] } {
+			return [string map {"\"" ""} $attribute]
+		}
+
+        set operator [lindex [split $attribute "."] 0]
+		set atrib    [lindex [split $attribute "."] 1]
+        ::CUSTOMNAME::UTILITIES::Log DEBUG "operator=$operator <=> atrib=$atrib"
+
+        switch -exact $operator {
+			{this} 	{
+				return [getValueItk $ojectTag $atrib]
+			}
+			{bl} 	{
+                #::CUSTOMNAME::UTILITIES::Log DEBUG "AQUI => OPERANDO [::ITK::AOM_ask_values $lineTag $atrib]"
+				set value [getValueItk $lineTag $atrib]
+                ::CUSTOMNAME::UTILITIES::Log DEBUG "value => $value atrib = $atrib"
+                if { ($value eq "") && ($atrib eq  "bl_quantity")} {
+                    set value 1
+                }
+                return $value
+			}
+		}
+
+    }
+
+    proc getValueItk {tag atributte} {
+		::CUSTOMNAME::UTILITIES::Log WARNING "tag=$tag <=> atributte=$atributte"
+		
+		if { [::CUSTOMNAME::UTILITIES::StringContains $atributte "\["] } {
+			
+			set property 	[lindex [split $atributte "\["] 0]
+			set atributte 	[string range $atributte [expr {[string first "\[" $atributte] + 1}] [expr {[string first "\]" $atributte] - 1}]]
+			set itkoperation [::ITK::AOM_ask_values $tag $property]
+
+			::CUSTOMNAME::UTILITIES::Log WARNING "property=$property"
+			::CUSTOMNAME::UTILITIES::Log WARNING "atributte=$atributte"
+			::CUSTOMNAME::UTILITIES::Log WARNING "itkoperation=$itkoperation"
+			if { ![::ITK::isITK_ok $itkoperation]} {
+				return ""
+			}
+			set tag [lindex $itkoperation 1]
+		}
+		
+		::CUSTOMNAME::UTILITIES::Log WARNING "tag=$tag <=> atributte=$atributte"
+		set itkoperation [::ITK::AOM_ask_values $tag $atributte]
+
+		::CUSTOMNAME::UTILITIES::Log WARNING "itkoperation=$itkoperation"
+		if { [::ITK::isITK_ok $itkoperation]} {
+			return [lindex $itkoperation 1]
+		}
+		return ""
+
+	}
+
+}

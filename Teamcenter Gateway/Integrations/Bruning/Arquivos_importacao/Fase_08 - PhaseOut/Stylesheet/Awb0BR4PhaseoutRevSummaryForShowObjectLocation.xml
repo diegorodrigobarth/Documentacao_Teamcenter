@@ -1,0 +1,837 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+// @<COPYRIGHT>@
+// ==================================================
+// Copyright 2015.
+// Siemens Product Lifecycle Management Software Inc.
+// All Rights Reserved.
+// ==================================================
+// @<COPYRIGHT>@
+-->
+<!-- Default style sheet for displaying item rev summary for show object location. -->
+<rendering>
+    <header>
+        <content visibleWhen="structure_revisions==null" >
+            <image source="type"/>
+            <property name="owning_user"/>
+            <inject type="dataset" src="Ads1OwningProgram" />
+            <property name="last_mod_date"/>
+            <property name="release_status_list" renderingHint="overflow"/>
+            <property name="object_type"/>
+        </content>
+    </header>
+    <page titleKey="tc_xrt_Overview" visibleWhen="structure_revisions==null and ActiveWorkspace:SubLocation != com.siemens.splm.client.occmgmt:OccurrenceManagementSubLocation">
+        <column width="55%">
+            <section titleKey="tc_xrt_properties" >
+                <property name="item_id" renderingHint="label"/>
+                <property name="item_revision_id" renderingHint="label"/>
+                <property name="object_name"/>
+                <property name="object_desc"/>
+                <property name="object_type"/>
+                <content visibleWhen="structure_revisions==null">
+                    <inject type="dataset" src="Ads1BlankLine" />
+                </content>  
+                <property name="release_status_list" renderingHint="label"/>
+                <property name="date_released" renderingHint="label"/>
+                <property name="effectivity_text" renderingHint="label"/>
+                <break/>
+                <property name="owning_user" renderingHint="objectlink" modifiable="false"/>
+                <property name="owning_group" renderingHint="objectlink" modifiable="false"/>
+                <property name="last_mod_user"/>
+                <property name="checked_out" renderingHint="label"/>
+                <property name="checked_out_user"/>
+                <content visibleWhen="structure_revisions==null">
+                    <inject type="dataset" src="Ads1BlankLine" />
+                </content>
+                <property name="fnd0CurrentLocationCode"/>
+                <command commandId="com.teamcenter.rac.properties" titleKey="tc_xrt_moreProperties"/>
+                <content visibleWhen="ActiveWorkspace:SubLocation==BranchVersioningSubLocation">
+                    <inject type="dataset" src="BranchContentSCMData"/>
+                </content>
+            </section>            
+        </column>
+        <column width="45%">
+            <section titleKey="tc_xrt_Preview">
+                <inject type="dataset" src="Awp0GalleryViewer" module="js/aw-include.directive" />
+            </section>
+            <view name="actions">
+                <command actionKey="copyAction" commandId="com.teamcenter.rac.copy"/>
+                <command actionKey="reviseAction" commandId="com.teamcenter.rac.revise"/>
+                <command actionKey="saveAsAction" commandId="org.eclipse.ui.file.saveAs"/>
+            </view>
+        </column>
+    <!--
+        <content visibleWhen="altid_list!=null" >
+           <inject type="dataset" src="Awp0AlternateIds"/>
+        </content>
+        <content visibleWhen="IMAN_aliasid!=null" >
+           <inject type="dataset" src="Awp0AliasIds"/>
+        </content>
+        <content visibleWhen="Cls0ClassifiedBy!=null">
+          <inject type="dataset" src="Lbr1LibraryInformation"/>
+          <inject type="dataset" src="Fnd0ClassificationSummary"/>
+        </content>
+        <content visibleWhen="Cls0ClassifiedBy==null and ics_classified!=null">
+          <inject type="dataset" src="Lbr1LibraryInformation"/>
+          <inject type="dataset" src="Fnd0ClassificationSummary"/>
+        </content>
+        <content visibleWhen="structure_revisions==null">
+            <inject type="dataset" src="Awp0GlobalAlternatesProvider" />
+        </content>
+        <content visibleWhen="structure_revisions==null">
+            <inject type="dataset" src="ProjectListInfo" />
+            <inject type="dataset" src="LicenseListInfo" />
+        </content>
+    -->
+        <section titleKey="Fluxos de Trabalho" >
+         <objectSet source="fnd0AllWorkflows.EPMTask" defaultdisplay="tableDisplay" showConfiguredRev="true" sortby="fnd0StartDate" sortdirection="ascending" >
+           <thumbnailDisplay/>
+            <tableDisplay>
+                        <property name="object_string"/>
+			            <property name="fnd0RootScheduleTask"/>
+			            <property name="fnd0Status"/>
+                        <property name="fnd0StartDate"/>
+                        <property name="fnd0EndDate"/>
+                        <property name="fnd0Assignee"/>
+                        <property name="fnd0ActualDuration"/>
+                    </tableDisplay>     
+         </objectSet>
+         </section>
+    </page>
+    
+    <page titleKey="Phase-out">
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=Comercial">
+        <section titleKey="ETAPA 1.0| Abertura da solicitacao" collapsed="true" >
+            <label text="Informe todos os PRODUTOS que serao inativados:" />
+        <separator/>
+           <objectSet source="BR4Pastaprodutos.BR4Produto" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="br4Segmento" modifiable="false" />
+                    <property name="br4Cliente" modifiable="false"/>
+                    <property name="REFBY(items_tag,BR4ProdutoRevision).br4Codigoreferencia" modifiable="false"/>
+                    <property name="br4Gateway_1" modifiable="false" />
+                    <property name="br4Gateway_3" modifiable="false"/>
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        <separator/>
+        <property name="br4dataphaseout" modifiable="false"/>
+        <property name="br4bloquearedi" modifiable="false"/>
+        <property name="br4destinoferclientes" modifiable="false"/>
+        <separator />
+        <property name="br4comobservacao" modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==Comercial">
+        <section titleKey="ETAPA 1.0| Abertura da solicitacao" collapsed="true" >
+            <label text="Informe todos os PRODUTOS que serao inativados:" />
+        <separator/>
+           <objectSet source="BR4Pastaprodutos.BR4Produto" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="true"/>
+                    <property name="object_name" modifiable="true"/>
+                    <property name="br4Segmento" modifiable="true" />
+                    <property name="br4Cliente" modifiable="true"/>
+                    <property name="REFBY(items_tag,BR4ProdutoRevision).br4Codigoreferencia" modifiable="true"/>
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        <separator/>
+        <property name="br4dataphaseout" modifiable="true"/>
+        <property name="br4bloquearedi" modifiable="true"/>
+        <property name="br4destinoferclientes" modifiable="true"/>
+        <separator />
+        <property name="br4comobservacao" modifiable="true"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=EngDesenvolvimento" >
+        <section titleKey="ETAPA 2.0| Analise do Impacto" collapsed="true">
+            <label text="Informe todos os COMPONENTES/CONJUNTOS que deverao ser inativados:" />
+           <separator/>
+           <objectSet source="BR4Pastadiversos.BR4Produto" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false" />
+                    <property name="object_name" modifiable="false"/>
+                    <property name="REFBY(items_tag,BR4ProdutoRevision).br4Codigoreferencia" modifiable="false" />
+                    <property name="REFBY(items_tag,BR4ProdutoRevision).br4Gateway_1" modifiable="false"/>
+                    <property name="REFBY(items_tag,BR4ProdutoRevision).br4Deposito" modifiable="false"/>
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <label text="Informe todas as FERRAMENTAS que deverao ser sucateadas/devolvidas:" />
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Ferramenta" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="owning_user" modifiable="false"/>
+                    <property name="last_mod_date" modifiable="false"/>
+                    <property name="release_status_list" renderingHint="overflow" />
+                    
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <label text="Informe todas as EMBALAGENS que serao inutilizadas:" />
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Embalagem" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="owning_user" modifiable="false"/>
+                    <property name="last_mod_date" modifiable="false"/>
+                    <property name="release_status_list" renderingHint="overflow" />
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <label text="Informe todas as GANCHEIRAS que serao inutilizadas:" />
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Gancheira" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="owning_user" modifiable="false"/>
+                    <property name="last_mod_date" modifiable="false"/>
+                    <property name="release_status_list" renderingHint="overflow" />
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator />
+            <label text="Informe todas as MEIOS DE MOVIMENTACAO que serao inutilizadas:" />
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Infraestrut" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="owning_user" modifiable="false"/>
+                    <property name="last_mod_date" modifiable="false"/>
+                    <property name="release_status_list" renderingHint="overflow" />
+                    
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator />
+            <label text="Quanto ao processo de fabricacao:" />
+            <separator />
+            <property name="br4corte" modifiable="false"/>
+            <property name="br4dimensional" modifiable="false"/>
+            <property name="br4dobra" modifiable="false"/>
+            <property name="br4estamparia" modifiable="false"/>
+            <property name="br4pintura" modifiable="false"/>
+            <property name="br4solda" modifiable="false"/>
+            <property name="br4usinagem" modifiable="false"/>
+            <separator />
+            <property name="br4engobservacao" modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==EngDesenvolvimento">
+        <section titleKey="ETAPA 2.0| Analise do Impacto" collapsed="true">
+            <label text="Informe todos os COMPONENTES/CONJUNTOS que deverao ser inativados:" />
+           <separator/>
+           <objectSet source="BR4Pastadiversos.BR4Produto" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="REFBY(items_tag,BR4ProdutoRevision).br4Codigoreferencia" modifiable="false"/>
+                    <property name="REFBY(items_tag,BR4ProdutoRevision).br4Gateway_1" modifiable="false"/>
+                    <property name="REFBY(items_tag,BR4ProdutoRevision).br4Deposito" modifiable="false"/>
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <label text="Informe todas as FERRAMENTAS que deverao ser sucateadas/devolvidas:" />
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Ferramenta" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="owning_user" modifiable="false"/>
+                    <property name="last_mod_date" modifiable="false"/>
+                    <property name="release_status_list" renderingHint="overflow" />
+                    
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <label text="Informe todas as EMBALAGENS que serao inutilizadas:" />
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Embalagem" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="owning_user" modifiable="false"/>
+                    <property name="last_mod_date" modifiable="false"/>
+                    <property name="release_status_list" renderingHint="overflow" />
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <label text="Informe todas as GANCHEIRAS que serao inutilizadas:" />
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Gancheira" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="owning_user" modifiable="false"/>
+                    <property name="last_mod_date" modifiable="false"/>
+                    <property name="release_status_list" renderingHint="overflow" />
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <label text="Informe todas as MEIOS DE MOVIMENTACAO que serao inutilizadas:" />
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Infraestrut" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="owning_user" modifiable="false"/>
+                    <property name="last_mod_date" modifiable="false"/>
+                    <property name="release_status_list" renderingHint="overflow" />
+                    
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator />
+            <label text="Quanto ao processo de fabricacao:" />
+            <separator />
+            <property name="br4corte" modifiable="true"/>
+            <property name="br4dimensional" modifiable="true"/>
+            <property name="br4dobra" modifiable="true"/>
+            <property name="br4estamparia" modifiable="true"/>
+            <property name="br4pintura" modifiable="true"/>
+            <property name="br4solda" modifiable="true"/>
+            <property name="br4usinagem" modifiable="true"/>
+            <separator />
+            <property name="br4engobservacao" modifiable="true"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=GP" >
+        <section titleKey="ETAPA 3.0| Analise ponto de corte" collapsed="true" >
+            <property name="br4analisepulmao" modifiable="false"/>
+            <property name="br4aberturaordem" modifiable="false"/>
+            <separator/>
+            <property name="br4gpobservacao" modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==GP">
+        <section titleKey="ETAPA 3.0| Analise ponto de corte" collapsed="true" >
+            <property name="br4analisepulmao" modifiable="true"/>
+            <property name="br4aberturaordem" modifiable="true"/>
+            <separator/>
+            <property name="br4gpobservacao" modifiable="true"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=EngDesenvolvimento">
+        <section titleKey="ETAPA 4.1| Inativacoes Engenharia" collapsed="true">
+            <property name="br4altstatus" modifiable="false"/>
+            <property name="br4recolheritp" modifiable="false"/>
+            <property name="br4obsoletardoc" modifiable="false"/>
+            <separator/>
+            <property name="br4engobservacao" modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==EngDesenvolvimento">
+        <section titleKey="ETAPA 4.1| Inativacoes Engenharia" collapsed="true">
+            <property name="br4altstatus" modifiable="true"/>
+            <property name="br4recolheritp" modifiable="true"/>
+            <property name="br4obsoletardoc" modifiable="true"/>
+            <separator/>
+            <property name="br4engobservacao" modifiable="true"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=Especialistas">
+        <section titleKey="ETAPA 4.2| Inativacoes Especialistas" collapsed="true">
+            <property name="br4excluido_corte" modifiable="false"/>
+            <separator/>
+            <property name="br4excluido_dimensional" modifiable="false"/>
+            <separator/>
+            <property name="br4excluido_dobra" modifiable="false"/>
+            <separator/>
+            <property name="br4excluido_estamparia" modifiable="false" />
+            <separator/>
+            <property name="br4excluido_pintura" modifiable="false"/>
+            <separator/>
+            <property name="br4excluido_solda" modifiable="false"/>
+            <separator/>
+            <property name="br4excluido_usinagem" modifiable="false"/>
+            <separator/>
+            <property name="br4espobservacao" modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==Especialistas" >
+        <section titleKey="ETAPA 4.2| Inativacoes Especialistas" collapsed="true">
+            <property name="br4excluido_corte" modifiable="true"/>
+            <separator/>
+            <property name="br4excluido_dimensional" modifiable="true"/>
+            <separator/>
+            <property name="br4excluido_dobra" modifiable="true"/>
+            <separator/>
+            <property name="br4excluido_estamparia" modifiable="true"/>
+            <separator/>
+            <property name="br4excluido_pintura" modifiable="true"/>
+            <separator/>
+            <property name="br4excluido_solda" modifiable="true"/>
+            <separator/>
+            <property name="br4excluido_usinagem" modifiable="true"/>
+            <separator/>
+            <property name="br4espobservacao" modifiable="true"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=Ferramentaria">
+        <section titleKey="ETAPA 4.3| Inativacoes Ferramentaria" collapsed="true">
+            <property name="br4inativarmap" modifiable="false"/>
+            <property name="br4recolhidaferramenta" modifiable="false"/>
+            <property name="br4Destinadaferramenta" modifiable="false"/>
+            <property name="br4solicitadanf" modifiable="false"/>
+            <separator/>
+            <label text="Informar os campos da tabela:"/>
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Ferramenta" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="false"/>
+                    <property name="object_name" modifiable="false"/>
+                    <property name="br4Propriedadeferramental" modifiable="false"/>
+                    <property name="br4Cliente" modifiable="false"/>
+                    <property name="br4Notacomodato" modifiable="false"/>
+                    <property name="br4Notavendaferr" modifiable="false"/>
+                    <property name="br4Numimobilizado" modifiable="false"/>
+                    <property name="br4Destinoferramental" modifiable="false"/>
+                    
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <property name="br4ferobservacao" modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==Ferramentaria">
+        <section titleKey="ETAPA 4.3| Inativacoes Ferramentaria" collapsed="true">
+            <property name="br4inativarmap" modifiable="true"/>
+            <property name="br4recolhidaferramenta" modifiable="true"/>
+            <property name="br4Destinadaferramenta" modifiable="true"/>
+            <property name="br4solicitadanf" modifiable="true"/>
+            <separator/>
+            <label text="Informar os campos da tabela:"/>
+            <separator/>
+            <objectSet source="BR4Pastaferramental.BR4Ferramenta" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="item_id" modifiable="true"/>
+                    <property name="object_name" modifiable="true"/>
+                    <property name="br4Propriedadeferramental" modifiable="true"/>
+                    <property name="br4Cliente" modifiable="true"/>
+                    <property name="br4Notacomodato" modifiable="true"/>
+                    <property name="br4Notavendaferr" modifiable="true"/>
+                    <property name="br4Numimobilizado" modifiable="true"/>
+                    <property name="br4Destinoferramental" modifiable="true"/>
+                    
+                </tableDisplay>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+            <separator/>
+            <property name="br4ferobservacao" modifiable="true"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=Custos" >
+        <section titleKey="ETAPA 4.4| Baixa dos Ativos" collapsed="true">
+            <property name="br4baixainvestimentos" modifiable="false"/>
+            <separator/>
+            <property name="br4cusobservacao"  modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==Custos">
+        <section titleKey="ETAPA 4.4| Baixa dos Ativos" collapsed="true">
+            <property name="br4baixainvestimentos" modifiable="true"/>
+            <separator/>
+            <property name="br4cusobservacao"  modifiable="true"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=Comercial">
+        <section titleKey="ETAPA 4.5| Encerramento Contrato de comodato" collapsed="true" >
+            <property name="br4encerradocomodato" modifiable="false"/>
+            <separator/>
+            <property name="br4comobservacao" modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==Comercial">
+        <section titleKey="ETAPA 4.5| Encerramento Contrato de comodato" collapsed="true" >
+            <property name="br4encerradocomodato" modifiable="true"/>
+            <separator/>
+            <property name="br4comobservacao" modifiable="true"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}!=GP">
+        <section titleKey="ETAPA 5.0| Fechamento" collapsed="true">
+            <property name="br4encobservacao" modifiable="false"/>
+        </section>
+    </content>
+    <content visibleWhen="{pref:TC_Enable_Atratividade}==GP" >
+        <section titleKey="ETAPA 5.0| Fechamento" collapsed="true">
+            <property name="br4encobservacao" modifiable="true"/>
+        </section>
+    </content>
+    </page>
+    <page titleKey="tc_xrt_Content" pageNameToken="occurrenceManagement" visibleWhen="awb0SupportsStructure==True"/>
+    <!--
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="Cm1ChangeRelationSummary"/>
+    </content>
+
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="Vm1PartnerContracts"/>
+        <inject type="preference" src="ClassificationStylesheetTab" />
+        <inject type="dataset" src="Fsh1FinishesSection" />
+        <inject type="dataset" src="Ads1NotesSection" />
+        <inject type="dataset" src="Sm1MadeFromSection" />
+    </content>
+        -->
+    <page titleKey="tc_xrt_jt_viewer" visibleWhen="structure_revisions==null and IMAN_Rendering!=null and ActiveWorkspace:SubLocation != com.siemens.splm.client.occmgmt:OccurrenceManagementSubLocation">
+        <image source="preview"/>
+    </page>
+    <page titleKey="attachments" visibleWhen="structure_revisions==null" >
+        <section titleKey="Arquivos" collapsed="true">
+            <objectSet source="IMAN_specification.Dataset,IMAN_reference.Dataset,IMAN_manifestation.Dataset,IMAN_Rendering.Dataset,TC_Attaches.Dataset,IMAN_UG_altrep.Dataset,IMAN_UG_scenario.Dataset,IMAN_Simulation.Dataset" defaultdisplay="listDisplay" sortby="object_string" sortdirection="ascending">
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="ref_list"/>
+                    <property name="object_type"/>
+                    <property name="relation" modifiable="true"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="ref_list"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>
+        <section titleKey="Produto Relacionado" collapsed="true">
+            <objectSet source="BR4Pastaprodutos.BR4Produto" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay">
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>
+        <section titleKey="Componentes Inativados" collapsed="true">
+            <objectSet source="BR4Pastadiversos.BR4Produto" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay">
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>
+        <section titleKey="Ferramentas Inativadas" collapsed="true">
+            <objectSet source="BR4Pastaferramental.BR4Ferramenta" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>
+     <!--   <inject type="dataset" src="Awn0ValidationResultsSummary" />
+        <inject type="dataset" src="RemoteLinksSummary" />
+        <inject type="dataset" src="Cm1ItemRevSummaryPrimarytoPrimaryDocRel" />
+        -->
+    </page>
+    <inject type="dataset" src="Mtw0CompositionTabForItemRevLocationSummary"/>
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="Scw0QueryListTabForBOM"/>
+        <inject type="dataset" src="Scw0SubstanceCatTabForBOM"/>
+        <inject type="dataset" src="Scw0ComplianceCategoriesTabForBOM"/>
+        <inject type="dataset" src="Scw0ComplianceInfoForBOM"/>
+    </content>
+    <page titleKey="tc_xrt_History" visibleWhen="structure_revisions==null">
+        <section titleKey="tc_xrt_RevisionHistory">
+            <objectSet source="revision_list.ItemRevision" sortdirection="descending" sortby="last_mod_date" defaultdisplay="tableDisplay">
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                    <property name="last_mod_date"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                    <property name="last_mod_date"/>
+                </treeDisplay>
+                <listDisplay/>
+            </objectSet>
+        </section>
+        <inject type="dataset" src="Cm1ChangeHistorySummary" />
+    </page>
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="Nxs0AttributesTableSummaryForShowObjectLocation" />
+    </content>
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="WorkflowSummaryForShowObjectLocation" />
+        <inject type="dataset" src="Relations2Summary" />
+    </content>
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="S2clItemRevSummary" />
+    </content>
+ <page titleKey = "Participantes">
+        <content visibleWhen="awp0ShowParticipants==BR4_eng_desenvolvimento" >
+            <section titleKey="Engenharia de Manufatura" collapsed="true" >
+                <content visibleWhen="awp0RequiredParticipants==BR4_eng_desenvolvimento and GRM(HasParticipant,BR4_eng_desenvolvimento).fnd0AssigneeRole == null" >
+                    <htmlPanel declarativeKey="Awp0RequiredParticipantTile"/>
+                </content>
+                <objectSet source="HasParticipant.BR4_eng_desenvolvimento" defaultdisplay="listDisplay" >
+                    <command actionKey="newBusinessObjectContextualAction" commandId="Awp0AddParticipant" renderingHint="commandbutton"/>
+                    <command actionKey="newBusinessObjectContextualAction" commandId="Awp0ReplaceParticipant" renderingHint="commandbutton"/>
+                    <tableDisplay>
+                        <property name="fnd0AssigneeUser"/>
+                        <property name="fnd0AssigneeRole"/>
+                        <property name="fnd0AssigneeGroup"/>
+                        <property name="fnd0AssigneeEmail"/>
+                        <property name="fnd0AssigneePhone"/>
+                        <property name="fnd0AssigneeOrganization"/>
+                        <property name="HasParticipant.fnd0AssignmentComment"/>
+                    </tableDisplay>
+                    <listDisplay/>
+                </objectSet>
+            </section>
+        </content>
+        <content visibleWhen="awp0ShowParticipants==BR4_programador_producao" >
+            <section titleKey="Planejador de Pedidos" collapsed="true" >
+                <content visibleWhen="awp0RequiredParticipants==BR4_programador_producao and GRM(HasParticipant,BR4_programador_producao).fnd0AssigneeRole == null" >
+                    <htmlPanel declarativeKey="Awp0RequiredParticipantTile"/>
+                </content>
+                <objectSet source="HasParticipant.BR4_programador_producao" defaultdisplay="listDisplay" >
+                    <command actionKey="newBusinessObjectContextualAction" commandId="Awp0AddParticipant" renderingHint="commandbutton"/>
+                    <command actionKey="newBusinessObjectContextualAction" commandId="Awp0ReplaceParticipant" renderingHint="commandbutton"/>
+                    <tableDisplay>
+                        <property name="fnd0AssigneeUser"/>
+                        <property name="fnd0AssigneeRole"/>
+                        <property name="fnd0AssigneeGroup"/>
+                        <property name="fnd0AssigneeEmail"/>
+                        <property name="fnd0AssigneePhone"/>
+                        <property name="fnd0AssigneeOrganization"/>
+                        <property name="HasParticipant.fnd0AssignmentComment"/>
+                    </tableDisplay>
+                    <listDisplay/>
+                </objectSet>
+            </section>
+        </content>
+        <content visibleWhen="awp0ShowParticipants==BR4_gestao_projetos" >
+            <section titleKey="Gestao de Projetos" collapsed="true" >
+                <content visibleWhen="awp0RequiredParticipants==BR4_gestao_projetos and GRM(HasParticipant,BR4_gestao_projetos).fnd0AssigneeRole == null" >
+                    <htmlPanel declarativeKey="Awp0RequiredParticipantTile"/>
+                </content>
+                <objectSet source="HasParticipant.BR4_gestao_projetos" defaultdisplay="listDisplay" >
+                    <command actionKey="newBusinessObjectContextualAction" commandId="Awp0AddParticipant" renderingHint="commandbutton"/>
+                    <command actionKey="newBusinessObjectContextualAction" commandId="Awp0ReplaceParticipant" renderingHint="commandbutton"/>
+                    <tableDisplay>
+                        <property name="fnd0AssigneeUser"/>
+                        <property name="fnd0AssigneeRole"/>
+                        <property name="fnd0AssigneeGroup"/>
+                        <property name="fnd0AssigneeEmail"/>
+                        <property name="fnd0AssigneePhone"/>
+                        <property name="fnd0AssigneeOrganization"/>
+                        <property name="HasParticipant.fnd0AssignmentComment"/>
+                    </tableDisplay>
+                    <listDisplay/>
+                </objectSet>
+            </section>
+        </content>
+        <content visibleWhen="awp0ShowParticipants==BR4_tryout_ferramentaria" >
+            <section titleKey="Ferramentaria" collapsed="true" >
+                <content visibleWhen="awp0RequiredParticipants==BR4_tryout_ferramentaria(HasParticipant,BR4_tryout_ferramentaria).fnd0AssigneeRole == null" >
+                    <htmlPanel declarativeKey="Awp0RequiredParticipantTile"/>
+                </content>
+                <objectSet source="HasParticipant.BR4_tryout_ferramentaria" defaultdisplay="listDisplay" >
+                    <command actionKey="newBusinessObjectContextualAction" commandId="Awp0AddParticipant" renderingHint="commandbutton"/>
+                    <command actionKey="newBusinessObjectContextualAction" commandId="Awp0ReplaceParticipant" renderingHint="commandbutton"/>
+                    <tableDisplay>
+                        <property name="fnd0AssigneeUser"/>
+                        <property name="fnd0AssigneeRole"/>
+                        <property name="fnd0AssigneeGroup"/>
+                        <property name="fnd0AssigneeEmail"/>
+                        <property name="fnd0AssigneePhone"/>
+                        <property name="fnd0AssigneeOrganization"/>
+                        <property name="HasParticipant.fnd0AssignmentComment"/>
+                    </tableDisplay>
+                    <listDisplay/>
+                </objectSet>
+            </section>
+        </content>
+    </page>
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="Cae1ItemRevSummaryForShowObjectLocation" />
+    </content>
+    <subRendering>
+        <content visibleWhen="structure_revisions==null">
+            <inject type="dataset" src="Awn0ItemRevSummary" />
+        </content>
+    </subRendering>
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="Rb0InContextReportsSubLocation" />
+    </content>
+    <content visibleWhen="structure_revisions==null">
+        <inject type="dataset" src="AuditLogForItemRev" />
+    </content>
+</rendering>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+=======================================================================
+Copyright 2012.
+Siemens Product Lifecycle Management Software Inc.
+All Rights Reserved.
+=======================================================================
+     Filename: Form.xml
+
+    Style sheet rendering for Form properties.
+=======================================================================
+-->
+<rendering>
+    <header>
+        <content>
+            <image source="type"/>
+            <property name="owning_user"/>
+            <inject type="dataset" src="Ads1OwningProgram" />
+            <property name="last_mod_date"/>
+            <property name="release_status_list" renderingHint="overflow"/>
+            <property name="object_type"/>
+        </content>
+    </header>
+        <page title="GERAL" titleKey="Geral" >
+            <section title= "DADOS GERAIS DA VIABILIDADE">
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_peca_codigo" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_peca_descricao" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_revisao_desenho" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_volume_ano" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f3e1_data_entrega" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f3e1_data_viabilidade" modifiable="false"/>
+            <property name="object_name" />
+            <property name="object_desc" />
+            <property name="object_type" />
+            </section>
+            <separator/>
+            <property name="data_file" />
+            <separator/>
+            <section title= "RESPONSAVEIS PELA ANALISE">
+            <property name="owning_user" renderingHint="objectlink" modifiable="false" />
+            <property name="owning_group" renderingHint="objectlink" modifiable="false" />
+            <property name="last_mod_user" />
+            </section>
+    </page>
+    <page title="General" titleKey="Viabilidade de Montagem" >
+
+    <section title= "AVALIACAO DE RISCO - RISCK MITIGATION">
+            <label text="1 - Avaliando o dimensional e a geometria da peca, comprovar a possibilidade da operacao de montagem. Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="2 - Avaliar se existem produtos similares na linha de montagem. Se necessario, favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="3 - Caso o item orcado seja de aparencia, favor anexar as suas consideracoes na ABA ANEXOS com os cuidados e premissas do projeto." />
+            <label text="4 - A capacidade dos equipamentos de montagem e adequada a geometria da peca e atende o dimensional do conjunto? Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="5 - Sao necessarios equipamentos/instalacoes novas para realizar a montagem? Se (SIM), favor favor simular os orcamentos com a Engenharia de Infraestrutura e Layout." />
+            <label text="6 - Sao necessarios investimentos em ferramental/dispositivos de montagem? Ex.: Mesas/Gabaritos/Chaves? Se (SIM), favor favor simular os orcamentos com a Engenharia de Infraestrutura e Layout." />
+            <label text="7 - Sao necessarios investimentos em talha e/ou meios de movimentacao? Se (SIM), favor favor simular os orcamentos com a Engenharia de Infraestrutura e Layout." />
+            <label text="8 - Avaliar a necessidade de investimento em embalagens internas. Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS, Quantidade e Prazo." />
+            <label text="9 - Avaliar a necessidade de pecas para testes praticos. Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS, Quantidade e Prazo." />
+            <label text="10 - A linha tem disponibilidade (carga horaria) para processar a montagem do item? Se (NAO), prever orcamento para criacao de nova celula de montagem com Engenharia de Infraestrutura e Layout." />
+            <label text="11 - Em que linha e CT sera realizada a montagem?" />
+            <label text="12 - Caso exista a necessidade de travador quimico ou silicone, estimar quantidade e responder no formulario de investimento abaixo" />
+            <label text="13 - Caso exista a possibilidade de montagem invertida/errada sera necessario anexar as suas consideracoes na ABA ANEXOS em formato de apresentacao/sugestao." />
+            <separator/>
+            <label text="As perguntas 14 a 17 devem ser respondidas apenas se a montagem se referir ao processo de aplicacao de selante." />
+            <separator/>
+            <label text="14 - Qual metodo de aplicacao de selante devera ser utlizado? Informar nas Observacoes ou anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="15 - Qual tipo de produto requerido e qual o tempo de cura necessario? Informar nas Observacoes ou anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="16 - Qual o metodo de guarda do produto requerido? Informar nas Observacoes ou anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="17 - Qual a quantidade de produto por ponto? Informar nas Observacoes ou anexar as suas consideracoes na ABA ANEXOS." />            
+            
+
+    </section>
+
+        <section title= "ENGENHARIA DE PROCESSO">   
+            <tableProperty name="br4Viabilidademont" >
+		    <property name="br4Tbviabcodmatvenda" />
+            <property name="br4Tbviabcodmat" />
+            <property name="br4Tbviabpeso" />
+			<property name="br4Tbviabqtdeconj" />
+			<property name="br4Tbviabobserveng" />
+		    </tableProperty>
+		</section>
+
+		 <section title="ENGENHARIA DE PINTURA" >
+            <tableProperty name="br4Viabilidademont" >
+            <property name="br4Tbviabcodmat" />
+			<property name="br4Tbviabct" />
+			<property name="br4Tbviabtempooper" />
+            <property name="br4Tbviabtempoprepar" />
+            <property name="br4Tbviabobservesp" />
+		    </tableProperty>
+		</section>
+		
+		<section title="INVESTIMENTOS EM MONTAGEM - ENGENHARIA DE PINTURA" >
+		    <label text="18 - Caso exista a necessidade de investimento, deverao ser listados todos os investimentos na tabela abaixo:" />
+		    <label text="IMPORTANTE: Se for comprado custo informado deve ser com impostos." />
+		    <label text="IMPORTANTE: Se requer orcamento interno, solicitar analise e orcamento para area de Cotacao de Ferramental da Engenharia de Estamparia (caso necessario)." />
+            <tableProperty name="br4Investomont" >
+            <property name="br4Tbvbinvestdescricao" />
+            <property name="br4Tbvbinvestquantidade" />
+            <property name="br4Tbvbinvestcustounit" />
+            <property name="br4Tbvbinvestcustototal" />
+            <property name="br4Tbvbinvestct" />
+            <property name="br4Tbvbinvestobservesp" />            
+		    </tableProperty>
+		</section>
+ 
+    </page>
+    <page title = "Anexos">
+       <section titleKey="Arquivos" collapsed="true" >
+            <objectSet source="BR4Pastadiversos.Dataset" defaultdisplay="listDisplay" sortby="object_string" sortdirection="ascending" >
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="ref_list"/>
+                    <property name="object_type"/>
+                    <property name="relation" modifiable="true"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="ref_list"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command commandId="Dma1Delete" titleKey="deletar"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>
+    </page> 
+    <inject type="dataset" src="WorkflowSummary" />
+</rendering>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

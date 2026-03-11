@@ -1,0 +1,229 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Generic Object Mapping
+#
+# \file          t4s_genobj_mapping_template.sd
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred
+#                and additional information about the current transaction.
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n
+#
+# \pre           For the "Generic Object" transfer the following preferences are used:
+#                \li \c T4S_<GenObj>TypeList : list of allowed Teamcenter object types
+#                \li \c T4S_<GenObj>Mapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_<GenObj>Mapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_<GenObj>FieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+#                <GenObj> stands for the specified workflow argument "-TargetTypeName" value used in the generic transfer handler
+#
+
+
+
+namespace eval ::T4S::GENOBJ::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_Object
+  namespace export SAP_Object2TC_Object
+  namespace export getObjectInfo
+  namespace export performSapTransfer
+  namespace export callCustomerRuleHandler
+
+  variable payload
+  variable GlobalItemType
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+  
+      variable GlobalItemType
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+	  set Item                 $ItemRevisionType:items_tag:$ItemType
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	  set GlobalItemType 		   $ItemType
+	
+		if {$TargetTypeName eq "PartCopy"} {
+			set rc [::T4S::GENOBJ::CUSTOM::PARTCOPY::TC_Object2SAP_Object $TransactionId $TargetTypeName $ItemType $ItemRevisionType $args]
+		}
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object Returns"
+    return "OK"
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+  
+    variable GlobalItemType
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    # Define some relation name strings
+    set ItemRevisionType     $::TcData(ItemInfo:TypeName)
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	
+		if {$TargetTypeName eq "PartCopy"} {
+			set rc [::T4S::GENOBJ::CUSTOM::PARTCOPY::SAP_Object2TC_Object $TransactionId $TargetTypeName $Status $ObjectKey $args]
+		}
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Returns"
+	
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ObjectKey
+  # \param          args not used
+  # \return         list of status and object key
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  
+    variable GlobalItemType
+	
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+
+		if {$TargetTypeName eq "PartCopy"} {
+			set rc [::T4S::GENOBJ::CUSTOM::PARTCOPY::getObjectInfo $TransactionId $TargetTypeName $ObjectKey $args]
+		}
+   
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer
+  # \brief          Customer specific function to call SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \return         StatusDict dict structure with the following element:
+  #                          - Status OK|ERROR
+  #                          - OBJECT_KEY object key of the resulting object in the external system
+  #                          - ErrorMessage last error message
+  #                          - NoOfMessages 0 or n (optional if more that one error messages needs to be returned)
+  #                          - LogMessageMessage(1 .. n) (optional if more that one error messages needs to be returned)
+  #                          - LogMessageSeverity(1 .. n) (optional if more that one error messages needs to be returned)
+  #
+  #
+  proc performSapTransfer { TransactionId TargetTypeName args } {
+  
+    variable GlobalItemType
+  	variable payload
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    dict set StatusDict Status "OK"
+    dict set StatusDict OBJECT_KEY ""
+    dict set StatusDict ErrorMessage ""
+
+		if {$TargetTypeName eq "PartCopy"} {
+			set rc [::T4S::GENOBJ::CUSTOM::PARTCOPY::performSapTransfer $TransactionId $TargetTypeName $args]
+		}
+
+    return $StatusDict
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief     Customer specific object RuleHandler function template
+  #
+  #
+  # \author         kh, 25.10.2005
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  #                 named "-user_rule". If the argument is not specified the value
+  #                 is "Default"
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName args} {
+  
+    variable GlobalItemType
+		
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+		if {$TargetTypeName eq "PartCopy"} {
+			set rc [::T4S::GENOBJ::CUSTOM::PARTCOPY::callCustomerRuleHandler $TransactionId $Action $RuleName $args]
+		}
+
+    return "OK"
+  }
+}

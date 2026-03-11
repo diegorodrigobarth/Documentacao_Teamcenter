@@ -1,0 +1,78 @@
+#
+#===================================================
+# copyright      2024
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         This mapping table can be used to converts Teamcenter UnitOfMeasures
+#                (defined by the unit attribute) into the corresponding ISO code.
+#                It can hold one or more Teamcenter unit values which are translated
+#                into an unique ISO code.
+#
+#                Example: Teamcenter knows 2 units for LTR:
+#                         a) Liter
+#                         b) Ais3_LTR
+#
+#                For outbound/export transfers, both values are converted into LTR.
+#                For inbound/import transfers, LTR is converted in a list of possible units,
+#                in this case Liter and Ais3_LTR. The code/pipeline can then decide which
+#                one to use. The first unit - in this case Liter - can be prioritized and
+#                used to create the TC object (e. g. the Part Revision with unit Liter).
+#                If the unit does not exist in the Teamcenter, the second unit can be
+#                used and so on.
+#
+#                The following mapping functions can be used to convert in both directions:
+#
+#                TC -> ISO
+#                set rc [::T4X::TC::MAPPING::convertTcUnit2IsoCode "Liter"]
+#                ISO -> TC
+#                set rc [::T4X::TC::MAPPING::convertIsoCode2TcUnit "LTR"]
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4X::UOM::CUSTOM::MAPPING {
+  #
+  dict set dictTcUnit2IsoCodeMapping [list "Centimeters squared" "Ais3_CMK"]        "CMK"
+  dict set dictTcUnit2IsoCodeMapping [list "Feet squared" "Ais3_FTK"]               "FTK"
+  dict set dictTcUnit2IsoCodeMapping [list "Inches squared" "Ais3_INK"]             "INK"
+  dict set dictTcUnit2IsoCodeMapping [list "Millimeters squared" "Ais3_MMK"]        "MMK"
+  dict set dictTcUnit2IsoCodeMapping [list "Meters squared" "Ais3_MTK"]             "MTK"
+  dict set dictTcUnit2IsoCodeMapping [list "Square Yard" "Ais3_YDK"]                "YDK"
+  dict set dictTcUnit2IsoCodeMapping [list "Dozen" "Ais3_DZN"]                      "DZN"
+  dict set dictTcUnit2IsoCodeMapping [list "each" "Ais3_EA"]                        "EA"
+  dict set dictTcUnit2IsoCodeMapping [list "Gross" "Ais3_GRO"]                      "GRO"
+  dict set dictTcUnit2IsoCodeMapping [list "Centimeters" "Ais3_CMT"]                "CMT"
+  dict set dictTcUnit2IsoCodeMapping [list "Feet" "Ais3_FOT"]                       "FOT"
+  dict set dictTcUnit2IsoCodeMapping [list "Inches" "Ais3_INH"]                     "INH"
+  dict set dictTcUnit2IsoCodeMapping [list "Meters" "Ais3_MTR"]                     "MTR"
+  dict set dictTcUnit2IsoCodeMapping [list "Mile" "Ais3_SMI"]                       "SMI"
+  dict set dictTcUnit2IsoCodeMapping [list "Micrometers" "Ais3_4H"]                 "4H"
+  dict set dictTcUnit2IsoCodeMapping [list "Milliinches" "Ais3_77"]                 "77"
+  dict set dictTcUnit2IsoCodeMapping [list "Millimeters" "Ais3_MMT"]                "MMT"
+  dict set dictTcUnit2IsoCodeMapping [list "Nanometers" "Ais3_C45"]                 "C45"
+  dict set dictTcUnit2IsoCodeMapping [list "Yard" "Ais3_YRD"]                       "YRD"
+  dict set dictTcUnit2IsoCodeMapping [list "Grams" "Ais3_GRM"]                      "GRM"
+  dict set dictTcUnit2IsoCodeMapping [list "Kilograms" "Ais3_KGM"]                  "KGM"
+  dict set dictTcUnit2IsoCodeMapping [list "MilliGram" "Ais3_MGM"]                  "MGM"
+  dict set dictTcUnit2IsoCodeMapping [list "Ounce" "Ais3_ONZ"]                      "ONZ"
+  dict set dictTcUnit2IsoCodeMapping [list "Pound mass" "Ais3_LBR"]                 "LBR"
+  dict set dictTcUnit2IsoCodeMapping [list "Tonnes" "Ais3_TNE"]                     "TNE"
+  dict set dictTcUnit2IsoCodeMapping [list "Pair" "Ais3_PR"]                        "PR"
+  #
+  # Special behavior for unit PCE:
+  # By default an empty unit in Teamcenter is convert into PCE
+  #
+  dict set dictTcUnit2IsoCodeMapping [list "Piece" "Ais3_PCE" ""]                   "PCE"
+  #
+  dict set dictTcUnit2IsoCodeMapping [list "Centimeters cubed" "Ais3_CMQ"]          "CMQ"
+  dict set dictTcUnit2IsoCodeMapping [list "Fluid Ounce (US)" "Ais3_OZA"]           "OZA"
+  dict set dictTcUnit2IsoCodeMapping [list "Feet cubed" "Ais3_FTQ"]                 "FTQ"
+  dict set dictTcUnit2IsoCodeMapping [list "Gallon (US)" "Ais3_GLL"]                "GLL"
+  dict set dictTcUnit2IsoCodeMapping [list "Inches cubed" "Ais3_INQ"]               "INQ"
+  dict set dictTcUnit2IsoCodeMapping [list "Liter" "Ais3_LTR"]                      "LTR"
+  dict set dictTcUnit2IsoCodeMapping [list "Meters cubed" "Ais3_MTQ"]               "MTQ"
+  dict set dictTcUnit2IsoCodeMapping [list "Millimeters cubed" "Ais3_MMQ"]          "MMQ"
+  dict set dictTcUnit2IsoCodeMapping [list "Pint (US)" "Ais3_PT"]                   "PT"
+  dict set dictTcUnit2IsoCodeMapping [list "Quart (US)" "Ais3_QT"]                  "QT"
+}

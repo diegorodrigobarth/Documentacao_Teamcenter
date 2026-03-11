@@ -1,0 +1,11 @@
+﻿DescMercado;CodFremax;Montadora;Veiculo;Modelo;Eixo;MesFabrMin;AnoFabrMin;MesFabrMax;AnoFabrMax;Observacoes
+América do Sul;903466;ALFA ROMEO;145;1.3i;1;NULL;1994;NULL;NULL;
+América do Sul;903466;ALFA ROMEO;145;1.6i;1;NULL;1994;NULL;NULL;
+América do Sul;903466;ALFA ROMEO;145;1.9TD;1;NULL;1994;NULL;NULL;
+América do Sul;905602;AUDI;A3;1.6i;1;NULL;1996;4;2003;
+América do Sul;900751;OPEL;ASCONA B;All models;1;10;1974;7;1981;
+América do Sul;900751;OPEL;KADETT C;1.6L;1;NULL;1975;7;1979;
+América do Sul;900751;OPEL;KADETT C;1.9i;1;NULL;1975;7;1979;
+América do Sul;900751;OPEL;KADETT C;2.0i Rallye/GTE;1;NULL;1975;7;1979;
+América do Sul;900751;OPEL;MANTA A;" -";1;NULL;NULL;6;1975;(ch.51019913>)
+América do Sul;900751;OPEL;MANTA B;All models;1;7;1975;NULL;1998;

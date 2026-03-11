@@ -1,0 +1,276 @@
+##
+#===================================================
+# \copyright     2019-2024
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Generic Object Mapping - Dispatcher
+#
+# \file          t4s_genobj_mapping_dispatcher.sd
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c :: is used.
+#                It contains specific attributes of the Teamcenter object to be transferred
+#                and additional information about the current transaction.
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c :: with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c :: with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n
+#
+# \pre           For the "Generic Object" transfer the following preferences are used:
+#                \li \c T4S_<GenObj>TypeList : list of allowed Teamcenter object types
+#                \li \c T4S_<GenObj>Mapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_<GenObj>Mapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_<GenObj>FieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+#                <GenObj> stands for the specified workflow argument "-TargetTypeName" value used in the generic transfer handler
+#
+
+namespace eval ::T4S::GENOBJ::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_Object
+  namespace export SAP_Object2TC_Object
+  namespace export getObjectInfo
+  namespace export performSapTransfer
+  namespace export callCustomerRuleHandler
+
+  ##
+  # \brief Variable to store the global item type for routing decisions
+  variable GlobalItemType
+  ##
+  # \brief Variable to store payload data
+  variable payload
+  ##
+  # \brief Mode of the export: UPDATE or CREATE
+  variable Mode
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object
+  # \brief          Customer specific object mapping function for TargetTypeName (Dispatcher)
+  #
+  # \param          TransactionId     TC session id
+  # \param          TargetTypeName    TargetTypeName specified in the TC preferences
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  # \param          args              not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  proc TC_Object2SAP_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+
+    variable GlobalItemType
+    variable Mode
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set Mode "UPDATE"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $TargetTypeName $ItemType"
+
+    # Define base objects
+    set Item               $ItemRevisionType:items_tag:$ItemType
+    set ItemRev            $ItemRevisionType
+    set ItemRevMaster     "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set GlobalItemType     $ItemType
+
+    # Route to appropriate sub-namespace based on TargetTypeName
+    if {$TargetTypeName eq "ITEM"} {
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Calling ITEM script..."
+        set rc [::T4S::GENOBJ::CUSTOM::ITEM::TC_Object2SAP_Object $TransactionId $TargetTypeName $ItemType $ItemRevisionType $args]
+    } elseif {$TargetTypeName eq "ExportDocument"} {
+        set rc [::T4S::GENOBJ::CUSTOM::EXPORTDOCUMENT::TC_Object2SAP_Object $TransactionId $TargetTypeName $ItemType $ItemRevisionType $args]
+    } elseif {$TargetTypeName eq "ExportDWG"} {
+        set rc [::T4S::GENOBJ::CUSTOM::EXPORTDWG::TC_Object2SAP_Object $TransactionId $TargetTypeName $ItemType $ItemRevisionType $args]
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARN "Unknown TargetTypeName: $TargetTypeName"
+        set rc "OK"
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+	
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer
+  # \brief          Customer specific function to perform the actual transfer (Dispatcher)
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          args            not used
+  #
+  # \return         StatusDict dict structure with the following element:
+  #                          - Status OK|ERROR
+  #                          - OBJECT_KEY object key of the resulting object in the external system
+  #                          - ErrorMessage last error message
+  #                          - NoOfMessages 0 or n (optional if more that one error messages needs to be returned)
+  #                          - LogMessageMessage(1 .. n) (optional if more that one error messages needs to be returned)
+  #                          - LogMessageSeverity(1 .. n) (optional if more that one error messages needs to be returned)
+  #
+  proc performSapTransfer { TransactionId TargetTypeName args } {
+
+    variable Mode
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    # Initialize StatusDict
+    dict set StatusDict Status "OK"
+    dict set StatusDict OBJECT_KEY ""
+    dict set StatusDict ErrorMessage ""
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $TransactionId ($Mode)"
+
+    # Route to appropriate sub-namespace based on TargetTypeName
+    if {$TargetTypeName eq "ITEM"} {
+        set StatusDict [::T4S::GENOBJ::CUSTOM::ITEM::performSapTransfer $TransactionId $TargetTypeName $args]
+    } elseif {$TargetTypeName eq "ExportDocument"} {
+        set StatusDict [::T4S::GENOBJ::CUSTOM::EXPORTDOCUMENT::performSapTransfer $TransactionId $TargetTypeName $args]
+    } elseif {$TargetTypeName eq "ExportDWG"} {
+        set StatusDict [::T4S::GENOBJ::CUSTOM::EXPORTDWG::performSapTransfer $TransactionId $TargetTypeName $args]
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARN "Unknown TargetTypeName: $TargetTypeName"
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns [dict get $StatusDict Status]"
+	
+    return $StatusDict
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information (Dispatcher)
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          ObjectKey       Object id of the transferred object
+  # \param          args            not used
+  #
+  # \return         Status: OK, NOT_FOUND, ERROR OR UNKNOWN
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $ObjectKey $TargetTypeName"
+
+    # Route to appropriate sub-namespace based on TargetTypeName
+    if {$TargetTypeName eq "ITEM"} {
+        set Status [::T4S::GENOBJ::CUSTOM::ITEM::getObjectInfo $TransactionId $TargetTypeName $ObjectKey $args]
+    } elseif {$TargetTypeName eq "ExportDocument"} {
+        set Status [::T4S::GENOBJ::CUSTOM::EXPORTDOCUMENT::getObjectInfo $TransactionId $TargetTypeName $ObjectKey $args]
+    } elseif {$TargetTypeName eq "ExportDWG"} {
+        set Status [::T4S::GENOBJ::CUSTOM::EXPORTDWG::getObjectInfo $TransactionId $TargetTypeName $ObjectKey $args]
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARN "Unknown TargetTypeName: $TargetTypeName"
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+    
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object
+  # \brief          Customer specific object reverse mapping function (Dispatcher)
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       Object id of the transferred object
+  # \param          args            not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  proc SAP_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set rc "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Status $ObjectKey $TargetTypeName"
+
+    # Route to appropriate sub-namespace based on TargetTypeName
+    if {$TargetTypeName eq "ITEM"} {
+        set rc [::T4S::GENOBJ::CUSTOM::ITEM::SAP_Object2TC_Object $TransactionId $TargetTypeName $Status $ObjectKey $args]
+    } elseif {$TargetTypeName eq "ExportDocument"} {
+        set rc [::T4S::GENOBJ::CUSTOM::EXPORTDOCUMENT::SAP_Object2TC_Object $TransactionId $TargetTypeName $Status $ObjectKey $args]
+    } elseif {$TargetTypeName eq "ExportDWG"} {
+        set rc [::T4S::GENOBJ::CUSTOM::EXPORTDWG::SAP_Object2TC_Object $TransactionId $TargetTypeName $Status $ObjectKey $args]
+    } else {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARN "Unknown TargetTypeName: $TargetTypeName"
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief          Customer specific object RuleHandler function (Dispatcher)
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  # \param          args              not used
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Decision "EPM_nogo"
+    set TargetTypeName "UNKNOWN"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName $ItemType $ItemRevisionType"
+
+    # Route to appropriate sub-namespace based on TargetTypeName
+    # Note: In the original T4EA code, TargetTypeName is always "UNKNOWN" at this point
+    # This may need to be determined from workflow arguments or preferences
+    if {$TargetTypeName eq "ITEM"} {
+        set Decision [::T4S::GENOBJ::CUSTOM::ITEM::callCustomerRuleHandler $TransactionId $Action $RuleName $ItemType $ItemRevisionType $args]
+    } elseif {$TargetTypeName eq "ExportDocument"} {
+        set Decision [::T4S::GENOBJ::CUSTOM::EXPORTDOCUMENT::callCustomerRuleHandler $TransactionId $Action $RuleName $ItemType $ItemRevisionType $args]
+    } elseif {$TargetTypeName eq "ExportDWG"} {
+        set Decision [::T4S::GENOBJ::CUSTOM::EXPORTDWG::callCustomerRuleHandler $TransactionId $Action $RuleName $ItemType $ItemRevisionType $args]
+    } else {
+        # Default behavior when TargetTypeName is unknown
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARN "Unknown TargetTypeName: $TargetTypeName - using default decision"
+        set Decision "EPM_nogo"
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+    
+    return $Decision
+  }
+}

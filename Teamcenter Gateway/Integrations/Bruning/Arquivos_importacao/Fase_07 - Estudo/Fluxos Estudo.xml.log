@@ -1,0 +1,50 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            IMPORT          
+****************************
+Server Hostname :  SRVTCCORP-PRD
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\2\tcserver.exe7186f68.syslog
+LOG-FileName is:  Fluxos Estudo.xml.log
+XML-FileName is:  Fluxos Estudo.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_import
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+Workflow Template Import Mode: No Overwrite
+Warning: ReleaseStatus Reprovado not found in Teamcenter, needs to be imported independently
+Workflow Template Import Mode: No Overwrite
+
+
+
+
+///// Teamcenter Import Summary BEGIN: Processed the following PLMXML Elements
+  Element:: Organisation                                       Count:: 2 
+  Element:: Role                                               Count:: 3 
+  Element:: UserData                                           Count:: 80 
+  Element:: WorkflowBusinessRule                               Count:: 97 
+  Element:: WorkflowBusinessRuleHandler                        Count:: 99 
+  Element:: WorkflowHandler                                    Count:: 74 
+  Element:: WorkflowSignoffProfile                             Count:: 1 
+  Element:: WorkflowTemplate                                   Count:: 86 
+///// Teamcenter Import Summary: Processed the following Teamcenter Objects
+ TCObject:: EPMAddStatusTaskTemplate                           Count:: 2 
+ TCObject:: EPMBRHandler                                       Count:: 99 
+ TCObject:: EPMBusinessRule                                    Count:: 97 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 17 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 22 
+ TCObject:: EPMHandler                                         Count:: 74 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 20 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 6 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 6 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 6 
+ TCObject:: EPMSignoffProfile                                  Count:: 1 
+ TCObject:: EPMTaskTemplate                                    Count:: 7 
+ TCObject:: Group                                              Count:: 2 
+ TCObject:: Role                                               Count:: 3 
+///// Teamcenter Import Summary END: /////
+
+

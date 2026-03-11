@@ -1,0 +1,76 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_lov_mapping_template.sd
+#     getListOfValues
+#
+#
+# 
+##
+
+namespace eval ::T4S::LOV::CUSTOM::MAPPING {
+  namespace export getListOfValues
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::LOV::CUSTOM::MAPPING::getListOfValues
+  # @brief 
+  # @author         J.S., 20080411
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc getListOfValues {LovName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues for $LovName starts"
+
+    set Status "OK"
+    switch -exact -- $LovName {
+      Example1 {
+        ::T4S::LOV::storeValue2ListOfValues "Test1234"
+        ::T4S::LOV::storeValue2ListOfValues "Test2345"
+        ::T4S::LOV::storeValue2ListOfValues "Test3456"
+        ::T4S::LOV::storeValue2ListOfValues "Test4567"
+      }
+      Example2 {
+        set LovList [list "Value1" "Value2" "Value3" "Value4"]
+        foreach Value $LovList {
+          ::T4S::LOV::storeValue2ListOfValues $Value
+        }
+      }
+      FileExample {
+        set LovList [list "Value1" "Value2" "Value3" "Value4"]
+        foreach Value $LovList {
+          ::T4S::LOV::storeValue2ListOfValues $Value
+        }
+      }
+      SAPHelpExample {
+        set Status [::TPSAP::readF4BapiHelp "BUS1001" "Material" "GetDetail" "MaterialGeneralData" "BASE_UOM"]
+        if {$Status eq "OK"} {
+          foreach Element [::PL4X::CORE::sortIndexedInterfaceTable [array names ::F4ResultDat VALUES_FOR_FIELD*]] {
+            ::T4S::LOV::storeValue2ListOfValues $::F4ResultDat($Element)
+            tpwrite "F4ResultDat($Element)->$::F4ResultDat($Element)"
+          }
+        }
+        array unset ::F4ResultDat
+      }
+      default {
+        ::T4S::LOV::storeValue2ListOfValues "LOV $LovName not defined"
+
+      }
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+}

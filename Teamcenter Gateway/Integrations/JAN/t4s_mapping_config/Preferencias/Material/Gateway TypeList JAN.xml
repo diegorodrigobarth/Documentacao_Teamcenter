@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="windows-1252"?>
+<preferences version="10.0">
+  <category name="SAP Gateway">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_MaterialMasterTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Jan2janfertRevision</value>
+		<value>Jan2janhalbRevision</value>
+		<value>Jan2janrohRevision</value>
+		<value>Jan2tercfertRevision</value>
+		<value>Jan2terchalbRevision</value>
+		<value>Jan2tercrohRevision</value>
+		<value>Jan2standardRevision</value>
+		<value>Jan2ferramentaRevision</value>
+		<value>Jan2flexRevision</value>
+		<value>Jan2JANRevision</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

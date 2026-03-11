@@ -1,0 +1,300 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# SAP connection mapping functions
+#
+##
+# Project:       T4S
+# @file           t4s_connection_mapping_template.sd
+#
+# @bug 20091113-JS: created
+##
+namespace eval ::T4S::CONNECTION2SAP {
+  namespace export verifyConnection2SAP4Session 
+    proc verifyConnection2SAP4Session  {SessionId {Mode {*}} {SapObjectType {*}} {Action {*}} args} {
+      return LOGON_OK
+    }  
+}
+
+namespace eval ::T4X::CONNECTION2EA {
+namespace export verifyConnection2EA4Session 
+  proc verifyConnection2EASession  {SessionId {Mode {*}} {SapObjectType {*}} {Action {*}} args} {
+    return LOGON_OK
+  }  
+}
+
+namespace eval ::T4S::CONNECTION2EA::CUSTOM::MAPPING {
+  
+
+  namespace export checkConnection2EA4Session
+  namespace export checkConnection2EA4Transaction
+  ##
+  # \brief TargetTypeNames for EA connections with hard coded connection parameters and credentials (e.g. file import/export)
+  variable IgnoredTargetTypeNames [list IDGEN]
+  
+  ##
+  # \brief Maps an EA connection identifier (may contain the wildcard "*") to the connection information
+  # \details Keys in the sub-dictionaries can be:
+  # \arg TargetTypeNameList a list of valid TaretTypeNames for this connection(s)
+  # \arg ConnectProcedure a TCL procedure implementing the login at the remote EA system
+  # 
+  # This dictionary is only important for automatic EA connection handling.
+  variable EASystemMap [dict create]
+  dict set EASystemMap {*}  TargetTypeNameList  [list ITEM GenericObj IDGEN]
+  
+  dict set EASystemMap {*}  ConnectProcedure    ::T4S::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+  dict set EASystemMap {T4S*}  ConnectProcedure    ::T4S::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+  dict set EASystemMap {SAP*}  ConnectProcedure    ::T4S::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+  dict set EASystemMap {IDGEN*}  ConnectProcedure    ::T4S::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+  
+    ##
+  # \brief a dummy procedure fulfilling the need to have a ConnectProcedure
+  # \return LOGON_OK 
+  proc JMSDummyConnect {User Password System ConnectString Language args} {
+    return LOGON_OK
+  }
+
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Session
+  #
+  # @brief          Customer specific userexit to overwrite the current stored SAP 
+  #                 login info's for a given Teamcenter Session and tests the connection.
+  #                 This function is used by the T4S-validate-SAPLogon and the 
+  #                 T4S-define-PreferredSapSystem handler.
+  #
+  # @param          SessionId unique session ID for the users teamcenter session
+  # @param          Mode, Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...
+  #                 default = "*" for all.
+  # @param          TargetType, SAP target object type like MM, ECM, ...
+  #                 default = "*" for all.
+  # @param          TransAction, transfer action in the GUI like CREATE, CHANGE, ...
+  #                 default = "*" for all.
+  # @author         J.S., 20091113
+  # @return 
+  #
+  #
+  # @bug 20091113-JS: created
+  # 
+  ##
+  proc checkConnection2EASession {SessionId {Mode {*}} {SapObjectType {*}} {Action {*}} args} {
+
+    # set ::errorCode "NONE"
+    # set ::errorInfo ""
+    # set ResultString "UNKNOWN"
+
+    # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Session Start $SessionId $Mode $Action"
+    # #
+    # # example sequence to define the active SAP connection
+    # #
+    # if {$Mode eq "WORKFLOW"} {
+      # set SapSystem [dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_SAP_system" ""] ArgumentValue]
+      # if {[string length $SapSystem] != 0} {
+        # set SapClient [dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_SAP_client" ""] ArgumentValue]
+        # if {[string length $SapClient] == 0} {
+          # set SapClient [lindex [split $SapSystem "@"] 1]
+          # set SapSystem [lindex [split $SapSystem "@"] 0]
+        # }
+        # ::T4X::CONNECTION2EA::selectActiveConnection2EA T4S $SessionId $SapSystem $SapClient      
+      # }
+    # }
+    # #
+    # set ResultString [::T4X::CONNECTION2EA::checkConnection2EA4Session T4S $SessionId $Mode $SapObjectType $Action]
+    # #
+    # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Session LOGON-Status=$ResultString"
+    # return $ResultString
+    return LOGON_OK
+  }  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Transaction
+  #
+  # @brief          Customer specific userexit to overwrite the current stored SAP 
+  #                 login info's for a given Teamcenter Session Id and tests the connection
+  #
+  # @param          SessionId unique session ID for the users teamcenter session
+  # @param          TransactionId unique logfile name to log messages in the trans log file
+  # @param          Mode, Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...
+  #                 default = "*" for all.
+  # @param          TargetType, SAP target object type like MM, ECM, ...
+  #                 default = "*" for all.
+  # @param          TransAction, transfer action in the GUI like CREATE, CHANGE, ...
+  #                 default = "*" for all.
+  # @author         J.S., 20091127
+  # @return 
+  #
+  #
+  # @bug 20091127-JS: created
+  # 
+  ##
+  proc checkConnection2EA4Transaction {SessionId TransactionId {Mode {*}} {SapObjectType {*}} {Action {*}} args} {
+
+    # set ::errorCode "NONE"
+    # set ::errorInfo ""
+
+    # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Transaction Start $TransactionId $Mode $Action"
+    # #
+    # # example sequence to define the active SAP connection
+    # #
+    # if {$Mode eq "WORKFLOW"} {
+      # set SapSystem [dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_SAP_system" ""] ArgumentValue]
+      # if {[string length $SapSystem] != 0} {
+        # set SapClient [dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_SAP_client" ""] ArgumentValue]
+        # if {[string length $SapClient] == 0} {
+          # set SapClient [lindex [split $SapSystem "@"] 1]
+          # set SapSystem [lindex [split $SapSystem "@"] 0]
+        # }
+        # ::T4X::CONNECTION2EA::selectActiveConnection2EA T4S $SessionId $SapSystem $SapClient      
+      # }
+    # }
+    # #
+    # set ResultString [::T4X::CONNECTION2EA::checkConnection2EA4Session T4S $SessionId $Mode $SapObjectType $Action]
+    # #
+    # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Transaction LOGON-Status=$ResultString"
+    # return $ResultString
+    return LOGON_OK
+  }  
+
+}
+
+namespace eval ::T4S::CONNECTION2SAP::CUSTOM::MAPPING {
+  
+
+  namespace export checkConnection2SAP4Session
+  namespace export checkConnection2SAP4Transaction
+  ##
+  # \brief TargetTypeNames for EA connections with hard coded connection parameters and credentials (e.g. file import/export)
+  variable IgnoredTargetTypeNames [list IDGEN]
+  
+  ##
+  # \brief Maps an EA connection identifier (may contain the wildcard "*") to the connection information
+  # \details Keys in the sub-dictionaries can be:
+  # \arg TargetTypeNameList a list of valid TaretTypeNames for this connection(s)
+  # \arg ConnectProcedure a TCL procedure implementing the login at the remote EA system
+  # 
+  # This dictionary is only important for automatic EA connection handling.
+  variable EASystemMap [dict create]
+  dict set EASystemMap {*}  TargetTypeNameList  [list ITEM GenericObj IDGEN]
+  
+  dict set EASystemMap {*}  ConnectProcedure    ::T4S::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+  dict set EASystemMap {T4S*}  ConnectProcedure    ::T4S::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+  dict set EASystemMap {SAP*}  ConnectProcedure    ::T4S::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+  dict set EASystemMap {IDGEN*}  ConnectProcedure    ::T4S::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+  
+    ##
+  # \brief a dummy procedure fulfilling the need to have a ConnectProcedure
+  # \return LOGON_OK 
+  proc JMSDummyConnect {User Password System ConnectString Language args} {
+    return LOGON_OK
+  }
+
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Session
+  #
+  # @brief          Customer specific userexit to overwrite the current stored SAP 
+  #                 login info's for a given Teamcenter Session and tests the connection.
+  #                 This function is used by the T4S-validate-SAPLogon and the 
+  #                 T4S-define-PreferredSapSystem handler.
+  #
+  # @param          SessionId unique session ID for the users teamcenter session
+  # @param          Mode, Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...
+  #                 default = "*" for all.
+  # @param          TargetType, SAP target object type like MM, ECM, ...
+  #                 default = "*" for all.
+  # @param          TransAction, transfer action in the GUI like CREATE, CHANGE, ...
+  #                 default = "*" for all.
+  # @author         J.S., 20091113
+  # @return 
+  #
+  #
+  # @bug 20091113-JS: created
+  # 
+  ##
+  proc checkConnection2SAP4Session {SessionId {Mode {*}} {SapObjectType {*}} {Action {*}} args} {
+
+    # set ::errorCode "NONE"
+    # set ::errorInfo ""
+    # set ResultString "UNKNOWN"
+
+    # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Session Start $SessionId $Mode $Action"
+    # #
+    # # example sequence to define the active SAP connection
+    # #
+    # if {$Mode eq "WORKFLOW"} {
+      # set SapSystem [dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_SAP_system" ""] ArgumentValue]
+      # if {[string length $SapSystem] != 0} {
+        # set SapClient [dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_SAP_client" ""] ArgumentValue]
+        # if {[string length $SapClient] == 0} {
+          # set SapClient [lindex [split $SapSystem "@"] 1]
+          # set SapSystem [lindex [split $SapSystem "@"] 0]
+        # }
+        # ::T4X::CONNECTION2EA::selectActiveConnection2EA T4S $SessionId $SapSystem $SapClient      
+      # }
+    # }
+    # #
+    # set ResultString [::T4X::CONNECTION2EA::checkConnection2EA4Session T4S $SessionId $Mode $SapObjectType $Action]
+    # #
+    # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Session LOGON-Status=$ResultString"
+    # return $ResultString
+    return LOGON_OK
+  }  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Transaction
+  #
+  # @brief          Customer specific userexit to overwrite the current stored SAP 
+  #                 login info's for a given Teamcenter Session Id and tests the connection
+  #
+  # @param          SessionId unique session ID for the users teamcenter session
+  # @param          TransactionId unique logfile name to log messages in the trans log file
+  # @param          Mode, Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...
+  #                 default = "*" for all.
+  # @param          TargetType, SAP target object type like MM, ECM, ...
+  #                 default = "*" for all.
+  # @param          TransAction, transfer action in the GUI like CREATE, CHANGE, ...
+  #                 default = "*" for all.
+  # @author         J.S., 20091127
+  # @return 
+  #
+  #
+  # @bug 20091127-JS: created
+  # 
+  ##
+  proc checkConnection2SAP4Transaction {SessionId TransactionId {Mode {*}} {SapObjectType {*}} {Action {*}} args} {
+
+    # set ::errorCode "NONE"
+    # set ::errorInfo ""
+
+    # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Transaction Start $TransactionId $Mode $Action"
+    # #
+    # # example sequence to define the active SAP connection
+    # #
+    # if {$Mode eq "WORKFLOW"} {
+      # set SapSystem [dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_SAP_system" ""] ArgumentValue]
+      # if {[string length $SapSystem] != 0} {
+        # set SapClient [dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_SAP_client" ""] ArgumentValue]
+        # if {[string length $SapClient] == 0} {
+          # set SapClient [lindex [split $SapSystem "@"] 1]
+          # set SapSystem [lindex [split $SapSystem "@"] 0]
+        # }
+        # ::T4X::CONNECTION2EA::selectActiveConnection2EA T4S $SessionId $SapSystem $SapClient      
+      # }
+    # }
+    # #
+    # set ResultString [::T4X::CONNECTION2EA::checkConnection2EA4Session T4S $SessionId $Mode $SapObjectType $Action]
+    # #
+    # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2SAP::CUSTOM::MAPPING::checkConnection2SAP4Transaction LOGON-Status=$ResultString"
+    # return $ResultString
+    return LOGON_OK
+  }  
+
+}

@@ -1,0 +1,309 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+##
+namespace eval ::T4S::LOV::CUSTOM::IMPORT:: {
+  namespace export GetLovBR4Material
+  namespace export GetLovBR4GrpMercadorias
+  namespace export GetLovBR4Depositos
+  namespace export GetLovBR4Cliente
+  
+  proc GetLovBR4Material {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set LovName BR4Material
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::GetLovBR4Material for $LovName starts"
+    
+    set Status "OK"
+    #Br4Material
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "ZCDS0003"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "MTART EQ 'ZRO1'"
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:2) "AND MSTAE EQ '03'"
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:3) "AND MEINS EQ 'KG'"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "MATNR"
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "MAKTX"
+    #
+    # SAP call
+    #
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    set fid [open \\\\srvtccorp-dev\\tcdata\\$LovName.xml w]
+    puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+    puts $fid "<Itens>"
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+      set retornoSAP [split $::MiscResultDat($elem) "|"]
+      if {[llength $retornoSAP] == 3} {
+        set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]] " - " [string trim [lindex $retornoSAP 2]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+      }
+      if {[llength $retornoSAP] == 2} {
+        set lovValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+      }  
+    }
+    puts $fid "</Itens>"
+    close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+  
+  proc GetLovBR4Depositos {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set LovName BR4Depositos
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::GetLovBR4Depositos for $LovName starts"
+    
+    set Status "OK"
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "T001L"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "WERKS EQ '1101'"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "LGORT"
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "LGOBE"
+    #
+    # SAP call
+    #
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    set fid [open \\\\srvtccorp-dev\\tcdata\\$LovName.xml w]
+    puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+    puts $fid "<Itens>"
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+      set retornoSAP [split $::MiscResultDat($elem) "|"]
+      if {[llength $retornoSAP] == 3} {
+        set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]] " - " [string trim [lindex $retornoSAP 2]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+      }
+      if {[llength $retornoSAP] == 2} {
+        set lovValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+      }  
+    }
+    puts $fid "</Itens>"
+    close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+  
+  proc GetLovBR4Cliente {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set LovName BR4Cliente
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::GetLovBR4Cliente for $LovName starts"
+    
+    set Status "OK"
+
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "KNA1"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "LOEVM NE 'X'"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "SORTL"
+     
+    #
+    # SAP call
+    #
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    set fid [open \\\\srvtccorp-dev\\tcdata\\$LovName.xml w]
+    puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+    puts $fid "<Itens>"
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+      set retornoSAP [split $::MiscResultDat($elem) "|"]
+      if {[llength $retornoSAP] == 2} {
+        set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+      }
+      if {[llength $retornoSAP] == 1} {
+        set lovValue [concat [string trim [lindex $retornoSAP 0]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+      }  
+    }
+    puts $fid "</Itens>"
+    close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+  
+  proc GetLovBR4GrpMercadorias {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set LovName BR4GrpMercadorias
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::GetLovBR4GrpMercadorias for $LovName starts"
+    
+    set Status "OK"
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "T023T"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "SPRAS EQ 'PT'"
+    #
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "MATKL"
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "WGBEZ"
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:3) "WGBEZ60"      
+
+    #
+    # SAP call
+    #
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+   
+    set fid [open \\\\srvtccorp-dev\\tcdata\\$LovName.xml w]
+    puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+    puts $fid "<Itens>"
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+      set retornoSAP [split $::MiscResultDat($elem) "|"]
+      if {[llength $retornoSAP] == 3} {
+        set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]] " - " [string trim [lindex $retornoSAP 2]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+      }
+      if {[llength $retornoSAP] == 2} {
+        set lovValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+      }  
+    }
+    puts $fid "</Itens>"
+    close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+  
+  
+    proc GetLovBR4Moeda {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set LovName BR4Moeda
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::GetLovBR4Moeda for $LovName starts"
+    
+    set Status "OK"
+
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "ZCDS0079"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+   #Filter
+   #set ::SAPDat(ReadTable:OPTIONS:TEXT:1) ""
+   #Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "WAERS"
+    
+    #SAP call
+    
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    set fid [open \\\\srvtccorp-dev\\tcdata\\$LovName.xml w]
+    puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+    puts $fid "<Itens>"
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+      set retornoSAP [split $::MiscResultDat($elem) "|"]
+      if {[llength $retornoSAP] == 2} {
+        set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+      }
+      if {[llength $retornoSAP] == 1} {
+        set lovValue [concat [string trim [lindex $retornoSAP 0]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+      }  
+    }
+    puts $fid "</Itens>"
+    close $fid
+	
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+	}
+	
+	
+    proc GetLovBR4Familiaprodutos {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+   set LovName BR4Familia
+   tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::GetLovBR4Cliente for $LovName starts"
+    
+    set Status "OK"
+
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "ZMMT0026"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    #set ::SAPDat(ReadTable:OPTIONS:TEXT:1) ""
+	#set ::SAPDat(ReadTable:OPTIONS:TEXT:2) ""
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "ZFAMILIA"
+    
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    set fid [open \\\\srvtccorp-dev\\tcdata\\$LovName.xml w]
+    puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+    puts $fid "<Itens>"
+	#uniq ::MiscResultDat
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+      set retornoSAP [split $::MiscResultDat($elem) "|"]
+      if {[llength $retornoSAP] == 1} {
+        set displayValue [concat [string trim [lindex $retornoSAP 0]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+      }
+    }
+    puts $fid "</Itens>"
+    close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+	proc BR4Clienteplanta {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set LovName BR4Clienteplanta
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::BR4Clienteplanta for $LovName starts"
+    
+    set Status "OK"
+
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "KNA1"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "LOEVM NE 'X'"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "KUNNR"
+     
+    #
+    # SAP call
+    #
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    set fid [open \\\\srvtccorp-dev\\tcdata\\$LovName.xml w]
+    puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+    puts $fid "<Itens>"
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+      set retornoSAP [split $::MiscResultDat($elem) "|"]
+      if {[llength $retornoSAP] == 2} {
+        set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+      }
+      if {[llength $retornoSAP] == 1} {
+        set lovValue [concat [string trim [lindex $retornoSAP 0]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+      }  
+    }
+    puts $fid "</Itens>"
+    close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+}

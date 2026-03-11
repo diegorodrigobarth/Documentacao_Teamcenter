@@ -1,0 +1,105 @@
+namespace eval ::CUSTOMNAME::CONFIGURATOR {
+	variable Dictionary
+	
+	proc setValues { } {
+		variable Dictionary
+		::CUSTOMNAME::UTILITIES::Log WARNING "---[lindex [info level 0] 0]---"
+		
+		set Dictionary [::ITK::PREF_ask_char_values_at_location "CN_Dictionary" "site"]
+		if { ![::ITK::isITK_ok $Dictionary] } {
+			set Dictionary ""
+			::CUSTOMNAME::UTILITIES::Log WARNING "->Dictionary read error"
+		} else {
+			set Dictionary [lindex $Dictionary 1]
+		}
+		
+		set convertedDictionary [dict create]
+		foreach dict $Dictionary {
+			set dictLine [encoding convertfrom utf-8 [binary format H* $dict]]
+			if {![dict exist $convertedDictionary [lindex [split $dictLine "|"] 0]]} {
+				dict set convertedDictionary [lindex [split $dictLine "|"] 0] [lindex [split $dictLine "|"] 1]
+			}
+		}
+		set Dictionary $convertedDictionary
+	}
+	
+	proc ConfigureResposta { Resposta Configurator} {
+		variable Dictionary
+		::CUSTOMNAME::UTILITIES::Log WARNING "---[lindex [info level 0] 0]---"
+		
+		::CUSTOMNAME::UTILITIES::Log WARNING "${Resposta} -> Configurator=${Configurator} "
+		
+		set Resposta [string map {á a à a ã a â a é e ê e í i ó o ô o õ o ú u ü u ç c} $Resposta]
+		set Resposta [string map {Á A À A Ã A Â A É E Ê E Í I Ó O Ô O Õ O Ú U Ü U Ç C} $Resposta]
+
+		::CUSTOMNAME::UTILITIES::Log WARNING "remove acentos ${Resposta}"
+
+
+		if {$Resposta eq ""} {
+			return $Resposta
+		}
+		
+		set hasLower false
+		set hasUpper false
+		set hasSpace false
+		set hasAbrev false
+		set maxSizes false
+		
+		foreach conf [split $Configurator ":"] {
+			if {[string is double $conf]} {
+				set maxSizes $conf
+			} else {
+				switch -exact $conf {
+					{E} {set hasSpace true}
+					{A} {set hasAbrev true}
+					{U} {set hasUpper true}
+					{L} {set hasLower true}
+				}
+			}
+		}
+		
+		if { $hasAbrev } {
+			if { [dict exist $Dictionary [string toupper $Resposta]] } {
+				set Resposta [dict get $Dictionary [string toupper $Resposta]]
+			} else {
+				set temp ""
+				foreach word $Resposta {
+					if {[dict exist $Dictionary [string toupper $word]]  } {
+						set temp "${temp} [dict get $Dictionary [string toupper $word]]"
+					} else {
+						set temp "${temp} ${word}"
+					}
+				}
+				set Resposta [string trim $temp]
+			}
+		}
+		if { $hasLower } {
+			set Resposta [string tolower $Resposta]
+		}
+		if { $hasUpper } {
+			set Resposta [string toupper $Resposta]
+		}
+		if { $maxSizes ne false} {
+			set Resposta [string range $Resposta 0 $maxSizes]
+		}
+		if { $hasSpace } {
+			set Resposta "${Resposta} "
+		}
+		::CUSTOMNAME::UTILITIES::Log WARNING "ConfiguratedReturn=${Resposta}"
+		return $Resposta
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

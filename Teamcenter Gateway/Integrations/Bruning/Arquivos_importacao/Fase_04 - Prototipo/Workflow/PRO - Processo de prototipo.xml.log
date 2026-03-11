@@ -1,0 +1,42 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            IMPORT          
+****************************
+Server Hostname :  SRVTCCORP-PRD
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\3\tcserver.exe338c924f.syslog
+LOG-FileName is:  PRO - Processo de prototipo.xml.log
+XML-FileName is:  PRO - Processo de prototipo.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_import
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+Workflow Template Import Mode: No Overwrite
+
+
+
+
+///// Teamcenter Import Summary BEGIN: Processed the following PLMXML Elements
+  Element:: UserData                                           Count:: 26 
+  Element:: WorkflowBusinessRule                               Count:: 25 
+  Element:: WorkflowBusinessRuleHandler                        Count:: 25 
+  Element:: WorkflowHandler                                    Count:: 54 
+  Element:: WorkflowTemplate                                   Count:: 27 
+///// Teamcenter Import Summary: Processed the following Teamcenter Objects
+ TCObject:: EPMAddStatusTaskTemplate                           Count:: 2 
+ TCObject:: EPMBRHandler                                       Count:: 25 
+ TCObject:: EPMBusinessRule                                    Count:: 25 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 1 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 9 
+ TCObject:: EPMHandler                                         Count:: 54 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 2 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 1 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 1 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 1 
+ TCObject:: EPMTaskTemplate                                    Count:: 10 
+///// Teamcenter Import Summary END: /////
+
+

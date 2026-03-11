@@ -1,0 +1,278 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Generic Object Mapping
+#
+# \file          t4s_genobj_mapping_template.sd
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred
+#                and additional information about the current transaction.
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n
+#
+# \pre           For the "Generic Object" transfer the following preferences are used:
+#                \li \c T4S_<GenObj>TypeList : list of allowed Teamcenter object types
+#                \li \c T4S_<GenObj>Mapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_<GenObj>Mapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_<GenObj>FieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+#                <GenObj> stands for the specified workflow argument "-TargetTypeName" value used in the generic transfer handler
+#
+
+
+
+namespace eval ::T4S::GENOBJ::CUSTOM::PARTCOPY {
+  namespace export TC_Object2SAP_Object
+  namespace export performSapTransfer
+  namespace export SAP_Object2TC_Object
+  namespace export getObjectInfo
+  namespace export callCustomerRuleHandler
+
+  variable ObjItemType
+	
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+  
+    variable ObjItemType
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+	  set Item                 $ItemRevisionType:items_tag:$ItemType
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	  set Index "1"
+
+    set ObjItemType $Item
+	
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object starts"
+	
+    return "OK"
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    variable ObjItemType
+	
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set rc "OK"
+	
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    # Define some relation name strings
+    set ItemRevisionType     $::TcData(ItemInfo:TypeName)
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	
+	  tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Iniciando mapping reverso"
+    ## chama Proc para criar a estrutura
+    GeneretaBomView $ObjItemType $ItemRevisionType
+		## Retorno
+		tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ Bom criada com sucesso! ++++++++++"  
+		set T4STransferStatus "T4S transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+		tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ Reverse mapping Status: $T4STransferStatus ++++++++++"  
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Returns"
+	
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ObjectKey
+  # \param          args not used
+  # \return         list of status and object key
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  #  #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+   # #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Chamando a procedure getObjectInfo para  $TargetTypeName"
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer
+  # \brief          Customer specific function to call SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \return         StatusDict dict structure with the following element:
+  #                          - Status OK|ERROR
+  #                          - OBJECT_KEY object key of the resulting object in the external system
+  #                          - ErrorMessage last error message
+  #                          - NoOfMessages 0 or n (optional if more that one error messages needs to be returned)
+  #                          - LogMessageMessage(1 .. n) (optional if more that one error messages needs to be returned)
+  #                          - LogMessageSeverity(1 .. n) (optional if more that one error messages needs to be returned)
+  #
+  #
+  proc performSapTransfer { TransactionId TargetTypeName args } {
+  #  #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+   # #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Chamando a procedure performSapTransfer para  $TargetTypeName"
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer returns with >$Status<"
+
+    return $Status
+    
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief     Customer specific object RuleHandler function template
+  #
+  #
+  # \author         kh, 25.10.2005
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  #                 named "-user_rule". If the argument is not specified the value
+  #                 is "Default"
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+    return "OK"
+  }
+  # ---------------------------------------------------------------------
+  ##
+  proc GeneretaBomView {ItemTypeName ItemRevisionType args} {
+    # Generates BomView for the item without structure.
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ args : $args, ItemTypeName: $ItemTypeName, ItemRevisionType: $ItemRevisionType  +++++"
+    #
+    set Connection [::ITK::connect2TcDB]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Connection : $Connection +++++"
+    # Get ItemRevision tag
+    set item_rev_tag  [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "object_tag"]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ item_rev_tag : $item_rev_tag +++++"
+    # get father item_id
+    set FatherItemID  [::T4X::TC::MAPPING::FieldMapping $ItemTypeName item_id];
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ FatherItemID : $FatherItemID +++++"
+    #
+    set status [::ITK::ITEM_find $FatherItemID]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ status : $status +++++"
+    #
+    set FatherItemRevisionId  [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType item_revision_id];
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ FatherItemRevisionId : $FatherItemRevisionId +++++"
+    #
+    set FatherRevisionTag [ITK::ITEM_find_revision [string trim [lindex $status 1]] $FatherItemRevisionId]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ FatherRevisionTag : $FatherRevisionTag +++++"
+    # Get item revision tag from the relation
+    set ChildRev [ITK::GRM_list_secondary_objects_only_by_name	 $item_rev_tag "SE Interpart Part Links"]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ ChildRev : $ChildRev +++++"
+    set cut_ChildRev [string trim [lindex $ChildRev 1]]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ cut_ChildRev : $cut_ChildRev +++++"
+    # Create new window for BOM
+    set bom_window_tag [::ITK::BOM_create_bom_view_window [string trim [lindex $FatherRevisionTag 1]]]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ bom_window_tag : $bom_window_tag +++++"
+    set cut_bom_window_tag [string trim [lindex $bom_window_tag 1]]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ cut_bom_window_tag : $cut_bom_window_tag +++++"
+    # Get BOM Parent Line
+    set topLine [::ITK::BOM_ask_window_top [string trim [lindex $bom_window_tag 1]]]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ topLine : $topLine +++++"
+    set cut_topLine [string trim [lindex $topLine 1]]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ cut_topLine : $cut_topLine +++++"
+    # Check if BOM has already a child
+    set childLines [lindex [::ITK::BOM_line_ask_child_lines [string trim [lindex $topLine 1]]] 1]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ childLines : $childLines +++++"
+    if {$childLines eq ""} {
+      # Create a new line and add the component
+      set bom_new_line [::ITK::BOM_line_add $cut_topLine NONE $cut_ChildRev NONE]
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ bom_new_line : $bom_new_line +++++"
+      # If ERROR during creation show message.
+      set ERROR [tpco_formatHEX16 [lindex $bom_new_line 1]]
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ ERROR : $ERROR +++++"
+    }
+    # Save BOM 
+    set save_bom_window [ITK::BOM_save_window $cut_bom_window_tag]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ save_bom_window : $save_bom_window +++++"
+    # Refresh ItemRevision
+    if {[lindex $save_bom_window 0] == 0} {
+      set Refreshlock [::ITK::AOM_refresh_lock [string trim [lindex $FatherRevisionTag 1]]]
+      set RefreshUnlock [::ITK::AOM_refresh_unlock [string trim [lindex $FatherRevisionTag 1]]]
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Refresh lock [tpco_formatHEX16 [lindex $Refreshlock 1]] +++++"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Refresh unlock [tpco_formatHEX16 [lindex $RefreshUnlock 1]] +++++"
+    } 
+    # Sleeps 30 seconds to update BD. 
+    after 30000
+  }
+}

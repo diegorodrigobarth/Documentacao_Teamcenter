@@ -1,0 +1,175 @@
+ # server code
+ namespace eval ::WebServices {
+    proc UpdateQtdeFerramenta {args} {
+        #set ret "CALLER METHODE=[::SYSUtils::getCallerMethode] ARGS=>$args<"
+        set atributos ""
+        set response "OK"
+        if {[::ITK::connect2TcDB] == "ERROR" } {
+            exit 0
+        }
+        foreach arg $args {
+	        if { [lindex $arg 0] eq "itens"} {
+				set atributos [lindex $arg 1]
+			}
+		}
+
+        if {$atributos ne ""} {
+
+            set componentes [split $atributos "|"]
+            set response "Qtde Componentes:  [llength $componentes]"
+            
+            foreach componente $componentes {
+                set atributos [split $componente ":"]
+                set response "Qtde atributos:  [llength $atributos]"
+                set status [::ITK::ITEM_find [string trim [lindex $atributos 0]]]
+                if {[lindex $status 0] == 0} {
+                    set ItemRevisionId [string trim [lindex $atributos 1]]
+                    set status [ITK::ITEM_find_revision [string trim [lindex $status 1]] $ItemRevisionId]
+                    if {[lindex $status 0] == 0} {
+                        set revisionTag [string trim [lindex $status 1]]
+                        
+                        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "RevisionTag: $revisionTag"
+                        setObjectProp $revisionTag "br4Qntnecessidade" [string trim [lindex $atributos 2]]
+                    } else {
+                        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Error : "
+                    }
+                } else {
+                    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Error : "
+                }
+            }
+        }
+
+        tpwrite -logchannel /tmp/WebService_Prop.log -mtype OK "Starting actual version 01"
+		tpwrite -logchannel /tmp/WebService_Prop.log -mtype NOTE {-----Received------}
+
+        return [::TPHAP::createHeader "" "" "" [string bytelength $response] "" ""]$response
+    }
+	
+	proc RetornoPortalIBID {args} {
+     #set ret "CALLER METHODE=[::SYSUtils::getCallerMethode] ARGS=>$args<"
+	 #IBID precisa chamar a seguinte URL:
+	 #http://172.18.2.235:11301/pxml/RetornoPortalIBID?atributos=CODIGO/REVISAO|COD.FORNECEDOR|NOME.FORNECEDOR|PRECO|MOEDA|VALOR.INVESTIMENTO|TIPO.FRETE|VALOR.FRETE|CONDICAO.PAGAMENTO|DIAS.GIRO|PRAZO.ENTREGA|LOTE.MINIMO|LOTE.MULTIPLO|COMPRIMENTO|LARGURA|ESPESSURA|NCM|ORIGEM.MATERIAL|POSSUI_DESVIO?|OBSERVACAO
+ 
+		set retorno ""
+	    set atributos ""
+        set response "Recebido com sucesso!"
+        if {[::ITK::connect2TcDB] == "ERROR" } {
+            exit 0
+        }
+        foreach arg $args {
+	        if { [lindex $arg 0] eq "atributos"} {
+				set dados [lindex $arg 1]
+			}
+		}
+	    if {$dados ne ""} {
+	 
+			 set retornoSAP [split $dados "|"]
+			 
+						set orcamento      [string trim [lindex $retornoSAP 0]] 
+							set OrcamentoRev   [split $orcamento  "/"]
+							set codigo         [string trim [lindex $OrcamentoRev 0]]
+							set revisao        [string trim [lindex $OrcamentoRev 1]]						
+						
+						set codfornecedor  [string trim [lindex $retornoSAP 1]]
+						set nomfornecedor  [string trim [lindex $retornoSAP 2]]
+						set preco          [string trim [lindex $retornoSAP 3]]	
+						set moeda          [string trim [lindex $retornoSAP 4]]
+						set investimento   [string trim [lindex $retornoSAP 5]]
+						set tipofrete      [string trim [lindex $retornoSAP 6]]
+						set frete          [string trim [lindex $retornoSAP 7]]
+						set condpagamento  [string trim [lindex $retornoSAP 8]]
+						set diasgiro       [string trim [lindex $retornoSAP 9]]
+						set prazoentrega   [string trim [lindex $retornoSAP 10]]
+						set loteminimo     [string trim [lindex $retornoSAP 11]]
+						set multiplo       [string trim [lindex $retornoSAP 12]]
+						set comprimento    [string trim [lindex $retornoSAP 13]]
+						set largura        [string trim [lindex $retornoSAP 14]]
+						set espessura      [string trim [lindex $retornoSAP 15]]
+						set ncm            [string trim [lindex $retornoSAP 16]]
+						set origem         [string trim [lindex $retornoSAP 17]]
+						set desvio		   [string trim [lindex $retornoSAP 18]]
+						set observacao	   [string trim [lindex $retornoSAP 19]]
+						
+						set status [::ITK::ITEM_find  $codigo]						
+						if {[lindex $status 0] == 0} {
+							set status [ITK::ITEM_find_revision [string trim [lindex $status 1]] $revisao]
+							if {[lindex $status 0] == 0} {
+								set revisionTag [string trim [lindex $status 1]]					
+												
+								set ITKcodfornecedor [setObjectProp $revisionTag "br4_codfornecedor" $codfornecedor]
+								append $retorno $ITKcodfornecedor
+								set ITKnomfornecedor [setObjectProp $revisionTag "br4_fornecedor" $nomfornecedor]
+								append $retorno $ITKnomfornecedor
+								set ITKpreco         [setObjectProp $revisionTag "br4_precoliquido" $preco]
+								append $retorno $ITKpreco
+								set ITKmoeda         [setObjectProp $revisionTag "br4_preco_moeda" $moeda]
+								append $retorno $ITKmoeda
+								set ITKinvestimento  [setObjectProp $revisionTag "br4_Investimento" $investimento]
+								append $retorno $ITKinvestimento
+								set ITKtipofrete     [setObjectProp $revisionTag "br4_tipofrete" $tipofrete]
+								append $retorno $ITKtipofrete
+								set ITKfrete         [setObjectProp $revisionTag "br4_frete" $frete]
+								append $retorno $ITKfrete
+								set ITKcondpagamento [setObjectProp $revisionTag "br4_condpagamento" $condpagamento]
+								append $retorno $ITKcondpagamento
+								set ITKdiasgiro      [setObjectProp $revisionTag "br4_diasgiro" $diasgiro]
+								append $retorno $ITKdiasgiro
+								set ITKprazoentrega  [setObjectProp $revisionTag "br4_prazoentrega" $prazoentrega]
+								append $retorno $ITKprazoentrega
+								set ITKloteminimo    [setObjectProp $revisionTag "br4_loteminimo" $loteminimo]
+								append $retorno $ITKloteminimo
+								set ITKmultiplo      [setObjectProp $revisionTag "br4_lotemultiplo" $multiplo]
+								append $retorno $ITKmultiplo
+								set ITKcomprimento   [setObjectProp $revisionTag "br4_comprimento" $comprimento]
+								append $retorno $ITKcomprimento
+								set ITKlargura       [setObjectProp $revisionTag "br4_largura" $largura]
+								append $retorno $ITKlargura
+								set ITKespessura     [setObjectProp $revisionTag "br4_espessura" $espessura]
+								append $retorno $ITKespessura
+								set ITKncm           [setObjectProp $revisionTag "br4_ncm" $ncm]
+								append $retorno $ITKncm
+								set ITKorigem        [setObjectProp $revisionTag "br4_origemmaterial" $origem]
+								append $retorno $ITKorigem
+								set ITKdesvio        [setObjectProp $revisionTag "br4_atende_especificacao" $desvio]
+								append $retorno $ITKorigem
+								set ITKdescricao        [setObjectProp $revisionTag "br4_observacao_compras" $observacao]
+								append $retorno $ITKorigem
+							}
+						}
+		}
+
+	return [::TPHAP::createHeader "" "" "" [string bytelength $response] "" ""]$response
+		
+   }
+
+
+
+  proc setObjectProp { objTag property value } {
+    set retorno ""
+    #set Connection [::ITK::connect2TcDB]
+    set ItkLockStatus [::ITK::AOM_refresh_lock $objTag]
+    append retorno "ItkLockStatus -- $ItkLockStatus \n"
+
+    set rc [::ITK::AOM_set_value $objTag $property $value]
+    append retorno "rc -- $rc \n"
+
+    set ItkSaveStatus [::ITK::AOM_save $objTag]
+    append retorno "ItkSaveStatus -- $ItkSaveStatus \n"
+
+    if {[lindex $ItkSaveStatus 0] == 0} {
+      set rc [::ITK::AOM_refresh_unlock $objTag]
+      if {[lindex $rc 0] != 0} {
+        set msg "ERROR to AOM_refresh_unlock  [tpco_formatHEX16 [lindex $rc 1]]"
+        append retorno "msg -- $msg \n"
+
+      }
+    } else {
+        set msg "UPDATE to AOM_save  [tpco_formatHEX16 [lindex $rc 1]]"
+        append retorno "msg -- $msg \n"
+    }
+    return $retorno
+  }
+
+};
+::ProxyGen::createServer ::PXML::UpdateQtdeFerramenta ::WebServices::UpdateQtdeFerramenta
+::ProxyGen::createServer ::PXML::RetornoPortalIBID ::WebServices::RetornoPortalIBID

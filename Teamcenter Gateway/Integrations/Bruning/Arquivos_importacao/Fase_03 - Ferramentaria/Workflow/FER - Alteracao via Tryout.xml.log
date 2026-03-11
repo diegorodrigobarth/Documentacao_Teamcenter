@@ -1,0 +1,38 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\3\tcserver.exe2a3446e2.syslog
+LOG-FileName is:  FER - Alteracao via Tryout.xml.log
+XML-FileName is:  FER - Alteracao via Tryout.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [hJLAwQ8YZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Alteração via Tryout ou Montagem" does not have a master value.
++++ Object [hVHAwQ8YZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Definir Datas" does not have a master value.
++++ Object [hhJAwQ8YZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Alterar Projeto" does not have a master value.
++++ Object [hNOAwQ8YZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer Processo" does not have a master value.
++++ Object [hpCAwQ8YZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Usinagem" does not have a master value.
++++ Object [hdAAwQ8YZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Montagem" does not have a master value.
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 11 
+ TCObject:: EPMBRHandler                                       Count:: 5 
+ TCObject:: EPMBusinessRule                                    Count:: 5 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 5 
+ TCObject:: EPMHandler                                         Count:: 8 
+ TCObject:: EPMTaskTemplate                                    Count:: 1 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: WorkflowAction                                     Count:: 11 
+ Element:: WorkflowBusinessRule                               Count:: 5 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 5 
+ Element:: WorkflowHandler                                    Count:: 8 
+ Element:: WorkflowTemplate                                   Count:: 6 
+///// Teamcenter Export Summary END: /////
+
+

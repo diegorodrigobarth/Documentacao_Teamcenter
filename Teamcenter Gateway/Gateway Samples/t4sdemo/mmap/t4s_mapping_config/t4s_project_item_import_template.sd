@@ -1,0 +1,383 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Project:       T4S
+# \file          t4s_PROJECT_ITEM_import_template.sd
+# \brief         Customer specific name-space template for the SAP Project Definition based
+#                Tc item import/update.
+#
+# \author        JS, 20131119
+#
+#
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportCodeProxy "T4S_IMPORT_PROJECT_ITEM"                                                \
+                                                           "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob"                               \
+                                                           "::T4S::ZPTC::verifyZTableIdStatus"                                                 \
+                                                           "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::getProjectInfo"               \
+                                                           "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::selectTC_ProjectObject"                        \
+                                                           "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::createTC_ProjectObject"                        \
+                                                           "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::SAP_ProjectMapping2TC_Object" \
+                                                           "::T4X::TC::MAPPING::storeReverseMapping2TcObject3"                                 \
+                                                           "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::updateTC_ProjectObject"                        \
+                                                           "::T4S::ZPTC::Set_ZPTC_Status"                                                      \
+                                                           "NONE" "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::cleanUp" "T4S" "Project"]    
+if {$Status ne "OK"} {tpwrite -mtype DEBUG "::T4X::BATCHJOB::IMPORT::CreateImportCodeProxy T4S_IMPORT_PROJECT_ITEM - $Status"}  
+
+namespace eval ::T4S::PROJECT_ITEM::CUSTOM::IMPORT {
+  namespace export SAP_ProjectMapping2TC_Object
+  namespace export selectTC_ProjectObject
+  namespace export createTC_ProjectObject
+  namespace export updateTC_ProjectObject
+  namespace export getProjectInfo
+ 
+  variable ProjectItemData
+ 
+  ##
+  # Method:         ::T4S::PROJECT_ITEM::CUSTOM::IMPORT::getProjectInfo
+  # \brief          Customer specific Mapping function for the project infos
+  #
+  # \author         JS, 20131119
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  proc getProjectInfo {ObjectKeyDict AdditionalInfo args} {
+  
+    variable ProjectItemData
+    set Status UNKNOWN
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::getPROJECT_ITEMElementInfo starts with $ObjectKeyDict"
+    
+    set ::SAPDat(ProjectDefinition:PARAMETER:CURRENTEXTERNALPROJE) [dict get $ObjectKeyDict PROJECT_DEFINITION]    ; #  external representation of the project definition id
+    set ::SAPDat(ProjectDefinition:PARAMETER:CURRENTINTERNALPROJE) "" ; #  internal representation of the project definition id
+    ##
+    # read the Project Details
+    ##
+    set StatusInfo [::TPSAP::PROJECT::callBAPI_PROJECTDEF_GETDETAIL]
+
+    if {[dict get $StatusInfo Status] eq "OK"} {
+      set Status OK
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_ITEM) ; # Project Definition
+      dict set ProjectItemData DESCRIPTION $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DESCRIPTION) ; # PS: Short description (1st text line)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:MASK_ID) ; # Selection mask for WBS element short IDs
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:RESPONSIBLE_NO) ; # Number of the responsible person (project manager)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:APPLICANT_NO) ; # Applicant number
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:COMP_CODE) ; # Company Code
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:BUS_AREA) ; # Business Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CONTROLLING_AREA) ; # Controlling Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROFIT_CTR) ; # Profit Center
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_CURRENCY) ; # WBS currency (project definition)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_CURRENCY_ISO) ; # ISO currency code
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:NETWORK_ASSIGNMENT) ; # Network assignment
+      dict set ProjectItemData START $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:START) ; # Project planned start date
+      dict set ProjectItemData FINISH $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FINISH) ; # Project planned finish date
+      dict set ProjectItemData PLANT $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLANT) ; # Plant
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CALENDAR) ; # Factory calendar key
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_BASIC) ; # Planning method for project basic dates
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_FCST) ; # Planning method for project forecast dates
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TIME_UNIT) ; # Time unit in time scheduling
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TIME_UNIT_ISO) ; # ISO code for unit of measurement
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:NETWORK_PROFILE) ; # Network profile
+      dict set ProjectItemData PROJECT_PROFILE $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_PROFILE) ; # Project Profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:BUDGET_PROFILE) ; # Budget Profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_STOCK) ; # Project stock
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:OBJECTCLASS) ; # Object Class
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:STATISTICAL) ; # Statistical WBS element
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TAXJURCODE) ; # Tax Jurisdiction
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:INT_PROFILE) ; # Interest Profile for Project/Order Interest Calculation
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:WBS_SCHED_PROFILE) ; # Profile for WBS scheduling
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CSH_BDGT_PROFILE) ; # Payment plan profile
+      dict set ProjectItemData PLAN_PROFILE $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_PROFILE) ; # Planning profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JOINT_VENTURE) ; # Joint Venture
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:RECOVERY_IND) ; # Recovery Indicator
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:EQUITY_TYPE) ; # Equity type
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_OBJECT_TYPE) ; # Joint Venture Object Type
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_JIB_CLASS) ; # JIB/JIBE Class
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_JIB_SUB_CLASS_A) ; # JIB/JIBE Subclass A
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DELETION_FLAG) ; # Deletion Indicator
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:OBJECTCLASS_EXT) ; # Object class, language-dependent
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FUNC_AREA) ; # Functional Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FUNC_AREA_LONG) ; # Functional Area
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::getProjectInfo returns with $Status"
+    return $Status
+  }
+  
+  ##
+  # Method:         ::T4S::PROJECT_ITEM::CUSTOM::IMPORT::getTargetRevisionFromList
+  # \brief          Customer specific Mapping function for the selection of the correct IR from a given list of IRs
+  #
+  # \author         J.K., 20120217
+  # \param          ItemRevisionTagList  list of tags found by selectTC_ProjectObject
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getTargetRevisionFromList {ItemRevisionTagList args} {
+    if {[llength $ItemRevisionTagList] == 1} {
+      set Status OK
+      lappend Status [lindex $ItemRevisionTagList 0]
+    } else {
+      #
+      # if more than one hit, the update target has to be defined
+      #
+      set ItemRevisionIdList {}
+      foreach HexItemRevisionTag $ItemRevisionTagList {
+        set ObjectStatus [::ITK::getObjectMetaData $HexItemRevisionTag]
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          set ItemRevisionId [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 3]]
+          lappend ItemRevisionIdList "$ItemRevisionId:$HexItemRevisionTag"
+        }
+      }
+      set ItemRevisionIdList [lsort -dictionary $ItemRevisionIdList]
+      set TargetRevision [lindex $ItemRevisionIdList end]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::getTargetRevisionFromList->TargetRevision $TargetRevision"
+      set Status OK
+      lappend Status [lindex [split $TargetRevision :] end]
+    }
+    return $Status
+  }
+  
+  ##
+  # Method:         ::T4S::PROJECT_ITEM::CUSTOM::IMPORT::SAP_ProjectMapping2TC_Object
+  # \brief          Customer specific Mapping function for the import/update of SAP network
+  #                 info to a tc object
+  #
+  # \author         J.K., 20120217
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  proc SAP_ProjectMapping2TC_Object {Function ItemType ItemRevisionType ObjectKeyDict AdditionalInfo args} { 
+    variable ProjectItemData
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status ERROR
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::SAP_NetworkMapping2TC_Object starts with $Function $ItemType $ItemRevisionType $AdditionalInfo"
+        
+    
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute Project "$ItemRevisionType:IMAN_master_form_rev:${ItemRevisionType}Master" "sap2ProjectId" $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_DEFINITION)
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ItemRevisionType "object_desc"  $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DESCRIPTION)      
+
+    set Status OK
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::SAP_NetworkMapping2TC_Object Returns $Status"
+    
+    return $Status
+  }
+
+  ##
+  # Method:         ::T4S::PROJECT_ITEM::CUSTOM::IMPORT::selectTC_ProjectObject
+  # \brief          Customer specific select function to identify the corresponding target item revision.
+  #
+  # \author         J.K., 20120222
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information      
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \li \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_ITEMElementMapping2TC_Object  
+  #                 \li \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_ITEMElementMapping2TC_Object
+  #                 \li \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using search query)
+  #                 \li \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using ::ITK::ITEM_exists)
+  #                 \li \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \li \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  # 
+  #
+  proc selectTC_ProjectObject {Function ObjectKeyDict AdditionalInfo args} {
+    variable ProjectItemData
+
+    set Status "NOT_FOUND"
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_MODE QUERY] 
+      }
+    }
+    #
+    #set ItemType "Item"
+    set ItemType "SAP2WBS_Element"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::selectTC_ProjectItem Starts with $Function $ObjectKeyDict $AdditionalInfo"
+
+    if {[dict exists $ObjectKeyDict PROJECT_ITEM]} {
+      set ProjectDefinitionId    [dict get $ObjectKeyDict PROJECT_ITEM]        
+    } else {
+      set ProjectDefinitionId    [dict get $ObjectKeyDict PROJECT_DEFINITION]        
+    }
+    #    
+    if {[string length $ProjectDefinitionId] > 0} {
+      if {[string toupper $Mode] eq "QUERY" } {
+        #
+        # Example code sequence for a query based item revision selection selection
+        #
+        #set QueryResult [::ITK::executeQuery "T4S_NETWORK_QUERY" "SAP2NetworkID" $ProjectDefinitionId]
+        
+        # args contain the mode = QUERY and query name, searchField1, searchValue1...serachFieldX, searchValueX
+        set QueryResult [eval "::ITK::executeQuery $QueryString"]        
+        if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::selectTC_ProjectItem->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+          if {[llength [lindex $QueryResult 1]] == 0} {
+            set Status NOT_FOUND
+            lappend Status "ItemRevision not found!"
+          } else {
+            #
+            # if more than one hit, define the update target
+            #
+            set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+          }
+        } elseif {[llength $QueryResult] == 2} {
+          set Status ERROR
+          lappend Status [lindex $QueryResult 1]
+        }
+      } else {
+        #
+        # We check if the Item is already existing
+        #
+        # we are looking for schedule with id = wbselementid
+        #
+        set ItemStatus [::ITK::ITEM_exists "item_id" $ProjectDefinitionId]
+        if {[llength $ItemStatus] == 2 && [lindex $ItemStatus 1] == 1} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::selectTC_ProjectItem->ItemId already exists"
+
+          # if instead of specific revision LATEST is given as input - we get the latest working revision
+          # item_id >item_id< HAS to be given, another attributes are opt. for standard case
+          if {[info exists ::env(TC_BUILD_DATE)]} {
+            if {[string index $::env(TC_BUILD_DATE) 0] eq "8"} {
+              #
+              # Workaround for Tc83 select object, because for some reason it is not working if the object_type is specified
+              #
+              set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object "LATEST" "item_id" $ProjectDefinitionId]
+            } else {
+              set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object "LATEST" "item_id" $ProjectDefinitionId object_type $ItemType]
+            }
+          } else {
+            set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object "LATEST" "item_id" $ProjectDefinitionId object_type $ItemType]
+          }
+        } else {
+          # ItemId doesnt exist
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::selectTC_ProjectItem -> INFO: ItemId doesnt exist!"
+          set Status ITEMID_DOESNT_EXIST          
+        }        
+      }
+    } else {
+      # NetworkId is invalid
+      set Status ID_INVALID
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::selectTC_ProjectItem Returns $Status"
+    return $Status
+  }
+  ##
+  # Method:         ::T4S::PROJECT_ITEM::CUSTOM::IMPORT::createTC_ProjectObject
+  # \brief          Customer specific function for the creation of a Tc item based on a network number.
+  #
+  # \author         J.K., 20120217
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information      
+  # \return 
+  #
+  #
+  proc createTC_ProjectObject {Function ObjectKeyDict AdditionalInfo args} {
+    variable ProjectItemData
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::createTC_ProjectObject Starts with $Function $ObjectKeyDict $AdditionalInfo"
+    set Status "ERROR" 
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_MODE QUERY] 
+      }
+    }
+    #    
+    #set ItemType "Item"
+    set ItemType "SAP2WBS_Element"
+    if {[dict exists $ObjectKeyDict PROJECT_ITEM]} {
+      set ProjectDefinitionId    [dict get $ObjectKeyDict PROJECT_ITEM]        
+    } else {
+      set ProjectDefinitionId    [dict get $ObjectKeyDict PROJECT_DEFINITION]        
+    }
+    #
+    # For the creation of an Item from a given template you need to use the following call 
+    #
+    #set sReturnStatus [::ITK::ME_create_product_from_template_by_name "" "001" "" "" $sItemRevHexTag "Latest Working" "" "Product.Template.Cloning"]
+    #
+    set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::createTC_Object $ProjectDefinitionId $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DESCRIPTION) "A" $ItemType]
+    #
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::createTC_ProjectObject Returns $Status"
+    return $Status
+  }
+
+  ##
+  # Method:         ::T4S::PROJECT_ITEM::CUSTOM::IMPORT::updateTC_ProjectObject
+  # \brief          Customer specific function to start an additional customer specific post-action after the normal update
+  #     
+  # \author         J.K., 20100617
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ItemTag          hexed import item tag
+  # \param          ItemRevisionTag  hexed import item revision tag
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  proc updateTC_ProjectObject {Function ItemTag ItemRevisionTag ItemType ItemRevisionType ObjectKeyDict AdditionalInfo args} { 
+    variable ProjectItemData
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::updateTC_ProjectObject Starts with $Function $ItemTag $ItemRevisionTag $ItemType $ItemRevisionType $ObjectKeyDict $AdditionalInfo"
+    
+    set Status "OK"
+    #
+    # nothing to do for update yet
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::updateTC_ProjectObject Returns $Status"
+    return $Status
+  }
+
+  ##
+  # Method:         ::T4S::PROJECT_ITEM::CUSTOM::IMPORT::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         J.K., 20100617
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          BatchJobStatus   end status f the import batch job  
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  proc cleanUp {Function ObjectKeyDict BatchJobStatus AdditionalInfo args} { 
+    variable ProjectItemData
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::cleanUp Starts with $Function $ObjectKeyDict $BatchJobStatus $AdditionalInfo"
+    
+    # nothing to do for cleanup yet
+    set Status "OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM::CUSTOM::IMPORT::cleanUp Returns $Status"
+    return $Status
+  } 
+}

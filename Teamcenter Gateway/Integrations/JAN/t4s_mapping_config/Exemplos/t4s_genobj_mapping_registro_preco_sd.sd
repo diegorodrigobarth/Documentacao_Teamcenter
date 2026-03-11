@@ -1,0 +1,563 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Generic Object Mapping
+#
+# \file          t4s_genobj_mapping_template.sd
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred
+#                and additional information about the current transaction.
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n
+#
+# \pre           For the "Generic Object" transfer the following preferences are used:
+#                \li \c T4S_<GenObj>TypeList : list of allowed Teamcenter object types
+#                \li \c T4S_<GenObj>Mapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_<GenObj>Mapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_<GenObj>FieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+#                <GenObj> stands for the specified workflow argument "-TargetTypeName" value used in the generic transfer handler
+#
+
+
+
+namespace eval ::T4S::GENOBJ::CUSTOM::CONDICAOPRECOSD {
+  namespace export TC_Object2SAP_Object
+  namespace export performSapTransfer
+  namespace export SAP_Object2TC_Object
+  namespace export getObjectInfo
+  namespace export callCustomerRuleHandler
+
+
+	variable NumRegistroPreco
+	
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+  
+    #
+	variable NumRegistroPreco
+	
+	set NumRegistroPreco ""
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+	set Item                 $ItemRevisionType:items_tag:$ItemType
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	set Index "1"
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object setando variaveis"
+	
+	set SAPPlanta			[::T4X::TC::MAPPING::FieldMapping $Item br4Planta];
+	set SAPId				[::T4X::TC::MAPPING::FieldMapping $Item item_id];
+	set SAPDataCriacao      [clock format [clock seconds] -format "%Y%m%d"]
+	set SAPPreco 			[::T4X::TC::MAPPING::FieldMapping $ItemRev br4_f3_precovenda];
+	
+	set varkey ""
+	append varkey $SAPPlanta
+	append varkey $SAPId
+	
+	
+	# Chama função para obter numero para o registro
+	if {$NumRegistroPreco eq ""} {
+		GetNumeroRegistroPreco	
+	}
+	
+	
+  # Method:         init_BAPI_PRICES_CONDITIONS_TI_BAPICONDCT
+  # SAP Table: A304,A305,A306,A900
+  # Operation 009 é para Criacao, e 004 é para atualizacao
+  
+
+    set ::SAPDat(MyData:TI_BAPICONDCT:OPERATION:1)		"009" ; # Função
+    set ::SAPDat(MyData:TI_BAPICONDCT:COND_USAGE:1)		"A" ; # Utilização da tabela de condições
+    set ::SAPDat(MyData:TI_BAPICONDCT:TABLE_NO:1)		"900" ; # Tabela de condições
+    set ::SAPDat(MyData:TI_BAPICONDCT:APPLICATIO:1)		"V" ; # Aplicação
+    set ::SAPDat(MyData:TI_BAPICONDCT:COND_TYPE:1)		"ZP01" ; # Tipo de condição
+    set ::SAPDat(MyData:TI_BAPICONDCT:VARKEY:1) 		$varkey ; # Caractere 100
+    set ::SAPDat(MyData:TI_BAPICONDCT:VALID_TO:1)		"31129999" ; # Fim da validade do registro de condição
+    set ::SAPDat(MyData:TI_BAPICONDCT:VALID_FROM:1)		$SAPDataCriacao  ; # Início da validade do registro de condição
+	set ::SAPDat(MyData:TI_BAPICONDCT:COND_NO:1)		$NumRegistroPreco ; # Nº registro de condição 
+	set ::SAPDat(MyData:TI_BAPICONDCT:VARKEY_VERSION:1)	"00";	# Versão do campo de chave variável
+  # Method:         init_BAPI_PRICES_CONDITIONS_TI_BAPICONDHD
+  # SAP Table: KONH
+  
+
+    set ::SAPDat(MyData:TI_BAPICONDHD:OPERATION:1)		"009" ; # Função
+	set ::SAPDat(MyData:TI_BAPICONDHD:ITM_NUMBER:1)		"000001" ; # Nº item do documento de vendas e distribuição
+	set ::SAPDat(MyData:TI_BAPICONDHD:COND_NO:1) 		$NumRegistroPreco ; # Nº registro de condição
+	set ::SAPDat(MyData:TI_BAPICONDHD:CREATED_BY:1)		"PLMRFC"
+	set ::SAPDat(MyData:TI_BAPICONDHD:CREAT_DATE:1)		$SAPDataCriacao ;	
+	set ::SAPDat(MyData:TI_BAPICONDHD:COND_USAGE:1)		"A" ; # Utilização da tabela de condições
+	set ::SAPDat(MyData:TI_BAPICONDHD:TABLE_NO:1)		"900" ; # Tabela de condições
+	set ::SAPDat(MyData:TI_BAPICONDHD:APPLICATIO:1)		"V" ; # Aplicação
+	set ::SAPDat(MyData:TI_BAPICONDHD:COND_TYPE:1)		"ZP01" ; # Tipo de condição
+	set ::SAPDat(MyData:TI_BAPICONDHD:VARKEY:1)			$varkey ; # Caractere 100
+    set ::SAPDat(MyData:TI_BAPICONDHD:VALID_FROM:1)		$SAPDataCriacao; # Data de início da validade
+    set ::SAPDat(MyData:TI_BAPICONDHD:VALID_TO:1)		"31129999" ; # Data de validade final
+	set ::SAPDat(MyData:TI_BAPICONDHD:VARKEY_VERSION:1) "00"; # Versão do campo de chave variável
+	
+  # Method:         init_BAPI_PRICES_CONDITIONS_TI_BAPICONDIT
+  # SAP Table: KONP
+
+    
+    set ::SAPDat(MyData:TI_BAPICONDIT:OPERATION:1)		"009" ; # Função
+	set ::SAPDat(MyData:TI_BAPICONDIT:ITM_NUMBER:1)		"000001" ; # Nº item do documento de vendas e distribuição
+	set ::SAPDat(MyData:TI_BAPICONDIT:COND_NO:1)		$NumRegistroPreco ; # Nº registro de condição
+    set ::SAPDat(MyData:TI_BAPICONDIT:COND_COUNT:1)		"01" ; # Número sequencial da condição
+    set ::SAPDat(MyData:TI_BAPICONDIT:APPLICATIO:1)		"V" ; # Aplicação
+    set ::SAPDat(MyData:TI_BAPICONDIT:COND_TYPE:1)		"ZP01" ; # Tipo de condição
+    set ::SAPDat(MyData:TI_BAPICONDIT:CALCTYPCON:1)		"C" ; # Regra de cálculo de condição
+    set ::SAPDat(MyData:TI_BAPICONDIT:COND_VALUE:1)		$SAPPreco ; # Montante em moeda para BAPIs (com 9 casas decimais)
+    set ::SAPDat(MyData:TI_BAPICONDIT:CONDCURR:1)		"BRL" ; # Unidade de medida de condição (moeda ou porcentagem)
+    set ::SAPDat(MyData:TI_BAPICONDIT:COND_P_UNT:1)		"1" ; # Unidade de preço da condição
+    set ::SAPDat(MyData:TI_BAPICONDIT:COND_UNIT:1)		"PC" ; # Unidade de medida da condição
+		
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object Returns"
+	
+    return "OK"
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set rc "OK"
+	
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    # Define some relation name strings
+    set ItemRevisionType     $::TcData(ItemInfo:TypeName)
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Iniciando mapping reverso"
+	
+		## Grava a mensagem de retorno da integracao no Teamcenter
+		set T4STransferStatus "T4S transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value br4Gateway_2: $T4STransferStatus ++++++++++"  
+		::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_2 $T4STransferStatus
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Returns"
+	
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ObjectKey
+  # \param          args not used
+  # \return         list of status and object key
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  #  #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+   # #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Chamando a procedure getObjectInfo para  $TargetTypeName"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer
+  # \brief          Customer specific function to call SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \return         StatusDict dict structure with the following element:
+  #                          - Status OK|ERROR
+  #                          - OBJECT_KEY object key of the resulting object in the external system
+  #                          - ErrorMessage last error message
+  #                          - NoOfMessages 0 or n (optional if more that one error messages needs to be returned)
+  #                          - LogMessageMessage(1 .. n) (optional if more that one error messages needs to be returned)
+  #                          - LogMessageSeverity(1 .. n) (optional if more that one error messages needs to be returned)
+  #
+  #
+  proc performSapTransfer { TransactionId TargetTypeName args } {
+	
+  ############################################################
+  ##
+  # Method:         callRV_CUSTOMER_MATERIAL_UPDATE
+  # \tpinternal
+  # \brief          Calls SAP function 'RV_CUSTOMER_MATERIAL_UPDATE'.
+  #
+  # @todo1: Please add the needed additional status handling to the generated code
+  # @todo1: and add additional entries to the 'SAPOutDataDict' dict!
+  #
+  # \author         fs, 20221003
+  #
+  # \return         dict structure with the following elements:
+  #                  - Status OK|ERROR|JCO_ERROR
+  #                  - JCoStatus OK|ERROR
+  #                  - ErrorMessage last error message
+  #                  - NoOfMessages number of messages
+  #                  - LogMessageMessage(1 .. n)
+  #                  - LogMessageSeverity(1 .. n)
+  #                  @todo2: add additional entries to the 'SAPOutDataDict', if needed
+  #
+   
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+    dict set SAPOutDataDict Status "OK"
+    dict set SAPOutDataDict OBJECT_KEY ""
+    dict set SAPOutDataDict ErrorMessage ""
+
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer executando a funcao do SAP."
+	
+    dict set SAPInDataDict SAPFunction      ZBAPI_PRICES_CONDITIONS
+    dict set SAPInDataDict SAPInDataArray   ::SAPDat
+    dict set SAPInDataDict SAPOutDataArray  ::sap_result_array
+    dict set SAPInDataDict Pattern          MyData
+    dict set SAPInDataDict Commit           true
+    dict set SAPInDataDict CaloInit         false
+    dict set SAPInDataDict UseSAPGui        false
+    dict set SAPInDataDict UseSAPCallback   false
+    dict set SAPInDataDict VerifyDataKeys   false
+    dict set SAPInDataDict VerifyDataValues false
+    dict set SAPInDataDict VerifyErrors     true
+    dict set SAPInDataDict CloseConnection  true
+
+	#tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Pattern: $MyData"
+
+    set SAPOutDataDict [::TPSAP::performSapCall $SAPInDataDict]
+
+	if { [dict get $SAPOutDataDict Status] eq "OK" } {
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer Registro preco Criado  "
+	}
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer returns $SAPOutDataDict "
+	
+    return $SAPOutDataDict
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief     Customer specific object RuleHandler function template
+  #
+  #
+  # \author         kh, 25.10.2005
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  #                 named "-user_rule". If the argument is not specified the value
+  #                 is "Default"
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+    return "OK"
+  }
+  
+  proc GetNumeroRegistroPreco {args} {
+	
+	variable NumRegistroPreco
+	 
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+	set rc "OK"
+	
+    # select Sales Order data 
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "KONH"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "KOTABNR LIKE '900'"
+	set ::SAPDat(ReadTable:OPTIONS:TEXT:2) "and (ERDAT >= '20220101')"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "KNUMH"
+
+
+	set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+	set Nrecords [llength [array names ::MiscResultDat DATA:WA:*]]
+	puts $Nrecords
+	
+    if { $rc eq "OK" } {		  
+		set row 1
+		foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+		set Index [lindex [split $elem :] end]
+		
+		set retornoSAP [split $::MiscResultDat($elem) "|"]
+				  
+		set data       [string trim [lindex $retornoSAP 0]]
+
+			if {$row eq $Nrecords} {
+				set NumRegistro [string trimleft $data "0"]
+				set NumRegistroPreco [expr $NumRegistro + 3]
+				tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "O NOVO Codigo do registro de preco é: $NumRegistroPreco"
+			}
+			
+			incr row
+        }
+    } 
+	  
+    return $rc
+  } 
+}
+
+    ###################
+      # todo3: based on the following export parameters or table result information you could define your requested resulting status
+      ###################
+      #
+      #
+      # TI_BAPICONDCT->BAPI struct. for condition tables (corresponds to COND_RECS).
+      # ::sap_result_array(TI_BAPICONDCT:OPERATION:$Index) ; # Função
+      # ::sap_result_array(TI_BAPICONDCT:COND_USAGE:$Index) ; # Utilização da tabela de condições
+      # ::sap_result_array(TI_BAPICONDCT:TABLE_NO:$Index) ; # Tabela de condições
+      # ::sap_result_array(TI_BAPICONDCT:APPLICATIO:$Index) ; # Aplicação
+      # ::sap_result_array(TI_BAPICONDCT:COND_TYPE:$Index) ; # Tipo de condição
+      # ::sap_result_array(TI_BAPICONDCT:VARKEY:$Index) ; # Caractere 100
+      # ::sap_result_array(TI_BAPICONDCT:VALID_TO:$Index) ; # Fim da validade do registro de condição
+      # ::sap_result_array(TI_BAPICONDCT:AGREE_COND:$Index) ; # Estipulação (grupo de condições)
+      # ::sap_result_array(TI_BAPICONDCT:VALID_FROM:$Index) ; # Início da validade do registro de condição
+      # ::sap_result_array(TI_BAPICONDCT:COND_NO:$Index) ; # Nº registro de condição
+      # ::sap_result_array(TI_BAPICONDCT:VADAT:$Index) ; # Caractere 100
+      # ::sap_result_array(TI_BAPICONDCT:VARKEY_LONG:$Index) ; # Chave variável 255 caracteres
+      # ::sap_result_array(TI_BAPICONDCT:VADAT_LONG:$Index) ; # Divisão de dados variável
+      # ::sap_result_array(TI_BAPICONDCT:VARKEY_VERSION:$Index) ; # Versão do campo de chave variável
+      #
+      # TI_BAPICONDHD->BAPI Structure of KONH with English Field Names.
+      # ::sap_result_array(TI_BAPICONDHD:OPERATION:$Index) ; # Função
+      # ::sap_result_array(TI_BAPICONDHD:SD_DOC:$Index) ; # Nº documento de vendas e distribuição
+      # ::sap_result_array(TI_BAPICONDHD:ITM_NUMBER:$Index) ; # Nº item do documento de vendas e distribuição
+      # ::sap_result_array(TI_BAPICONDHD:COND_NO:$Index) ; # Nº registro de condição
+      # ::sap_result_array(TI_BAPICONDHD:CREATED_BY:$Index) ; # Nome do responsável que adicionou o objeto
+      # ::sap_result_array(TI_BAPICONDHD:CREAT_DATE:$Index) ; # Data de criação do registro
+      # ::sap_result_array(TI_BAPICONDHD:COND_USAGE:$Index) ; # Utilização da tabela de condições
+      # ::sap_result_array(TI_BAPICONDHD:TABLE_NO:$Index) ; # Tabela de condições
+      # ::sap_result_array(TI_BAPICONDHD:APPLICATIO:$Index) ; # Aplicação
+      # ::sap_result_array(TI_BAPICONDHD:COND_TYPE:$Index) ; # Tipo de condição
+      # ::sap_result_array(TI_BAPICONDHD:VARKEY:$Index) ; # Caractere 100
+      # ::sap_result_array(TI_BAPICONDHD:VALID_FROM:$Index) ; # Data de início da validade
+      # ::sap_result_array(TI_BAPICONDHD:VALID_TO:$Index) ; # Data de validade final
+      # ::sap_result_array(TI_BAPICONDHD:SEARCHTERM:$Index) ; # Critério de pesquisa para condições
+      # ::sap_result_array(TI_BAPICONDHD:RESPONS:$Index) ; # Responsabilidade p/condição/material em vendas distribuição
+      # ::sap_result_array(TI_BAPICONDHD:PROMOT_NO:$Index) ; # Promoção
+      # ::sap_result_array(TI_BAPICONDHD:SALES_DEAL:$Index) ; # Ação de promoção
+      # ::sap_result_array(TI_BAPICONDHD:SALESQUOTE:$Index) ; # Estipulação cliente
+      # ::sap_result_array(TI_BAPICONDHD:STD_AGRMNT:$Index) ; # Estipulação standard
+      # ::sap_result_array(TI_BAPICONDHD:PROMOTION:$Index) ; # Ação
+      # ::sap_result_array(TI_BAPICONDHD:REBAGREEMT:$Index) ; # Estipulação (liquidação posterior)
+      # ::sap_result_array(TI_BAPICONDHD:LIC_NO:$Index) ; # Nº licença de isenção de imposto
+      # ::sap_result_array(TI_BAPICONDHD:LIC_DATE:$Index) ; # Data da concessão da licença
+      # ::sap_result_array(TI_BAPICONDHD:VARDATE:$Index) ; # Caractere 100
+      # ::sap_result_array(TI_BAPICONDHD:VARKEY_LONG:$Index) ; # Chave variável 255 caracteres
+      # ::sap_result_array(TI_BAPICONDHD:VARDATE_LONG:$Index) ; # Divisão de dados variável
+      # ::sap_result_array(TI_BAPICONDHD:VARKEY_VERSION:$Index) ; # Versão do campo de chave variável
+      #
+      # TI_BAPICONDIT->BAPI Structure of KONP with English Field Names.
+      # ::sap_result_array(TI_BAPICONDIT:OPERATION:$Index) ; # Função
+      # ::sap_result_array(TI_BAPICONDIT:SD_DOC:$Index) ; # Nº documento de vendas e distribuição
+      # ::sap_result_array(TI_BAPICONDIT:ITM_NUMBER:$Index) ; # Nº item do documento de vendas e distribuição
+      # ::sap_result_array(TI_BAPICONDIT:COND_NO:$Index) ; # Nº registro de condição
+      # ::sap_result_array(TI_BAPICONDIT:COND_COUNT:$Index) ; # Número sequencial da condição
+      # ::sap_result_array(TI_BAPICONDIT:APPLICATIO:$Index) ; # Aplicação
+      # ::sap_result_array(TI_BAPICONDIT:COND_TYPE:$Index) ; # Tipo de condição
+      # ::sap_result_array(TI_BAPICONDIT:TEXT_NO:$Index) ; # Nº textos
+      # ::sap_result_array(TI_BAPICONDIT:SCALETYPE:$Index) ; # Tipo de escala
+      # ::sap_result_array(TI_BAPICONDIT:SCALEBASIN:$Index) ; # Código: base de cálculo
+      # ::sap_result_array(TI_BAPICONDIT:SCALE_QTY:$Index) ; # Base de escala da condição - quantidade
+      # ::sap_result_array(TI_BAPICONDIT:UNITMEASUR:$Index) ; # UM escala de condições
+      # ::sap_result_array(TI_BAPICONDIT:MEASUR_ISO:$Index) ; # Unidade de medida da quantidade fixada no código ISO
+      # ::sap_result_array(TI_BAPICONDIT:SCALE_VAL:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:CURRENCKEY:$Index) ; # Moeda da escala
+      # ::sap_result_array(TI_BAPICONDIT:CURREN_ISO:$Index) ; # Código ISO moeda
+      # ::sap_result_array(TI_BAPICONDIT:CALCTYPCON:$Index) ; # Regra de cálculo de condição
+      # ::sap_result_array(TI_BAPICONDIT:COND_VALUE:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:CONDCURR:$Index) ; # Unidade de medida de condição (moeda ou porcentagem)
+      # ::sap_result_array(TI_BAPICONDIT:COND_ISO:$Index) ; # Código ISO moeda
+      # ::sap_result_array(TI_BAPICONDIT:COND_P_UNT:$Index) ; # Unidade de preço da condição
+      # ::sap_result_array(TI_BAPICONDIT:COND_UNIT:$Index) ; # Unidade de medida da condição
+      # ::sap_result_array(TI_BAPICONDIT:CONUNITISO:$Index) ; # Unidade de medida da quantidade fixada no código ISO
+      # ::sap_result_array(TI_BAPICONDIT:PRICELEVEL:$Index) ; # Regra de cálculo do preço
+      # ::sap_result_array(TI_BAPICONDIT:NUMCONVERT:$Index) ; # Conversão condições - numerador (fator) UMCondição em UMB
+      # ::sap_result_array(TI_BAPICONDIT:DENOMINATO:$Index) ; # Conversão condições - denominador (divisor) UMCond.em UMB
+      # ::sap_result_array(TI_BAPICONDIT:BASE_UOM:$Index) ; # Unidade de medida básica
+      # ::sap_result_array(TI_BAPICONDIT:BASEQTYISO:$Index) ; # Unidade de medida da quantidade fixada no código ISO
+      # ::sap_result_array(TI_BAPICONDIT:LOWERLIMIT:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:UPPERLIMIT:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:PLCONDVAL:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:CUM_VALUE:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:CUMM_ACCR:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:CURRENCY:$Index) ; # Código da moeda
+      # ::sap_result_array(TI_BAPICONDIT:CURR_ISO:$Index) ; # Código ISO moeda
+      # ::sap_result_array(TI_BAPICONDIT:CONDCURREN:$Index) ; # Moeda da condição (para campos de acumulação)
+      # ::sap_result_array(TI_BAPICONDIT:ISOCURRENC:$Index) ; # Código ISO moeda
+      # ::sap_result_array(TI_BAPICONDIT:PLAN_BASIS:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:RATE_UNIT:$Index) ; # Unidade de condição (moeda, unidade de venda ou %)
+      # ::sap_result_array(TI_BAPICONDIT:EXCLUSION:$Index) ; # Código: exclusão de condição
+      # ::sap_result_array(TI_BAPICONDIT:CUSTOMER:$Index) ; # Nº cliente
+      # ::sap_result_array(TI_BAPICONDIT:VENDOR_NO:$Index) ; # Nº conta do fornecedor
+      # ::sap_result_array(TI_BAPICONDIT:TAX_CODE:$Index) ; # Código do IVA
+      # ::sap_result_array(TI_BAPICONDIT:INDIDELETE:$Index) ; # Código de eliminação p/item de condição
+      # ::sap_result_array(TI_BAPICONDIT:CONDITIDX:$Index) ; # Índice de itens de condição (comprimento curto)
+      # ::sap_result_array(TI_BAPICONDIT:MATLSETTL:$Index) ; # Material para a liquidação do bônus
+      # ::sap_result_array(TI_BAPICONDIT:ACCRUALS:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:REB_RETROA:$Index) ; # Código: criação retroativa do bônus
+      # ::sap_result_array(TI_BAPICONDIT:STATOFAGRE:$Index) ; # Status de uma estipulação
+      # ::sap_result_array(TI_BAPICONDIT:PROMOT_NO:$Index) ; # Promoção
+      # ::sap_result_array(TI_BAPICONDIT:SALES_DEAL:$Index) ; # Ação de promoção
+      # ::sap_result_array(TI_BAPICONDIT:SALESQUOTE:$Index) ; # Estipulação cliente
+      # ::sap_result_array(TI_BAPICONDIT:ADD_VAL_DY:$Index) ; # Dias valor adicionais
+      # ::sap_result_array(TI_BAPICONDIT:FIX_VAL_DY:$Index) ; # Data efetiva
+      # ::sap_result_array(TI_BAPICONDIT:PMNTTRMS:$Index) ; # Chave de condições de pagamento
+      # ::sap_result_array(TI_BAPICONDIT:NUMBORDERS:$Index) ; # Número máximo de ordens por registro de condição
+      # ::sap_result_array(TI_BAPICONDIT:MINCONBAVA:$Index) ; # Base mínima de condição
+      # ::sap_result_array(TI_BAPICONDIT:MAXCONBAVA:$Index) ; # Base máxima de condição
+      # ::sap_result_array(TI_BAPICONDIT:MAXCONVAL:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDIT:INCR_SCALE:$Index) ; # Nº escala de incremento
+      # ::sap_result_array(TI_BAPICONDIT:PRICSCALE:$Index) ; # Nº de escala para cálculo de preço
+      # ::sap_result_array(TI_BAPICONDIT:RELPRCG:$Index) ; # Cálculo do preço de venda: relevante para cálculo do preço
+      # ::sap_result_array(TI_BAPICONDIT:PROMOTION:$Index) ; # Ação
+      # ::sap_result_array(TI_BAPICONDIT:REBAGREEMT:$Index) ; # Estipulação (liquidação posterior)
+      # ::sap_result_array(TI_BAPICONDIT:WITHTAXCOD:$Index) ; # Código de imposto retido na fonte
+      # ::sap_result_array(TI_BAPICONDIT:CONTRACT:$Index) ; # Tipo de contrato
+      # ::sap_result_array(TI_BAPICONDIT:CONTRACTNO:$Index) ; # Nº do contrato
+      # ::sap_result_array(TI_BAPICONDIT:FLOW_TYPE:$Index) ; # Tp.movimento
+      # ::sap_result_array(TI_BAPICONDIT:INDIMATMAI:$Index) ; # Código: atualização de matriz
+      # ::sap_result_array(TI_BAPICONDIT:STATUS:$Index) ; # Status de liberação
+      # ::sap_result_array(TI_BAPICONDIT:UMSABST:$Index) ; # Status do ajuste de volume de vendas de uma condição
+      # ::sap_result_array(TI_BAPICONDIT:MATLSETTL_EXTERNAL:$Index) ; # Nº de material longo para o campo MATLSETTL
+      # ::sap_result_array(TI_BAPICONDIT:MATLSETTL_GUID:$Index) ; # GUID externo para campo MATLSETTL
+      # ::sap_result_array(TI_BAPICONDIT:MATLSETTL_VERSION:$Index) ; # Nº de versão para campo MATLSETTL
+      # ::sap_result_array(TI_BAPICONDIT:MATLSETTL_LONG:$Index) ; # Material para a liquidação do bônus
+      # ::sap_result_array(TI_BAPICONDIT:CONDITIDX_LONG:$Index) ; # Índice do item de condição
+      #
+      # TI_BAPICONDQS->BAPI Structure of KONM with English Field Names.
+      # ::sap_result_array(TI_BAPICONDQS:OPERATION:$Index) ; # Função
+      # ::sap_result_array(TI_BAPICONDQS:SD_DOC:$Index) ; # Nº documento de vendas e distribuição
+      # ::sap_result_array(TI_BAPICONDQS:ITM_NUMBER:$Index) ; # Nº item do documento de vendas e distribuição
+      # ::sap_result_array(TI_BAPICONDQS:COND_NO:$Index) ; # Nº registro de condição
+      # ::sap_result_array(TI_BAPICONDQS:COND_COUNT:$Index) ; # Número sequencial da condição
+      # ::sap_result_array(TI_BAPICONDQS:LINE_NO:$Index) ; # Nº sequencial - escalonamento da linha
+      # ::sap_result_array(TI_BAPICONDQS:SCALE_QTY:$Index) ; # Base de escala da condição - quantidade
+      # ::sap_result_array(TI_BAPICONDQS:COND_UNIT:$Index) ; # Unidade de medida da condição
+      # ::sap_result_array(TI_BAPICONDQS:T_UNIT_ISO:$Index) ; # Unidade de medida da quantidade fixada no código ISO
+      # ::sap_result_array(TI_BAPICONDQS:CURRENCY:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDQS:CONDCURR:$Index) ; # Unidade de medida de condição (moeda ou porcentagem)
+      # ::sap_result_array(TI_BAPICONDQS:CURREN_ISO:$Index) ; # Código ISO moeda
+      #
+      # TI_BAPICONDVS->BAPI Structure of KONW with English Field Names.
+      # ::sap_result_array(TI_BAPICONDVS:OPERATION:$Index) ; # Função
+      # ::sap_result_array(TI_BAPICONDVS:SD_DOC:$Index) ; # Nº documento de vendas e distribuição
+      # ::sap_result_array(TI_BAPICONDVS:ITM_NUMBER:$Index) ; # Nº item do documento de vendas e distribuição
+      # ::sap_result_array(TI_BAPICONDVS:COND_NO:$Index) ; # Nº registro de condição
+      # ::sap_result_array(TI_BAPICONDVS:COND_COUNT:$Index) ; # Número sequencial da condição
+      # ::sap_result_array(TI_BAPICONDVS:LINE_NO:$Index) ; # Nº sequencial - escalonamento da linha
+      # ::sap_result_array(TI_BAPICONDVS:SCALE_VAL:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDVS:CURRENCKEY:$Index) ; # Moeda da escala
+      # ::sap_result_array(TI_BAPICONDVS:CURRENCISO:$Index) ; # Código ISO moeda
+      # ::sap_result_array(TI_BAPICONDVS:CURRENCY:$Index) ; # Montante em moeda para BAPIs (com 9 casas decimais)
+      # ::sap_result_array(TI_BAPICONDVS:CONDCURR:$Index) ; # Unidade de medida de condição (moeda ou porcentagem)
+      # ::sap_result_array(TI_BAPICONDVS:CURREN_ISO:$Index) ; # Código ISO moeda
+      #
+      # TO_BAPIKNUMHS->Assignment KNUMHs Old - New.
+      # ::sap_result_array(TO_BAPIKNUMHS:COND_NO_OLD:$Index) ; # Nº registro de condição
+      # ::sap_result_array(TO_BAPIKNUMHS:COND_NO_NEW:$Index) ; # Nº registro de condição
+      #
+      # TO_BAPIRET2->Return Parameter.
+      # ::sap_result_array(TO_BAPIRET2:TYPE:$Index) ; # Ctg.mens.: S sucesso, E erro, W aviso, I inform., A cancel.
+      # ::sap_result_array(TO_BAPIRET2:ID:$Index) ; # Classe de mensagem
+      # ::sap_result_array(TO_BAPIRET2:NUMBER:$Index) ; # Nº mensagem
+      # ::sap_result_array(TO_BAPIRET2:MESSAGE:$Index) ; # Texto de mensagem
+      # ::sap_result_array(TO_BAPIRET2:LOG_NO:$Index) ; # Log de aplicação: nº de log
+      # ::sap_result_array(TO_BAPIRET2:LOG_MSG_NO:$Index) ; # Log de aplicação: nº sequencial interno da mensagem
+      # ::sap_result_array(TO_BAPIRET2:MESSAGE_V1:$Index) ; # Variável mensagens
+      # ::sap_result_array(TO_BAPIRET2:MESSAGE_V2:$Index) ; # Variável mensagens
+      # ::sap_result_array(TO_BAPIRET2:MESSAGE_V3:$Index) ; # Variável mensagens
+      # ::sap_result_array(TO_BAPIRET2:MESSAGE_V4:$Index) ; # Variável mensagens
+      # ::sap_result_array(TO_BAPIRET2:PARAMETER:$Index) ; # Nome do parâmetro
+      # ::sap_result_array(TO_BAPIRET2:ROW:$Index) ; # Linha em parâmetro
+      # ::sap_result_array(TO_BAPIRET2:FIELD:$Index) ; # Campo em parâmetro
+      # ::sap_result_array(TO_BAPIRET2:SYSTEM:$Index) ; # Sistema (sistema lógico), do qual provém a mensagem
+      #
+      # TO_MEM_INITIAL->Conditions: Buffer for Initial Upload.
+      # ::sap_result_array(TO_MEM_INITIAL:MANDT:$Index) ; # Mandante
+      # ::sap_result_array(TO_MEM_INITIAL:KVEWE:$Index) ; # Utilização da tabela de condições
+      # ::sap_result_array(TO_MEM_INITIAL:KOTABNR:$Index) ; # Tabela de condições
+      # ::sap_result_array(TO_MEM_INITIAL:KAPPL:$Index) ; # Aplicação
+      # ::sap_result_array(TO_MEM_INITIAL:KSCHL:$Index) ; # Tipo de condição
+      # ::sap_result_array(TO_MEM_INITIAL:VAKEY:$Index) ; # Chave variável 255 caracteres
+      # ::sap_result_array(TO_MEM_INITIAL:DATBI:$Index) ; # Fim da validade do registro de condição
+      # ::sap_result_array(TO_MEM_INITIAL:KNUMA:$Index) ; # Estipulação (grupo de condições)
+      # ::sap_result_array(TO_MEM_INITIAL:KNUMH:$Index) ; # Nº registro de condição
+      # ::sap_result_array(TO_MEM_INITIAL:DET_OK:$Index) ; # Dados detalhados processados
+      #
+      ###################
+      # end of todo3
+      ###################

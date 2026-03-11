@@ -1,0 +1,415 @@
+#===================================================
+# \copyright     2024
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:       T4EA
+# \file          t4ea_genbom_mapping_focco.sd
+# \brief         Generic bill of material mapping for Focco API
+
+namespace eval ::T4EA::GENBOM::CUSTOM::MAPPING {
+  namespace export getTcData
+  namespace export TC_Object2EA_Object
+  namespace export TC_Object2EA_ObjectPosition
+  namespace export performTransfer
+  namespace export getObjectInfo
+  namespace export EA_Object2TC_Object
+  namespace export callCustomerRuleHandler
+
+  # Global variables to store BOM structure
+  variable FoccoBOMStructure
+  variable FoccoItemPai
+  variable FoccoItensFilho
+  variable ERPOutputDat
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific TC data retrieval for Focco API
+  #
+  # \param          ObjectTag       hexed PUID of TC object
+  #
+  # \return         OK or UNKNOWN
+  #
+  proc getTcData {ObjectTag args} {
+    set FunctionName [lindex [info level 0] 0]
+    set Status [::ITK::getObjectData $ObjectTag T4EA GENBOM "BillOfMaterial" ""]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Map TC object to Focco Item Pai (parent item)
+  #
+  # \param          TransactionId     TC session id
+  # \param          TargetTypeName    Target type name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+    set FunctionName [lindex [info level 0] 0]
+    set Status "OK"
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $ItemType $ItemRevisionType $TargetTypeName"
+    
+    ::T4X::TC::MAPPING::printIndexTcData $TransactionId
+    
+    set ItemRev $ItemRevisionType
+    set TcItemID [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRev "item_id"]
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Parent Item ID -> $TcItemID"
+    
+    # Initialize global structure
+    set ::T4EA::GENBOM::CUSTOM::MAPPING::FoccoItemPai $TcItemID
+    set ::T4EA::GENBOM::CUSTOM::MAPPING::FoccoItensFilho [list]
+    set ::T4EA::GENBOM::CUSTOM::MAPPING::ERPOutputDat ""
+    
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Map TC BOM position to Focco Item Filho (child item)
+  #
+  # \param          TransactionId     TC session id
+  # \param          TargetTypeName    Target type name
+  # \param          TcPositionIndex   Object Position Index
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_ObjectPosition { TransactionId TargetTypeName TcPositionIndex ItemType ItemRevisionType args } {
+    set FunctionName [lindex [info level 0] 0]
+    set Status "OK"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for Position $TcPositionIndex"
+    set Item    $ItemType
+    set ItemRev $ItemRevisionType
+    
+    # Extract child item data
+    set ItemID [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex BOMLine "bl_item_item_id"]
+    
+    # Sequencia - multiply by 10 to match Focco standard (10, 20, 30, 40...)
+    set Sequencia [expr {$TcPositionIndex * 10}]
+    
+    # Get quantity
+    set bl_quantity [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex BOMLine "bl_quantity"]
+    if {$bl_quantity eq ""} {
+      set bl_pack_count [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex BOMLine "bl_pack_count"]
+      set Quantidade [expr {$bl_pack_count eq "" ? 1 : $bl_pack_count}]
+    } else {
+      set Quantidade $bl_quantity
+    }
+    
+    # Determine if embarque (shipment) - customize based on your business rules
+    # Example: items starting with "6" are not for shipment
+    set Embarque [expr {[string index $ItemID 0] ne "6"}]
+    
+    # Get almoxarifado (warehouse) from TC properties or use default
+    set Almoxarifado "140"  ;# Default warehouse
+    # You can customize this to read from TC properties:
+    # set Almoxarifado [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex BOMLine "custom_warehouse_property"]
+    
+    # Set dates
+    set DataInicial [clock format [clock seconds] -format "%Y-%m-%d"]
+    set DataFinal "2099-12-31"
+    
+    # Additional fields - customize based on your TC properties
+    set TipoPerda "P"  ;# Default loss type
+    set PerdaSetup 0
+    set Perda 0
+    
+    # TipoEstrutura - customize based on your business rules
+    # N = Normal, F = Phantom/Fantasma
+    set TipoEstrutura "N"  ;# Default to Normal
+    # You can customize this to read from TC properties or apply business logic
+    
+    set Identificacao "$ItemID"  ;# Simplified identification
+    set ItemDesenhado false
+    
+    # Log extracted values
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ Child Item Data ++++++++++"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "codigo:        '$ItemID'"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "sequencia:     '$Sequencia'"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "quantidade:    '$Quantidade'"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "embarque:      '$Embarque'"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "almoxarifado:  '$Almoxarifado'"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "dataInicial:   '$DataInicial'"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "dataFinal:     '$DataFinal'"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "tipoEstrutura: '$TipoEstrutura'"
+    
+    # Build child item object
+    set childItem [dict create \
+      codigo $ItemID \
+      sequencia $Sequencia \
+      quantidade $Quantidade \
+      embarque $Embarque \
+      almoxarifado $Almoxarifado \
+      dataInicial $DataInicial \
+      dataFinal $DataFinal \
+      tipoEstrutura $TipoEstrutura \
+      identificacao $Identificacao \
+    ]
+    
+    # Add to global list
+    lappend ::T4EA::GENBOM::CUSTOM::MAPPING::FoccoItensFilho $childItem
+    
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Convert boolean to JSON format
+  #
+  proc boolToJson {value} {
+    return [expr {$value ? "true" : "false"}]
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Build JSON payload for Focco API
+  #
+  # \return         JSON string
+  #
+  proc buildFoccoPayload {} {
+    set cnpj "57006264000170"
+    set chaveProduto "9620704954"  ;# Will be set based on parent item if needed
+    
+    set parentItem $::T4EA::GENBOM::CUSTOM::MAPPING::FoccoItemPai
+    set childItems $::T4EA::GENBOM::CUSTOM::MAPPING::FoccoItensFilho
+    
+    # Build JSON payload
+    set payload "{"
+    append payload "\"cnpj\":\"$cnpj\","
+    append payload "\"chaveProduto\":\"$chaveProduto\","
+    append payload "\"itemPai\":{"
+    append payload "\"codigo\":\"$parentItem\","
+    append payload "\"itensFilho\":\["
+    
+    set itemCount [llength $childItems]
+    set idx 0
+    
+    foreach childItem $childItems {
+      incr idx
+      set comma [expr {$idx < $itemCount ? "," : ""}]
+      
+      append payload "{"
+      append payload "\"codigo\":\"[dict get $childItem codigo]\","
+      append payload "\"sequencia\":[dict get $childItem sequencia],"
+      append payload "\"quantidade\":[dict get $childItem quantidade],"
+      append payload "\"embarque\":[boolToJson [dict get $childItem embarque]],"
+      append payload "\"almoxarifado\":\"[dict get $childItem almoxarifado]\","
+      append payload "\"dataInicial\":\"[dict get $childItem dataInicial]\","
+      append payload "\"dataFinal\":\"[dict get $childItem dataFinal]\","
+      append payload "\"tipoEstrutura\":\"[dict get $childItem tipoEstrutura]\","
+      append payload "\"identificacao\":\"[dict get $childItem identificacao]\""
+      append payload "}$comma"
+    }
+    
+    append payload "\]"
+    append payload "}"
+    append payload "}"
+    
+    return $payload
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Execute transfer to Focco API
+  #
+  # \param          TransactionId   TC session id
+  #
+  # \return         OK, ERROR or UNKNOWN
+  #
+  proc performTransfer { TransactionId args } {
+    variable ERPOutputDat
+    
+    set FunctionName [lindex [info level 0] 0]
+    set Status "ERROR"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for TransactionId $TransactionId"
+    
+    # Validate that we have data
+    if {![info exists ::T4EA::GENBOM::CUSTOM::MAPPING::FoccoItemPai]} {
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Missing parent item data"
+      set ERPOutputDat "Erro: Dados do item pai nao encontrados"
+      return "ERROR"
+    }
+    
+    if {[llength $::T4EA::GENBOM::CUSTOM::MAPPING::FoccoItensFilho] == 0} {
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype WARNING "No child items found"
+      set ERPOutputDat "Aviso: Nenhum item filho encontrado na estrutura"
+      return "ERROR"
+    }
+    
+    # Build JSON payload
+    set payload [buildFoccoPayload]
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Focco API Payload:"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN $payload
+    
+    # Set the URL of the web service
+    set url "https://foccoerp.zensa.com.br/TESWeb/api/foccointegrador/v1/itens/estruturas"
+    
+    # Set the Bearer token
+    set bearerToken "CfDJ8FKWRJAD1HxLoPDJoBaZxYJhteAZAvEWztHqPVJan1auGZRA-My1dHFp-pIXUNh9sAXC8ACXHFY6MhekfDGXhPartZuXKPGOwtxktDM110h5MHf-b1HK42Z44zUyxcPSQC9QwW9y4KjdYKrOkDp4sdHz-yoTFqCRphOdS9vOhrXO3N8nu61WkOhHwg9AQb8pBJqq8ihA3l_qjHuY7OngQvXKTySOc2P0iDxZ4-t0njREl4YApJrUeyC1-i_hEW_AuN9AmJ_QTUepntTqlYMsIfM0grM9vORAFCM4_d3s8GLMPo417YT48k1knlSX4NRmqKLa8gqIleCZ9q-zRgytCzVCungGsm3GRohSKoc2CgrtAgszm8TY9K6-PzJOzj5efkXgXE-ZjpQ93iswKOeTQTxGlg2-rGVmJ1rHMDBlrrcyJodhR8kBe1gGBUTayT-RKR64PCJGYtilaulBgcEdhwlSdZB5x8N9Md7gq3Gvf9bIfP5HM8wagGupqOi_zuepkcDFL3PjwoJHWt_lVkS1OizXluCsnu5I5ZdECXt2mpFvWbEPFE-LiZdmPV4JXS2MrA"
+    
+    # Set headers for Bearer Authentication
+    set headers [list "Authorization: Bearer $bearerToken" "Content-Type: application/json" "accept: application/json"]
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Headers configurados"
+    
+    # Make HTTP POST request using tpco_httpClient
+    set response ""
+    
+    if {[catch {
+      set response [tpco_httpClient -post $payload -exheader $headers $url]
+      
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Response: $response"
+      
+      # Simple parsing of JSON response without requiring json package
+      set Status "ERROR"
+      
+      # Check for "succeeded":true or "succeeded": true
+      if {[regexp {"succeeded"\s*:\s*true} $response] || [regexp {"succeeded"\s*:\s*1} $response]} {
+        set Status "OK"
+        
+        # Try to count child items created
+        set numItens 0
+        if {[regexp -all {"estruturaId"\s*:\s*"?\[^",\}\]+} $response matches]} {
+          set numItens [llength $matches]
+        }
+        
+        if {$numItens > 0} {
+          set ERPOutputDat "Estrutura cadastrada com sucesso no Focco. Total de itens filho: $numItens"
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Estrutura criada com sucesso. Itens filho: $numItens"
+        } else {
+          set ERPOutputDat "Estrutura cadastrada com sucesso no Focco."
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Estrutura criada com sucesso"
+        }
+        
+      } elseif {[regexp {"succeeded"\s*:\s*false} $response] || [regexp {"succeeded"\s*:\s*0} $response]} {
+        set Status "ERROR"
+        
+        # Try to extract error message
+        if {[regexp {"errorMessage"\s*:\s*"(\[^"\]+)"} $response -> errorMsg]} {
+          set ERPOutputDat "Erro ao cadastrar estrutura: $errorMsg"
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro retornado pela API: $errorMsg"
+        } elseif {[regexp {"baseErrorMessage"\s*:\s*"(\[^"\]+)"} $response -> errorMsg]} {
+          set ERPOutputDat "Erro ao cadastrar estrutura: $errorMsg"
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro base retornado pela API: $errorMsg"
+        } else {
+          set ERPOutputDat "Erro ao cadastrar estrutura. Status succeeded: false"
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro: succeeded = false, sem mensagem de erro especifica"
+        }
+      } else {
+        # No succeeded field - check for error messages
+        if {[regexp {"errorMessage"\s*:\s*"(\[^"\]+)"} $response -> errorMsg]} {
+          set Status "ERROR"
+          set ERPOutputDat "Erro ao cadastrar estrutura: $errorMsg"
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro retornado pela API: $errorMsg"
+        } elseif {[regexp {"baseErrorMessage"\s*:\s*"(\[^"\]+)"} $response -> errorMsg]} {
+          set Status "ERROR"
+          set ERPOutputDat "Erro ao cadastrar estrutura: $errorMsg"
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro base retornado pela API: $errorMsg"
+        } else {
+          # No error found, assume success
+          set Status "OK"
+          set ERPOutputDat "Nenhuma Resposta do Focco"
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Nenhuma Resposta do Focco"
+        }
+      }
+      
+    } errorMsg]} {
+      set Status "ERROR"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro na chamada HTTP: $errorMsg"
+      set ERPOutputDat "Erro na comunicacao com Focco: $errorMsg"
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns with >$Status<"
+    
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Get external object information (not needed for Focco)
+  #
+  # \param          TransactionId   TC session id
+  # \param          ObjectKey       EA object id
+  #
+  # \return         OK
+  #
+  proc getObjectInfo { TransactionId ObjectKey args } {
+    set FunctionName [lindex [info level 0] 0]
+    set Status OK
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Reverse mapping from Focco to TC
+  #
+  # \param          TransactionId   TC session id
+  # \param          Status          Transfer status
+  # \param          ObjectKey       EA object id
+  #
+  # \return         OK
+  #
+  proc EA_Object2TC_Object { TransactionId Status ObjectKey args } {
+    variable ERPOutputDat
+    
+    set FunctionName [lindex [info level 0] 0]
+    
+    set ItemRevisionType $::TcData(0:ItemInfo:TypeName)
+    set BomViewType $::TcData(ItemInfo:TypeName)
+    set ItemRevMaster "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master"
+    
+    set timestamp [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+    
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      set comment "Focco BOM Integration ERROR - $timestamp\n$ERPOutputDat"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro na integracao da estrutura: $ERPOutputDat"
+    } else {
+      set comment "Focco BOM Integration SUCCESS - $timestamp\n$ERPOutputDat"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Integracao da estrutura bem sucedida: $ERPOutputDat"
+    }
+    
+    # Gravar comentário no item
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment $comment
+    
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer rule handler
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            RuleHandler action
+  # \param          RuleName          Rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         EPM_go or EPM_nogo
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set FunctionName [lindex [info level 0] 0]
+    set Decision "EPM_go"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName: $Action $RuleName $ItemType $ItemRevisionType"
+    
+    # Add custom validation rules here if needed
+    # Example: Only allow BOM transfer for certain item types
+    # if {$ItemType ne "YourItemType"} {
+    #   set Decision "EPM_nogo"
+    #   tpwrite -logchannel [::T4X::CORE::getSessionLogChannel] -mtype WARNING "BOM transfer not allowed for $ItemType"
+    # }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+    return $Decision
+  }
+}

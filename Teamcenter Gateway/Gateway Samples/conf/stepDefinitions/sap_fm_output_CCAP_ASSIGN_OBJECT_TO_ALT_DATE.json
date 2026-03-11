@@ -1,0 +1,8 @@
+{"Key": "ChangeMaster",
+"IsTable": false,
+"DisplayName": "ChangeMaster",
+"Items": [],
+"GenerationParameters": {"-SAP_FM": "CCAP_ASSIGN_OBJECT_TO_ALT_DATE",
+"-System": "SAP",
+"-Operation": "Update",
+"+language": "en"}}

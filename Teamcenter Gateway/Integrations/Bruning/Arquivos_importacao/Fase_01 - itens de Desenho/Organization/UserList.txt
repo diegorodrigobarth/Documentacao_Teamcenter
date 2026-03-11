@@ -1,0 +1,46 @@
+AIRTON JOSE BARILLI|barilli|123456|Embalagens.Ferramentaria.Bruning Tecnometal|Projetista Industrial|licenseserver|author|PA6|Prototipo/Embalagens|PA9|barilli@bruning.com.br
+ALEX GIOVANI SINNEMANN|Alex.sinnemann|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Bruning|PA9|Alex.sinnemann@bruning.com.br
+ALISSON FERNANDO HILGEMANN|alisson.hilgeman|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Ferramentaria|PA9|alisson.hilgeman@bruning.com.br
+ALLEX EDUARDO RITTER|allex.ritter|123456|Engenharia Pintura.Engenharias.Bruning Tecnometal|Tecnico de Pintura|licenseserver|author|PA6|Supervisao Tecnico Pintura|PA9|allex.ritter@bruning.com.br
+ANDERSON ALBRECHT|Anderson_a|123456|InfraEstrutura.Ferramentaria.Bruning Tecnometal|Projetista Industrial|licenseserver|author|PA6|Prototipo/Embalagens|PA9|Anderson_a@bruning.com.br|updat
+ANDERSON AUGUSTO NIESWALD|anderson.nieswald|123456|Engenharia Pintura.Engenharias.Bruning Tecnometal|Analista de Processos|licenseserver|author|PA6|Supervisao Tecnico Pintura|PA9|anderson.nieswald@bruning.com.br|
+ANDERSON MANOEL DA ROSA|Andersonr|123456|Layout.Ferramentaria.Bruning Tecnometal|Analista Senior de Processos|licenseserver|author|PA6|Bruning|PA9|Andersonr@bruning.com.br
+ANGELICA PAOLA DE OLIVEIRA LOPES|angelica|123456|Pesquisa e Desenvolvimento.Engenharias.Bruning Tecnometal|Analista de P&D|licenseserver|author|PA6|Engenharia Produto|PA9|angelica@bruning.com.br
+AUGUSTO GEORIG PLACK|augusto.plack|123456|Layout.Ferramentaria.Bruning Tecnometal|Tecnico de Eng. Industrial|licenseserver|author|PA6|Prototipo/Embalagens|PA9|augusto.plack@bruning.com.br
+CAROLINE MEINL NEUMANN|caroline.neumann|123456|Engenharia de Produto.Engenharias.Bruning Tecnometal|Desenhista|licenseserver|author|PA6|Engenharia Produto|PA9|caroline.neumann@bruning.com.br
+CRISTIANO IRTON SCHAFFER|cristianoi|123456|Bruning Tecnometal.Ferramentaria.Usinagem|Programador de Usinagem|licenseserver|author|PA6|Ferramentaria|PA9|cristianoi@bruning.com.br
+DIEGO TOLOTTI DE ALMEIDA|Diegot|123456|Pesquisa e Desenvolvimento.Engenharias.Bruning Tecnometal|Supervisor de P&D|licenseserver|author|PA6|Engenharia Produto|PA9|Diegot@bruning.com.br
+DJONI JOSE HAHN|Djoni|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Projetos Ferramentaria|PA9|Djoni@bruning.com.br
+DOUGLAS ARAUJO|douglasa|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Projetos Ferramentaria|PA9|douglasa@bruning.com.br
+EDELVINO MACHADO NUNES|Edelvino|123456|Embalagens.Ferramentaria.Bruning Tecnometal|Projetista Industrial|licenseserver|author|PA6|Prototipo/Embalagens|PA9|Edelvino@bruning.com.br
+EDEMIR SCHAFFER|edemir|123456|Bruning Tecnometal.Ferramentaria.Usinagem|Programador de Usinagem|licenseserver|author|PA6|Ferramentaria|PA9|edemir@bruning.com.br
+EDINAN CASAGRANDE|edinan.casagrande|123456|Engenharia de Produto.Engenharias.Bruning Tecnometal|Desenhista|licenseserver|author|PA6|Engenharia Produto|PA9|edinan.casagrande@bruning.com.br
+EDUARDO BAMPI|eduardo.bampi|123456|Layout.Ferramentaria.Bruning Tecnometal|Analista de Eng. Industrial|licenseserver|author|PA6|Prototipo/Embalagens|PA9|eduardo.bampi@bruning.com.br
+EVANDRO LUIS HILGEMANN|Evandro|123456|Projetos.Ferramentaria.Bruning Tecnometal|Supervisor de Projetos|licenseserver|author|PA6|Projetos Ferramentaria|PA9|Evandro@bruning.com.br
+FRANCIS GAUSMANN|francis|123456|Engenharia de Produto.Engenharias.Bruning Tecnometal|Analista de Desenholicenseserver|author|PA6Engenharia Produto|PA9|francis@bruning.com.br
+GIOVANA BRIZOLLA|giovana.brizolla|123456|Projetos.Ferramentaria.Bruning Tecnometal|Auxiliar Administrativo|licenseserver|author|pA6|Projetos Ferramentaria|PA9|giovana.brizolla@bruning.com.br
+GIOVANI ADIEL GIESEL|giovani.giesel|123456|Engenharia de Produto.Engenharias.Bruning Tecnometal|Desenhista|licenseserver|author|PA6|Engenharia Produto|PA9|giovani.giesel@bruning.com.br
+GUILHERME LUIZ GEIB|guilherme.geib|123456|Engenharia Pintura.Engenharias.Bruning Tecnometal|Estagiario|licenseserver|author|PA6Engenharia Industrial|PA9|guilherme.geib@bruning.com.br
+ILTON DESSBESELL|ilton.dessbesell|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Ferramentaria|PA9|ilton.dessbesell@bruning.com.br|
+ITALO MARKUS|italo.markus|123456|Projetos.Ferramentaria.Bruning Tecnometal|Tecnico de Projetos|licenseserver|author|PA6|Projetos Ferramentaria|PA9|italo.markus@bruning.com.br
+JEAN FLECK DA SILVA|jean.fleck|123456|Pesquisa e Desenvolvimento.Engenharias.Bruning Tecnometal|Analista de Desenho|licenseserver|author|PA6|Engenharia Produto|PA9|jean.fleck@bruning.com.br
+JOAO EVERTON MARTINS DA SILVA|joao.silva|123456|Prototipo.Ferramentaria.Bruning Tecnometal|Supervisor de Prototipos|licenseserver|author|PA6|Ferramentaria|PA9|joao.silva@bruning.com.br
+JONATAN KETTERMANN|jonatan.kettermann|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Projetos Ferramentaria|PA9|jonatan.kettermann@bruning.com.br
+JORGE EDUARDO ALMEIDA PRADO|jorgep|123456|Bruning Tecnometal.Ferramentaria.Usinagem|Programador de Usinagem|licenseserver|author|PA6|Projetos Ferramentaria|PA9|jorgep@bruning.com.br
+JULIANA JASKULSKI GELATTI|juliana.gelatti|123456|Engenharia Pintura.Engenharias.Bruning Tecnometal|Analista de Processos|licenseserver|author|PA6|Supervisao Tecnico Pintura|PA9|juliana.gelatti@bruning.com.br
+LEANDRO BOELTER RODRIGUES|leandro.rodrigues|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Projetos Ferramentaria|PA9|leandro.rodrigues@bruning.com.br
+LINDOLFO STURMER|Lindolfo|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Projetos Ferramentaria|PA9|Lindolfo@bruning.com.br
+LUCAS RODRIGUES DE OLIVEIRA|lucasr|123456|Prototipo.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Ferramentaria|PA9|lucasr@bruning.com.br
+LUIS FELIPE SANTOS DO AMARAL|luis.amaral|123456|Bruning Tecnometal.Ferramentaria.Usinagem|Programador de Usinagem|licenseserver|author|PA6|Ferramentaria|PA9|luis.amaral@bruning.com.br
+MARCIO NATALINO FOCKINK|marcio.fockink|123456|Prototipo.Ferramentaria.Bruning Tecnometal|Tecnico de Projetos|licenseserver|author|PA6|Ferramentaria|PA9|marcio.fockink@bruning.com.br
+MARCOS ANTONIO PITOL|marcos.pitol|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Ferramentaria|PA9|marcos.pitol@bruning.com.br
+MARCOS ARNO LINN|marcos.linn|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Engenharia Produto|PA9|marcos.linn@bruning.com.br
+MATIAS MALDANER HAHN|matias.hahn|123456|Engenharia de Produto.Engenharias.Bruning Tecnometal|Analista Senior de Desenho|licenseserver|author|PA6|Engenharia Produto|PA9|matias.hahn@bruning.com.br
+NEDIO DANIEL NEUHAUS|Nedio.Neuhaus|123456|Usinagem.Ferramentaria.Bruning Tecnometal|Supervisor de Usinagem|licenseserver|author|PA6|Ferramentaria|PA9|Nedio.Neuhaus@bruning.com.br
+PATRICK BRONSTRUP|patrick.bronstrup|123456|Engenharia de Produto.Engenharias.Bruning Tecnometal|Desenhista|licenseserver|author|PA6|Engenharia Produto|PA9|patrick.bronstrup@bruning.com.br
+RAFAEL CASTOLDI DE SOUZA|rafael.souza|123456|InfraEstrutura.Ferramentaria.Bruning Tecnometal|Projetista Industrial|licenseserver|author|PA6|Infraestrutura|PA9|rafael.souza@bruning.com.br
+RENAN CARGNELUTTI CERETTA|renan.ceretta|123456|Prototipo.Ferramentaria.Bruning Tecnometal|Analista Senior de Eng. Ind.|licenseserver|author|PA6|Prototipo/Embalagens|PA9|renan.ceretta@bruning.com.br
+RODRIGO DAVI LUTZ|RodrigoL|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Projetos Ferramentaria|PA9|RodrigoL@bruning.com.br
+RODRIGO PIRES BRAGAGNOLO|rodrigo.pires|123456|Prototipo.Ferramentaria.Bruning Tecnometal|Tecnico de Projetos|licenseserver|author|PA6|Ferramentaria|PA9|rodrigo.pires@bruning.com.br
+VAGNER BRAGA|vagner.braga|123456|Pesquisa e Desenvolvimento.Engenharias.Bruning Tecnometal|Analista Senior de P&D|licenseserver|author|PA6|Engenharia Produto|PA9|vagner.braga@bruning.com.br
+VERNO RADMANN|Verno|123456|Projetos.Ferramentaria.Bruning Tecnometal|Projetista|licenseserver|author|PA6|Projetos Ferramentaria|PA9|Verno@bruning.com.br

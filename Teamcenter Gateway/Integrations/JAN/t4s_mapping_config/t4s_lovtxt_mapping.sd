@@ -1,0 +1,143 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+##
+namespace eval ::T4S::LOV::CUSTOM::IMPORT:: {
+  namespace export GetLovJan2grpmercadorias
+  namespace export GetLovJan2hierarquia
+
+  proc GetLovJan2grpmercadorias {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set LovName Jan2grpmercadorias
+
+      set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "T023T"
+      set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+      set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+      # Filter
+      set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "SPRAS EQ 'P'"
+      #
+      set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "MATKL"
+      set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "WGBEZ"
+      set ::SAPDat(ReadTable:FIELDS:FIELDNAME:3) "WGBEZ60"        
+
+      #
+      # SAP call
+      #
+      set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+      
+      puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    
+      set fid [open \\\\JANTCS3H\\tcdata14\\$LovName.xml w]
+      puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+      puts $fid "<Itens>"
+      foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+        set retornoSAP [split $::MiscResultDat($elem) "|"]
+        puts $retornoSAP
+        if {[llength $retornoSAP] == 3} {
+          set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]] " - " [string trim [lindex $retornoSAP 2]]]
+          puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+        }
+        if {[llength $retornoSAP] == 2} {
+          set lovValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+          puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+        }  
+      }
+      puts $fid "</Itens>"
+      close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+
+    proc GetLovJan2hierarquia {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set LovName Jan2hierarquia
+
+      set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "T179"
+      set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+      set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+      # Filter
+      #set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "SPRAS EQ 'P'"
+      #
+      set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "PRODH"
+      set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "STUFE"
+      set ::SAPDat(ReadTable:FIELDS:FIELDNAME:3) "VTEXT"        
+
+      #
+      # SAP call
+      #
+      set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+      
+      puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    
+      set fid [open \\\\JANTCS3H\\tcdata14\\$LovName.xml w]
+      puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+      puts $fid "<Itens>"
+      foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+        set retornoSAP [split $::MiscResultDat($elem) "|"]
+        puts $retornoSAP
+        if {[llength $retornoSAP] == 3} {
+          set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]] " - " [string trim [lindex $retornoSAP 2]]]
+          puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+        }
+        if {[llength $retornoSAP] == 2} {
+          set lovValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+          puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+        }  
+      }
+      puts $fid "</Itens>"
+      close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+
+
+  proc GetLovJan2Depositos {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set LovName Jan2Depositos
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::GetLovBR4Depositos for $LovName starts"
+    
+    set Status "OK"
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "T001L"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "WERKS = '0101' or WERKS = '0301' or WERKS = '0401'"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "WERKS"
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "LGORT"
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:3) "LGOBE"
+    #
+    # SAP call
+    #
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    puts "::TPSAP::MISCELLANEOUS::RfcReadTable finished with >$rc<"
+    set fid [open \\\\JANTCS3H\\tcdata14\\$LovName.xml w]
+    puts $fid "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>"
+    puts $fid "<Itens>"
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+      set retornoSAP [split $::MiscResultDat($elem) "|"]
+      if {[llength $retornoSAP] == 3} {
+        set displayValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]] " - " [string trim [lindex $retornoSAP 2]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $displayValue] "</Item>"]
+      }
+      if {[llength $retornoSAP] == 2} {
+        set lovValue [concat [string trim [lindex $retornoSAP 0]] " - " [string trim [lindex $retornoSAP 1]]]
+        puts $fid [concat "<Item>" [string map {"&" "&amp;"} $lovValue] "</Item>"]
+      }  
+    }
+    puts $fid "</Itens>"
+    close $fid
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+}

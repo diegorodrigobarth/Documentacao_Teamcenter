@@ -1,0 +1,32 @@
+<!--
+// @<COPYRIGHT>@
+// ==================================================
+// Copyright 2015.
+// Siemens Product Lifecycle Management Software Inc.
+// All Rights Reserved.
+// ==================================================
+// @<COPYRIGHT>@
+-->
+<!--
+ Default style sheet for displaying Form properties. 
+ type=form displays only properties that are available directly on the form
+ type=property displays all properties
+-->
+<rendering xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="XMLRenderingStylesheet_Schema.xsd">
+    <page titleKey="tc_xrt_Summary">
+       <all type="form"/>
+            <property name="object_name"/>
+            <section title="Informacoes de atratividade">           
+            <property name="s8_DemandaAnual"/>
+            <property name="s8_Payback"/>
+            <property name="s8_DataLancamento"/>
+            <property name="s8_Aplicacao"/>
+            <property name="s8_ClienteReq"/>
+            <property name="s8_CodigoReservado"/>
+            </section>
+            <section title="Informacoes de tamanho">
+            <property name="s8_DiametroExterno"/>
+            <property name="s8_Altura"/>
+            </section>
+    </page>
+</rendering>

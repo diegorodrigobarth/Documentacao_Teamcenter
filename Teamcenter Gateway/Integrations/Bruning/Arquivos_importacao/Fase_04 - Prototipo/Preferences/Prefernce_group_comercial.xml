@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="4GD">
+    <category_description>No description available for this category.</category_description>
+    <preference name="TC_Enable_Atratividade" type="String" array="false" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preferencia utilizada para controlar acesso as fases da atratividade</preference_description>
+      <context name="Teamcenter">
+        <value>Comercial</value>
+      </context>
+    </preference>
+  </category>
+  <category name="General">
+    <category_description>No description available for this category.</category_description>
+    <preference name="TC_BR4CotacaoRevision_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+        <value>COT - Atratividade Completa</value>
+      </context>
+    </preference>
+    <preference name="TC_BR4PhaseoutRevision_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+        <value>PHASE OUT - Inativacao Produtos</value>
+      </context>
+    </preference>
+    <preference name="TC_BR4ProjprodutoRevision_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+        <value>PGI14 - Projeto Produto</value>
+      </context>
+    </preference>
+    <preference name="TC_BR4PrototipoRevision_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+        <value>PRO - Processo Prototipo</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

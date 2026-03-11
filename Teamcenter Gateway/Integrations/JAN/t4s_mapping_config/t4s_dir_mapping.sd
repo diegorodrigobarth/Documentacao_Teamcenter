@@ -1,0 +1,266 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for T4S document info record transfer
+#
+# \details       The namespace contains the custom specific part of a T4S document info record transfer:
+#                \li Procedure \b TC_Object2SAP_DocumentInfoRecord maps Teamcenter attributes to SAP attributes (so called \c mapping). 
+#                \li Procedure \b SAP_DocumentInfoRecord2TC_Object maps SAP attributes back to Teamcenter attributes (so called \c reverse \c mapping). 
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred 
+#                and additional information about the current transaction. 
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n 
+#                SAP attributes can be read from \c ::SAPDat using function \c ::T4S::TC::MAPPING::SAPFieldMapping.\n
+#                SAP attributes can be written to \c ::SAPDat with \c set \c ::SAPDat(<key>) \c value.\n 
+#
+# \pre           For the material master transfer the following preferences are used:
+#                \li \c T4S_DocumentInfoRecordTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_DocumentInfoRecordMapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_DocumentInfoRecordMapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_DocumentInfoRecordFieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#                \li \c T4S_DocumentInfoRecordDefaultDocumentKey4<DataType> : defines document type, part and version for Teamcenter data type
+#                \li \c T4S_DocumentInfoRecordMappingNamedFileList4<DataType> : list of Teamcenter data types to read files from
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::DIR::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_DocumentInfoRecord
+  namespace export SAP_DocumentInfoRecord2TC_Object
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::DIR::CUSTOM::MAPPING::TC_Object2SAP_DocumentInfoRecord
+  ##
+  #
+  # \brief         Customer specific mapping function to define the document info record to be transferred to SAP 
+  #
+  # \details       The procedure maps the following Teamcenter attributes to SAP attributes:
+  #                \n \c object_name -> \c SAP \c Description
+  #                \n \c SAP_DirNo -> \c SAP \c Id
+  #                \n \c SAP_DirType -> \c SAP \c Document \c type
+  #                \n \c SAP_DirPart -> \c SAP \c Document \c part
+  #                \n \c SAP_DirVersion -> \c SAP \c Document \c version
+  #                \n No original files are transferred but object links are created in SAP.
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         ObjectTypeName Teamcenter object type
+  # \param         ObjectClassName Teamcenter object class
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         args Not used
+  #
+  # \return        Return code used by the following transfer function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will continue with the next transfer step
+  #                \n \c REVERSEMAPPINGONLY -> T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                \n \c SKIPPED            -> T4S will skip the transfer to SAP
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc TC_Object2SAP_DocumentInfoRecord {TransactionId ObjectTypeName ObjectClassName ItemType ItemRevisionType args} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectTypeName, $ObjectClassName, $ItemType, $ItemRevisionType"
+  
+    # Workflow shall work only for ItemRevision
+    if {($::TcData(GatewayMode) eq "Workflow") && ($ObjectClassName eq "Dataset")} {
+      ::T4X::CORE::storeMessage2 MAPPING "Workflow will not be executed for object class 'Dataset'" INFO
+      set ::SAPDat(CtrlParam:ProhibitedAction) "X"
+      set rc "SKIPPED"
+      return $rc
+   }
+    
+    # Define some relation name strings
+    if {$ObjectClassName eq "Dataset"} {
+      set Item                 "$ObjectTypeName:IMAN_specification:$ItemRevisionType:items_tag:$ItemType"
+      set ItemRev              "$ObjectTypeName:IMAN_specification:$ItemRevisionType"
+      set ItemRevMaster        "$ObjectTypeName:IMAN_specification:$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      set DatasetExtension     "$ObjectTypeName:ref_list/propsync:T4S_DatasetExtensionForm"
+   } else {
+      set Item                 "$ItemRevisionType:items_tag:$ItemType"
+      set ItemRev              $ItemRevisionType
+      set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      set DatasetExtension     "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm"
+    }
+      
+    # Read some attributes from Teamcenter object
+    #
+    set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name];              # object_name is used for description
+    set SAPId             [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SAP_DirNo];       # contains SAP Id if data exist in SAP
+    set SAPDirType        [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SAP_DirType];     # contains SAP DirType if data exist in SAP
+    set SAPDirPart        [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SAP_DirPart];     # contains SAP DirPart if data exist in SAP
+    set SAPDirVersion     [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SAP_DirVersion];  # contains SAP DirVersion if data exist in SAP
+    set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $DatasetExtension SentDIRToSAP];    # it is empty if item was never transferred before
+    set MMSAPId           [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "user_data_1"]
+
+    if {[string trim $SAPDirType] eq ""} {
+      set SAPDirType    $::T4S_Defaults(DIRType) ;# Default value
+    }
+    if {[string trim $SAPDirPart] eq ""} {
+      set SAPDirPart    $::T4S_Defaults(DIRPart) ;# Default value
+    }
+    if {[string trim $SAPDirVersion] eq ""} {
+      set SAPDirVersion $::T4S_Defaults(DIRVersion) ;# Default value
+    }
+    
+    # Store data to the data exchange array ::SAPDat
+    #
+    set ::SAPDat(Document:DrawData:DOCUMENTNUMBER)       $SAPId
+    set ::SAPDat(Document:DrawData:DOCUMENTTYPE)         $SAPDirType 
+    set ::SAPDat(Document:DrawData:DOCUMENTVERSION)      $SAPDirVersion
+	  set ::SAPDat(Document:DrawData:DOCUMENTPART)         $SAPDirPart
+
+    set ::SAPDat(Document:DrawData:CADINDICATOR)         "X"
+    
+    if {[string trim $MMSAPId] ne ""} {
+      set ::SAPDat(Document:ObjectLink:MATERIAL) $MMSAPId; # set object link to material master
+    }
+
+    # Set the DIR description in the currently connected language
+    set ::SAPDat(Document:DrawData:DESCRIPTION)          $SAPDesc
+    # Set the DIR description in specific languages, no matter of the current connection
+    ::TPSAP::DIR::setSAPDocumentDescription 1 "" "EN" "EN: $SAPDesc"
+    ::TPSAP::DIR::setSAPDocumentDescription 2 "" "DE" "DE: $SAPDesc"
+    ::TPSAP::DIR::setSAPDocumentDescription 3 "" "FR" "FR: $SAPDesc"
+        
+    # Check the document key fields and add needed defaults
+    ::T4S::DIR::MAPPING::checkSAPDocumentKey             $ObjectTypeName
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+    
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::DIR::CUSTOM::MAPPING::SAP_DocumentInfoRecord2TC_Object
+  ##
+  #
+  # \brief         Customer specific reverse mapping function for the T4S document info record transfer
+  #
+  # \details       The procedure maps the following SAP attributes back to Teamcenter attributes: 
+  #                \n \c SAP \c Document \c number -> \c SAP_DirNo
+  #                \n \c SAP \c Document \c type -> \c SAP_DirType
+  #                \n \c SAP \c Document \c part -> \c SAP_DirPart
+  #                \n \c SAP \c Document \c version -> \c SAP_DirVersion
+  #                \n \c T4S \c transfer \c status -> \c SentDIRToSAP  
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         Status SAP transfer status. 
+  #                The following values are valid:
+  #                \n \c SKIPPED                   -> the transfer was skipped
+  #                \n \c ERROR                     -> the transfer was stopped by an error
+  #                \n \c UNKNOWN                   -> the transfer was stopped by an unknown error
+  #                \n \c UPDATED_WITH_ERROR        -> the transfer was stopped by an minor error in one of the additional transfer steps
+  #                \n \c CREATED, \c CHANGED, \c UPDATED -> and some other values are used for a successful transfer
+  # \param         DocumentNumber SAP Id of document info record
+  # \param         DocumentType SAP Type of document info record
+  # \param         DocumentPart SAP Part of document info record
+  # \param         DocumentVersion SAP Version of document info record
+  # \param         args Not used
+  #
+  # \return        Return code used by the following Tc object update function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will update the Tc object based on the reverse mapping preferences and the reverse mapping buffer
+  #                \n \c SKIPPED            -> T4S will skip the TcData object
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc SAP_DocumentInfoRecord2TC_Object {TransactionId Status DocumentNumber DocumentType DocumentPart DocumentVersion args} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $DocumentNumber, $DocumentType, $DocumentPart, $DocumentVersion"
+
+    # Define some relation name strings
+    set ObjectClassName $::TcData(ItemInfo:ObjectClassName)
+    set ObjectTypeName  $::TcData(ItemInfo:TypeName)
+    if {$ObjectClassName eq "Dataset"} {
+      set DatasetExtension     "$ObjectTypeName:ref_list/propsync:T4S_DatasetExtensionForm"
+    } else {
+      set ItemRevisionType     $ObjectTypeName
+      set DatasetExtension     "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm"
+    }
+    
+    # Return in case of prohibited action
+    foreach data [array names ::SAPDat "CtrlParam:ProhibitedAction"] {
+      set rc "SKIPPED"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+      return $rc
+    }
+    
+    # Read some attributes from SAP object and define transfer status string
+    # Store data to Teamcenter and write information to session log
+    #
+    # The parameter DocumentNumber is always in the internal format that you need for asking SAP for more data.
+    # For storing in TC, the external format is recommended (cut leading zeros...):
+    set SAPId       [::TPSAP::DIR::getExternalDocumentNumber [string trim $DocumentNumber]]
+    
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN") || ($Status eq "SKIPPED")} {
+      set T4STransferStatus $Status
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'SentDIRToSAP': '$T4STransferStatus' ++++++++++"  
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentInfoRecord $DatasetExtension SentDIRToSAP $T4STransferStatus
+    #
+    } else {
+      if {$Status eq "UPDATED_WITH_ERROR"} {
+        set T4STransferStatus $Status
+      } else {
+        #
+        # Based on the SAP connection we build the reverse mapping value 
+        #  if the connection is missing we use ??? as the SAP Destination Id, normally this should not be the case, because the transfer was successfully 
+        #
+        if {[::TPSAP::RfcGetAttributes] eq "OK"} {
+          set T4STransferStatus "$::TPSAP::RfcAttributes(DEST) - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+        } else {
+          set T4STransferStatus "??? - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+        }
+      }
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'SAP_DirNo': '$SAPId' ++++++++++"  
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentInfoRecord $DatasetExtension SAP_DirNo $SAPId
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'SAP_DirType': '$DocumentType' ++++++++++"  
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentInfoRecord $DatasetExtension SAP_DirType $DocumentType
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'SAP_DirPart': '$DocumentPart' ++++++++++"  
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentInfoRecord $DatasetExtension SAP_DirPart $DocumentPart
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'SAP_DirVersion': '$DocumentVersion' ++++++++++"  
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentInfoRecord $DatasetExtension SAP_DirVersion $DocumentVersion
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'SentDIRToSAP': '$T4STransferStatus' ++++++++++"  
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentInfoRecord $DatasetExtension SentDIRToSAP $T4STransferStatus
+    }
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+  
+}

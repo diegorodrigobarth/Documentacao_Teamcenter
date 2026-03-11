@@ -1,0 +1,101 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file          t4s_meta_import_template.sd
+# @brief         Customer specific namespace template for the meta import batch jobs,
+#                used to combine other import jobs into one bigger job.
+#
+# @author        J.S., 20060417
+#
+#
+namespace eval ::T4S::META::IMPORT::CUSTOM::JOB {
+  namespace export executeImportMetaJob2Tc
+##
+#
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::META::IMPORT::CUSTOM::JOB::executeImportMetaJob2Tc
+  # @brief          meta batch job can combine other import jobs into one bigger job or
+  #                 can be used for a simple import job.
+  #     
+  # @author         JS., 20081127
+  # \param          ObjectKey      key for the import object
+  # \param          ZTabId         optional, default set to NONE
+  # \param          AdditionalInfo optional, default set to NONE
+  # \param          RunMode        optional, default set to BatchJob, set to any other value if procedure is executed directly
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc executeImportMetaJob2Tc {ObjectKey {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorInfo  ""
+    set ::errorCode  ""
+    #
+    set FirstInfo [list [list {TYPE} {m1StructureItem}]]
+    set Status [::T4X::BATCHJOB::IMPORT::executeImportJob "T4S_IMPORT_MM" $ObjectKey "SAP2TC" $ZTabId $RunMode $FirstInfo]
+    ::T4X::TRANSLOG::writeArrayLog [::T4X::CORE::getTransactionLogChannel] ARRAYPRINT "::SapMatDat" [lindex $Status 0]
+    #
+    if {[info exists ::T4S::MM::CUSTOM::ITEM::IMPORT::ImportInfo(ItemRevisionTag)]} {
+      set StructureItemRevsionTag $::T4S::MM::CUSTOM::ITEM::IMPORT::ImportInfo(ItemRevisionTag)
+      if {[info exists ::T4S::MM::CUSTOM::ITEM::IMPORT::ImportInfo(ItemTag)]} {
+        set StructureItemTag $::T4S::MM::CUSTOM::ITEM::IMPORT::ImportInfo(ItemTag)
+      }
+      set 2ndInfo [list [list {TYPE} {m1MaterialItem}]]
+      set Status [::T4X::BATCHJOB::IMPORT::executeImportJob "T4S_IMPORT_MM" ${ObjectKey}_ "SAP2TC" $ZTabId $RunMode $2ndInfo]
+      ::T4X::TRANSLOG::writeArrayLog [::T4X::CORE::getTransactionLogChannel] ARRAYPRINT "::SapMatDat" [lindex $Status 0]
+      #
+      if {[info exists ::T4S::MM::CUSTOM::ITEM::IMPORT::ImportInfo(ItemRevisionTag)]} {
+        set MaterialItemRevsionTag $::T4S::MM::CUSTOM::ITEM::IMPORT::ImportInfo(ItemRevisionTag)
+        if {[info exists ::T4S::MM::CUSTOM::ITEM::IMPORT::ImportInfo(ItemTag)]} {
+          set MaterialItemTag $::T4S::MM::CUSTOM::ITEM::IMPORT::ImportInfo(ItemTag)
+        } else {
+          set ItemRevStatus [::ITK::ITEM_ask_item_of_rev $MaterialItemRevsionTag]
+          set MaterialItemTag [lindex $ItemRevStatus 1]
+        }
+        set StatusList [::ITK::GRM_create_relation_only_by_name $StructureItemRevsionTag $MaterialItemTag "IMAN_reference"]
+      }
+    }
+    #
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::META::IMPORT::CUSTOM::JOB::cleanUp
+  # @brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # @author         JS., 20081127
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKey        key for the import object
+  # \param          BatchJobStatus   end status of the import batch job  
+  # \param          AdditionalInfo   additional information   
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc cleanUp {Function ObjectKey BatchJobStatus AdditionalInfo args} {
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::META::IMPORT::CUSTOM::JOB::cleanUp Starts with $Function $ObjectKey $BatchJobStatus $AdditionalInfo"
+    #
+    set Status "OK"
+    #
+    # Now we disconnect the Tc Connection
+    #
+    catch {
+      ::ITK::disconnectTcDB
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::META::IMPORT::CUSTOM::JOB::cleanUp Returns $Status"
+    #
+    return $Status
+  }
+}

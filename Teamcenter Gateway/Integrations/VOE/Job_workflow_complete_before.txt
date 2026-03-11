@@ -1,0 +1,109 @@
+##
+#===================================================
+# \copyright     2021
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+
+#==================================================
+#
+##
+# Project:      T4EA
+# @file         ReturnDiscrepancia.tcl
+# @author       us, 20120412
+#
+##
+
+
+::TestScript::setScriptDesc    "Workflow complete Before"
+::TestScript::setScriptFlavour "T4EA"
+::TestScript::setScriptComment "<h1>Completa a tarefa do workflow em Hold</p>"
+catch {
+  ::TestScript::setScriptCategoryList [list "Job Management" "Import"]
+}
+
+  proc GetObjectTagProperty { objectTag propName } {
+    set retorno ""
+    
+    set Connection [::ITK::connect2TcDB]
+    if {[string length $objectTag] > 5} {
+      if {$Connection == 0} {
+        set ItkStatusObj [::ITK::AOM_ask_values $objectTag $propName]
+        if {[::ITK::isITK_ok $ItkStatusObj]} {
+          # tpwrite -logchannel [::T4X::CORE::getSessionLogChannel] -mtype INTERN "::T4EA::UTILS::GetObjectTagProperty $objectTag $propName Returns -  [lindex $ItkStatusObj 1]"
+          set retorno [lindex $ItkStatusObj 1]
+        } else {
+          set ErrorNumber   [::ITK::getITKStatusNumber $ItkStatusObj]
+          set ErrorMesssage [::ITK::getErrorMessage4Status $ItkStatusObj]
+          puts "::T4EA::UTILS::GetObjectTagProperty $objectTag $propName Returns - $ErrorNumber:$ErrorMesssage"
+        }
+      }
+    }
+    
+    return $retorno
+  }
+
+puts "Teste Query"
+set Connection [::ITK::connect2TcDB]
+set bypass [::ITK::ADMIN_set_bypass TRUE]
+set QueryList [::ITK::executeQuery "VAE - Item em Hold Before"]
+puts "QueryList => $QueryList"
+
+if {[lindex $QueryList 0] == 0} {
+	#ITK_ok: the query was successful
+	foreach Tag [lindex $QueryList 1] {
+		puts "*************************************************************************"
+		puts "Tag => $Tag"
+		#Informacoes do item
+		set item_id [GetObjectTagProperty $Tag "item_id"]
+		set item_revision_id [GetObjectTagProperty $Tag "item_revision_id"]
+		set object_name [GetObjectTagProperty $Tag "object_name"]
+		puts "Item ID => $item_id"
+		puts "Item Revision => $item_revision_id"
+		puts "Item Name => $object_name"
+				
+			#set StatusList [::ITK::executeQuery "VAE - Task_Complete_PDF_Before" "ID" "$item_id" "Task Name" "wait_task_release" "State Value" "8" "RootTask" "PDF Generate"]
+			set MyTasks {**PDF Generate**;**DWG Generate**}
+			puts "VAE - Task_Complete_PDF_Before ID $item_id Task Name wait_task_release State Value 8 RootTask $MyTasks"
+			set StatusList [::ITK::executeQuery "VAE - Task_Complete_PDF_Before" "ID" "$item_id" "Task Name" "wait_task_release" "State Value" "8" "RootTask" "$MyTasks"]
+			puts "Resultado T4EA_Task_Complete_before => $StatusList"
+			if { [::ITK::isITK_ok $StatusList] } {
+				foreach task_tag  [lindex $StatusList 1] {
+					#set task_tag  [lindex [lindex $StatusList 1] 0]
+					puts "*************************************************************************"
+					puts "task_tag => $task_tag"
+					set nome [GetObjectTagProperty $task_tag "object_name"]
+					puts "task name => $nome"
+					if { $task_tag ne ""} {
+						set ItkStatus [::ITK::EPM_remove_task_hold $task_tag]
+						if { [::ITK::isITK_ok $ItkStatus] } {
+							set TriggerStatus [::ITK::EPM_trigger_action $task_tag COMPLETE TriggerComment]
+							if {[::ITK::isITK_ok $TriggerStatus]} {
+								puts "XXXX"
+								puts "XXXX  EPM_trigger_action ITK_ok"
+								puts "XXXX"
+							} else {
+								set ErrorNumber   [::ITK::getITKStatusNumber $TriggerStatus]
+								set ErrorMesssage [::ITK::getErrorMessage4Status $TriggerStatus]
+								puts "Erro remove Hold Returns - $ErrorNumber:$ErrorMesssage"
+								#
+								# EPM_trigger_action is not ITK_ok
+								#
+							}
+						} else {
+							set ErrorMesssage [::ITK::getErrorMessage4Status $ItkStatus]
+							puts "Erro ao tentar liberar o hold da task $task_tag => $ErrorMesssage"
+						}
+					}
+				}
+			} else {
+				set ErrorMesssage [::ITK::getErrorMessage4Status $StatusList]
+				puts "Erro ao realizar a query T4EA_Task_Complete_PDF => $ErrorMesssage"
+			}
+	}
+} else {
+  # any error
+  puts [tpco_formatHEX16 [lindex $QueryList 1]]
+}
+

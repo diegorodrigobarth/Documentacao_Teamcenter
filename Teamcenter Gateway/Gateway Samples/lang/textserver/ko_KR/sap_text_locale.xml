@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+===============================================================================
+                Copyright (c) 2003-2005 UGS Corporation
+                   Unpublished - All Rights Reserved
+===============================================================================
+File description:
+
+            Filename:   sap_text_locale.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+
+ -->
+<textsrv filename="sap_text_locale.xml">
+
+<key id="T4S_MaterialMaster">SAP 재료 마스터</key>
+<key id="T4S_DocumentInfoRecord">SAP 문서 정보 레코드</key>
+<key id="T4S_DocumentStructure">SAP 문서 구조</key>
+<key id="T4S_BillOfMaterial">SAP BOM</key>
+<key id="T4S_OrderBillOfMaterial">SAP 지시 BOM</key>
+<key id="T4S_EquipmentBillOfMaterial">SAP 장비 BOM</key>
+<key id="T4S_ChangeMaster">SAP 변경 마스터</key>
+<key id="T4S_EquipmentMaster">SAP 장비 마스터</key>
+<key id="T4S_FunctionalLocation">SAP 기능 위치</key>
+<key id="T4S_PurchaseInfoRecord">SAP 구입 정보 레코드</key>
+<key id="T4S_Vendor">SAP 판매업체</key>
+<key id="T4S_GenericObject">SAP 일반 개체</key>
+<key id="T4S_GenericBOM">SAP 일반 BOM</key>
+<key id="T4S_MaterialBatch">SAP 재료 배치</key>
+<key id="T4S_Routing">SAP 라우팅</key>
+<key id="T4S_ReferenceOperationSet">SAP 참조 작업 세트</key>
+<key id="T4S_InspectionPlan">SAP 검사 계획</key>
+<key id="T4S_ProductionOrder">SAP 생산 지시</key>
+<key id="T4S_Scheduler">SAP 스케줄러</key>
+<key id="T4S_iPPENode">SAP iPPE 노드</key>
+<key id="T4S_VariantClass">SAP 파생 모델 클래스</key>
+<key id="T4S_VariantCharacteristic">SAP 파생 모델 특성</key>
+<key id="T4S_VariantValueRestriction">SAP 파생 모델 클래스 제한</key>
+<key id="T4S_WBS_BillOfMaterial">SAP 작업 중단 구조 BOM</key>
+<key id="T4S_FunctionalLocationBillOfMaterial">SAP 기능 위치 BOM</key>
+<key id="T4S_Transferkey">T4S: SAP 데이터 전송 키</key>
+<key id="T4S_ConnectedSystem">T4S: 다음 SAP 시스템에 연결되어 있습니다: </key>
+<key id="T4S_System">SAP</key>
+<key id="T4S_ApplicationName">Teamcenter Gateway for SAP Business Suite and S/4HANA</key>
+<key id="T4S4_ApplicationName">Teamcenter Gateway for SAP S/4HANA</key>
+
+<key id="T4ST_System">SAP</key>
+
+<key id="T4O_Item">Oracle EBS 아이템</key>
+<key id="T4O_BillOfMaterial">Oracle EBS BOM</key>
+<key id="T4O_ChangeOrder">Oracle EBS 변경 지시</key>
+<key id="T4O_GenericObject">Oracle EBS 일반 개체</key>
+<key id="T4O_GenericBOM">Oracle EBS 일반 BOM</key>
+<key id="T4O_Transferkey">T4O: Oracle EBS 데이터 전송 키</key>
+<key id="T4O_ConnectedSystem">T4O: 다음 Oracle EBS 시스템에 연결되어 있습니다. </key>
+<key id="T4O_System">Oracle EBS</key>
+<key id="T4O_ApplicationName">Oracle EBS용 Teamcenter Gateway</key>
+
+<key id="T4O_invalid_login_credentials">T4O: 잘못된 EBS 사용자, 암호 또는 책임입니다.</key>
+<key id="T4O_no_active_system">T4O: 사용 가능한 활성 EBS 시스템이 없습니다.</key>
+<key id="T4O_no_access_string">T4O: 사용 가능한 EBS AccessString이 없습니다. t4o_mapping_conf.sd를 확인하십시오!</key>
+<key id="T4O_no_EBS_login_data">T4O: EBS 로그인 데이터를 지정하지 않습니다.</key>
+<key id="T4O_invalid_responsibility">T4O: 사용자에게 주어진 책임이 없습니다.</key>
+<key id="T4O_invalid_language">T4O: 언어가 잘못되었습니다.</key>
+
+
+<key id="T4EA_GenericObject">EA 일반 개체</key>
+<key id="T4EA_GenericBOM">EA 일반 BOM</key>
+<key id="T4EA_System">EA</key>
+<key id="T4EA_Transferkey">T4EA: 데이터 전송 키</key>
+<key id="T4EA_ConnectedSystem">T4EA: 다음 EA 시스템에 연결되어 있습니다. </key>
+<key id="T4EA_ApplicationName">엔터프라이즈 응용 프로그램용 Teamcenter Gateway </key>
+
+<key id="T4X_UnknownRuleError">알 수 없는 비즈니스 규칙 오류</key>
+<key id="T4X_UnknownServiceError">알 수 없는 응용 프로그램 서비스 오류</key>
+<key id="T4X_GetTcDataModule">Teamcenter Gateway 데이터 추출 모듈</key>
+
+<key id="T4X_RuleEntryIsNull">잘못된 RuleEntryTag</key>
+<key id="T4X_NoEffectivityFound">상태에 유효성이 없습니다.</key>
+<key id="T4X_NoEffectivityUnitExists">유효성에 유닛이 없습니다.</key>
+<key id="T4X_NoEffectivityEndItemExists">유효성에 최종 아이템이 없습니다.</key>
+<key id="T4X_NoEffectivityDateExists">유효성에 날짜가 없습니다.</key>
+<key id="T4X_CreateRelationFailure">관계 생성 실패</key>
+<key id="T4X_CopyRuleFailure">리비전 규칙 복사 실패</key>
+<key id="T4X_RelationTypeNotFound">관계 유형이 없습니다</key>
+<key id="T4X_CredentialAliasNotFound">자격 증명 별칭이 없습니다.</key>
+
+
+</textsrv>

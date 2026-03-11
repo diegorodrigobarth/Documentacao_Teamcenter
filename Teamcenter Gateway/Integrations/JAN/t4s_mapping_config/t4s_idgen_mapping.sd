@@ -1,0 +1,222 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+#
+##
+# Project:        T4S
+# @file           t4s_idgen_mapping_template.sd
+#
+##
+
+namespace eval ::T4S::IDGEN::CUSTOM {
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Function returns for the given parameters the corresponding next free 
+  #                 material number
+  #
+  # \author         JS., 20121101
+  #
+  # \param          ObjectType used to specify the material type and the industry sector for 
+  #                 material number
+  #
+  # \return         OK:<MatNr> or ERROR
+  #
+  proc getReservedNumber4MaterialNumber {ObjectType args} {
+  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::callNewNumberMapping Starts with $ObjectType"
+    set Status "OK"
+    #
+    if {($ObjectType eq "Jan2janfert") || ($ObjectType eq "Jan2tercfert") } {
+      set ::SAPDat(Material:HeadData:IND_SECTOR)        "M" ; # Industry sector
+      set ::SAPDat(Material:HeadData:MATL_TYPE)         "FERT" ; # Material type
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber IND_SECTOR = M e MATL_TYPE = FERT "
+    } elseif {($ObjectType eq "Jan2janhalb") || ($ObjectType eq "Jan2terchalb")} {
+      set ::SAPDat(Material:HeadData:IND_SECTOR)        "M" ; # Industry sector
+      set ::SAPDat(Material:HeadData:MATL_TYPE)         "HALB" ; # Material type
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber IND_SECTOR = M e MATL_TYPE = HALB "
+    } elseif {($ObjectType eq "Jan2janroh") || ($ObjectType eq "Jan2tercroh") || ($ObjectType eq "Jan2standard")} {
+      set ::SAPDat(Material:HeadData:IND_SECTOR)        "M" ; # Industry sector
+      set ::SAPDat(Material:HeadData:MATL_TYPE)         "ROH" ; # Material type
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber IND_SECTOR = M e MATL_TYPE = ROH "
+    } elseif {($ObjectType eq "Jan2ferramenta")} {
+      set ::SAPDat(Material:HeadData:IND_SECTOR)        "M" ; # Industry sector
+      set ::SAPDat(Material:HeadData:MATL_TYPE)         "FHMI" ; # Material type
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber IND_SECTOR = M e MATL_TYPE = FHMI "
+    } elseif {($ObjectType eq "Jan2terczalb")} {
+      set ::SAPDat(Material:HeadData:IND_SECTOR)        "M" ; # Industry sector
+      set ::SAPDat(Material:HeadData:MATL_TYPE)         "ZALB" ; # Material type
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber IND_SECTOR = M e MATL_TYPE = FHMI "
+    } elseif {($ObjectType eq "Jan2tercznbw")} {
+      set ::SAPDat(Material:HeadData:IND_SECTOR)        "M" ; # Industry sector
+      set ::SAPDat(Material:HeadData:MATL_TYPE)         "ZNBW" ; # Material type
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber IND_SECTOR = M e MATL_TYPE = FHMI "
+    }
+    #
+    set callResultDict [::TPSAP::MM::reserveMaterialNumber2 $::SAPDat(Material:HeadData:MATL_TYPE) $::SAPDat(Material:HeadData:IND_SECTOR)]
+    if {[dict get $callResultDict Status] eq "OK"} {
+      if {[dict exists $callResultDict MATERIAL]} {
+        set MaterialNumber [dict get $callResultDict MATERIAL]
+        if {[string length $MaterialNumber] > 0} {
+          set Status "OK:[::TPSAP::MM::getExternalMaterialNumber [string trim $MaterialNumber]]"
+        } else {
+          set Status "ERROR"
+        }
+      } else {
+        set Status "ERROR"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4S::IDGEN::CUSTOM::callNewNumberMapping: Material number not retrieved"
+      }
+    } else {
+      set Status "ERROR"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4S::IDGEN::CUSTOM::callNewNumberMapping: [dict get $callResultDict ErrorMessage]"
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::callNewNumberMapping Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Function returns for the given parameters the corresponding next free 
+  #                 Change number
+  #
+  # \author         JS., 20121101
+  #
+  # \return         OK:<ObjectNr> or ERROR
+  #
+  proc getReservedNumber4ChangeNumber {ObjectType args} { 
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber4ChangeNumber Starts with $ObjectType"
+
+    set Status "ERROR"
+
+    # Initialize Ecn Header Info
+    ::TPSAP::ECM::initSAPChangeMasterStructure
+    #
+    # Set the ECM status and function (see below for correct usage):
+    set ::SAPDat(ChangeMaster:HeadData:STATUS)           "01"
+    #set ::SAPDat(ChangeMaster:HeadData:FUNCTION)        " "
+    # Set the ECM description:
+    set ::SAPDat(ChangeMaster:HeadData:DESCRIPT)         "Reserved for Teamcenter"
+    # Set the authorization group:
+    set ::SAPDat(ChangeMaster:HeadData:AUTH_GROUP)       ""
+    # Set the change reason:
+    set ::SAPDat(ChangeMaster:HeadData:REASON_CHG)       "Change Number Reserved for Teamcenter"
+    #
+    set ::SAPDat(ChangeMaster:HeadData:VALID_FROM)       "31.12.9999"
+    #
+    set ResultList [::TPSAP::ECM::createChangeMaster [::PL4X::CORE::getSessionLogChannel]]
+    if {[llength $ResultList] == 3} {
+      set Status [lindex $ResultList 0]
+      set ChangeNumber  [lindex $ResultList 1]
+      if {$Status eq "CREATED"} {
+        set Status "OK:[::TPSAP::ECM::getExternalChangeNumber [string trim $ChangeNumber]]"
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber4ChangeNumber Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Function returns for the given parameters the corresponding next free 
+  #                 object number
+  #
+  # \author         JS., 20121101
+  #
+  # \param          ObjectType used to specfiy the material type and the industry sector for 
+  #                 material number
+  #
+  # \return         OK:<ObjectNr> or ERROR
+  #
+  proc getReservedNumber {ObjectType args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber Starts with $ObjectType"
+    set Status "OK"
+    #
+    # Define the list of supported item types for the material number
+    #
+    set ListOfObjectTypes4MaterialMaster {Jan2janfert Jan2tercfert Jan2janhalb Jan2terchalb Jan2janroh Jan2tercroh Jan2standard Jan2ferramenta Jan2terczalb Jan2tercznbw}
+    lappend ListOfObjectTypes4MaterialMaster {SAP2_T4S_Item}
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::ListOfObjectTypes4MaterialMaster $ListOfObjectTypes4MaterialMaster"
+    #
+    if {[lsearch -exact $ListOfObjectTypes4MaterialMaster $ObjectType] >= 0} {
+      set Status [::T4S::IDGEN::CUSTOM::getReservedNumber4MaterialNumber $ObjectType];
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::called getReservedNumber4MaterialNumber for $ObjectType"
+    }
+    #
+    # Define the list of supported item types for the Change number
+    #
+    set ListOfObjectTypes4MaterialMaster {Jan2ecn}
+    lappend ListOfObjectTypes4MaterialMaster {SAP2_T4S_Item}
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::ListOfObjectTypes4MaterialMaster $ListOfObjectTypes4MaterialMaster"
+    #
+    if {[lsearch -exact $ListOfObjectTypes4MaterialMaster $ObjectType] >= 0} {
+      set Status     [::T4S::IDGEN::CUSTOM::getReservedNumber4ChangeNumber $ObjectType];
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::called getReservedNumber4ChangeNumber for $ObjectType"
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::getReservedNumber Returns $Status"
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Function checks that for the given parameters (ObjectType and ObjectId)
+  #                 a material master already exists in SAP
+  #
+  # \author         JS., 20121101
+  #
+  # \param          ObjectType used to specfiy the material type and the industry sector for 
+  #                 material number
+  # \param          ObjectId 
+  #
+  # \return         Status OK for found and ERROR for not found
+  #
+  proc checkIfObjectExists4MaterialMaster {ObjectType ObjectId args} {
+    set ::errorInfo ""
+    set Checkstatus "ERROR"
+    #
+    # check the Object existence in SAP
+    #
+    set Checkstatus [::TPSAP::MM::checkMaterialMasterExistence $ObjectId]
+    #
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::checkIfObjectExists4MaterialMaster returns $Checkstatus"
+    return $Checkstatus
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Function checks that for the given parameters (ObjectType and ObjectId)
+  #                 an object already exists in SAP
+  #
+  # \author         JS., 20121101
+  #
+  # \param          ObjectType used to specfiy the material type and the industry sector for 
+  #                 material number
+  # \param          ObjectId 
+  #
+  # \return         Status OK for found and ERROR for not found
+  #
+  proc checkIfObjectExists {ObjectType ObjectId args} {
+    set ::errorInfo ""
+    set Checkstatus "ERROR"
+    #
+    # check the Object existence in SAP
+    #
+    if {$ObjectType == "Item"} {
+      set Checkstatus [::T4S::IDGEN::CUSTOM::checkIfObjectExists4MaterialMaster $ObjectType $ObjectId]
+    } else {
+      set Checkstatus "UNDEFINED";
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::checkIfObjectExists returns $Checkstatus"
+    return $Checkstatus
+  }
+ 
+}

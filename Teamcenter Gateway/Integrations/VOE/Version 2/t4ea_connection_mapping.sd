@@ -1,0 +1,267 @@
+#===================================================
+# \copyright     2014-2021
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:       T4EA
+# \file          t4ea_connection_mapping_template.sd
+# \brief         EA connection mapping functions
+
+namespace eval ::T4EA::CONNECTION2EA::CUSTOM::MAPPING {
+  #
+  namespace export checkConnection2EA4Session
+  namespace export checkConnection2EA4Transaction
+  #namespace export connectEA
+
+  ##
+  # \brief TargetTypeNames for EA connections with hard coded connection parameters and credentials (e.g. file import/export)
+  variable IgnoredTargetTypeNames [list T4EA_IMPORT_BOM ExportDocument BillOfMaterial]
+  
+  ##
+  # \brief Maps an EA connection identifier (may contain the wildcard "*") to the connection information
+  # \details Keys in the sub-dictionaries can be:
+  # \arg TargetTypeNameList a list of valid TaretTypeNames for this connection(s)
+  # \arg ConnectProcedure a TCL procedure implementing the login at the remote EA system
+  # 
+  # This dictionary is only important for automatic EA connection handling.
+  variable EASystemMap [dict create]
+  # all Oracle* connections are suitable to support the transfer "ProductInformation", the query "T4EA_ProductInformation" and the Import "T4EA_IMPORT_PRODUCT_INFORMATION":
+  #dict set EASystemMap {Oracle*}  TargetTypeNameList  [list ProductInformation T4EA_ProductInformation AW_T4EA_ProductInformation T4EA_IMPORT_PRODUCT_INFORMATION]
+  #use the following TCL procedure to open the connection:
+  #dict set EASystemMap {Oracle*}  ConnectProcedure    ::T4EA::JDBC::ORACLE::checkConnection
+  #dict set EASystemMap {OFBiz*}   TargetTypeNameList  [list Product T4EA_Product AW_T4EA_Product T4EA_IMPORT_OBJECT ProductDocument ProductAssociation FixedAsset]
+  #dict set EASystemMap {OFBiz*}   ConnectProcedure    ::T4EA::CUSTOM::SERVICES::checkConnection
+  #dict set EASystemMap {DemoERP*} TargetTypeNameList  [list Article Document BOM4Relation]
+  #dict set EASystemMap {DemoERP*} ConnectProcedure    ::T4EA::CUSTOM::SERVICES::DEMOERP::checkConnection
+  #dict set EASystemMap {TOTVs*} TargetTypeNameList    [list BillOfMaterial]
+  #dict set EASystemMap {TOTVs*} ConnectProcedure      ::T4EA::GENBOM::CUSTOM::MAPPING::checkConnection
+  #dict set EASystemMap {IBMMQ_*}  TargetTypeNameList  [list T4EA_IMPORT_OBJECT ]
+  #dict set EASystemMap {IBMMQ_*}  ConnectProcedure    ::T4EA::CONNECTION2EA::CUSTOM::MAPPING::JMSDummyConnect
+
+  ##
+  # \brief a dummy procedure fulfilling the need to have a ConnectProcedure
+  # \return LOGON_OK 
+  proc JMSDummyConnect {User Password System ConnectString Language args} {
+    return LOGON_OK
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific userexit to overwrite the current stored EA 
+  #                 login info's for a given Teamcenter Session and tests the connection.
+  #                 This function is used by the T4EA-validate-EALogon handler.
+  #
+  # \param          SessionId unique session ID for the users teamcenter session
+  # \param          Mode Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...
+  #                 default = "*" for all.
+  # \param          TargetTypeName EA target object type like MM, ECM, ...
+  #                 default = "*" for all.
+  # \param          Action transfer action in the GUI like CREATE, CHANGE, ...
+  #                 default = "*" for all.
+  # \param          args additional arguments, currently unused
+  # \return 
+  #
+  proc checkConnection2EA4Session {SessionId {Mode {*}} {TargetTypeName {*}} {Action {*}} args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set ResultString "LOGON_OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2EA4Session Start $SessionId $Mode $TargetTypeName $Action"
+
+    if {[isIgnoredTargetTypeName $TargetTypeName] eq "TRUE"} {
+      # this TargetTypeName does not require automatic connection handling, so just bypass all checks
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2EA4Session TargetTypeName $TargetTypeName does not require connection check."
+      return LOGON_OK
+    }
+
+    set ResultString [::T4X::CONNECTION2EA::checkConnection2EA4Session "T4EA" $SessionId $Mode $TargetTypeName $Action]
+
+    set Status [::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkActiveEASystemForTargetTypeName $TargetTypeName]
+    if {[lindex $Status 0] eq "ERROR_NO_ACTIVE_CONNECTION"} {
+      set ResultString [lindex $Status 0] 
+    } elseif {[lindex $Status 0] ne "OK"} {
+      # in case the connection cannot be used because it's of the wrong ConnectionType,
+      # we ignore the result of the previous ::T4X::CONNECTION2EA::checkConnection2EA4Session call:
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2EA4Session CONNECTION MISMATCH: $Status"
+      set ResultString ERROR_CONNECTION_MISMATCH
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4E::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2EA4Session LOGON-Status=$ResultString"
+    return $ResultString
+  }  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific userexit to overwrite the current stored EA 
+  #                 login info's for a given Teamcenter Session Id and tests the connection
+  #
+  # \param          SessionId unique session ID for the users teamcenter session
+  # \param          TransactionId unique logfile name to log messages in the trans log file
+  # \param          Mode Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...
+  #                 default = "*" for all.
+  # \param          TargetTypeName EA target object type like MM, ECM, ...
+  #                 default = "*" for all.
+  # \param          Action transfer action in the GUI like CREATE, CHANGE, ...
+  #                 default = "*" for all.
+  # \param          args additional arguments, currently unused
+  # \return 
+  #
+  proc checkConnection2EA4Transaction {SessionId TransactionId {Mode {*}} {TargetTypeName {*}} {Action {*}} args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set ResultString "OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2EA4Transaction Start $TransactionId $Mode $TargetTypeName $Action"
+
+    # pass check to the custom session function
+    set ResultString [checkConnection2EA4Session $SessionId $Mode $TargetTypeName $Action]
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2EA4Transaction LOGON-Status=$ResultString"
+    return $ResultString
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific procedure to identify connections that do not require an active connection
+  #
+  # \param          TargetTypeName name to check
+  #
+  #
+  # \return         TRUE (TargetTypeName should be ignored for connection checks) or FALSE (TargetTypeName should be checked by connection handling)
+  #
+  proc isIgnoredTargetTypeName {TargetTypeName} {
+    variable IgnoredTargetTypeNames
+
+    if {[lsearch $IgnoredTargetTypeNames $TargetTypeName] != -1} {
+      # this TargetTypeName does not require automatic connection handling
+      return TRUE
+    } else {
+      return TRUE
+    }
+  }
+    
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific procedure to connect to the EA system. This procedure may either check the connection, login with the given credentials or just return LOGON_OK.
+  #
+  # \param          TargetTypeName name to check if it is allowed on the active connection
+  #
+  #
+  # \return         OK (TargetTypeName is allowed for the active connection) or ERROR and explanatory message or ERROR_NO_ACTIVE_CONNECTION if no preferred connection can be found
+  #
+  proc checkActiveEASystemForTargetTypeName {TargetTypeName} {
+    variable EASystemMap
+    variable IgnoredTargetTypeNames
+    
+    if {[isIgnoredTargetTypeName $TargetTypeName] eq "TRUE"} {
+      # this TargetTypeName does not require automatic connection handling, so just return OK
+      return OK
+    }
+    # set EASystem [::T4EA::CONNECTION2EA::getCurrentEAInfo EASystem]
+    # if {$EASystem eq ""} {
+      # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkActiveEASystemForTargetTypeName No active connection!"
+      # return [list ERROR_NO_ACTIVE_CONNECTION]
+    # } else {
+      #search EASystemMap for matching connection type
+      # foreach ConnectPattern [dict keys $EASystemMap] {
+        # if {[string match $ConnectPattern $EASystem]} {
+          # if {[dict exists $EASystemMap $ConnectPattern TargetTypeNameList]} {
+            # if {$TargetTypeName eq {*}} {
+              #EASystem match but no TargetTypeName given, so let's assume the EASystem will be able to handle this!
+              # return OK
+            # }
+            # if {[lsearch -exact [dict get $EASystemMap $ConnectPattern TargetTypeNameList] $TargetTypeName] >= 0} {
+              #found the TargetTypeName in the list for the connection type
+              # return OK
+            # }
+            #connection type found, but list does not contain TargetTypeName -> this is an error!
+            #this means that a connection is active that does not support the TargetTypeName!
+            # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkActiveEASystemForTargetTypeName The ConnectionType $ConnectPattern does not support TargetTypeName $TargetTypeName!"
+            # return [list ERROR "The ConnectionType $ConnectPattern does not support TargetTypeName $TargetTypeName."]
+          # } else {
+            # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkActiveEASystemForTargetTypeName Please specify the list of TargetTypeNames for connectionType $ConnectPattern!"
+            # return [list ERROR "Please specify the list of TargetTypeNames for connectionType $ConnectPattern."]
+          # }
+        # }
+      # }
+      #no match found 
+      # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkActiveEASystemForTargetTypeName No ConnectionType found for $EASystem!"
+      # return [list ERROR "No ConnectionType found for $EASystem."]
+    # }
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific procedure to connect to the EA system. This procedure may either check the connection, login with the given credentials or just return LOGON_OK.
+  #
+  # \param          User  User name
+  # \param          Password clear text password
+  # \param          System System Identifier
+  # \param          ConnectString technical connection endpoint (e.g. a URL for a web service, a database connect string, a file name, etc.)
+  # \param          Language language to use for session
+  # \param          args additional arguments (unused)
+  #
+  #
+  # \return         LOGON_OK|LOGON_ERROR|MISSING_LOGIN_DATA
+  #
+  proc connectEA {{User {}} {Password {}} {System {}} {ConnectString {}} {Language {}} args} {
+    variable EASystemMap
+    set ResultString "OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::connectEA Start $System $ConnectString $Language $args"
+
+    # pass the credentials to the different connection implementations:
+    # foreach ConnectPattern [dict keys $EASystemMap] {
+      # if {[string match $ConnectPattern $System]} {
+        # if {[dict exists $EASystemMap $ConnectPattern ConnectProcedure]} {
+          #call the connect procedure registered for this System
+          # set ResultString [[dict get $EASystemMap $ConnectPattern ConnectProcedure] $User $Password $System $ConnectString $Language $args]
+        # } else {
+          # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::connectEA Please specify the connect procedure for connectionType $ConnectPattern!"
+        # }
+        # return $ResultString
+      # }
+    # }
+    
+    # if we arrive here, there is no matching entry for this ConnectionType
+    # you may either return LOGON_OK to indicate that everything should just go on
+    # or be more restrictive and return UNKNOWN or MISSING_LOGIN_DATA
+    return $ResultString
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          returns the valid TargetTypeNames for a connection identifier.
+  #
+  #
+  # \param          EASystemId a connection identifier
+  #
+  # \return         list of valid TargetTypeNames
+  #
+  proc getTargetTypeNames4Connection {EASystemId} {
+    variable EASystemMap
+    set Result [list "*"]
+    
+    # loop over all ConnectPatterns ("ConnectionTypes") to find a match
+    # foreach ConnectPattern [dict keys $EASystemMap] {
+      # if {[string match $ConnectPattern $EASystemId]} {
+        # if {[dict exists $EASystemMap $ConnectPattern TargetTypeNameList]} {
+          #add the TargetTypeNames of this connection type to the resulting dictionary
+          # set Result [dict get $EASystemMap $ConnectPattern TargetTypeNameList]
+        # } else {
+          # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4EA::CONNECTION2EA::CUSTOM::MAPPING::getTargetTypeNames4Connection Please specify the list of TargetTypeNames for connectionType $ConnectPattern!"
+        # }
+        #match found, no need to process other connection types for the given connection
+        # break;
+      # }
+    # }
+    return $Result
+  }
+}

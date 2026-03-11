@@ -1,0 +1,88 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\3\tcserver.exe2a3446e2.syslog
+LOG-FileName is:  FER - Simulacoes.xml.log
+XML-FileName is:  FER - Simulacoes.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [AWNAwQrPZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulação Estrutural FEA" does not have a master value.
++++ Object [AeDAwQrPZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR1" does not have a master value.
++++ Object [AuDAwQrPZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer alteração do projeto" does not have a master value.
++++ Object [AiAAwQrPZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Simulação de Estrutural FEA" does not have a master value.
++++ Object [AiAAwQrPZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Aprovar Simulação de Estrutural FEA" does not have a master value.
++++ Object [A6JAwQrPZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [QBPAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Projetista" does not have translation in "pt_BR".
++++ Object [AbPAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Supervisor de Projetos" does not have translation in "pt_BR".
++++ Object [QTDAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Auxiliar Administrativo" does not have translation in "pt_BR".
++++ Object [grFAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Tecnico de Projetos" does not have translation in "pt_BR".
++++ Object [T8GAAAkvZ14QYA] of type [Role]: Property "role_name" on object "Role Aprovadores" does not have translation in "pt_BR".
++++ Object [x4HAAQIaZ14QYA] of type [Role]: Property "role_name" on object "Role Gestor de Projetos" does not have translation in "pt_BR".
++++ Object [hJLAAQIaZ14QYA] of type [Role]: Property "role_name" on object "Role Especialista em Simulacao" does not have translation in "pt_BR".
++++ Object [AyOAwQrPZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [FHMAwEdkZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulação de Conformação" does not have a master value.
++++ Object [FTAAwEdkZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Necessita de Simulação" does not have a master value.
++++ Object [FXJAwEdkZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Importar Relatório e Geometrias" does not have a master value.
++++ Object [FLNAwEdkZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR1" does not have a master value.
++++ Object [gLCAwQrPZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulação de Laser" does not have a master value.
++++ Object [gPBAwQrPZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or 1" does not have a master value.
++++ Object [gfBAwQrPZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer alteração do projeto" does not have a master value.
++++ Object [gXJAwQrPZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Simulação de Corte" does not have a master value.
++++ Object [gXJAwQrPZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Aprovar Simulação de Corte" does not have a master value.
++++ Object [grHAwQrPZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [QlBAAAWQZ14QYA] of type [Role]: Property "role_name" on object "Role Consulta" does not have translation in "pt_BR".
++++ Object [gxBAQscNZ14QYA] of type [Role]: Property "role_name" on object "Role Supervisor" does not have translation in "pt_BR".
++++ Object [wZLAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista Senior" does not have translation in "pt_BR".
++++ Object [Q1LAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Tecnico" does not have translation in "pt_BR".
++++ Object [gjMAwQrPZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [R4OAwQrPZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulação de Solda" does not have a master value.
++++ Object [R8NAwQrPZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer alteração do projeto" does not have a master value.
++++ Object [hQAAwQrPZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Simulação de Solda" does not have a master value.
++++ Object [hQAAwQrPZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Aprovar Simulação de Solda" does not have a master value.
++++ Object [hUIAwQrPZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [g9HAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista" does not have translation in "pt_BR".
++++ Object [Q$DAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Estagiario" does not have translation in "pt_BR".
++++ Object [hcBAwQrPZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [hMDAwQrPZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR1" does not have a master value.
++++ Object [RdIAwQrPZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulação de Usinagem" does not have a master value.
++++ Object [RhHAwQrPZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Simulação de Usinagem" does not have a master value.
++++ Object [RhHAwQrPZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Aprovar Simulação de Usinagem" does not have a master value.
++++ Object [R5CAwQrPZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [R9LAwQrPZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [RtKAwQrPZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR  1" does not have a master value.
++++ Object [RxHAwQrPZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer alteração do projeto" does not have a master value.
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 46 
+ TCObject:: EPMBRHandler                                       Count:: 14 
+ TCObject:: EPMBusinessRule                                    Count:: 14 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 1 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 5 
+ TCObject:: EPMHandler                                         Count:: 33 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 5 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 4 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 4 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 4 
+ TCObject:: EPMSignoffProfile                                  Count:: 4 
+ TCObject:: EPMTaskTemplate                                    Count:: 5 
+ TCObject:: Group                                              Count:: 9 
+ TCObject:: Role                                               Count:: 13 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: Organisation                                       Count:: 9 
+ Element:: Role                                               Count:: 13 
+ Element:: WorkflowAction                                     Count:: 46 
+ Element:: WorkflowBusinessRule                               Count:: 14 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 14 
+ Element:: WorkflowHandler                                    Count:: 33 
+ Element:: WorkflowSignoffProfile                             Count:: 4 
+ Element:: WorkflowTemplate                                   Count:: 28 
+///// Teamcenter Export Summary END: /////
+
+

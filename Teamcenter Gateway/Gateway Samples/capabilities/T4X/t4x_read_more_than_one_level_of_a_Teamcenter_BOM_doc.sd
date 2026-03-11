@@ -1,0 +1,68 @@
+#Read more than one level of a Teamcenter BOM
+#Required Mapping enhancement in procedure TC_Object2EA_BillOfMaterialPosition (replace EA with the correct product name)
+proc TC_Object2EA_BillOfMaterialPosition {TransactionId PositionIndex ItemType ItemRevisionType { sParentSeqNr "" } args} {
+  variable BomPositionInfo
+  variable BomHeaderInfo
+  set ::errorCode "NONE"
+  set ::errorInfo ""	
+  set lReturnCode "OK"
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TC_Object2EA_BillOfMaterialPosition Start $TransactionId $PositionIndex $ItemType $ItemRevisionType"
+  set BomHeaderInfo(TransferMode) "FLAT_MBOM"
+  if { $BomHeaderInfo(TransferMode) eq "FLAT_MBOM" } {
+    # build overall seq nr
+    set sBlSeqNr [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine   bl_sequence_no]
+    set sBlSeqNr [format "%04d" $sBlSeqNr]
+    set sOverallSeqNr $sBlSeqNr
+    if { $sParentSeqNr != "" } {
+      set sOverallSeqNr "${sParentSeqNr}:${sBlSeqNr}"
+    }
+    if { $ItemType eq "EA_T4x_MfgItem Revision" } {
+      set sBlHasChildren [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine bl_has_children]
+      if {$sBlHasChildren ne ""} {
+        #Position may have sub positions. Check if info exists. Preferences must be set
+        set iSubPosCnt 1
+        if { [info exists ::TcData($PositionIndex:$iSubPosCnt:ItemInfo)] } {
+          # If next pos still exists cal the proc recursively:
+          while { [info exists ::TcData($PositionIndex:$iSubPosCnt:ItemInfo:ImanPosition)] == "1" } {
+            set sSubPosIndex "$PositionIndex:$iSubPosCnt"
+
+            # ItemRevType
+            set sSubPosItemRevisionType $::TcData($sSubPosIndex:ItemInfo:TypeName)
+            regsub -all "Revision" $sSubPosItemRevisionType {} sSubPosItemType
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "PositionIndex >$PositionIndex< - SubPosIndex >$sSubPosIndex< - SubPosItemType >$sSubPosItemType< -> call TC_Object2EA_BillOfMaterialPosition" $TransactionId "BOMPOS:$PositionIndex"
+            set lSubReturnCode [TC_Object2EA_BillOfMaterialPosition $TransactionId ${sSubPosIndex} $sSubPosItemType $sSubPosItemRevisionType ${sOverallSeqNr}]
+            if { [lindex $lSubReturnCode 0] eq "ERROR" } {
+              return $lSubReturnCode
+            }
+            incr iSubPosCnt ;# increase counter
+          }
+        } else {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "WARN: PositionIndex >$PositionIndex< -  ItemType >$ItemType< BlHasChildren >$sBlHasChildren< - but they are not in ::TcData" $TransactionId "BOMPOS:$PositionIndex"
+        }
+        # End no children
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "WARN: PositionIndex >$PositionIndex< -  ItemType >$ItemType< - BlHasChildren >$sBlHasChildren< - Transfermode >$BomHeaderInfo(TransferMode)< --> Skip this pos" $TransactionId "BOMPOS:$PositionIndex"
+        return "SKIPPED"
+      } else {
+        set sBlHasChildren "N"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "PositionIndex >$PositionIndex< - ItemType >$ItemType< BlHasChildren >$sBlHasChildren< -> no subpositions" "BOMPOS:$PositionIndex"
+      }
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "PositionIndex >$PositionIndex< - ItemType >$ItemType< --> directley use this Pos" $TransactionId "BOMPOS:$PositionIndex"
+    }
+  }
+  # Init Structure
+  incr BomPositionInfo(BomLineIndex)
+  # initialize transfer structure, e.g:
+  # ::TPSAP::BOM::initPositionStructure $BomPositionInfo(BomLineIndex)
+  # set ERPInputDat [dict create]
+  # …
+  # Now set required EA BOM Item information, e.g
+  # set ::SAPDat(Bom:Position:MENGE:$BomLineIndex)       $Quantity
+  # set ::SAPDat(Bom:Position:IDNRK:$BomLineIndex)       $SAPMatNo
+  # dict set ERPInputDat Quantity $Quantity
+  # dict set ERPInputDat ERPNumber $ERPMatNo
+  # …
+  ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO " PositionInfo='$PositionInfo'"
+  ::T4X::TRANSLOG::writeBomLineMappingStatusLog $TransactionId $PositionInfo OK
+   return OK
+}

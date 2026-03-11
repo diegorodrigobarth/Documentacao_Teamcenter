@@ -1,0 +1,1568 @@
+# Attribute Synchronisation mapping file for site "IMC--1791781460" (id -1791781460)
+# TC_ROOT = D:\Siemens\Teamcenter12\tcroot
+# TC_DATA = D:\Siemens\Teamcenter12\tcdata
+# TC_DB_CONNECT = TC_DEV_USER:az972LihLqVMQzsfuERgPM8h1WMfMPAKMbtH1Ok3Ur4@DATABASE=TC_DEV;SERVER=srvmsql.bruning.local,1433
+# Exported by infodba (infodba) at 2021/10/14 15:32:20
+#
+# Syntax:
+#    <title> : <mapping> [ <qualifiers> ]
+#    where <mapping> is one of:
+#        IM
+#        IRM
+#        CONST( <value> )
+#        PREF( [ <scope> : ] <value> )
+#        <step>.<step>...<property>
+#        where <step> is one of:
+#            <property>
+#            GRM( <relationship-type> [ , <object-type> ] )
+#            NR( <named-reference-type> [ , <form-type> ] )
+#            SIGNOFF( [ <release-level> , ] <role> )
+#            ItemRevision
+#            Item
+#            Job
+#    and <qualifiers> are:
+#        /write_once
+#        /description=<description>
+#        /master=both|cad|iman|none
+#        /freezable
+#
+# Real mappings:
+#
+# NOTE: for item master form the qualifier master=nnn is reassigned to master=iman
+#       where nnn can be cad, both, or none.
+#
+
+# (hard-wired) DB_PART_NO : "Part Number"
+# (hard-wired) DB_PART_REV : "Part Revision"
+# (hard-wired) DB_PART_TYPE : "Part Type"
+# (hard-wired) DB_UNITS : "Part Unit of Measure"
+"DB_PART_NAME" : Item.object_name /master=iman /description="Part Name"
+"DB_PART_DESC" : Item.object_desc /master=iman /description="Part Description"
+
+{ Dataset type="ACADDWF"
+}
+
+{ Dataset type="ACADDWG"
+}
+
+{ Dataset type="ACADTMPL"
+}
+
+{ Dataset type="ACD2_ACADEPRJ"
+}
+
+{ Dataset type="AdobeIllustrator"
+}
+
+{ Dataset type="AdobeInDesign"
+}
+
+{ Dataset type="Awb0CompareResult"
+}
+
+{ Dataset type="Awp0FTSIndexer"
+}
+
+{ Dataset type="Awv0MMPDeltaCollection"
+}
+
+{ Dataset type="BR4Autoform"
+}
+
+{ Dataset type="BR4BizagiModeler"
+}
+
+{ Dataset type="BR4Bysoft6"
+}
+
+{ Dataset type="BR4Bysoft7"
+}
+
+{ Dataset type="BR4Femap"
+}
+
+{ Dataset type="BR4Formingsuite"
+}
+
+{ Dataset type="BR4Simufactform"
+}
+
+{ Dataset type="BR4Trumpf"
+}
+
+{ Dataset type="BR4Xmind"
+}
+
+{ Dataset type="Bitmap"
+}
+
+{ Dataset type="Bitmap_Thumbnail"
+}
+
+{ Dataset type="Briefcase"
+}
+
+{ Dataset type="CAEAnalysisDS"
+}
+
+{ Dataset type="CAEBC"
+}
+
+{ Dataset type="CAEConn"
+}
+
+{ Dataset type="CAEGeom"
+    "DB_PART_NAME" : Item.object_name /write_once /description="Part Name"
+    "DB_PART_DESC" : Item.object_desc /write_once /description="Part Description"
+
+}
+
+{ Dataset type="CAELoad"
+}
+
+{ Dataset type="CAEMesh"
+    "DB_PART_NAME" : Item.object_name /write_once /description="Part Name"
+    "DB_PART_DESC" : Item.object_desc /write_once /description="Part Description"
+
+}
+
+{ Dataset type="CAEResults"
+}
+
+{ Dataset type="CAESolution"
+    "DB_PART_NAME" : Item.object_name /write_once /description="Part Name"
+    "DB_PART_DESC" : Item.object_desc /write_once /description="Part Description"
+
+}
+
+{ Dataset type="CAESolver"
+}
+
+{ Dataset type="CAEStructureMap"
+}
+
+{ Dataset type="CATAnalysis"
+}
+
+{ Dataset type="CATAnalysisComputations"
+}
+
+{ Dataset type="CATAnalysisResults"
+}
+
+{ Dataset type="CATCache"
+}
+
+{ Dataset type="CATCatalog"
+}
+
+{ Dataset type="CATDrawing"
+}
+
+{ Dataset type="CATMfgProduct"
+}
+
+{ Dataset type="CATPart"
+}
+
+{ Dataset type="CATProcess"
+}
+
+{ Dataset type="CATProduct"
+}
+
+{ Dataset type="CATSecondaryPart"
+}
+
+{ Dataset type="CATSecondaryProduct"
+}
+
+{ Dataset type="CATShape"
+}
+
+{ Dataset type="CATcgm"
+}
+
+{ Dataset type="CATwrl"
+}
+
+{ Dataset type="CLIPS"
+}
+
+{ Dataset type="CME_Report"
+}
+
+{ Dataset type="Cat2AssyConfig"
+}
+
+{ Dataset type="ClearanceDBConnection"
+}
+
+{ Dataset type="ClearanceDBReport"
+}
+
+{ Dataset type="ClearanceResults"
+}
+
+{ Dataset type="ClearanceResultsFilter"
+}
+
+{ Dataset type="Cps0ProcessSimulateHumanLoadData"
+}
+
+{ Dataset type="Cps0ProcessSimulateMotionParams"
+}
+
+{ Dataset type="Cps0ProcessSimulateRobotInfo"
+}
+
+{ Dataset type="Cps0TestParameters"
+}
+
+{ Dataset type="CrfExcelStylesheet"
+}
+
+{ Dataset type="CrfHtmlStylesheet"
+}
+
+{ Dataset type="CrfMSWordDocStylesheet"
+}
+
+{ Dataset type="CrfOutputExcel"
+}
+
+{ Dataset type="CrfOutputHtml"
+}
+
+{ Dataset type="CrfOutputMSWord"
+}
+
+{ Dataset type="CrfOutputPdf"
+}
+
+{ Dataset type="CrfOutputText"
+}
+
+{ Dataset type="CrfOutputXml"
+}
+
+{ Dataset type="CrfPdfStylesheet"
+}
+
+{ Dataset type="CrfTextStylesheet"
+}
+
+{ Dataset type="CrfXmlStylesheet"
+}
+
+{ Dataset type="DFA_KF"
+}
+
+{ Dataset type="DXF"
+}
+
+{ Dataset type="DirectModel"
+}
+
+{ Dataset type="DirectModel3DMarkup"
+}
+
+{ Dataset type="DirectModelAnimation"
+}
+
+{ Dataset type="DirectModelAssembly"
+}
+
+{ Dataset type="DirectModelFlowChart"
+}
+
+{ Dataset type="DirectModelIllustrationBook"
+}
+
+{ Dataset type="DirectModelIllustrationSheet"
+}
+
+{ Dataset type="DirectModelMarkup"
+}
+
+{ Dataset type="DirectModelMotion"
+}
+
+{ Dataset type="DirectModelSession"
+}
+
+{ Dataset type="DrawingSheet"
+}
+
+{ Dataset type="ECSnapshot"
+}
+
+{ Dataset type="ExcelReportFormatter"
+}
+
+{ Dataset type="Fnd0BMIDEDeployArchive"
+}
+
+{ Dataset type="Fnd0BMIDEProjectBackup"
+}
+
+{ Dataset type="Fnd0BMIDEResource"
+}
+
+{ Dataset type="Fnd0ConsentDataset"
+}
+
+{ Dataset type="Fnd0ContextMenuSuppRuleXML"
+}
+
+{ Dataset type="Fnd0FasnGroupDefinition"
+}
+
+{ Dataset type="Fnd0IconResource"
+}
+
+{ Dataset type="Fnd0LaunchPadRendering"
+}
+
+{ Dataset type="Fnd0PropertyMap"
+}
+
+{ Dataset type="Fnd0ReqMarkup"
+}
+
+{ Dataset type="Fnd0SharedMetadataCache"
+}
+
+{ Dataset type="Fnd0SpatialHierarchy"
+}
+
+{ Dataset type="Fnd0TcVisConstraint"
+}
+
+{ Dataset type="Fnd0TcVisFilter"
+}
+
+{ Dataset type="Fnd0Visio"
+}
+
+{ Dataset type="Fnd0VisioTmplDataset"
+}
+
+{ Dataset type="FullText"
+}
+
+{ Dataset type="GIF"
+}
+
+{ Dataset type="HPGL"
+}
+
+{ Dataset type="HTML"
+}
+
+{ Dataset type="ICSClassFiles"
+}
+
+{ Dataset type="IMANReportData"
+}
+
+{ Dataset type="IMANReportDesign"
+}
+
+{ Dataset type="IPAConfig"
+}
+
+{ Dataset type="Image"
+}
+
+{ Dataset type="JPEG"
+}
+
+{ Dataset type="JPEG_Thumbnail"
+}
+
+{ Dataset type="JtSimplification"
+}
+
+{ Dataset type="KRX"
+}
+
+{ Dataset type="Kinematics"
+}
+
+{ Dataset type="MEMachineDriver"
+}
+
+{ Dataset type="MISC"
+}
+
+{ Dataset type="MSExcel"
+}
+
+{ Dataset type="MSExcelTemplate"
+}
+
+{ Dataset type="MSExcelTemplateX"
+}
+
+{ Dataset type="MSExcelX"
+}
+
+{ Dataset type="MSPowerPoint"
+}
+
+{ Dataset type="MSPowerPointTemplate"
+}
+
+{ Dataset type="MSPowerPointTemplateX"
+}
+
+{ Dataset type="MSPowerPointX"
+}
+
+{ Dataset type="MSProject"
+}
+
+{ Dataset type="MSWord"
+}
+
+{ Dataset type="MSWordTemplate"
+}
+
+{ Dataset type="MSWordTemplateX"
+}
+
+{ Dataset type="MSWordX"
+}
+
+{ Dataset type="Markup"
+}
+
+{ Dataset type="Mfg0DMIS"
+}
+
+{ Dataset type="Mfg0ME3DPDFInputs"
+}
+
+{ Dataset type="Mfg0OccKinematicsInfo"
+}
+
+{ Dataset type="Mfg0PlantCarpet"
+}
+
+{ Dataset type="NX0ApplicationData"
+}
+
+{ Dataset type="NX0BookletDataset"
+}
+
+{ Dataset type="NX0MotionSim"
+}
+
+{ Dataset type="NX0RoutingPipePartData"
+}
+
+{ Dataset type="NX0RoutingRunData"
+}
+
+{ Dataset type="NX0RoutingSpecData"
+}
+
+{ Dataset type="NX0SheetMetalExport"
+}
+
+{ Dataset type="NX0TDP"
+}
+
+{ Dataset type="NXAFEM"
+}
+
+{ Dataset type="NXDerived"
+}
+
+{ Dataset type="NXMotion"
+}
+
+{ Dataset type="NXRouting"
+}
+
+{ Dataset type="NXSimulation"
+}
+
+{ Dataset type="Nastran"
+}
+
+{ Dataset type="NetworkImage"
+}
+
+{ Dataset type="Outlook"
+}
+
+{ Dataset type="PCF"
+}
+
+{ Dataset type="PDF"
+}
+
+{ Dataset type="PDX"
+}
+
+{ Dataset type="PNG_Thumbnail"
+}
+
+{ Dataset type="PSI2PlantSimModel"
+}
+
+{ Dataset type="PSI2PlantSimulationReport"
+}
+
+{ Dataset type="Photoshop"
+}
+
+{ Dataset type="PortfolioHFT"
+}
+
+{ Dataset type="Postscript"
+}
+
+{ Dataset type="Pro2Cem"
+}
+
+{ Dataset type="Pro2IntegrationSettings"
+}
+
+{ Dataset type="ProAsm"
+}
+
+{ Dataset type="ProDgm"
+}
+
+{ Dataset type="ProDrw"
+}
+
+{ Dataset type="ProFrm"
+}
+
+{ Dataset type="ProGph"
+}
+
+{ Dataset type="ProLay"
+}
+
+{ Dataset type="ProMfg"
+}
+
+{ Dataset type="ProMrk"
+}
+
+{ Dataset type="ProPrt"
+}
+
+{ Dataset type="ProRep"
+}
+
+{ Dataset type="ProSec"
+}
+
+{ Dataset type="ProcessSimulate3DRep"
+}
+
+{ Dataset type="ProcessSimulateCompDetails"
+}
+
+{ Dataset type="ProcessSimulateHumanModel"
+}
+
+{ Dataset type="ProcessSimulateImage"
+}
+
+{ Dataset type="ProcessSimulateMovie"
+}
+
+{ Dataset type="ProcessSimulatePLCDetails"
+}
+
+{ Dataset type="ProcessSimulatePLCInfo"
+}
+
+{ Dataset type="ProcessSimulatePLCLB"
+}
+
+{ Dataset type="ProcessSimulatePLCModuleInf"
+}
+
+{ Dataset type="ProcessSimulatePLCResConTab"
+}
+
+{ Dataset type="ProcessSimulatePLCResPortTa"
+}
+
+{ Dataset type="ProcessSimulatePLCRobotPrgm"
+}
+
+{ Dataset type="ProcessSimulatePLCSenDtVlPr"
+}
+
+{ Dataset type="ProcessSimulatePLCSignalTab"
+}
+
+{ Dataset type="ProcessSimulatePLCToolInfo"
+}
+
+{ Dataset type="ProcessSimulateSceneDetails"
+}
+
+{ Dataset type="ProcessSimulateScenePositions"
+}
+
+{ Dataset type="ProcessSimulateSimDetails"
+}
+
+{ Dataset type="ProcessSimulateSweptVolume"
+}
+
+{ Dataset type="ProgramView"
+}
+
+{ Dataset type="RollupReport"
+}
+
+{ Dataset type="Rv1NetworkView"
+}
+
+{ Dataset type="Rv1XML"
+}
+
+{ Dataset type="SAP2_T4S_TransActionLog"
+}
+
+{ Dataset type="SE Assembly"
+    "UOM" : Item.uom_tag /description="Unit of Measure" /default="PC"
+
+    { Item type="BR4Standard"
+
+        "Item_Nome" : Item.object_name /master=both /description="Item_Nome"
+        "CodSAP_IMOB" : ItemRevision.br4Codimobilizado /description="CodSAP_IMOB"
+        "CodSAP_IND" : ItemRevision.br4Codindustrializacao /description="CodSAP_IND"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /description="Area de Pintura"
+        "CodSAP_CONS" : ItemRevision.br4Coddespesa /description="CodSAP_CONS"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /description="Cod Referencia"
+    }
+
+    { Item type="BR4Embalagem"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /description="Centro de Trabalho"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /description="Linha"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /description="Codigo Descricao da Tinta"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /description="Area de Pintura"
+    }
+
+    { Item type="BR4Ferramenta"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /description="Acabamento Superficial"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /description="Centro de Trabalho"
+        "Item_Rev_Centro_de_trabalho_backup" : ItemRevision.br4Centrodetrabalhobackup /description="Centro de Trabalho Backup"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /description="Linha"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /description="Codigo Descricao da Tinta"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+    }
+
+    { Item type="BR4Gancheira"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=cad /description="Codigo Descricao da Tinta"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+    }
+
+    { Item type="BR4Infraestrut"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=cad /description="Codigo Descricao da Tinta"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+    }
+
+    { Item type="BR4Bruning"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /description="Centro de Trabalho"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=cad /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=cad /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=cad /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=cad /description="Dimensao Largura"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /description="Linha"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=cad /description="Codigo Descricao da Tinta"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+    }
+
+    { Item type="BR4Layout"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /description="Centro de Trabalho"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /description="Linha"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=cad /description="Codigo Descricao da Tinta"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+    }
+
+    { Item type="BR4Produto"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+    }
+
+    { Item type="BR4Prototipo"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+    }
+
+}
+
+{ Dataset type="SE Component"
+}
+
+{ Dataset type="SE Connection"
+}
+
+{ Dataset type="SE Draft"
+    "Dataset_DataCriacao" : creation_date /master=iman /description="Data Criacao"
+    "Dataset_DataModifcacao" : last_mod_date /master=iman /description="Modificado em"
+    "Dataset_DataAprovacao" : ItemRevision.Job.SIGNOFF(Aprovadores).decision_date /master=iman /description="Approval Date"
+    "Dataset_Criado_por" : owning_user.person.user_name /master=iman /description="Dono"
+    "Dataset_Modificacao_por" : last_mod_user.person.user_name /master=iman /description="Último usuário a modificar"
+    "Dataset_Aprovado_por" : ItemRevision.Job.SIGNOFF(Aprovadores).group_member.user.person.user_name /master=iman /description="Aprovador"
+
+}
+
+{ Dataset type="SE Part"
+    "UOM" : Item.uom_tag /description="Unit of Measure" /default="PC"
+
+    { Item type="BR4Standard"
+        "Item_Nome" : Item.object_name /master=both /description="Item_Nome"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "CodSAP_CONS" : ItemRevision.br4Coddespesa /description="CodSAP_CONS"
+        "CodSAP_IMOB" : ItemRevision.br4Codimobilizado /description="CodSAP_IMOB"
+        "CodSAP_IND" : ItemRevision.br4Codindustrializacao /description="CodSAP_IND"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=cad /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=cad /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=cad /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=cad /description="Dimensao Largura"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+    }
+
+    { Item type="BR4Bruning"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=cad /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=cad /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=cad /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=cad /description="Dimensao Largura"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=cad /description="Codigo Descricao da Tinta"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+    }
+
+    { Item type="BR4Produto"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+    }
+
+    { Item type="BR4Prototipo"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+    }
+
+}
+
+{ Dataset type="SE SheetMetal"
+    "UOM" : Item.uom_tag /description="Unit of Measure" /default="PC"
+
+    { Item type="BR4Standard"
+        "Item_Nome" : Item.object_name /master=both /description="Item_Nome"
+        "CodSAP_IMOB" : ItemRevision.br4Codimobilizado /description="CodSAP_IMOB"
+        "CodSAP_IND" : ItemRevision.br4Codindustrializacao /description="CodSAP_IND"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "CodSAP_CONS" : ItemRevision.br4Coddespesa /description="CodSAP_CONS"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=cad /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=cad /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=cad /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=cad /description="Dimensao Largura"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+    }
+
+    { Item type="BR4Bruning"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=cad /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=cad /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=cad /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=cad /description="Dimensao Largura"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=cad /description="Codigo Descricao da Tinta"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+    }
+
+    { Item type="BR4Produto"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+    }
+
+    { Item type="BR4Prototipo"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+    }
+
+}
+
+{ Dataset type="SE Weldment"
+    { Item type="BR4Standard"
+        "Item_Nome" : Item.object_name /master=both /description="Item_Nome"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "CodSAP_CONS" : ItemRevision.br4Coddespesa /description="CodSAP_CONS"
+        "CodSAP_IMOB" : ItemRevision.br4Codimobilizado /description="CodSAP_IMOB"
+        "CodSAP_IND" : ItemRevision.br4Codindustrializacao /description="CodSAP_IND"
+    }
+
+    { Item type="BR4Bruning"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=cad /description="Codigo Descricao da Tinta"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=cad /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=cad /description="Dimensao Largura"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /description="Linha"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=cad /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=cad /description="Dimensao Comprimento"
+    }
+
+    { Item type="BR4Produto"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+    }
+
+    { Item type="BR4Prototipo"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Nome" : ItemRevision.object_name /master=both /description="Item_Rev_Nome"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Mass" : ItemRevision.br4Peso /master=cad /description="Peso"
+        "Surface_Area" : ItemRevision.br4Area /master=cad /description="Area Superficial"
+        "Volume" : ItemRevision.br4Volume /master=cad /description="Volume"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+    }
+
+}
+
+{ Dataset type="STL"
+}
+
+{ Dataset type="SW2Asmdot"
+}
+
+{ Dataset type="SW2Drwdot"
+}
+
+{ Dataset type="SW2IntegrationSettings"
+}
+
+{ Dataset type="SW2Lfp"
+}
+
+{ Dataset type="SW2Prtdot"
+}
+
+{ Dataset type="SW2Tbx"
+}
+
+{ Dataset type="SWAsm"
+}
+
+{ Dataset type="SWDrw"
+}
+
+{ Dataset type="SWPrt"
+}
+
+{ Dataset type="Sheet"
+}
+
+{ Dataset type="SimulationProcessStudio"
+}
+
+{ Dataset type="SnapShotViewData"
+}
+
+{ Dataset type="Spatial_Data"
+}
+
+{ Dataset type="TCPublishingAliases"
+}
+
+{ Dataset type="TCPublishingPage"
+}
+
+{ Dataset type="TCPublishingTechnicalPortfolio"
+}
+
+{ Dataset type="TIF"
+}
+
+{ Dataset type="TechnicalPortfolioXML"
+}
+
+{ Dataset type="TempDirectModelMarkup"
+}
+
+{ Dataset type="TempMarkup"
+}
+
+{ Dataset type="Text"
+}
+
+{ Dataset type="Tm0ReportXSL"
+}
+
+{ Dataset type="Tm0TestResults"
+}
+
+{ Dataset type="UGALTREP"
+}
+
+{ Dataset type="UGCAMCLSF"
+}
+
+{ Dataset type="UGCAMPTP"
+}
+
+{ Dataset type="UGCAMShopDoc"
+}
+
+{ Dataset type="UGCAMTemplateData"
+}
+
+{ Dataset type="UGENGINEROLL"
+}
+
+{ Dataset type="UGMASTER"
+    "DB_PART_NAME" : Item.object_name /write_once /description="Part Name"
+    "DB_PART_DESC" : Item.object_desc /write_once /description="Part Description"
+    "DB_PART_NAME" : ItemRevision.object_name /description="Item_Rev_Nome"
+
+    { Item type="BR4Recurso"
+        "Item_Rev_Classificacao" : ItemRevision.br4Classificacao /master=cad /description="Classificacao"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /master=cad /description="Linha"
+        "Item_Num_Imobilizado" : Item.br4Numimobilizado /description="Num imobilizado"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /master=cad /description="Aplicabilidade"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /master=cad /description="Centro de Trabalho"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+    }
+
+    { Item type="BR4Standard"
+        "Item_Rev_DataAprovacao" : ItemRevision.date_released /master=iman /description="Data Aprovacao"
+        "Item_Rev_DataCriacao" : ItemRevision.creation_date /master=iman /description="Data Criacao"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=cad /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=cad /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=cad /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=cad /description="Dimensao Largura"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Rev_Aprovador" : ItemRevision.Job.SIGNOFF(Analista de Desenho).group_member.user.person.user_name /master=iman /description="Aprovador"
+        "Item_Rev_Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Mass_NX" : ItemRevision.br4Peso /master=cad /allow_null_value /description="Peso"
+        "Surface_Area_NX" : ItemRevision.br4Area /master=cad /allow_null_value /description="Area Superficial"
+        "Volume_NX" : ItemRevision.br4Volume /master=cad /allow_null_value /description="Volume"
+    }
+
+    { Item type="BR4Bruning"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=cad /description="Codigo Descricao da Tinta"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /master=iman /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Aprovador" : ItemRevision.Job.SIGNOFF(Analista de Desenho).group_member.user.person.user_name /master=iman /description="Aprovador"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /description="Centro de Trabalho"
+        "Item_Rev_DataAprovacao" : ItemRevision.date_released /master=iman /description="Data Aprovacao"
+        "Item_Rev_DataCriacao" : ItemRevision.creation_date /master=iman /description="Data Criacao"
+        "Item_Rev_Desenhista" : owning_user.person.user_name /description="Owning user id"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=cad /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=cad /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=cad /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=cad /description="Dimensao Largura"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /description="Linha"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Mass_NX" : ItemRevision.br4Peso /master=cad /allow_null_value /description="Peso"
+        "Surface_Area_NX" : ItemRevision.br4Area /master=cad /allow_null_value /description="Area Superficial"
+        "Volume_NX" : ItemRevision.br4Volume /master=cad /allow_null_value /description="Volume"
+    }
+
+    { Item type="BR4Layout"
+        "Item_Departamento" : Item.br4Departamentolayout /master=cad /description="Departamento"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /master=cad /description="Linha"
+        "Item_Planta" : Item.br4Planta /master=cad /description="Planta"
+        "Item_Site" : Item.br4Sitelayout /master=cad /description="Site"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+    }
+
+    { Item type="BR4Produto"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=cad /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /master=iman /description="Cliente"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /description="Aplicabilidade"
+        "Item_Rev_Aprovador" : ItemRevision.Job.SIGNOFF(Analista de Desenho).group_member.user.person.user_name /master=iman /description="Aprovador"
+        "Item_Rev_DataAprovacao" : ItemRevision.date_released /master=iman /description="Data Aprovacao"
+        "Item_Rev_DataCriacao" : ItemRevision.creation_date /master=iman /description="Data Criacao"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=cad /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=cad /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=cad /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=cad /description="Versao Reproduzida"
+        "Item_Rev_Material" : ItemRevision.br4Materialpeca /master=cad /description="Material"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=cad /description="Area de Pintura"
+        "Mass_NX" : ItemRevision.br4Peso /master=cad /allow_null_value /description="Peso"
+        "Surface_Area_NX" : ItemRevision.br4Area /master=cad /allow_null_value /description="Area Superficial"
+        "Volume_NX" : ItemRevision.br4Volume /master=cad /allow_null_value /description="Volume"
+    }
+
+}
+
+{ Dataset type="UGPART"
+    # (hard-wired) DB_DATASET_ID : "Part File ID"
+    # (hard-wired) DB_DATASET_REV : "Part File Rev"
+    "Dataset_DataCriacao" : creation_date /master=iman /description="Data Criacao"
+    "Dataset_DataModifcacao" : last_mod_date /master=iman /description="Modificado em"
+    "Dataset_DataAprovacao" : ItemRevision.Job.SIGNOFF(Aprovadores).decision_date /master=iman /description="Approval Date"
+    "Dataset_Criado_por" : owning_user.person.user_name /master=iman /description="Dono"
+    "Dataset_Modificacao_por" : last_mod_user.person.user_name /master=iman /description="Último usuário a modificar"
+    "Dataset_Aprovado_por" : ItemRevision.Job.SIGNOFF(Aprovadores).group_member.user.person.user_name /master=iman /description="Aprovador"
+
+    { Item type="BR4Recurso"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=iman /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /master=iman /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=iman /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=iman /description="Versao Reproduzida"
+        "Mass_NX" : ItemRevision.br4Peso /master=iman /allow_null_value /description="Peso"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=iman /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /master=iman /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /master=iman /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /master=iman /description="Centro de Trabalho"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=iman /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=iman /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=iman /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=iman /description="Dimensao Largura"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /master=iman /description="Linha"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /master=iman /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=iman /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=iman /description="Codigo Descricao da Tinta"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Surface_Area_NX" : ItemRevision.br4Area /master=iman /allow_null_value /description="Area Superficial"
+        "Volume_NX" : ItemRevision.br4Volume /master=iman /allow_null_value /description="Volume"
+        "Item_Rev_Material" : ItemRevision.br4Materialpeca /master=iman /description="Material"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=iman /description="Area de Pintura"
+    }
+
+    { Item type="BR4Standard"
+        "Item_Rev_Material" : ItemRevision.br4Materialpeca /master=iman /description="Material"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=iman /description="Area de Pintura"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=iman /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /master=iman /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /master=iman /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /master=iman /description="Centro de Trabalho"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=iman /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=iman /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=iman /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=iman /description="Dimensao Largura"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /master=iman /description="Linha"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /master=iman /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=iman /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=iman /description="Codigo Descricao da Tinta"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=iman /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /master=iman /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=iman /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=iman /description="Versao Reproduzida"
+        "Mass_NX" : ItemRevision.br4Peso /master=iman /allow_null_value /description="Peso"
+        "Surface_Area_NX" : ItemRevision.br4Area /master=iman /allow_null_value /description="Area Superficial"
+        "Volume_NX" : ItemRevision.br4Volume /master=iman /allow_null_value /description="Volume"
+    }
+
+    { Item type="BR4Bruning"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /master=iman /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=iman /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=iman /description="Versao Reproduzida"
+        "Mass_NX" : ItemRevision.br4Peso /master=iman /allow_null_value /description="Peso"
+        "Surface_Area_NX" : ItemRevision.br4Area /master=iman /allow_null_value /description="Area Superficial"
+        "Volume_NX" : ItemRevision.br4Volume /master=iman /allow_null_value /description="Volume"
+        "Item_Rev_Material" : ItemRevision.br4Materialpeca /master=iman /description="Material"
+        "Item_ProjetoPS" : ItemRevision.br4ProjetoPSrev /description="Projeto PS"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=iman /description="Area de Pintura"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /master=iman /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=iman /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=iman /description="Codigo Descricao da Tinta"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=iman /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=iman /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /master=iman /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /master=iman /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /master=iman /description="Centro de Trabalho"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=iman /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=iman /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=iman /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=iman /description="Dimensao Largura"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /master=iman /description="Linha"
+    }
+
+    { Item type="BR4Layout"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=iman /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /master=iman /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /master=iman /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /master=iman /description="Centro de Trabalho"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=iman /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=iman /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=iman /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=iman /description="Dimensao Largura"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /master=iman /description="Linha"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /master=iman /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=iman /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=iman /description="Codigo Descricao da Tinta"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=iman /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /master=iman /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=iman /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=iman /description="Versao Reproduzida"
+        "Mass_NX" : ItemRevision.br4Peso /master=iman /allow_null_value /description="Peso"
+        "Surface_Area_NX" : ItemRevision.br4Area /master=iman /allow_null_value /description="Area Superficial"
+        "Volume_NX" : ItemRevision.br4Volume /master=iman /allow_null_value /description="Volume"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=iman /description="Area de Pintura"
+    }
+
+    { Item type="BR4Produto"
+        "Acabamento_Superficial" : ItemRevision.br4Acabamentosuperficial /master=iman /description="Acabamento Superficial"
+        "HPTS" : ItemRevision.br4Hpts /master=iman /description="HPTS"
+        "Item_Cliente" : Item.br4Cliente /master=iman /description="Cliente"
+        "Item_Rev_Centro_de_trabalho" : ItemRevision.br4Centrodetrabalho /master=iman /description="Centro de Trabalho"
+        "Item_Rev_Dim_Altura" : ItemRevision.br4Dimaltura /master=iman /description="Dimensao Altura"
+        "Item_Rev_Dim_Comprimento" : ItemRevision.br4Dimcomprimento /master=iman /description="Dimensao Comprimento"
+        "Item_Rev_Dim_Diametro" : ItemRevision.br4Dimdiametro /master=iman /description="Dimensao Diamentro"
+        "Item_Rev_Dim_Largura" : ItemRevision.br4Dimlargura /master=iman /description="Dimensao Largura"
+        "Item_Rev_Linha_Producao" : ItemRevision.br4Linhasproducao /master=iman /description="Linha"
+        "Item_Rev_Qtdnecessaria" : ItemRevision.br4Qntnecessidade /master=iman /description="Quantidade"
+        "Item_Rev_Referencia" : ItemRevision.br4Codigoreferencia /master=iman /description="Cod Referencia"
+        "Item_Rev_Status" : ItemRevision.release_status_list.name /master=iman /description="Status"
+        "Item_Rev_Codigo_Desc_Tinta" : ItemRevision.br4Codigodesctinta /master=iman /description="Codigo Descricao da Tinta"
+        "Item_Rev_Tolerancia_Angular" : ItemRevision.br4Toleranciaangular /master=cad /description="Tolerancia Angular"
+        "Item_Rev_Comprimento_Solda" : ItemRevision.br4Comprimentosolda /master=iman /description="Comprimento de Solda"
+        "Item_Qnt_Requisito_Seg_Leg" : ItemRevision.br4Qntcaractsegleg /master=cad /description="Quantidade de caracteristicas seguranca e legislacao"
+        "Item_Qnt_Requisito_Fix_Fun" : ItemRevision.br4Qntcaractfixfun /master=cad /description="Quantidade de caracteristicas fixacao e funcao"
+        "Item_Rev_Descricao" : ItemRevision.object_desc /master=iman /description="Item_Rev_Descricao"
+        "Item_Rev_Aplicabilidade" : Item.br4Aplicabilidade /master=iman /description="Aplicabilidade"
+        "Item_Rev_Peca_Reproduzida" : ItemRevision.br4Pecareproduzida /master=iman /description="Peca reproduzida"
+        "Item_Rev_Versao_Reproduzida" : ItemRevision.br4Versaoreproduzida /master=iman /description="Versao Reproduzida"
+        "Mass_NX" : ItemRevision.br4Peso /master=iman /allow_null_value /description="Peso"
+        "Surface_Area_NX" : ItemRevision.br4Area /master=iman /allow_null_value /description="Area Superficial"
+        "Volume_NX" : ItemRevision.br4Volume /master=iman /allow_null_value /description="Volume"
+        "Item_Rev_Material" : ItemRevision.br4Materialpeca /master=iman /description="Material"
+        "Item_Rev_Area_Pintura" : ItemRevision.br4Areapintura /master=iman /description="Area de Pintura"
+    }
+
+}
+
+{ Dataset type="UGSCENARIO"
+}
+
+{ Dataset type="UGTIREOFFSET"
+}
+
+{ Dataset type="UGTIRESPINDLE"
+}
+
+{ Dataset type="VSAMeasurementDoc"
+}
+
+{ Dataset type="VSAProcessDoc"
+}
+
+{ Dataset type="ValidationResultLog"
+}
+
+{ Dataset type="ValidationRuleSet"
+}
+
+{ Dataset type="VisJackEnvironment"
+}
+
+{ Dataset type="VisJackFigure"
+}
+
+{ Dataset type="VisJackPosture"
+}
+
+{ Dataset type="VisJackPsurf"
+}
+
+{ Dataset type="VisMovieCapture"
+}
+
+{ Dataset type="VisPublishGeometryAsset"
+}
+
+{ Dataset type="VisPublishTechnicalIllustration"
+}
+
+{ Dataset type="VisPublishTechnicalPortfolio"
+}
+
+{ Dataset type="VisPublishVisioStencil"
+}
+
+{ Dataset type="VisPublishVisioTemplate"
+}
+
+{ Dataset type="VisQualityCluster"
+}
+
+{ Dataset type="Vis_Session"
+}
+
+{ Dataset type="Vis_Snapshot_2D_View_Data"
+}
+
+{ Dataset type="VisualReportDefinition"
+}
+
+{ Dataset type="WordPerfect"
+}
+
+{ Dataset type="XMLAuditLog"
+}
+
+{ Dataset type="XMLRenderingStylesheet"
+}
+
+{ Dataset type="XMLReportFormatter"
+}
+
+{ Dataset type="Zip"
+}
+
+{ Dataset type="Zone"
+}
+
+{ Dataset type="catia"
+}
+
+{ Dataset type="catia2D"
+}
+
+{ Dataset type="catiaSecondary"
+}
+

@@ -1,0 +1,232 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Document Structure Mapping
+#
+##
+# Project:       T4S
+# @file           t4s_dirbom_mapping_template.sd
+#
+#
+#
+namespace eval ::T4S::DIRBOM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_DocumentStructure
+  namespace export TC_Object2SAP_DocumentStructurePostAction
+  namespace export TC_Object2SAP_DocumentStructurePosition
+  namespace export SAP_DocumentStructure2TC_Object
+  
+  variable PositionInfo
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::DIRBOM::CUSTOM::MAPPING::TC_Object2SAP_DocumentStructure
+  # @brief 
+  # @author         J.S., 20040512
+  # @return 
+  #
+  #
+  proc TC_Object2SAP_DocumentStructure {TransactionId ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    variable PositionInfo
+
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::DIRBOM::CUSTOM::MAPPING::TC_Object2SAP_DocumentStructure Start"
+
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set DatasetExtension     "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm"
+
+    # internal numbering by SAP: do not provide a DIR ID:
+    #   set ::SAPDat(Document:DrawData:DOCUMENTNUMBER)     ""
+    # external numbering by Teamcenter: provide a DIR ID:
+    #   set ::SAPDat(Document:DrawData:DOCUMENTNUMBER)     "123"
+    #set DocumentNumber     [::T4X::TC::MAPPING::IndexedFieldMapping 0 "${ItemRevisionType}:items_tag:${ItemType}" "item_id"]
+    set DocumentType    [::T4X::TC::MAPPING::IndexedFieldMapping 0 $DatasetExtension "SAP_DirType"]
+    set DocumentNumber  [::T4X::TC::MAPPING::IndexedFieldMapping 0 $DatasetExtension "SAP_DirNo"]
+    set DocumentPart    [::T4X::TC::MAPPING::IndexedFieldMapping 0 $DatasetExtension "SAP_DirPart"]
+    set DocumentVersion [::T4X::TC::MAPPING::IndexedFieldMapping 0 $DatasetExtension "SAP_DirVersion"]
+	
+    set ::SAPDat(Document:DrawData:DOCUMENTNUMBER)  $DocumentNumber
+    set ::SAPDat(Document:DrawData:DOCUMENTTYPE)    $DocumentType
+    set ::SAPDat(Document:DrawData:DOCUMENTPART)    $DocumentPart
+    set ::SAPDat(Document:DrawData:DOCUMENTVERSION) $DocumentVersion
+    set ::SAPDat(Document:DrawData:CADINDICATOR)    "X"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::DIRBOM::CUSTOM::MAPPING::TC_Object2SAP_DocumentStructure returns OK"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::DIRBOM::CUSTOM::MAPPING::TC_Object2SAP_DocumentStructurePostAction
+  # \brief          This function is called AFTER the general mapping and can be used
+  #                 to perform additional steps after the header and position mapping.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType
+  # \param          ItemRevisionType
+  # \param          MappingStatus
+  # \param          args Not used
+  #
+  # \author         kh, 20131022
+  #
+  # \return         OK
+  #
+  #
+  proc TC_Object2SAP_DocumentStructurePostAction { TransactionId ItemType ItemRevisionType MappingStatus args } {
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransactionId >$TransactionId<, ItemType >$ItemType<, ItemRevisionType >$ItemRevisionType< and MappingStatus >$MappingStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$Status<"
+    #
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::DIRBOM::CUSTOM::MAPPING::TC_Object2SAP_DocumentStructurePosition
+  # @brief 
+  # @author         J.S., 20040512
+  # @return 
+  #
+  #
+  proc TC_Object2SAP_DocumentStructurePosition {TransactionId TcPosIndex NewSAPPosIndex ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    variable PositionInfo
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::DIRBOM::CUSTOM::MAPPING::TC_Object2SAP_DocumentStructurePosition Start $TransactionId $TcPosIndex $NewSAPPosIndex $ItemType $ItemRevisionType"
+    #
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    
+    # Set Position number and type:
+    set Position           [::T4X::TC::MAPPING::IndexedFieldMapping $TcPosIndex BOMLine "bl_sequence_no"]
+    set PositionType       "D"   ;# standard position type (see below)
+    #
+    # set the document number:
+    #
+    set ItemID             [::T4X::TC::MAPPING::IndexedFieldMapping $TcPosIndex $Item "item_id"]
+    #
+    set DocumentNumber     [::T4X::TC::MAPPING::IndexedFieldMapping $TcPosIndex "${ItemRevisionType}:items_tag:${ItemType}" "item_id"]
+    #
+    set SortField          ""
+    #
+    set DocumentType    [::T4X::TC::MAPPING::IndexedFieldMapping $TcPosIndex "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm" "SAP_DirType"]
+    set DocumentNumber  [::T4X::TC::MAPPING::IndexedFieldMapping $TcPosIndex "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm" "SAP_DirNo"]
+    set DocumentPart    [::T4X::TC::MAPPING::IndexedFieldMapping $TcPosIndex "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm" "SAP_DirPart"]
+    set DocumentVersion [::T4X::TC::MAPPING::IndexedFieldMapping $TcPosIndex "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm" "SAP_DirVersion"]
+    #
+    if {$DocumentNumber eq ""} {
+      ::T4X::CORE::storeMessage2 MAPPING "DIRBOM error: no SAP document number stored for Pos $Position (Item ID $ItemID). Does the DIR already exist?" ERROR
+      return "ERROR"
+    }
+    #
+    # Set the values for the current position:
+    #
+    set ::SAPDat(Document:DOCUMENTSTRUCTURE:DELETEVALUE:$NewSAPPosIndex)     ""
+    set ::SAPDat(Document:DOCUMENTSTRUCTURE:DOCUMENTTYPE:$NewSAPPosIndex)    $DocumentType
+    set ::SAPDat(Document:DOCUMENTSTRUCTURE:DOCUMENTNUMBER:$NewSAPPosIndex)  $DocumentNumber
+    set ::SAPDat(Document:DOCUMENTSTRUCTURE:DOCUMENTPART:$NewSAPPosIndex)    $DocumentPart
+    set ::SAPDat(Document:DOCUMENTSTRUCTURE:DOCUMENTVERSION:$NewSAPPosIndex) $DocumentVersion
+    set ::SAPDat(Document:DOCUMENTSTRUCTURE:QUANTITY:$NewSAPPosIndex)        "1"
+    set ::SAPDat(Document:DOCUMENTSTRUCTURE:SORTSTRING:$NewSAPPosIndex)      $SortField
+    set ::SAPDat(Document:DOCUMENTSTRUCTURE:CAD_POS:$NewSAPPosIndex)         "X"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::DIRBOM::CUSTOM::MAPPING::TC_Object2SAP_DocumentStructurePosition Returns $TcPosIndex"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::DIRBOM::CUSTOM::MAPPING::SAP_DocumentStructure2TC_Object
+  # @brief 
+  # @author         J.S., 20040512
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc SAP_DocumentStructure2TC_Object {TransactionId Status args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set MappingStatus "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::DIRBOM::CUSTOM::MAPPING::SAP_DocumentStructure2TC_Object Start $TransactionId $Status"
+    set ItemRevisionType $::TcData(0:ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+    set ItemType [string trim $ItemType]
+
+
+    set BomViewType $::TcData(ItemInfo:TypeName)
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "!!!ItemRevisionType:$ItemRevisionType"
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentStructure "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm" SentDIRToSAP "DIRBOM failed"
+    } else {
+	                                                                       
+	  #::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentStructure "${BomViewType}:structure_revisions:ItemRevision:IMAN_master_form_rev:ItemRevision Master" SentBOMToSAP "[clock format [clock seconds] -format "%Y-%m-%d %T"]"
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute DocumentStructure "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_specification:T4S_DatasetExtensionForm" SentDIRToSAP "DIRBOM created"
+	                                                                
+      #
+      # If one of the additional transactions failed, do something else:
+      if {$Status eq "UPDATED_WITH_ERROR"} {
+        #
+      }
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::DIRBOM::CUSTOM::MAPPING::SAP_DocumentStructure2TC_Object Returns $MappingStatus"
+    return $MappingStatus
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::DIRBOM::CUSTOM::MAPPING::callCustomerRuleHandler
+  # @brief     Customer specific BOM RuleHandler function template
+  #
+  #
+  # @author         JS., 20050505
+  # @return           EPM_nogo or EPM_go
+  #
+  #
+  # 
+  ##
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Decision "EPM_nogo"
+    set Status "OK"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::DIRBOM::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $ItemType $ItemRevisionType"
+
+    if {[string toupper $RuleName] eq "CHECK_BOMHEADER"} {
+      if {[string length $::SAPDat(Document:DrawData:DOCUMENTNUMBER)] > 0} {
+        set Decision "EPM_go"
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::DIRBOM::CUSTOM::MAPPING::callCustomerRuleHandler Returns $Decision"
+    return $Decision
+  }
+}

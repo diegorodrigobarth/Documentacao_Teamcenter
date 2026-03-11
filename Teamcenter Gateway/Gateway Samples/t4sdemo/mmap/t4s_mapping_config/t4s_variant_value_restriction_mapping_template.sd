@@ -1,0 +1,695 @@
+##
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief          T4S / Creates or updates the value restrictions in the context of a configuration profile Mapping
+#
+# \file          t4s_variant_value_restriction_mapping_template.sd
+# \pre           For the SAP_VariantValueRestriction support the following preference are used:
+#                  T4S_SAP_VariantValueRestrictionTypeList
+#                  T4S_SAP_VariantValueRestrictionMapping4<WorkspaceObject>
+#                  T4S_SAP_VariantValueRestrictionMapping2<WorkspaceObject>
+#                  T4S_SAP_VariantValueRestrictionFieldMapping2<RelationInformation>
+#
+namespace eval ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_VariantValueRestriction
+  namespace export TC_Object2SAP_VariantValueRestriction_CreateAndAssignNet
+  namespace export TC_Object2SAP_VariantValueRestriction_CreateAndAssignConstraint
+  namespace export TC_Object2SAP_VariantValueRestriction_CreateAndAssignTable
+  namespace export TC_Object2SAP_VariantValueRestriction_CreateTableEntry
+  namespace export TC_Object2SAP_ConfigurationProfile
+  namespace export SAP_VariantValueRestriction2TC_Object
+  namespace export getTcOptionValues
+  namespace export getTcData
+  namespace export getObjectInfo
+  namespace export callCustomerRuleHandler
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          This function is called to extract the Tc data for a given tag, the resulting 
+  #                 Tc data is stored in the TcData buffer.
+  #                 
+  # \author         kh, 20160808
+  #
+  # \param          ObjectTag of the Teamcenter object
+  # \param          args not used
+  #
+  # \return         ITK_ok (=0) or List of ITK status and error message.
+  #
+  #
+  proc getTcData { ObjectTag args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with ObjectTag >$ObjectTag<"
+    #
+    # the rules can be added here
+    # they are evaluated only for batchjobs
+    #
+    set ObjectStatus [::ITK::getObjectData $ObjectTag T4S VARIANT_VALUE_RESTRICTION SAP_VariantValueRestriction]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $ObjectStatus] "$FunctionName finished with >$ObjectStatus<"
+    #
+    return $ObjectStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20160808
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_VariantValueRestriction { TransactionId SourceObjectInfo TargetTypeName args } {
+    #
+    set rc "OK"
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo< and TargetTypeName >$TargetTypeName<"
+    #
+    if {[dict exists $SourceObjectInfo object_type]} {
+      #
+      set Cfg0FamilyType [dict get $SourceObjectInfo object_type]
+      #
+      # Before we map anything, we check if this SAP characteristic transfer should be SKIPPED
+      #
+      set rc [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::checkOptionTransfer4Skipped $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0FamilyType]
+      #
+      if { $rc eq "OK" } {
+        #
+        # Check the data type of the TC option family -> we do not need a constraint in case of a Boolean charateristic
+        #
+        set strDataTypeTC [::T4X::TC::MAPPING::FieldMapping $Cfg0FamilyType "cfg0ValueDataType"]
+        #
+        if { $strDataTypeTC ne "Boolean" } {
+          #
+          set Cfg0FamilyObjectId [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getFamilyObjectId $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0FamilyType]
+          #
+          # Step 1 -> get all the characteristic values for the given TC option family represented by an TC option value
+          #
+          set lstTcOptionValues [::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::getTcOptionValues $TransactionId $SourceObjectInfo $TargetTypeName $strDataTypeTC]
+          #
+          # Step 2 -> create a configuration profile and assign it to the configurable material
+          #
+          if { $rc eq "OK" } {
+            set rc [::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_ConfigurationProfile $TransactionId $SourceObjectInfo $TargetTypeName $args]
+          }
+          #
+          # Step 3 -> create a constraint net and assign it to our already defined configuration profile (proc TC_Object2SAP_ConfigurationProfile)
+          #
+          if { $rc eq "OK" } {
+            set rc [::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction_CreateAndAssignNet $TransactionId $SourceObjectInfo $TargetTypeName $args]
+          }
+          #
+          # Step 4 -> create a constraint and assign it to our constraint net
+          #
+          if { $rc eq "OK" } {
+            set rc [::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction_CreateAndAssignConstraint $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0FamilyObjectId $args]
+          }
+          #
+          # Step 5 -> create a constraint table and assign it to our constraint
+          #
+          if { $rc eq "OK" } {
+            set rc [::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction_CreateAndAssignTable $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0FamilyObjectId $args]
+          }
+          #
+          # Step 6 -> create a constraint table entry which will then restrict our characteristic as required.
+          #
+          if { $rc eq "OK" } {
+            set rc [::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction_CreateTableEntry $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0FamilyObjectId $lstTcOptionValues $args]
+          }
+          #
+        } else {
+          #
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Skip transfer due to data type >$strDataTypeTC<"
+          #
+          set rc "SKIPPED"
+        }
+      }
+    } else {
+      #
+      set strErrorMessage "No valid object_type in SourceObjectInfo dictionary found!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::getTcOptionValues
+  # \brief          Customer specific object mapping function template to get a list of
+  #                 all TC option values for a given option family.
+  #
+  # \author         kh, 20160810
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          strDataTypeTC
+  #
+  # \return         TCL list of TC option values
+  #
+  #
+  proc getTcOptionValues { TransactionId SourceObjectInfo TargetTypeName strDataTypeTC } {
+    #
+    set rc {}
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName< and strDataTypeTC >$strDataTypeTC<"
+    #
+    foreach intTcValuePositionIndex [::T4S::VARIANT_CHARACTERISTIC::MAPPING::getTcOptionValuePositionIndexes] {
+      #
+      set rc_func [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getTcOptionValue $TransactionId $SourceObjectInfo $TargetTypeName $intTcValuePositionIndex $strDataTypeTC]
+      #
+      # The SAP Variant Table API needs the external format for values like dates or floating point.
+      #
+      if { [string toupper $strDataTypeTC] eq "DATE" } {
+        #
+        set rc_tmp [::TPSAP::getExternDateString [string range $rc_func 0 3] [string range $rc_func 4 5] [string range $rc_func 6 7]]
+        #
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "$FunctionName - Teamcenter option value >$rc_func< (type $strDataTypeTC) converted to the external SAP format -> >$rc_tmp<"
+        #
+        set rc_func $rc_tmp
+        #
+      } elseif { [string toupper $strDataTypeTC] eq "FLOATING POINT" } {
+        #
+        regsub -all {\.} $rc_func [::TPSAP::getDecimalSignOnly] rc_tmp
+        #
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "$FunctionName - Teamcenter option value >$rc_func< (type $strDataTypeTC) converted to the external SAP format -> >$rc_tmp<"
+        #
+        set rc_func $rc_tmp
+      }
+      #
+      lappend rc $rc_func
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_ConfigurationProfile
+  # \brief          Customer specific object mapping function template to maintain the
+  #                 configuration profile for a given material.
+  #
+  # \author         kh, 20160616
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ADDITIONALUPDATESONLY -> T4S will skip the main transfer but will excecute all additional
+  #                                              transfers (if activated in the mapping)
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_ConfigurationProfile { TransactionId SourceObjectInfo TargetTypeName args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo< and TargetTypeName >$TargetTypeName<"
+    #
+    set Cfg0FamilyType [dict get $SourceObjectInfo object_type]
+    #
+    set Cfg0ConfiguratorPerspective "$Cfg0FamilyType:#in_perspective#:Cfg0ConfiguratorPerspective"
+    #
+    set Cfg0ContextObjectType [::T4S::VARIANT_CLASS::CUSTOM::MAPPING::getContextObjectType $Cfg0ConfiguratorPerspective]
+    #
+    set rc [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::mapConfigurationProfile $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0ConfiguratorPerspective $Cfg0ContextObjectType]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction_CreateAndAssignNet
+  # \brief          Customer specific object mapping function template to create a constraint net and to assign it
+  #                 to the configuration profile.
+  #
+  # \author         kh, 20160808
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_VariantValueRestriction_CreateAndAssignNet { TransactionId SourceObjectInfo TargetTypeName args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo< and TargetTypeName >$TargetTypeName<"
+    #
+    set Cfg0FamilyType [dict get $SourceObjectInfo object_type]
+    set Cfg0ConfiguratorPerspective "$Cfg0FamilyType:#in_perspective#:Cfg0ConfiguratorPerspective"
+    set Cfg0ContextObjectType [::T4S::VARIANT_CLASS::CUSTOM::MAPPING::getContextObjectType $Cfg0ConfiguratorPerspective]
+    #
+    set MaterialNumber [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getMaterialNumber4ProdConfContext $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0ConfiguratorPerspective $Cfg0ContextObjectType]
+    #
+    set ::SAPDat(ConstraintNet:PARAMETER:CONSTRAINT_NET) "TC_CN_$MaterialNumber"
+    #
+    set ::SAPDat(ConstraintNet:CONSTRAINT_NET_DATA:DEP_TYPE) "CNET"
+    #
+    # Create the constraint net with status released
+    #
+    # 1 = released
+    # 2 = in preperation
+    # 3 = locked
+    #
+    set ::SAPDat(ConstraintNet:CONSTRAINT_NET_DATA:STATUS) "1"
+    #
+    # SAP needs a description for at least one language
+    #
+    set ::SAPDat(ConstraintNet:DESCRIPTION:LANGUAGE:1) "EN"
+    set ::SAPDat(ConstraintNet:DESCRIPTION:DESCRIPT:1) "Standard constraint net"
+    #
+    # Assign the new constraint net to our configuration profile defined
+    # using the procedure TC_Object2SAP_ConfigurationProfile.
+    #
+    set ConfigProfile [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getConfigurationProfileName $TransactionId $SourceObjectInfo $TargetTypeName]
+    #
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DATA:C_PROFILE:1)   $ConfigProfile
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DATA:DEP_INTERN:1)  $::SAPDat(ConstraintNet:PARAMETER:CONSTRAINT_NET)
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DATA:DEP_TYPE:1)    $::SAPDat(ConstraintNet:CONSTRAINT_NET_DATA:DEP_TYPE)
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DATA:STATUS:1)      $::SAPDat(ConstraintNet:CONSTRAINT_NET_DATA:STATUS)
+    #
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DESCR:C_PROFILE:1)  $::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DATA:C_PROFILE:1)
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DESCR:DEP_INTERN:1) $::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DATA:DEP_INTERN:1)
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DESCR:LANGUAGE:1)   $::SAPDat(ConstraintNet:DESCRIPTION:LANGUAGE:1)
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DESCR:DESCRIPT:1)   $::SAPDat(ConstraintNet:DESCRIPTION:DESCRIPT:1)
+    #
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_ORDER:C_PROFILE:1)  $::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DATA:C_PROFILE:1)
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_ORDER:DEP_INTERN:1) $::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_DATA:DEP_INTERN:1)
+    set ::SAPDat(ConfigProfil:CON_PRO_DEPENDENCY_ORDER:DEP_LINENO:1) "0000"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction_CreateAndAssignConstraint
+  # \brief          Customer specific object mapping function template to create a constraint and to assign it to a
+  #                 constraint net.
+  #
+  # \author         kh, 20160808
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          Characteristic The SAP characteristic for which the constraint net will be maintained
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_VariantValueRestriction_CreateAndAssignConstraint { TransactionId SourceObjectInfo TargetTypeName Characteristic args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName< and Characteristic >$Characteristic<"
+    #
+    # Step 1: Create the constraint with status released
+    #
+    # 1 = released
+    # 2 = in preperation
+    # 3 = locked
+    #
+    set ::SAPDat(CnetConstraint:PARAMETER:CONSTRAINT)      "TC_C_$Characteristic"
+    set ::SAPDat(CnetConstraint:PARAMETER:COMMIT_AND_WAIT) "X"
+    #
+    set ::SAPDat(CnetConstraint:CONSTRAINT_DATA:DEP_TYPE)  "CON"
+    set ::SAPDat(CnetConstraint:CONSTRAINT_DATA:STATUS)    "1"
+    #
+    # SAP needs a description for at least one language
+    #
+    set ::SAPDat(CnetConstraint:DESCRIPTION:LANGUAGE:1)    "EN"
+    set ::SAPDat(CnetConstraint:DESCRIPTION:DESCRIPT:1)    $::SAPDat(CnetConstraint:PARAMETER:CONSTRAINT)
+    #
+    # Assign the new constraint to our constraint net defined
+    # using the procedure TC_Object2SAP_VariantValueRestriction_CreateAndAssignNet.
+    #
+    set ::SAPDat(CnetConstraint:PARAMETER:CONSTRAINT_NET) $::SAPDat(ConstraintNet:PARAMETER:CONSTRAINT_NET)
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction_CreateAndAssignTable
+  # \brief          Customer specific object mapping function template to create a constraint table and to assign it to the
+  #                 constraint.
+  #
+  # \author         kh, 20160808
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          Characteristic The SAP characteristic for which the constraint net will be maintained
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_VariantValueRestriction_CreateAndAssignTable { TransactionId SourceObjectInfo TargetTypeName Characteristic  args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName< and Characteristic >$Characteristic<"
+    #
+    # Step 1: Create the constraint table with status released
+    #
+    # 1 = released
+    # 2 = in preperation
+    # 3 = locked
+    #
+    set ::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1) "TC_TBL_$Characteristic"
+    #
+    set ::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:STATUS:1)  "1"
+    #
+    set ::SAPDat(VariantTable:VAR_TAB_CHARACTERISTICS:VAR_TAB:1) $::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)
+    set ::SAPDat(VariantTable:VAR_TAB_CHARACTERISTICS:CHARACT:1) $Characteristic
+    #
+    # SAP needs a description for at least one language
+    #
+    set ::SAPDat(VariantTable:VAR_TAB_DESCRIPTIONS:VAR_TAB:1)  $::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)
+    set ::SAPDat(VariantTable:VAR_TAB_DESCRIPTIONS:DESCRIPT:1) $::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)
+    set ::SAPDat(VariantTable:VAR_TAB_DESCRIPTIONS:LANGUAGE:1) "EN"
+    #
+    set ClassType [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getSapVariantClassType $TransactionId $SourceObjectInfo $TargetTypeName]
+    #
+    set Cfg0FamilyType [dict get $SourceObjectInfo object_type]
+    set Cfg0ConfiguratorPerspective "$Cfg0FamilyType:#in_perspective#:Cfg0ConfiguratorPerspective"
+    set Cfg0ContextObjectType [::T4S::VARIANT_CLASS::CUSTOM::MAPPING::getContextObjectType $Cfg0ConfiguratorPerspective]
+    #
+    set MaterialNumber [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getMaterialNumber4ProdConfContext $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0ConfiguratorPerspective $Cfg0ContextObjectType]
+    #
+    # Assign the new constraint table to our constraint defined using the procedure
+    # TC_Object2SAP_VariantValueRestriction_CreateAndAssignConstraint.
+    #
+    # Example source data for "value restriction" mode of action
+    #
+    lappend SourceDataLines "******************************************"
+    lappend SourceDataLines "* Constraint $::SAPDat(CnetConstraint:PARAMETER:CONSTRAINT)"
+    lappend SourceDataLines "* Filter values of the characteristics"
+    lappend SourceDataLines "* $Characteristic"
+    lappend SourceDataLines ""
+    lappend SourceDataLines "Objects:"
+    lappend SourceDataLines "   X is_object (Material)($ClassType)(NR = '[::TPSAP::MM::getInternalMaterialNumber $MaterialNumber]')."
+    lappend SourceDataLines ""
+    lappend SourceDataLines "Restrictions:"
+    lappend SourceDataLines "   table $::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)"
+    lappend SourceDataLines "   ("
+    lappend SourceDataLines "      $::SAPDat(VariantTable:VAR_TAB_CHARACTERISTICS:CHARACT:1)"
+    lappend SourceDataLines "      = X.$::SAPDat(VariantTable:VAR_TAB_CHARACTERISTICS:CHARACT:1)"
+    lappend SourceDataLines "   )."
+    lappend SourceDataLines ""
+    lappend SourceDataLines "Inferences:"
+    lappend SourceDataLines "   X.$::SAPDat(VariantTable:VAR_TAB_CHARACTERISTICS:CHARACT:1)"
+    lappend SourceDataLines "."
+    #
+    set ::SAPDat(CnetConstraint:DOCUMENTATION:LANGUAGE:1) "EN"
+    set ::SAPDat(CnetConstraint:DOCUMENTATION:LINE_NO:1)  "0001"
+    set ::SAPDat(CnetConstraint:DOCUMENTATION:TXT_FORM:1) ""
+    set ::SAPDat(CnetConstraint:DOCUMENTATION:TXT_LINE:1) "The characteristic '$Characteristic' is restricted to certain values."
+    #
+    foreach SourceDataLine $SourceDataLines {
+      #
+      incr intIndex
+      #
+      set ::SAPDat(CnetConstraint:SOURCE:LINE_NO:$intIndex) $intIndex
+      set ::SAPDat(CnetConstraint:SOURCE:LINE:$intIndex)    $SourceDataLine
+    }
+    #
+    # Check max variant constraint table name length - SAP only allows 18 characters and truncates without an error message...
+    #
+    if { [string length $::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)] > 18 } {
+      #
+      set strErrorMessage "SAP variant constraint table name >$::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)< exceeds the maximum number of allowed characters (18)!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+    #
+    # Check for invalid characters in the variant constraint table name. At the moment we only check for "-" but this check can be
+    # extended as needed...
+    #
+    set lstInvalidCharacters [list "-"]
+    #
+    foreach strInvalidCharacter $lstInvalidCharacters {
+      #
+      if { [string first $strInvalidCharacter $::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)] != -1 } {
+        #
+        set strErrorMessage "SAP variant constraint table name >$::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)< contains invalid character >$strInvalidCharacter<!"
+        #
+        ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+        #
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+        #
+        set rc "ERROR"
+        #
+        break
+      }
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::TC_Object2SAP_VariantValueRestriction_CreateTableEntry
+  # \brief          Customer specific object mapping function template to create a constraint table entry.
+  #
+  # \author         kh, 20160808
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          Characteristic The SAP characteristic for which the constraint net will be maintained.
+  # \param          lstTcOptionValues List of TC option values
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_VariantValueRestriction_CreateTableEntry { TransactionId SourceObjectInfo TargetTypeName Characteristic lstTcOptionValues args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName<, Characteristic >$Characteristic< and lstTcOptionValues >$lstTcOptionValues<"
+    #
+    set ::SAPDat(VariantTableEntry:PARAMETER:VAR_TABLE) $::SAPDat(VariantTable:VAR_TAB_BASIC_DATA:VAR_TAB:1)
+    #
+    foreach VariantTableValue $lstTcOptionValues {
+      #
+      incr intIndex
+      #
+      set ::SAPDat(VariantTableEntry:VAR_TAB_ENTRIES:VTLINENO:$intIndex)   $intIndex
+      set ::SAPDat(VariantTableEntry:VAR_TAB_ENTRIES:VTCHARACT:$intIndex)  $Characteristic
+      set ::SAPDat(VariantTableEntry:VAR_TAB_ENTRIES:VTCHARDSCR:$intIndex) $Characteristic
+      set ::SAPDat(VariantTableEntry:VAR_TAB_ENTRIES:VTLINNOINT:$intIndex) "00000"
+      set ::SAPDat(VariantTableEntry:VAR_TAB_ENTRIES:VTVALUE:$intIndex)    $VariantTableValue
+      set ::SAPDat(VariantTableEntry:VAR_TAB_ENTRIES:VTVALDESCR:$intIndex) $VariantTableValue
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::SAP_VariantValueRestriction2TC_Object
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  # \author         kh, 20160808
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          ObjectKey SAP object id information
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_VariantValueRestriction2TC_Object { TransactionId SourceObjectInfo TargetTypeName Status ObjectKey args } {
+    #
+    set rc "OK"
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName<, Status >$Status< and ObjectKey >$ObjectKey<"
+    #
+    if {[dict exists $SourceObjectInfo object_type]} {
+      #
+      set Cfg0FamilyType [dict get $SourceObjectInfo object_type]
+      #
+      set Cfg0FamilyObjectId [::T4X::TC::MAPPING::FieldMapping $Cfg0FamilyType "cfg0ObjectId"]
+      #
+      # This is the place for the reverse mapping...
+      #
+    } else {
+      #
+      set strErrorMessage "No valid object_type in SourceObjectInfo dictionary found!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         kh, 20160808
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  # \param          ObjectKey SAP object id information
+  # \param          args not used
+  #  
+  # \return         ITK_ok (=0) or List of ITK status and error message.
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+    #
+    set rc "OK"
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TargetTypeName >$TargetTypeName< and ObjectKey >$ObjectKey<"
+    #
+    # This function call can be removed due to performance reasons if no SAP system data is required for the
+    # reverse mapping defined using the proc ::T4S::VARIANT_CLASS::CUSTOM::MAPPING::SAP_VariantClass2TC_Object.
+    #
+    set rc [::TPSAP::VARIANT_CLASS::CONSTRAINT_NET::callCARD_CONSTRAINT_NET_READ]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT_VALUE_RESTRICTION::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief          Customer specific object RuleHandler function template
+  #
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  # \param          args not used
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId SourceObjectInfo Action RuleName args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, Action >$Action< and RuleName >$RuleName<"
+    #
+    set Decision "EPM_nogo"
+    #
+    # Here you can add your test conditions (see the other mapping files for examples):
+    #
+    set Decision "EPM_go"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$Decision<"
+    #
+    return $Decision
+  }
+}

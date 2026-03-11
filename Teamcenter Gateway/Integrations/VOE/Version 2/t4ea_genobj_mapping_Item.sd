@@ -1,0 +1,379 @@
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:        T4EA
+# \file           t4ea_genobj_mapping_demo.sd
+# \brief          Generic Object Mapping
+
+namespace eval ::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM {
+  namespace export TC_Object2EA_Object
+  namespace export performTransfer
+  namespace export getObjectInfo
+  namespace export EA_Object2TC_Object
+  namespace export checkConnection2EA4Transaction
+  namespace export callCustomerRuleHandler
+  #
+  variable payload
+  variable FormObjectTag
+  variable Retorno
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object mapping function for TargetTypeName
+  #
+  # \param          TransactionId     TC session id
+  # \param          TargetTypeName    TargetTypeName specified in the TC preferences
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+
+    variable payload
+    variable FormObjectTag
+    variable Retorno
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	set Status "OK"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $TargetTypeName $ItemType"
+	
+	T4X::TC::MAPPING::printTcData $TransactionId
+
+    set ERPInputDat   [dict create]
+    set ERPOutputDat  [dict create]
+    set Mode          "UPDATE"
+
+    # debug output
+    set Item               $ItemRevisionType:items_tag:$ItemType
+    set ItemMaster        "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev            $ItemRevisionType
+    set ItemRevMaster     "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set GlobalItemType 	   $ItemType
+	set FormTag 		  "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master:RelationProperty"
+	
+	#set FormObjectTag       [::T4X::TC::MAPPING::FieldMapping $ItemMaster object_tag];	
+	set Nome              [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]; 
+    set ItemID            [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id];
+    set ItemRev           [::T4X::TC::MAPPING::FieldMapping $ItemRev item_revision_id];
+    
+    set Familia           [::T4X::TC::MAPPING::FieldMapping $ItemMaster vae4_familia];
+    set Segmento          [::T4X::TC::MAPPING::FieldMapping $ItemMaster vae4_norma];
+    set Estabelecimento   "MTZ";
+    set TipoControle      "2";  
+    set Aplicacao         "2";
+    set Material          [::T4X::TC::MAPPING::FieldMapping $ItemRev vae4_Material];
+    set Peso              [::T4X::TC::MAPPING::FieldMapping $ItemRev vae4_Peso];
+    set Narrativa         [concat $Material $Peso];	
+	
+    #Define Grupo de Estoque
+    if {$Familia eq "01" || $Familia eq "02" || $Familia eq "03" || $Familia eq "04" || $Familia eq "05"} {
+        set GrupoEstoque "10"
+    } elseif {[string range $ItemID 0 0] eq "1"} {
+        set GrupoEstoque "40"
+    } elseif {[string range $ItemID 0 0] eq "6"} {
+        set GrupoEstoque "20"
+    } else {
+		set GrupoEstoque ""
+	}
+	
+	#Tratando Familia Comercial
+	if {$Segmento eq "AREMA"} {
+		set FamComercial "06"
+	} elseif {$Segmento eq "UIC"} {
+		set FamComercial "04"
+	} elseif {$Segmento eq "Signaling"} {
+		set FamComercial "08"
+	} else {
+		set FamComercial "02"
+	}
+
+    #Tratamento da Unidade de Medida
+    set ItemUnitOfMeasure [string toupper [::T4X::TC::MAPPING::FieldMapping $Item "ItemUnitOfMeasure"]]
+	
+    if {[string match -nocase "SAP2*" $ItemUnitOfMeasure]} {
+      set ItemUnitOfMeasure     [string range $ItemUnitOfMeasure 4 end]
+    }
+    if {$ItemUnitOfMeasure eq ""} {
+      set ItemUnitOfMeasure   "UN";
+    }
+	
+	# set Item              "teste 15042024-2"
+    # set ItemRev           "A"
+    # set Nome              "Primeiro Item"
+    # set Familia           "65"
+    # set Segmento          "04"
+    # set Estabelecimento   "MTZ";
+    # set TipoControle      "2";  
+    # set Aplicacao         "2";
+    # set Material          "teste"
+    # set Peso              "57"
+    # set Narrativa         [concat $Material $Peso];
+	# set GrupoEstoque      "20"
+
+    # Printando as propriedades
+	#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "FormobjectTag > $FormobjectTag"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItemID > $ItemID"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItemRev > $ItemRev"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Nome > $Nome"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "UN > $ItemUnitOfMeasure"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Familia > $Familia"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "FamComercial > $FamComercial"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "GrupoEstoque > $GrupoEstoque"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Estabelecimento > $Estabelecimento"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "TipoControle > $TipoControle"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Aplicacao > $Aplicacao"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Material > $Material"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Peso > $Peso"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Narrativa > $Narrativa"
+
+ 
+	# Criando o Body para a Integracao
+    set payload ""
+    set payload "{\n"
+    append payload "\"it-codigo\":\"$ItemID\",\n"
+    append payload "\"desc-item\":\"$Nome\",\n"
+    append payload "\"ge-codigo\":$GrupoEstoque,\n"
+    append payload "\"fm-codigo\":\"$Familia\",\n"
+    append payload "\"fm-cod-com\":\"$FamComercial\",\n"
+    append payload "\"un\":\"$ItemUnitOfMeasure\",\n"
+    append payload "\"cod-estabel\":\"$Estabelecimento\",\n"
+    append payload "\"tipo-contr\":$TipoControle,\n"
+    append payload "\"ind-ser-mat\":$Aplicacao,\n"
+    append payload "\"narrativa\":\"$Narrativa\"\n"
+    append payload "}"
+    puts $payload
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN $payload
+
+    #set Status [::T4X::TC::MAPPING::callCustomProc T4EA GENOBJ $TargetTypeName TC_Object2EA_Object $TransactionId $ItemType $ItemRevisionType]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+	
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific function to perform the actual transfer to the EA system
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  #
+  # \return         OK, ERROR, UNKNOWN OR UPDATED
+  #
+  proc performTransfer { TransactionId TargetTypeName args } {
+
+    variable Mode
+    variable payload
+    variable FormObjectTag
+    variable Retorno
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "UPDATED"
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN " Iniciando Integracao do Item com o TOTVs"	  
+
+    # Import the necessary Tcl packages
+    package require http
+    # Set the URL of the web service
+    set url "http://2199asvae12:8280/api/esp/v1/Post-Item"
+    # Set the authorization credentials
+    set username "super"
+    set password "voest@12345"
+    # Set the JSON body
+    set body $payload
+
+    # Set the headers for Basic Authentication and JSON content
+    set headers [list Authorization "Basic [::base64::encode "${username}:${password}"]" Content-Type "application/json"]		
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "headers => $headers"
+
+    # Make the HTTP POST request
+    set token [http::geturl $url -headers $headers -query $body]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "token => $token"
+
+    # Get the response
+    set response [http::data $token]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "response => $response"
+	set Retorno $response
+    # Close the connection
+    http::cleanup $token
+
+    #set Status [::T4X::TC::MAPPING::callCustomProc T4EA GENOBJ $TargetTypeName performTransfer $TransactionId]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+	
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific Mapping function to retrieve the object information from EA
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK, NOT_FOUND, ERROR OR UNKNOWN
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  
+    variable payload
+    variable FormObjectTag
+    variable Retorno
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    # we do not need to get any info here, since we already have it available...
+    set Status OK
+
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object reverse mapping function for TargetTypeName
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK or ERROR
+  #
+  proc EA_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+  
+    variable payload
+    variable FormObjectTag
+    variable Retorno
+	
+    set FunctionName [lindex [info level 0] 0]
+	
+	set Status "CREATED"
+
+    #set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    #regsub -all "Revision" $ItemRevisionType {} ItemType
+
+    #set ItemType       [string trim $ItemType]
+    #if {$ItemType eq "Item"} {
+    #  set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    #} else {
+    #  set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:${ItemRevisionType}Master"
+    #}
+	#  set ItemMaster     "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+	  
+	#  set Mensagem $Retorno
+	  
+	  #tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Starting EA_Object2TC_Object to FormObjectTag > $FormObjectTag with Retorno > $Retorno "
+	 
+	  
+	  #set Connection [::ITK::connect2TcDB]
+	  
+	  #tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Connection > $Connection"
+	  
+	  #set ItkLockStatus [::ITK::AOM_refresh_lock $FormObjectTag]
+	  #set rc [::ITK::AOM_set_value $FormObjectTag "vae4_retorno_integracao" $Mensagem]
+	  #set ItkSaveStatus [::ITK::AOM_save $FormObjectTag] 
+	  #set ItkUnLockStatus [::ITK::AOM_refresh_unlock $FormObjectTag]
+	  
+	  #tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItkLockStatus > $ItkLockStatus"
+	  #tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "rc > $rc"
+	  #tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItkSaveStatus > $ItkSaveStatus"
+	  #tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItkUnLockStatus > $ItkUnLockStatus"
+	  
+
+    # if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      # ::T4X::TC::MAPPING::storeReverseMappingAttribute2 "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master" vae4_retorno_integracao  "Product $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    # } elseif {$Status eq "CREATED"} {
+     # ::T4X::TC::MAPPING::storeReverseMappingAttribute2  "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master" vae4_retorno_integracao "Product created in TOTVs - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    # } else {
+      # ::T4X::TC::MAPPING::storeReverseMappingAttribute2 "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master" vae4_retorno_integracao "Product updated in TOTVs - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    # }
+
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific connection check
+  #
+  # \param          SessionId         unique session ID for the users teamcenter session
+  # \param          TransactionId     unique ID for the transfer transaction
+  # \param          TargetTypeName    specified transaction target type name for generic TC object transfer
+  # \param          Mode              Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...; default = "*" for all.
+  # \param          ObjectType        EA target object type like MM, ECM, ...; default = "*" for all.
+  # \param          Action            transfer action in the GUI like CREATE, CHANGE, ...; default = "*" for all.
+  # \param          ItemType          type of item to transfer
+  # \param          ItemRevisionType  type of item revision to transfer
+  #
+  # \return         LOGON_OK, LOGON_ERROR, MISSING_LOGIN_DATA, ERROR_CONNECTION_MISMATCH or ERROR_NO_ACTIVE_CONNECTION
+  #
+  proc checkConnection2EA4Transaction {SessionId TransactionId TargetTypeName Mode ObjectType Action ItemType ItemRevisionType} {
+  
+    variable payload
+    variable FormObjectTag
+    variable Retorno
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Status "LOGON_OK"
+
+    # pass handling to standard custom connection handling:
+    # set Status [::T4EA::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2EA4Transaction $SessionId $TransactionId $Mode "Product" $Action]
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+
+    return $Status
+
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object RuleHandler function template
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+  
+    variable payload
+    variable FormObjectTag
+    variable Retorno
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Decision "EPM_nogo"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName $ItemType $ItemRevisionType"
+
+    # add your test conditions here (see the other mapping files for examples)
+    set Decision "EPM_go"
+
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "$FunctionName returns $Decision"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+
+    return $Decision
+
+  }
+}

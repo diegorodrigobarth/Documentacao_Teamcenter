@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="windows-1252"?>
+<preferences version="10.0">
+  <category name="EA Gateway">
+    <category_description>Preferences for the Teamcenter Gateway for Enterprise Applications (T4S)</category_description>
+    <preference name="T4X_IDGEN_TypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Define a list of valid Item Types that will retrieve the number by T4S from SAP. If that preference is not defined, T4S will validate and use the entries of the preference T4S_IDGEN_MaterialMasterTypeList instead. If that is not defined either, it will use T4S_MaterialMasterTypeList. Item Types that are not listed will retrieve the number from Teamcenter naming rules (i.e., they will not use this T4x functionality).</preference_description>
+      <context name="Teamcenter">
+        <value>H9_itemCad</value>
+      </context>
+    </preference>
+    <preference name="T4X_IDGEN_max_loop" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>For checking the Teamcenter ID against SAP, it can happen that the given number is already taken. Therefore, the process runs a loop to draw the number. By default, the loop is limited to 10 attempts � if a free number is found earlier, the loop will be discontinued. The loop limit can be changed by setting the preference T4X_IDGEN_max_loop.</preference_description>
+      <context name="Teamcenter">
+        <value>50</value>
+      </context>
+    </preference>
+    <preference name="TC_customization_libraries" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Add custom specific libraries to TC, e.g. T4S</preference_description>
+      <context name="Teamcenter">
+        <value>libt4s</value>
+        <value>libt4x_query</value>
+        <value>libt4x_rtp</value>
+        <value>libt4s_manufacturing</value>
+        <value>libt4x_idgen</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialFieldMapping2structure_revisions:H9_itemCadRevision:IMAN_master_form_rev:H9_itemCadRevision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>user_data_1</value>
+        <value>user_data_2</value>
+        <value>user_data_3</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialHeaderMapping4H9_itemCadRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:H9_itemCad</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialHeaderTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>H9_itemCadRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialLineGetNextLevelCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>My_BMIDE_Condition</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialLineGetNextLevelOccNote" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_sequence_no</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialLineGetNextLevelOccNoteCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>EQUAL</value>
+        <value>20</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialLineGetNextLevelTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>H9_itemCadRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialLineMapping4H9_itemCadRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:H9_itemCad</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:H9_itemCadRevision:IMAN_master_form_rev:H9_itemCadRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

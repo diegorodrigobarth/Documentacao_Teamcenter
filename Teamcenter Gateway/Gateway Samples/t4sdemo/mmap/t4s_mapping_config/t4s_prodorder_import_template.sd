@@ -1,0 +1,617 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_prodorder_import_template.sd
+# \brief    Customer specific namespace template for the mater master based
+#                Tc item import/update.
+#
+# \author        J.S., 20061127
+#
+#
+namespace eval ::T4S::PO::CUSTOM::CC::IMPORT {
+  namespace export readSAP_ProductionOrder
+  namespace export SAP_ProductionOrderMapping2TC_Object
+  namespace export selectTC_Object
+  namespace export createTC_Object
+  namespace export updateTC_Object
+  namespace export addRevisionRule2CCObject
+
+# @bug 20070111-JS: New Function addRevisionRule2CCObject for the creation of the RevRule added
+##
+#
+
+  variable ProdOrderInfo
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PO::CUSTOM::CC::IMPORT::addRevisionRule2CCObject
+  # \brief          This function creates a new RevRule and attach it to the CC Object.
+  #
+  # \author         J.S., 20070111
+  # \param          CCObjectTag   
+  # \param          ProductionOrderNumber
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc addRevisionRule2CCObject {CCObjectTag ProductionOrderNumber args} {
+
+    set Status "OK"
+    #
+    # Here you can define your own naming convention for the revision rule
+    #
+    set RevisionRuleName "PO_RV_$ProductionOrderNumber-[clock format [clock seconds] -format "%Y%m%d-%H%M%S"]"
+    set RevisionRuleDesc ""
+    set RevisionRuleInfo [::ITK::CFM_rule_create $RevisionRuleName $RevisionRuleDesc]
+    #
+    #
+    if {[llength $RevisionRuleInfo] == 2 && [lindex $RevisionRuleInfo 0] == 0} {
+      set RevisionRuleTag [lindex $RevisionRuleInfo 1]
+      #set RuleEntryInfo [::ITK::CFM_rule_add_entry_by_name $RevisionRuleTag "CFM_entry_precise"]
+      set RuleEntryInfo [::ITK::CFM_rule_add_entry_by_name $RevisionRuleTag "CFM_entry_working" ]
+      set RuleEntryInfo [::ITK::CFM_rule_add_entry_by_name $RevisionRuleTag "CFM_entry_status" "Pending" "CFM_status_unit_no"]
+      set RuleEntryInfo [::ITK::CFM_rule_add_entry_by_name $RevisionRuleTag "CFM_entry_status" "TCM Released" "CFM_status_released_date"]
+      #
+      # Now we try to identify the end item for this cc object
+      #
+      set PoStContResult [::ITK::COLLABCTX_ask_structure_contexts $CCObjectTag ]
+      if {[llength $PoStContResult] == 2 && [lindex $PoStContResult 0] == 0} {
+        foreach StructureContext [lindex $PoStContResult 1] {
+          set ObjectStatus [::ITK::getObjectMetaData $StructureContext]
+          tpwrite "StructureContext->ObjectStatus $ObjectStatus "
+          tpwrite "StructureContext->ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+          tpwrite "StructureContext->ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"
+          if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+            if {[tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]] eq "StructureContext"} {
+              #
+              set StructureTypeName [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]
+              if {$StructureTypeName eq "MEProductContext"} {
+                #
+                # Now we read context content of the routing and add this in the next step to the Workorder context
+                #
+                set ContextResult [::ITK::COLLABCTX_context_ask_contents $StructureContext]
+                tpwrite  "##### ContextResult $ContextResult"
+                if {[llength $ContextResult] == 2 && [lindex $ContextResult 0] == 0} {
+                  foreach Content [lindex $ContextResult 1] {
+                    #
+                    # get content info to
+                    #
+                    set ObjectStatus [::ITK::getObjectMetaData $Content]
+                    tpwrite "Context->ObjectStatus $ObjectStatus"
+                    tpwrite "Context->ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+                    #
+                    # view:structure_revisions:ItemRevision:items_tag:Item:IMAN_master_form:Item Master:AttributeName
+                    #
+                    set PsStatus [::ITK::PS_list_owning_revs_of_bvr $Content]
+                    if {[llength $PsStatus] == 2 && [lindex $PsStatus 0] == 0} {
+                      set ItemRevisionTag [lindex [lindex $PsStatus 1] 0]
+                      if {[string length $ItemRevisionTag] > 0} {
+                        #
+                        # view:structure_revisions:ItemRevision:items_tag:Item:IMAN_master_form:Item Master:AttributeName
+                        #
+                        set ItemStatus [::ITK::ITEM_ask_item_of_rev $ItemRevisionTag]
+                        if {[llength $ItemStatus] == 2 && [lindex $ItemStatus 0] == 0} {
+                          set ItemTag [lindex $ItemStatus 1]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      #
+      if {[string length $ItemTag] > 0} {
+        set RuleEntryInfo [::ITK::CFM_rule_add_entry_by_name $RevisionRuleTag "CFM_entry_end_item" $ItemTag]
+      }
+      set RuleEntryInfo [::ITK::CFM_rule_add_entry_by_name $RevisionRuleTag "CFM_entry_unit_no" $ProductionOrderNumber]
+      set RuleEntryInfo [::ITK::CFM_rule_add_entry_by_name $RevisionRuleTag "CFM_entry_date"]
+      ::ITK::AOM_save $RevisionRuleTag
+      #
+      # Now we add the revision rule to the CC object
+      #
+      set PoStContResult [::ITK::COLLABCTX_ask_structure_contexts $CCObjectTag ]
+      tpwrite "XXXXX->PoStContResult $PoStContResult"
+      tpwrite "XXXXX->PoStContResult [tpco_formatHEX16 [lindex [lindex $PoStContResult 1] 0]]"
+      if {[llength $PoStContResult] == 2 && [lindex $PoStContResult 0] == 0} {
+        foreach StructureContext [lindex $PoStContResult 1] {
+          set ContextResult [::ITK::COLLABCTX_context_ask_config_context $StructureContext]
+          tpwrite "XXXXX->ContextResult $ContextResult"
+          tpwrite "XXXXX->ContextResult [tpco_formatHEX16 [lindex [lindex $ContextResult 1] 0]]"
+          if {[llength $ContextResult] == 2 && [lindex $ContextResult 0] == 0} {
+            set Content [lindex $ContextResult 1]
+            set RevRuleUpdate [::ITK::COLLABCTX_configuration_set_revisionrule $Content $RevisionRuleTag]
+            if {[lindex $RevRuleUpdate 0] != 0} {
+              tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object-COLLABCTX_configuration_set_revisionrule Returns [lindex $RevRuleUpdate 1]"
+            } else {
+              set ConfigUpdate [::ITK::COLLABCTX_context_set_config_context $StructureContext $Content]
+              if {[lindex $ConfigUpdate 0] != 0} {
+                tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object-COLLABCTX_context_set_config_context Returns [lindex $ConfigUpdate 1]"
+              }
+            }
+          }
+        }
+      }
+      #
+      # Now we create a ConfigurationContext for the CC Object itself
+      #
+      set ContetxtType       "ConfigurationContext"
+      set ContextName        "PO_$ProductionOrderNumber"
+      set ContextDescription ""
+      #
+      set NewContextInfo [::ITK::COLLABCTX_create_configuration_context $ContetxtType $ContextName $ContextDescription]
+      if {[llength $NewContextInfo] == 2 && [lindex $NewContextInfo 0] == 0} {
+        #
+        # Now we add the new context to new structure
+        #
+        set Content [lindex $NewContextInfo 1]
+        set RevRuleUpdate [::ITK::COLLABCTX_configuration_set_revisionrule $Content $RevisionRuleTag]
+        if {[lindex $RevRuleUpdate 0] != 0} {
+          tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object-COLLABCTX_configuration_set_revisionrule Returns [lindex $RevRuleUpdate 1]"
+        } else {
+          set ConfigUpdate [::ITK::COLLABCTX_ccobj_set_config_context $CCObjectTag $Content]
+          if {[lindex $ConfigUpdate 0] != 0} {
+            tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object-COLLABCTX_ccobj_set_config_context Returns [lindex $ConfigUpdate 1]"
+          }
+        }
+      }
+    }
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PO::CUSTOM::CC::IMPORT::readSAP_ProductionOrder
+  # \brief          Customer specific Mapping function for the import/update of SAP material master
+  #                 info to a tc item (see also the normal MM reverse mapping funtion)
+  #
+  # \author         J.S., 20061220
+  # \param          ProductionOrderNumber
+  # \param          AdditionalInfo        additional information
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc readSAP_ProductionOrder {ProductionOrderNumber AdditionalInfo args} {
+    variable ProdOrderInfo
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::readSAP_ProductionOrder starts with $ProductionOrderNumber $AdditionalInfo"
+
+    array unset ProdOrderInfo
+
+    #
+    # Using Standard-BAPI (BAPI_PRODORD_GET_DETAIL)
+    #
+    set Status [::TPSAP::PRODORDER::readProductionOrder2 $ProductionOrderNumber]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::TPSAP::PRODORDER::readProductionOrder2 -> Status = '$Status'"
+
+    if { $Status eq "OK"} {
+      #
+      #
+      set ProdOrderInfo(ProductionOrderNumber) $::sap_result_array(HEADER:ORDER_NUMBER:1)
+      set ProdOrderInfo(ProductionOrderNumber) [::TPSAP::PRODORDER::getExternalNumber $ProdOrderInfo(ProductionOrderNumber)]
+      set ProdOrderInfo(RoutingGroupID)        $::sap_result_array(SEQUENCE:TASK_LIST_GROUP:1)
+      set ProdOrderInfo(RoutingGroupCounter)   $::sap_result_array(SEQUENCE:GROUP_COUNTER:1)
+      set ProdOrderInfo(MaterialNumber)        $::sap_result_array(HEADER:MATERIAL:1)
+      set ProdOrderInfo(ProductionOrderType)   $::sap_result_array(HEADER:ORDER_TYPE:1)
+      set ProdOrderInfo(ProductionOrderStatus) $::sap_result_array(HEADER:SYSTEM_STATUS:1)
+      set ProdOrderInfo(PlantCode)             $::sap_result_array(HEADER:PRODUCTION_PLANT:1)
+      #
+      set ProdOrderInfo(ProductionOrderQuantity) $::sap_result_array(HEADER:TARGET_QUANTITY:1)
+      set ProdOrderInfo(MaterialBatchNumber)     [string trim $::sap_result_array(HEADER:BATCH:1)]
+      #
+      set ProdOrderInfo(EndDate)             [string trim $::sap_result_array(HEADER:FINISH_DATE:1)]
+      set ProdOrderInfo(EndTime)             [string trim $::sap_result_array(HEADER:FINISH_TIME:1)]
+      set ProdOrderInfo(StartDate)           [string trim $::sap_result_array(HEADER:START_DATE:1)]
+      set ProdOrderInfo(StartTime)           [string trim $::sap_result_array(HEADER:START_TIME:1)]
+      set ProdOrderInfo(Quantity)            [string trimleft $::sap_result_array(HEADER:TARGET_QUANTITY:1) "+0"]
+      set ProdOrderInfo(Priority)            [string trim $::sap_result_array(HEADER:PRIORITY:1)]
+      set ProdOrderInfo(StartDate)           [format "%4s.%2s.%2s" [string range $ProdOrderInfo(StartDate) 0 3] [string range $ProdOrderInfo(StartDate) 4 5] [string range $ProdOrderInfo(StartDate) 6 7]]
+      set ProdOrderInfo(StartTime)           [format "%2s:%2s:%2s" [string range $ProdOrderInfo(StartTime) 0 1] [string range $ProdOrderInfo(StartTime) 2 3] [string range $ProdOrderInfo(StartTime) 4 5]]
+      set ProdOrderInfo(EndDate)             [format "%4s.%2s.%2s" [string range $ProdOrderInfo(EndDate) 0 3] [string range $ProdOrderInfo(EndDate) 4 5] [string range $ProdOrderInfo(EndDate) 6 7]]
+      set ProdOrderInfo(EndTime)             [format "%2s:%2s:%2s" [string range $ProdOrderInfo(EndTime) 0 1] [string range $ProdOrderInfo(EndTime) 2 3] [string range $ProdOrderInfo(EndTime) 4 5]]
+      #
+      # Die Werte, mit denen eine ProdOrder im TC angelegt wird, im Logfile ausgeben
+      #
+      tpwrite  "Values used for TC-ProdOrder:"
+      tpwrite  "-----------------------------"
+      tpwrite  "WorkOrderNumber     -> $ProductionOrderNumber"
+      tpwrite  "RoutingGroupID      -> $ProdOrderInfo(RoutingGroupID)"
+      tpwrite  "RoutingGroupCounter -> $ProdOrderInfo(RoutingGroupCounter)"
+      tpwrite  "Start               -> $ProdOrderInfo(StartDate) $ProdOrderInfo(StartTime)"
+      tpwrite  "End                 -> $ProdOrderInfo(EndDate) $ProdOrderInfo(EndTime)"
+      tpwrite  "Quantity            -> $ProdOrderInfo(Quantity)"
+      tpwrite  "Priority            -> $ProdOrderInfo(Priority)"
+
+    }
+
+    ::T4X::TRANSLOG::writeArrayLog [::T4X::CORE::getTransactionLogChannel] ARRAYPRINT "::sap_result_array" [lindex $Status 0]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::readSAP_ProductionOrder Returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PO::CUSTOM::CC::IMPORT::SAP_ProductionOrderMapping2TC_Object
+  # \brief          Customer specific Mapping function for the import/update of SAP material master
+  #                 info to a tc item (see also the normal MM reverse mapping funtion)
+  #
+  # \author         J.S., 20061127
+  # \param          Function              Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectType            import object type name
+  # \param          ObjectRevisionType    import object revision type name
+  # \param          ProductionOrderNumber
+  # \param          AdditionalInfo        additional information
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc SAP_ProductionOrderMapping2TC_Object {Function ObjectType ObjectRevisionType ProductionOrderNumber AdditionalInfo args} {
+
+    variable ProdOrderInfo
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::SAP_ProductionOrderMapping2TC_Object starts with $Function $ProductionOrderNumber"
+
+    set ShopOrderNumber $ProductionOrderNumber
+    set Quantity        $ProdOrderInfo(Quantity)
+    set OrderPriority   $ProdOrderInfo(Priority)
+    set StartDate       "$ProdOrderInfo(StartDate) $ProdOrderInfo(StartTime)"
+    set EndDate         "$ProdOrderInfo(EndDate) $ProdOrderInfo(EndTime)"
+
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute ProductionOrder "${ObjectType}:IMAN_reference:SAPWorkOrder" Shop_Order_Number $ShopOrderNumber
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute ProductionOrder "${ObjectType}:IMAN_reference:SAPWorkOrder" Quantity $Quantity
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute ProductionOrder "${ObjectType}:IMAN_reference:SAPWorkOrder" Order_Priority $OrderPriority
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute ProductionOrder "${ObjectType}:IMAN_reference:SAPWorkOrder" Start_Date $StartDate
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute ProductionOrder "${ObjectType}:IMAN_reference:SAPWorkOrder" End_Date $EndDate
+
+    #Examples:
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute ProductionOrder "${ObjectType}:IMAN_reference:SAPWorkOrder" End_Date $EndDate
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::SAP_ProductionOrderMapping2TC_Object Returns"
+    return "OK"
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:        ::T4S::PO::CUSTOM::CC::IMPORT::selectTC_Object
+  # \brief         Customer specific select function to identify the corresponding target item revision.
+  #
+  # \author        JS., 20061127
+  # \param         Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param         ProductionOrderNumber
+  # \param         AdditionalInfo   additional information     
+  # \return        Return code used by the following import function.
+  #                The following values are valid:
+  #                \n \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_ProductionOrderMapping2TC_Object  
+  #                \n \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_ProductionOrderMapping2TC_Object
+  #                \n \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using search query)
+  #                \n \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using ::ITK::ITEM_exists)
+  #                \n \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                \n \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  #
+  #
+  # \bug 20060427-JS: Additional example code added for selecting the ItemRev via a query
+  # 
+  ##
+  proc selectTC_Object {Function ProductionOrderNumber AdditionalInfo args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::selectTC_Object Starts with $Function $ProductionOrderNumber $AdditionalInfo"
+    set Status "NOT_FOUND"
+    set Mode   "QUERY"
+    #
+    # Check the connection to Tc
+    #
+    if {[string length $ProductionOrderNumber] > 0} {
+      #
+      # Example code sequence for a query based item revision selection selection
+      #
+      set QueryResult [::ITK::executeQuery "T4S_Find_WO_Form_CC" "Shop_Order_Number" $ProductionOrderNumber]
+      if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::selectTC_Object->[llength [lindex $QueryResult 1]] CC's found"
+        if {[llength [lindex $QueryResult 1]] == 0} {
+          set Status NOT_FOUND
+          lappend Status "CCObject not found!"
+        } elseif {[llength [lindex $QueryResult 1]] == 1} {
+          set Status "OK"
+          lappend Status [lindex [lindex $QueryResult 1] 0]
+        } else {
+          #
+          # the query returns more than one hit, so we have to raise an error
+          #
+          set Status ERROR
+          lappend Status "More than one CCObject found!"
+        }
+      } elseif {[llength $QueryResult] == 2} {
+        set Status ERROR
+        lappend Status [lindex $QueryResult 1]
+      }
+    } else {
+      #
+      # ProdOrder Number is invalid
+      #
+      set Status ERROR
+      lappend Status "ProdOrder Number is invalid"
+    }
+
+    tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::selectTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object
+  # \brief          Customer specific function for the creation of a Tc item based on a material number.
+  #
+  # \author         JS., 20061127
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ProductionOrderNumber
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # @bug 20061220-JS: Hanling of Groutid and Counter modified
+  # 
+  ##
+  proc createTC_Object {Function ProductionOrderNumber AdditionalInfo args} {
+
+    variable ProdOrderInfo
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object Starts with $Function $ProductionOrderNumber $AdditionalInfo"
+    set Status "ERROR"
+    #
+    # ProductionOrder not exists, so we create a new CC Object based on the generic routing CC
+    #
+    if {[string length $ProductionOrderNumber] > 0} {
+      set GroupId      $ProdOrderInfo(RoutingGroupID)
+      set GroupCounter $ProdOrderInfo(RoutingGroupCounter)
+      #
+      # Example code sequence for a query based item revision selection selection
+      #
+      set QueryResult [::ITK::executeQuery "T4S_Find_Process_CC" "groupID" $GroupId "groupCounter" $GroupCounter]
+      tpwrite  "##### QueryResult $QueryResult"
+      if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object->Number of process found = [llength [lindex $QueryResult 1]]"
+        if {[llength [lindex $QueryResult 1]] == 0} {
+          set Status ERROR
+          lappend Status "No generic process (CC-Object) with the GroupId=$GroupId and GroupCounter=$GroupCounter found!"
+        } elseif {[llength [lindex $QueryResult 1]] == 1} {
+          #
+          # generic process found, now we create a new order spefic process (CC-Object)
+          #
+          tpwrite  "Generic process (CC-Object) with the GroupId=$GroupId and GroupCounter=$GroupCounter found!"
+          set WorkOrderCCTypeName  "MECollaborationContext"
+          set WorkOrderName        "PO_$ProductionOrderNumber"
+          set WorkOrderDescription "DESC_$ProductionOrderNumber"
+          set CCObjectResult [::ITK::COLLABCTX_create_ccobject $WorkOrderCCTypeName $WorkOrderName $WorkOrderDescription]
+          #set CCObjectResult [::ITK::COLLABCTX_copy_ccobject [lindex [lindex $QueryResult 1] 0] PO_$ProductionOrderNumber DESC_$ProductionOrderNumber]
+          tpwrite  "##### CCObjectResult $CCObjectResult"
+          #
+          if {[llength $CCObjectResult] == 2 && [lindex $CCObjectResult 0] == 0} {
+            #
+            # if the PO CC Object is created, we add the struture to it
+            #
+            set CCTag [lindex $CCObjectResult 1]
+            #
+            # Now we copy the content of the generic routing to the WorkOrder
+            #
+            set RoutingStContResult [::ITK::COLLABCTX_ask_structure_contexts [lindex [lindex $QueryResult 1] 0] ]
+            if {[llength $RoutingStContResult] == 2 && [lindex $RoutingStContResult 0] == 0} {
+              foreach StructureContext [lindex $RoutingStContResult 1] {
+                set ObjectStatus [::ITK::getObjectMetaData $StructureContext]
+                tpwrite "StructureContext->ObjectStatus $ObjectStatus "
+                tpwrite "StructureContext->ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+                tpwrite "StructureContext->ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"
+                if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+                  if {[tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]] eq "StructureContext"} {
+                    #
+                    # Now we copy the stucture context from the routing to the workorder
+                    #
+                    set StructureTypeName [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]
+                    #
+                    # The following lines define the structure name and description
+                    #
+                    set StructureName $StructureTypeName
+                    regsub -all "Context" $StructureName "" StructureName
+                    regsub -all "ME" $StructureName "" StructureName
+                    set StructureDescription "${StructureName}_Desc"
+                    #
+                    set NewStructureInfo [::ITK::COLLABCTX_create_structure_context $StructureTypeName $StructureName $StructureDescription]
+                    if {[llength $NewStructureInfo] == 2 && [lindex $NewStructureInfo 0] == 0} {
+                      #
+                      # Now we create a context for the new structure
+                      #
+                      set ContetxtType       "ConfigurationContext"
+                      set ContextName        $StructureName
+                      set ContextDescription ""
+                      #
+                      set NewContextInfo [::ITK::COLLABCTX_create_configuration_context $ContetxtType $ContextName $ContextDescription]
+                      if {[llength $NewContextInfo] == 2 && [lindex $NewContextInfo 0] == 0} {
+                        #
+                        # Now we add the new context to new structure
+                        #
+                        set NewStructure [lindex $NewStructureInfo 1]
+                        set NewContext [lindex $NewContextInfo 1]
+                        set ContextStatus [::ITK::COLLABCTX_context_set_config_context $NewStructure $NewContext]
+                        if {$ContextStatus == 0} {
+                          #
+                          # Now we add the new structure to the new CCObject
+                          #
+                          set CCStatus [::ITK::COLLABCTX_add_structure_context $CCTag $NewStructure]
+                          if {[lindex $CCStatus 0] == 0} {
+                            #
+                            # Now we read context content of the routing and add this in the next step to the Workorder context
+                            #
+                            set ContextResult [::ITK::COLLABCTX_context_ask_contents $StructureContext]
+                            tpwrite  "##### ContextResult $ContextResult"
+                            if {[llength $ContextResult] == 2 && [lindex $ContextResult 0] == 0} {
+                              foreach Content [lindex $ContextResult 1] {
+                                #
+                                # Add routing content in the next step to the Workorder context
+                                #
+                                set ObjectStatus [::ITK::getObjectMetaData $Content]
+                                tpwrite "Context->ObjectStatus $ObjectStatus"
+                                tpwrite "Context->ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+                                set AddContentStatus [::ITK::COLLABCTX_context_add_content $NewStructure $Content]
+                                if {[lindex $AddContentStatus 0] != 0} {
+                                  tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object-COLLABCTX_context_add_content Returns [lindex $AddContentStatus 0]"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            #
+            # And the revision rule
+            #
+            set RevRuleStatus [::T4S::PO::CUSTOM::CC::IMPORT::addRevisionRule2CCObject $CCTag $ProductionOrderNumber]
+            #
+            # And in the last step we add the form to the CC object
+            #
+            set FormType        "SAPWorkOrder"
+            set FormName        "PO_$ProductionOrderNumber"
+            set FormDescription "DESC_$ProductionOrderNumber"
+            #
+            set FormInfo [::ITK::TCTYPE_simplified_create_object2 $FormType "object_name" $FormName "object_desc" $FormDescription]
+            tpwrite "#  FormInfo = $FormInfo"
+            if {[llength $FormInfo] == 2 && [lindex $FormInfo 0] == 0} {
+              ::ITK::AOM_save [lindex $FormInfo 1]
+              ::ITK::AOM_unlock [lindex $FormInfo 1]
+              set GrmInfo [::ITK::GRM_create_relation_only_by_name $CCTag [lindex $FormInfo 1] IMAN_reference]
+            }
+            #
+            set Status OK
+            lappend Status $CCTag
+          }
+        } else {
+          #
+          # the query returns more than one hit, so we have to raise an error
+          #
+          set Status ERROR
+          lappend Status "More than one generic process (CC-Object) with the GroupId=$GroupId and GroupCounter=$GroupCounter found!"
+        }
+      } elseif {[llength $QueryResult] == 2} {
+        set Status ERROR
+        lappend Status [lindex $QueryResult 1]
+      }
+    } else {
+      #
+      # ProdOrder Number is invalid
+      #
+      set Status ERROR
+      lappend Status "ProdOrder Number is invalid"
+    }
+    tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::createTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PO::CUSTOM::CC::IMPORT::updateTC_Object
+  # \brief          Customer specific function to start an additional customer specific post-action after the normal update
+  #                 This could be an ownership change or a start of a workflow     
+  #
+  # \author         JS., 20061230
+  # \param          Function              Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectTag             hexed import object tag
+  # \param          ObjectRevTag          not used, necessary place holder
+  # \param          ObjectType            import object type name
+  # \param          ObjectRevType         not used, necessary place holder
+  # \param          ProductionOrderNumber containing network id 
+  # \param          AdditionalInfo        additional information     
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc updateTC_Object {Function ObjectTag ObjectRevTag ObjectType ObjectRevType ProductionOrderNumber AdditionalInfo args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::updateTC_Object Starts with $Function $ProductionOrderNumber"
+    set Status "OK"
+    #set ObjectStatus [::ITK::modifyOwnership4ObjectList $ItemTag "YYY1" "Project Administration"]
+
+    # try to save the item (to satisfy TC complex properties)
+    set ItemInfo [::ITK::AOM_refresh_lock $ObjectTag]
+    if {[lindex $ItemInfo 0] != 0} {
+      set Status [list ERROR [tpco_formatHEX16 [lindex $ItemInfo 1]]]
+    } else {
+      set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::saveItemWithUnlock $ObjectTag]
+    } 
+
+    set JobName "PO Import Job"
+    set JobDescription "PO Import was triggered by SAP"
+    set TriggerComment "Triggered by SAP"
+    set ProcessName "PO_ImportProcess"
+
+    #
+    # This example shows how to change the status of the TC object based on the SAP changes
+    # Start a workflow to set the required status in TC
+    #
+    set JobStatus [::ITK::EPM_create_process $JobName $JobDescription $ProcessName $ObjectTag EPM_target_attachment]
+    tpwrite "JobStatus $JobStatus"
+    if {[llength $JobStatus] == 2 && [lindex $JobStatus 0] == 0} {
+      tpwrite "XXXX"
+      tpwrite "XXXX  Job $JobName created!"
+      tpwrite "XXXX"
+    } else {
+      tpwrite "XXXX"
+      tpwrite "XXXX  Job not created!"
+      tpwrite "XXXX"
+    }
+
+    tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::updateTC_Object Returns $Status"
+
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PO::CUSTOM::CC::IMPORT::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         KH., 20061130
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ProductionOrderNumber
+  # \param          BatchJobStatus   end status f the import batch job  
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc cleanUp {Function ProductionOrderNumber BatchJobStatus AdditionalInfo args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PO::CUSTOM::CC::IMPORT::cleanUp Starts with $Function $ProductionOrderNumber $BatchJobStatus $AdditionalInfo"
+    set Status "OK"
+
+    #
+    # Wir löschen die globale Z-Table-Mapping Variable, für den Fall, dass diese global gesetzt ist
+    #
+    catch { unset ::T4S::PO::CUSTOM::CC::IMPORT::ZTabId }
+
+    tpwrite  "::T4S::PO::CUSTOM::CC::IMPORT::cleanUp Returns $Status"
+    return $Status
+  }
+}

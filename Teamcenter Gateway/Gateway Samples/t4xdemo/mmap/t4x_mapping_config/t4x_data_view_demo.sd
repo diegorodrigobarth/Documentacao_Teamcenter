@@ -1,0 +1,1996 @@
+# -*- tcl -*-
+
+##
+#===================================================
+# \copyright     2014-2023
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# ------------------------------------------------------------
+# Project:       T4x
+# @file          t4x_data_view_demo.sd
+# ------------------------------------------------------------
+
+##
+# \brief Data View Demo - Add it to your mapping to see what you can
+# do with the data view.
+#
+# \details
+#
+# ### Introduction
+#
+# The Data View Demo comes as the `t4x_data_view_demo.sd` file. This
+# file is shipped with the product and shows all the elements and
+# attributes you can use to create the layout of the Data View. The
+# file can be opened in an editor and the code be hooked into the
+# "prop mapping" so you can see how the elements appear in the Data
+# View and how they were created. The demo is added to the regular
+# data view as an extra page or section.
+#
+# You can also display the demo under a designated target type (RAC)
+# or in a separate browser window or Active Workspace page (Active
+# Workspace). See below under Advanced Installation.
+#
+# ### Installation
+#
+# 1.  Copy the `t4x_data_view_demo.sd` file from the
+#     `var/template/mmap/t4x_mapping_config` folder to the
+#     `var/mmap/t4x_mapping_config` folder.
+#
+# 2.  Edit the appropriate mapping config file e.g.
+#     `var/mmap/t4x_mapping_config/t4x_mapping_config.sd`
+#
+#     1.  Add a source command for the `t4x_data_view_demo.sd` file
+#         such that it is loaded before the prop mapping file, e.g.
+#         \code{.tcl}
+#         source -relax t4x_data_view_demo.sd
+#         \endcode
+#
+# 3.  Edit the prop mapping file, e.g.
+#     `var/mmap/t4s_mapping_config/t4s_prop_mapping_template.sd`
+#
+#     1. Assuming you want to add the demo as a page find the position
+#        in the code where the pages for the Data View are defined,
+#        e.g. in the `MMDataView` procedure.
+#
+#     2. Call the `createDemoPage` command passing on the `Parameters`
+#        parameter and add its result to the string variable to be
+#        returned from the procedure, e.g.
+#        \code{.tcl}
+#        append doc [::T4X::PROP::MAPPING::DEMO::createDemoPage $Parameters]
+#        \endcode
+#
+#     3. You may place the regular mapping code into `if {false}
+#        {...}` to temporarily disable it.
+#
+# ### Advanced Installation
+#
+# If you do not want to modify the regular prop mapping you may choose
+# to create a new target type with a new name, e.g. *DataViewDemo*
+# and write a prop mapping procedure for that type that only creates
+# the Dataview demo. You can even place it in a separate file.
+#
+# The user can then view the demo by selecting the new target type in
+# the target type drop down.
+#
+# When using the Dataview with the Active Workspace you can specify a
+# separate page in the XRT to only show the demo.
+# 
+# It is also possible to directly connect the WebDV to an AIG GS
+# server. This way you can use the demo without Teamcenter or Active
+# Workspace. See the comments for the ShowDemoService procedure below.
+#
+namespace eval ::T4X::PROP::MAPPING::DEMO {
+
+  ##
+  # \tpinternal
+  #
+  # This procedure assembles the Dataview for the demo.
+  #
+  proc show {args} {
+    namespace import ::T4X::PROP::MAPPING::*
+
+    array set serviceArgs {}
+    foreach arg $args {
+      lassign $arg name value
+      set serviceArgs($name) $value
+    }
+
+    if {[info exists serviceArgs(4)]} {
+      set ObjectType $serviceArgs(4)
+    } else {
+      set ObjectType ""
+    }
+
+    if {[info exists serviceArgs(9)]} {
+      set Parameters $serviceArgs(9)
+    } else {
+      set Parameters ""
+    }
+
+    set doc [createMainEntry $ObjectType "OK" ""]
+
+    if {[catch {
+        #append doc [ShowServiceArguments $args]
+        append doc [Demos $Parameters]
+      } message]} {
+      set doc [createMainEntry $ObjectType "ERROR" $::errorInfo]
+    }
+
+    append doc [createMainEndEntry]
+
+    return $doc
+  }
+
+  proc ShowServiceArguments {arguments} {
+    begin -doc doc section -title "Service Arguments"
+    
+    foreach arg $arguments {
+      lassign $arg name value
+      create -doc doc property -name "$name" -value "$value"
+    }
+
+    end -doc doc section
+    
+    return $doc
+  }
+  
+  ##
+  # \tpinternal
+  #
+  # This is the service that returns the Data View demo.
+  #
+  # This is required to demonstrate the Data View in a stand-alone
+  # manner, i.e.  without Teamcenter or the prop mapping.
+  #
+  # For the RAC UI you need to add a new target type and assign it to
+  # the Teamcenter business object types so that you can see a data
+  # view at all. Create these multi-value, string type site
+  # preferences with the values given after the equals sign:
+  #
+  # * T4X.NewEaObjectTypes=DataViewDemo
+  # * T4X.NewEaObjectTypes.DataViewDemo.SupportedTcObjectTypes=ItemRevision, SAP2_T4S_Item Revision
+  #
+  # The values for the second preference may vary according to your
+  # business object types.
+  #
+  # In the GS' Admin UI you need to navigate to Configuration ->
+  # Server Instances and add a new Instance with a name of your
+  # choice. Set the port to 11302. Edit the functions bindings and
+  # enable the ::PXML::showdataviewdemo function binding.
+  #
+  # If you also want the GS to host the WebDV add "/webdv" to the
+  # default HTTP root in the service instance configuration dialog and
+  # unpack the webdv.jar into that folder inside the GS
+  # installation. You need to restart the server to enable the new
+  # service instance.
+  #
+  # The service will be available at
+  # http://localhost:11302/pxml/showdataviewdemo
+  #
+  # The WebDV contains a configuration that can be activated by adding
+  # "conf=demo;" to the URL. For example if you deployed the WebDV to
+  # the GS the URL would be "http://localhost:11302?conf=demo;"
+  # 
+  proc ShowDemoService {args} {
+    set response [show {*}$args]
+    return [::TPHAP::createGenericHeader "" "" "text/xml" [string bytelength $response] "" "" 200 OK \
+     [list Access-Control-Allow-Origin "*"] \
+    ]$response
+  }; ::ProxyGen::createServer ::PXML::showdataviewdemo [namespace current]::ShowDemoService
+
+  ##
+  # \tpinternal
+  #
+  # This procedure gets called to detect changes in the
+  # t4x_mapping_config.rfdt file.
+  #
+  proc pollCustomData {args} {
+    file mtime [rcwd]/lib/t4x_mapping_config.rfdt
+  }
+
+  ##
+  # \tpinternal
+  #
+  # This service gets called regularly to determine when the Dataview
+  # should be refreshed.  It has to be enabled in the Admin UI of the
+  # GS. See #ShowDemoService. Whenever the value it returns changes
+  # the Dataview will be refreshed.
+  #
+  # NOTE: This must not be used in a productive environment with
+  # multiple clients as it creates a constant per-client load on the
+  # server.
+  #
+  # The service will be available at
+  # http://localhost:11302/pxml/pollcustomdata
+  proc PollCustomDataService {args} {
+    set response [pollCustomData {*}$args]
+    return [::TPHAP::createGenericHeader "" "" "text/xml" [string bytelength $response] "" "" 200 OK \
+     [list Access-Control-Allow-Origin "*"] \
+    ]$response
+  }; ::ProxyGen::createServer ::PXML::pollcustomdata [namespace current]::PollCustomDataService
+
+  ##
+  # \tpinternal
+  #
+  # This procedure launches programs on a computer with a Windows
+  # operating system. Only a few programs are allowed.
+  #
+  # NOTE THAT THIS IS SHOWN FOR DEMONSTRATION PURPOSES AND REQUIRES
+  # MORE IN-DEPTH SECURITY CONSIDERATIONS !
+  #
+  # IF YOU WANT TO TAKE THIS AS AN EXAMPLE BE SURE TO PERFORM A
+  # SECURITY REVIEW !
+  proc launch {args} {
+    
+    if {$::tcl_platform(platform) ne "windows"} {
+      error "The launch example can only run on a Windows operating system"
+    }
+    
+    # Args contains a list of name value pairs.
+    # Turn that into a dict.
+    set argsDict [dict create]
+    foreach arg $args {
+      lassign $arg key value
+      dict set argsDict $key $value
+    }
+    
+    if {![dict exists $argsDict command]} {
+      error "Expected the name of a command to launch"
+    }
+    
+    set commandName [dict get $argsDict command]
+    
+    set actualArgs [list]
+    
+    switch $commandName {
+      winver {
+        set executable "C:/WINDOWS/system32/winver.exe"
+      }
+      chrome {
+        set executable "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"
+        if {![dict exists $argsDict url]} {
+          error "Expected the url to open in Chrome"
+        }
+        lappend actualArgs --new-window [dict get $argsDict url]
+      }
+      explorer {
+        set executable "C:/WINDOWS/explorer"
+        if {[dict exists $argsDict dir]} {
+          set dir [rcwd]/[dict get $argsDict dir]
+        } else {
+          set dir [rcwd]
+        }
+        lappend actualArgs [file nativename $dir]
+      }
+      notepadplusplus -
+      code -
+      vscode {
+        if {$commandName == "notepadplusplus"} {
+          set executable "C:/Program Files/Notepad++/notepad++.exe"
+          lappend actualArgs "-openFoldersAsWorkspace"
+        } else {
+          set executable "C:/Program Files/Microsoft VS Code/Code.exe"
+        }
+        if {[dict exists $argsDict path]} {
+          set path [rcwd]/[dict get $argsDict path]
+          lappend actualArgs [file nativename $path]
+        }
+      }
+      default {
+        error "No permission to call $commandName"
+      }
+    }
+    
+    # Interpreting characters like <|> and applying generic quoting
+    # rules that do not always fit what the called program accepts are
+    # the major caveats of Tcl's exec in conjunction with the Windows
+    # command interpreter. All we can do is to check the
+    # arguments. (There are other methods but that would go too far
+    # for this demo.)  The & does cause no issue if it appears inside
+    # arguments.
+    #
+    # Running programs through web interfaces is prone to script
+    # injection attacks so you always need to stay in control of what
+    # gets executed this way.  A single & or ; might be used to start
+    # an executable passed in as an argument so also check for these.
+    foreach actualArg $actualArgs {
+      if {[regexp {[<>|]} $actualArg] || [regexp {^\s*[&;]\s*$} $actualArg]} {
+        error "Invalid character in argument"
+      }
+    }
+    
+    # No options for exec after --
+    exec -- [file nativename $executable] {*}$actualArgs &
+    
+    return "OK"
+  }
+  
+  ##
+  # \tpinternal
+  #
+  # This service allows a user to launch programs on the same computer
+  # hosting the GS.
+  #
+  # It can be useful to e.g. launch the SAP GUI application.
+  #
+  # Only a particular set of programs can be started using this
+  # service. See the launch procedure for details.
+  #
+  # To make this service available edit the functions bindings of the
+  # server instance and enable the ::PXML::launch function
+  # binding. See procedure ShowDemoService for details.
+  #
+  # NOTE THAT THIS IS SHOWN FOR DEMONSTRATION PURPOSES AND REQUIRES
+  # MORE IN-DEPTH SECURITY CONSIDERATIONS !
+  #
+  # IF YOU WANT TO TAKE THIS AS AN EXAMPLE BE SURE TO PERFORM A
+  # SECURITY REVIEW !
+  #
+  # The service will be available at
+  # http://localhost:11302/pxml/launch
+  proc LaunchService {args} {
+    set response [launch {*}$args]
+    # NOTE that applying a more restrictive value for
+    # Access-Control-Allow-Origin does not improve security here as
+    # the response is not evaluated anyway.
+    return [::TPHAP::createGenericHeader "" "" "text/ascii" [string bytelength $response] "" "" 200 OK \
+     [list Access-Control-Allow-Origin "*"] \
+    ]$response
+  }; ::ProxyGen::createServer ::PXML::launch [namespace current]::LaunchService
+
+  namespace export createDemoSection
+
+  ##
+  # Show a section with pages embedded that demonstrate various types
+  # of widgets or features of the data view.
+  #
+  # @param parameters a Tcl dict with parameters that have been set by
+  # the user of the data view
+  #
+  # @param name of the array that holds names and values of EA
+  # attributes. EA attributes are data members of objects that reside
+  # in the EA system, SAP for example. Only used when the
+  # ::T4X::PROP::MAPPING::VIEWBUILDER is shown.
+  proc createDemoSection {parameters {eaDataArrayName {}}} {
+
+    namespace import ::T4X::PROP::MAPPING::*
+
+    begin -doc doc section -title "Data View Demo"
+
+    append doc [Demos $parameters $eaDataArrayName]
+
+    end -doc doc section
+
+    return $doc
+  }
+
+  namespace export createDemoPage
+
+  ##
+  # Show a page with pages embedded that demonstrate various types of
+  # widgets or features of the data view.
+  #
+  # @param parameters a Tcl dict with parameters that have been set by
+  # the user of the data view
+  #
+  # @param name of the array that holds names and values of EA
+  # attributes. EA attributes are data members of objects that reside
+  # in the EA system, SAP for example. Only used when the
+  # ::T4X::PROP::MAPPING::VIEWBUILDER is shown.
+  proc createDemoPage {parameters {eaDataArrayName {}}} {
+
+    namespace import ::T4X::PROP::MAPPING::*
+
+    begin -doc doc page -title "Data View Demo"
+    create -doc doc property -name "Date" -value "[clock format [clock seconds]]"
+
+    append doc [Demos $parameters $eaDataArrayName]
+
+    end -doc doc page
+
+    return $doc
+  }
+
+  # \cond
+  
+  ##
+  # \tpinternal
+  #
+  # Assemble pages which demonstrate various types of widgets or
+  # features into a single view.
+  #
+  # @param parameters a Tcl dict with parameters that have been set by
+  # the user of the data view
+  #
+  # @param name of the array that holds names and values of EA
+  # attributes. EA attributes are data members of objects that reside
+  # in the EA system, SAP for example. Only used when the
+  # ::T4X::PROP::MAPPING::VIEWBUILDER is shown.
+  proc Demos {parameters {eaDataArrayName {}}} {
+
+    append doc [SimpleWidgetsDemo]
+
+    append doc [ContainerWidgetsDemo $parameters]
+
+    append doc [ParametersDemo $parameters]
+
+    append doc [TableDemo]
+
+    append doc [DateTimeDemo $parameters]
+    
+    append doc [GoodiesDemo]
+
+    append doc [DataViewInfo]
+
+    #append doc [::T4X::PROP::MAPPING::VIEWBUILDER::createViewBuilderPage \
+    #  $parameters $eaDataArrayName]
+
+    return $doc
+  }
+
+  ##
+  # \tpinternal
+  #
+  # Create a page that shows simple widgets such as properties.
+  proc SimpleWidgetsDemo {} {
+    namespace import ::T4X::PROP::MAPPING::*
+
+    # _______________
+    # Simple Widgets \
+    # ________________\_______________________________________________________
+
+    begin -doc doc page -title "Simple Widgets"
+
+    # __
+    # \/ Properties
+    #
+    begin -doc doc section -title "Properties"
+
+    create -doc doc property -name "A simple property with a name and" -value "some value"
+    create -doc doc property -name "The same without a border" -value "some value" -border false
+    create -doc doc property -name "Should have no border either" -value "some value" -border 0
+    create -doc doc property -name "Now with -fillWidth \"true\"" -value "so much space here" -fillWidth true
+    create -doc doc property -name "Look, the value is aligned" -value "some value"
+    #create -doc doc property -name "This does no longer align with the
+    # properties above" -value "because we used -continueAlignment \"false\""
+    # -continueAlignment "false"
+    create -doc doc separator -hide true
+    create -doc doc property -name "This does no longer align with the properties above" -value "because it is below a hidden separator"
+    create -doc doc property -name "A property with the name above the value" -value "some value" -namePosition ABOVE
+    create -doc doc property -value "A property without a name"
+    create -doc doc property -value "Now with spacing" -spacing 20
+    create -doc doc property -value "Now with indent" -indent 20
+    create -doc doc property -value "Now with a given width" -width 200
+    create -doc doc property -value "A property with background color" -backgroundColor 100-255-100
+    create -doc doc property -value "A property with a tool tip" -tooltip "Tool tips will from now on provide additional hints"
+    create -doc doc property -name "A modifiable property" -modifiable true -value "A default value" \
+      -tooltip "You would normally use -parameter which implicitly makes the property modifiable"
+    create -doc doc property -name "A password property" -tooltip "You get this with -password true" -modifiable true -password true
+    create -doc doc property -name "A property with a EURO symbol here \u20ac and in the value" -value "\u20ac" -id "EURO"
+
+    end -doc doc section
+
+    # __
+    # \/ Texts
+    #
+    begin -doc doc section -title "Texts"
+
+    create -doc doc text -value "This is text with a very very very very long value and limited width" -width 160
+    append text "Now with\n"
+    for {set i 0} {$i < 8} {incr i} {append text "many\n"}
+    append text "lines and a limited height"
+    create -doc doc text -value $text -height 80
+    set text "Now with a very very very very long value and\n"
+    for {set i 0} {$i < 8} {incr i} {append text "many\n"}
+    append text "lines and limited width and height"
+    create -doc doc text -value $text -height 80 -width 160
+    create -doc doc text -value "Plenty of space\nso no scrollbars\nare required" -height 80 -width 220
+    create -doc doc text -value "Text formatted as a headline" -spacing "20" -foregroundColor "0-0-255" -font "arial-italics,bold-12" \
+      -tooltip "Fonts are specified in the format FONTNAME-FONTSTYLE-SIZE,\nwhere the * can be used each font attribute can be * to leave unspecified"
+
+    create -doc doc text -value "Text with colors and font" -height 80 -width 160 -foregroundColor "0-0-255" -backgroundColor 255-240-230 \
+      -font "arial-italics,bold-12"
+
+    create -doc doc separator
+    
+    create -doc doc text -value [concat \
+      "This is text without a name below a separator. Alignment of previous grid row set is discontinued. As there " \
+      "is no other widget with a name the value fills the entire width before it gets wrapped." \
+    ]
+    
+    create -doc doc separator
+    
+    create -doc doc property -name "A property with a name" -value \
+      "A [string repeat "very " 40]long value"
+
+    create -doc doc text -name "A text with a name" -value \
+      "A [string repeat "very " 40]long value"
+
+    create -doc doc text -name "A modifiable text widget" -modifiable true -value "A default value" \
+      -tooltip "You would normally use -parameter which implicitly makes the text modifiable"
+
+    end -doc doc section
+
+    # __
+    # \/ Checkboxes
+    #
+
+    begin -doc doc section -title "Checkboxes"
+
+    create -doc doc checkbox -name "A non-modifiable checkbox indicating false" -value false
+    create -doc doc checkbox -name "A non-modifiable checkbox indicating true" -value true
+    create -doc doc checkbox -name "A modifiable checkbox initialized with false" -value false -modifiable true
+    create -doc doc checkbox -name "A modifiable checkbox initialized with true" -value true -modifiable true
+
+    end -doc doc section
+
+    # __
+    # \/ Choosers
+    #
+
+    begin -doc doc section -title "Choosers"
+
+    create -doc doc chooser -name "A non-modifiable chooser with initial value" -itemNames [list "First Item" "Second Item" "Third Item"] -value "Second Item"
+
+    create -doc doc chooser -name "A modifiable chooser with -itemNames and initial value" -itemNames [list "First Item" "Second Item" "Third Item"] -modifiable true -value "Second Item"
+    begin -doc doc chooser -name "The same with items added as children" -modifiable true -value "Second Item"
+      create -doc doc item -id "First Item"
+      create -doc doc item -id "Second Item"
+      create -doc doc item -id "Third Item"
+    end -doc doc chooser
+    
+
+    # Note that a chooser with a parameter saves the value the user has
+    # selected...
+    create -doc doc chooser -name "A modifiable chooser with -itemNames, initial value and parameter" -itemNames [list "First Item" "Second Item" "Third Item"] -modifiable true -value "Second Item" \
+      -parameter dummyParameter1
+
+    # ... unless -reset true is given
+    create -doc doc chooser -name "A modifiable chooser with -itemNames, initial value, parameter and reset=true" -itemNames [list "First Item" "Second Item" "Third Item"] -modifiable true -value "Second Item" \
+      -parameter dummyParameter2 -reset true
+
+    create -doc doc chooser -name "A modifiable chooser with -itemDisplayNames and initial value" -itemDisplayNames [list item1 "First Item" item2 "Second Item" item3  "Third Item"] -modifiable true -value item2
+    begin -doc doc chooser -name "The same with items added as children" -modifiable true -value item2
+      create -doc doc item -id item1 -value "First Item"
+      create -doc doc item -id item2 -value "Second Item"
+      create -doc doc item -id item3 -value "Third Item"
+    end -doc doc chooser
+
+    create -doc doc chooser -name "A modifiable chooser with both and initial value" -itemNames [list item1 item2] -itemDisplayNames [list item1 "First Item" item3 "Third Item"] -modifiable true -value item2
+    create -doc doc chooser -name "An editable chooser with initial value" -itemNames [list "First Item" "Second Item" "Third Item"] -editable true -value "Second Item"
+    create -doc doc chooser -name "A modifiable chooser with -style SIMPLE_LIST and initial value" -style SIMPLE_LIST -modifiable true -itemNames [list "First Item" "Second Item" "Third Item"] -value "Second Item"
+    create -doc doc chooser -name "An editable chooser with -style SIMPLE_LIST and initial value" -style SIMPLE_LIST -editable true -itemNames [list "First Item" "Second Item" "Third Item"] -value "Second Item"
+    create -doc doc chooser -name "A modifiable chooser with -style CUSTOM" -style CUSTOM -modifiable true -itemNames [list "First Item" "Second Item" "Third Item"] -value "Second Item"
+    
+    end -doc doc section
+
+    # __
+    # \/ Separators
+    #
+
+    begin -doc doc section -title "Separators"
+
+    create -doc doc text -value "Below is a separator"
+    create -doc doc separator
+    create -doc doc text -value "Below is a separator with -fillWidth false"
+    create -doc doc separator -fillWidth false
+    create -doc doc text -value "Below is a separator with -width 50"
+    create -doc doc separator -width 50
+    create -doc doc text -value "Below is a separator with spacing and indent"
+    create -doc doc separator -indent 20 -spacing 20
+    create -doc doc text -value "Below is a separator with -lineWidth 3"
+    create -doc doc separator -lineWidth 3
+    create -doc doc text -value "Below is a separator with -lineWidth 0 and spacing"
+    create -doc doc separator -lineWidth 0 -spacing 20
+    create -doc doc text -value "Below is a blue separator"
+    create -doc doc separator -foregroundColor "0-0-255"
+    create -doc doc property -name "The values of this and the next property do not align" -value "because"
+    create -doc doc separator
+    create -doc doc property -name "they are separated" -value "through a separator"
+    create -doc doc separator -lineWidth 0
+    create -doc doc property -name "The values of this and the next property do not align either" -value "because"
+    create -doc doc separator -hide true
+    create -doc doc property -name "they are also separated" -value "through a separator. You just can't see it as it's hidden"
+
+    end -doc doc section
+
+    # __
+    # \/ Hyperlinks and Buttons
+    #
+
+    begin -doc doc section -title "Hyperlinks and Buttons"
+
+    # A simple hyperlink
+    begin -doc doc hyperlink -value "Example Domain"
+    create -doc doc openUrl -url "https://example.com"
+    end -doc doc hyperlink
+
+    create -doc doc separator
+
+    # Hyperlinks with labels to their left. They align with properties,
+    # checkboxes, etc
+
+    begin -doc doc hyperlink -name "A hyperlink" -value "Example Domain"
+    create -doc doc openUrl -url "https://example.com"
+    end -doc doc hyperlink
+
+    begin -doc doc hyperlink -name "A hyperlink that launches an external browser" -value "Example Domain (external browser)"
+    create -doc doc openUrl -url "https://example.com" -useExternalBrowser true
+    end -doc doc hyperlink
+
+    begin -doc doc hyperlink -name "A hyperlink that launches an internal browser" -value "Example Domain (internal browser)"
+    create -doc doc openUrl -url "https://example.com" -title "Example Domain" -useExternalBrowser false
+    end -doc doc hyperlink
+
+    create -doc doc separator
+
+    begin -doc doc hyperlink -name "A hyperlink that looks like a button" -value "Example Domain" -style BUTTON
+    create -doc doc openUrl -url "https://example.com"
+    end -doc doc hyperlink
+
+    begin -doc doc button -name "A button that acts like a hyperlink" -value "Example Domain"
+    create -doc doc openUrl -url "https://example.com"
+    end -doc doc button
+
+    create -doc doc separator
+    
+    create -doc doc button -name "A button that starts a submit operation" -value "Submit" -submitOn DEFAULT_EVENT
+
+    end -doc doc section
+
+    # __
+    # \/ SendRequest Reaction
+    #
+
+    # With OpenUrl as a button's or hyperlink's reaction you can open
+    # a URL in a new browser tab.  In contrast SendRequest does only
+    # send an HTTP request not showing its response. You can use it to
+    # send notification messages to servers or to call REST services.
+    #
+    # The below examples demonstrate how to use a GS to launch
+    # commands on the computer hosting the GS.
+    #
+    # NOTE THAT THIS IS SHOWN FOR DEMONSTRATION PURPOSES AND REQUIRES
+    # MORE IN-DEPTH SECURITY CONSIDERATIONS !
+    #
+    # IF YOU WANT TO TAKE THIS AS AN EXAMPLE BE SURE TO PERFORM A
+    # SECURITY REVIEW !
+    
+    begin -doc doc section -title "SendRequest Reaction"
+    
+    create -doc doc separator
+    
+    create -doc doc text -value "The following actions require the launch service to be enabled. See comment for the LaunchService procedure"
+    
+    create -doc doc separator
+    
+    begin -doc doc button -value "Show Windows Version"
+    create -doc doc sendRequest -url "http://127.0.0.1:11302/pxml/launch?command=winver"
+    end -doc doc button
+    begin -doc doc button -value "Open Example Site in Chrome Browser"
+    create -doc doc sendRequest -url "http://127.0.0.1:11302/pxml/launch?command=chrome&url=https%3A%2F%2Fwww.example.com%2F"
+    end -doc doc button
+    begin -doc doc button -value "Open File Explorer in GS"
+    create -doc doc sendRequest -url "http://127.0.0.1:11302/pxml/launch?command=explorer"
+    end -doc doc button
+    begin -doc doc button -value "Open Mapping in Notepad++"
+    create -doc doc sendRequest -url "http://127.0.0.1:11302/pxml/launch?command=notepadplusplus&path=var/mmap"
+    end -doc doc button
+    begin -doc doc button -value "Open Mapping in VS Code"
+    create -doc doc sendRequest -url "http://127.0.0.1:11302/pxml/launch?command=code&path=var/mmap"
+    end -doc doc button
+
+    create -doc doc separator
+    
+    set echoServiceUrl https://httpbin.org
+    lappend message \
+      "Type F12 and watch the following requests in dev tools' network tab." \
+      "" \
+      "Note that the requests are sent to an \"echo service\" used to test web APIs." \
+      "That service needs to set the Access-Control-Allow-Origin reponse header." \
+      "Otherwise your browser will block the request and signal a CORS error." \
+      "At the time of this writing httpbin.org does so while postman-echo.com doesn't." \
+      "" \
+      "NOTE THAT SIEMENS IS NOT RESPONSIBLE FOR THE AVAILABILITY OF THIS SERVICES!"
+    
+    create -doc doc text -value [join $message "\n"]
+    
+    create -doc doc separator
+    
+    begin -doc doc button -value "Send GET request with parameters in URL"
+    create -doc doc sendRequest \
+      -url "${echoServiceUrl}/get?greeting=Hello+World&or=Hello%20World" \
+      -method GET
+    end -doc doc button
+    
+    begin -doc doc button -value "Send POST request with parameters in URL"
+    create -doc doc sendRequest \
+      -url "${echoServiceUrl}/post?greeting=Hello+World&or=Hello%20World" \
+      -method POST
+    end -doc doc button
+    
+    begin -doc doc button -value "Send POST request with a request body and parameters in URL"
+    create -doc doc sendRequest \
+      -url "${echoServiceUrl}/post?greeting=Hello+World&or=Hello%20World" \
+      -method POST \
+      -requestData "fullName=John%20Doe&age=25"
+    end -doc doc button
+
+    begin -doc doc button -value "Send POST request with a JSON request body"
+    create -doc doc sendRequest \
+      -url "${echoServiceUrl}/post?" \
+      -method POST \
+      -requestData "{fullName='John Doe', age=25}" \
+      -contentType "application/json"
+    end -doc doc button
+
+    begin -doc doc button -value "Send GET request with basic authentication"
+    create -doc doc sendRequest \
+      -url "${echoServiceUrl}/basic-auth/johndoe/youllneverguess?greeting=hello" \
+      -method GET \
+      -user johndoe -password youllneverguess
+    end -doc doc button
+    
+    begin -doc doc button -value "Same with OpenUrl"
+    create -doc doc openUrl -url "${echoServiceUrl}/basic-auth/johndoe/youllneverguess?greeting=hello"
+    end -doc doc button
+    
+    begin -doc doc button -value "Send GET request with basic authentication that will fail"
+    create -doc doc sendRequest \
+      -url "${echoServiceUrl}/basic-auth/johndoe/youllneverguess?greeting=hello" \
+      -method GET \
+      -user johndoe -password wrongpassword
+    end -doc doc button
+
+    end -doc doc section
+    
+    end -doc doc page
+
+    # ________________________________________________________________________
+
+    return $doc
+  }
+
+  ##
+  # \tpinternal
+  #
+  # Create a page that shows container widgets such as pages or
+  # sections.
+  proc ContainerWidgetsDemo {parameters} {
+    namespace import ::T4X::PROP::MAPPING::*
+
+    # __________________
+    # Container Widgets \
+    # ___________________\____________________________________________________
+
+    begin -doc doc page -title "Container Widgets"
+
+    # __
+    # \/ Pages
+    #
+
+    begin -doc doc section -title "Pages"
+
+    begin -doc doc page -title "First Page"
+    create -doc doc text -value \
+      "A piece of text on the first page"
+    end -doc doc page
+
+    begin -doc doc page -title "Second Page"
+    create -doc doc text -value \
+      "A piece of text on the second page"
+    end -doc doc page
+
+    begin -doc doc page -title "Third Page"
+    create -doc doc text -value \
+      "A piece of text on the third page"
+    end -doc doc page
+
+    create -doc doc separator -hide true
+
+    begin -doc doc page -title "A Page on a new Row"
+    create -doc doc text -value \
+      "Another piece of text"
+    end -doc doc page
+
+    end -doc doc section
+
+    # __
+    # \/ Columns
+    #
+
+    begin -doc doc section -title "Columns"
+
+    # __
+    # \/ Non-Resizable Columns
+    #
+
+    begin -doc doc section -title "Non-Resizable Columns"
+
+    begin -doc doc column -backgroundColor 200-230-200
+    create -doc doc text -value \
+      "A piece of text in the first column"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 210-240-210
+    create -doc doc text -value \
+      "A piece of text in the second column"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 220-250-220
+    create -doc doc text -value \
+      "A piece of text in the third column"
+    end -doc doc column
+
+    create -doc doc separator -hide true
+
+    begin -doc doc column -backgroundColor 200-200-230
+    create -doc doc text -value \
+      "A piece of text in the first column of a new row of columns"
+    end -doc doc column
+
+    end -doc doc section
+
+    # __
+    # \/ Non-Resizable Columns with Widths
+    #
+
+    begin -doc doc section -title "Non-Resizable Columns with Widths"
+
+    begin -doc doc column -backgroundColor 200-230-200 -width 200
+    create -doc doc text -value \
+      [join [list \
+      "A piece of text in the first column" \
+      "with -width 200"
+    ] "\n"]
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 210-240-210
+    create -doc doc text -value \
+      "A piece of text in the second column"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 220-250-220
+    create -doc doc text -value \
+      "A piece of text in the third column"
+    end -doc doc column
+
+    end -doc doc section
+
+    # __
+    # \/ Non-Resizable Columns with some having Weights
+    #
+
+    begin -doc doc section -title "Non-Resizable Columns with some having Weights"
+
+    begin -doc doc column -backgroundColor 200-230-200 -resizable false -weight 25
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 25"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 210-240-210 -resizable false -weight 25
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 25"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 220-250-220 -resizable false
+    create -doc doc text -value \
+      "A piece of text in a column without -weight. It will be computed to 50"
+    end -doc doc column
+
+    end -doc doc section
+
+    # __
+    # \/ Non-Resizable Columns with all having Weights
+    #
+    begin -doc doc section -title "Non-Resizable Columns with all having Weights"
+
+    begin -doc doc column -backgroundColor 200-230-200 -resizable false -weight 1
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 1"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 210-240-210 -resizable false -weight 2
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 2"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 220-250-220 -resizable false -weight 3
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 3"
+    end -doc doc column
+
+    end -doc doc section
+
+    # __
+    # \/ Resizable Columns
+    #
+
+    begin -doc doc section -title "Resizable Columns"
+
+    begin -doc doc column -backgroundColor 200-230-200 -resizable true
+    create -doc doc text -value \
+      "A piece of text in the first column"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 210-240-210 -resizable true
+    create -doc doc text -value \
+      "A piece of text in the second column"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 220-250-220 -resizable true
+    create -doc doc text -value \
+      "A piece of text in the third column"
+    end -doc doc column
+
+    create -doc doc separator -hide true
+
+    begin -doc doc column  -backgroundColor 200-200-230 -resizable true
+    create -doc doc text -value \
+      "A piece of text in the first column of a new row of columns"
+    end -doc doc column
+
+    end -doc doc section
+
+    # __
+    # \/ A Table made from Resizable Columns
+    #
+
+    begin -doc doc section -title "A Table made from Resizable Columns"
+
+    set height 20
+    set font "arial-*-10"
+    for {set c 0} {$c < 5} {incr c} {
+      begin -doc doc column -resizable true
+      create -doc doc text -value \
+        "Header of Column $c" -font "arial-bold-12"
+      create -doc doc separator
+
+      for {set r 0} {$r < 8} {incr r} {
+        if {$c == 0} {
+          create -doc doc checkbox -name "Checkbox ($r,$c)" -value false -modifiable true -nameFont $font -submitOn DEFAULT_EVENT
+        } else {
+          create -doc doc text -value "Field ($r,$c)" -font $font
+        }
+      }
+
+      end -doc doc column
+    }
+
+    end -doc doc section
+
+    # __
+    # \/ Resizable Columns with some having Weights
+    #
+
+    begin -doc doc section -title "Resizable Columns with some having Weights"
+
+    begin -doc doc column -backgroundColor 200-230-200 -weight 25 -resizable true
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 25"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 210-240-210 -weight 25 -resizable true
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 25"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 220-250-220 -resizable true
+    create -doc doc text -value \
+      "A piece of text in a column without -weight. It will be computed to 50"
+    end -doc doc column
+
+    end -doc doc section
+
+    # __
+    # \/ Resizable Columns with all having Weights
+    #
+
+    begin -doc doc section -title "Resizable Columns with all having Weights"
+
+    begin -doc doc column -backgroundColor 200-230-200 -weight 1 -resizable true
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 1"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 210-240-210 -weight 2 -resizable true
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 2"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 220-250-220 -weight 3 -resizable true
+    create -doc doc text -value \
+      "A piece of text in a column with -weight 3"
+    end -doc doc column
+
+    end -doc doc section
+
+    # __
+    # \/ Resizable Columns with Widths
+    #
+
+    begin -doc doc section -title "Resizable Columns with Widths"
+
+    begin -doc doc column -backgroundColor 200-230-200 -resizable true -width 200
+    create -doc doc text -value \
+      [join [list \
+      "A piece of text in the first column" \
+      "with -width 200"
+    ] "\n"]
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 210-240-210 -resizable true
+    create -doc doc text -value \
+      "A piece of text in the second column"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 220-250-220 -resizable true
+    create -doc doc text -value \
+      "A piece of text in the third column"
+    end -doc doc column
+
+    end -doc doc section
+
+    end -doc doc section
+
+    # __
+    # \/ Sections
+    #
+
+    begin -doc doc section -title "Sections"
+
+    begin -doc doc section -title "Section initially collapsed"
+    create -doc doc text -value \
+      "A piece of text in a section"
+    create -doc doc text -value \
+      "Another piece of text in a section"
+    end -doc doc section
+
+    begin -doc doc section -title "Section initially expanded" -expanded "true"
+    create -doc doc text -value \
+      "A piece of text in a section"
+    create -doc doc text -value \
+      "Another piece of text in a section"
+    end -doc doc section
+
+    # __
+    # \/ Sections with Displacement
+    #
+
+    begin -doc doc section -title "Sections with Displacement"
+
+    begin -doc doc section -title "Section with Displacement 2" -displacement 2
+    create -doc doc text -value \
+      "A piece of text in a section"
+    create -doc doc text -value \
+      "Another piece of text in a section"
+    end -doc doc section
+
+    begin -doc doc section -title "Another Section with Displacement 2" -displacement 2
+    create -doc doc text -value \
+      "A piece of text in a section"
+    create -doc doc text -value \
+      "Another piece of text in a section"
+    end -doc doc section
+
+    begin -doc doc section -title "Section with Displacement 1" -displacement 1
+    create -doc doc text -value \
+      "A piece of text in a section"
+    create -doc doc text -value \
+      "Another piece of text in a section"
+
+    end -doc doc section
+
+    begin -doc doc section -title "Another Section with Displacement 1" -displacement 1
+    create -doc doc text -value \
+      "A piece of text in a section"
+    create -doc doc text -value \
+      "Another piece of text in a section"
+    end -doc doc section
+
+    create -doc doc separator -hide true
+
+    begin -doc doc section -title "A Section which is independent of the above" -displacement 1
+    create -doc doc text -value \
+      "A piece of text in a section"
+    create -doc doc text -value \
+      "Another piece of text in a section"
+    end -doc doc section
+
+    end -doc doc section
+
+    end -doc doc section
+
+    # __
+    # \/ Grid Rows
+    #
+
+    begin -doc doc section -title "Grid rows"
+
+    begin -doc doc column
+
+    begin -doc doc gridRow
+    create -doc doc button -id b1 -parameter "clickedButton" -parameterValue pv1 -value "Set Value 1" -submitOn DEFAULT_EVENT
+    create -doc doc property -parameter value1 -name "Value"
+    end -doc doc gridRow
+
+    begin -doc doc gridRow
+    create -doc doc button -id b2 -parameter "clickedButton" -value "Set Value 2" -submitOn DEFAULT_EVENT
+    create -doc doc property -parameter value2 -name "Value"
+    end -doc doc gridRow
+
+    begin -doc doc gridRow
+    create -doc doc button -parameter "clickedButton" -value "Set Value 3" -submitOn DEFAULT_EVENT
+    create -doc doc property -parameter value3 -name "Value"
+    end -doc doc gridRow
+
+    create -doc doc separator
+
+    begin -doc doc gridRow
+    create -doc doc checkbox -name "Check Me" -parameter "checked" -parameterValue pv4 -submitOn DEFAULT_EVENT
+    create -doc doc property -name "Value" -value [GetParameter $parameters checked]
+    end -doc doc gridRow
+
+    create -doc doc separator
+
+    begin -doc doc gridRow
+    create -doc doc chooser -id c5 -parameter "valueChoice" -submitOn DEFAULT_EVENT \
+      -itemDisplayNames [list item1 "First Item" item2 "Second Item"]
+    create -doc doc property -name "Value" -value [GetParameter $parameters valueChoice]
+    end -doc doc gridRow
+
+    create -doc doc separator
+
+    set chosenValue ""
+    switch -exact [GetParameter $parameters clickedButton] {
+      pv1 {set chosenValue [GetParameter $parameters value1]}
+      b2 {set chosenValue [GetParameter $parameters value2]}
+      "Set Value 3" {set chosenValue [GetParameter $parameters value3]}
+    }
+
+    begin -doc doc gridRow
+      create -doc doc property -name "Leading Prop" -value "A long long long long value"
+      create -doc doc property -name "Value set with button" -value $chosenValue
+    end -doc doc gridRow
+
+    create -doc doc separator
+    
+    begin -doc doc gridRow
+      create -doc doc button -parameter "buttonInARow" -parameterValue 1 -value "Button 1" -submitOn DEFAULT_EVENT
+      create -doc doc button -parameter "buttonInARow" -parameterValue 2 -value "Button 2" -submitOn DEFAULT_EVENT
+      create -doc doc button -parameter "buttonInARow" -parameterValue 3 -value "Button 3" -submitOn DEFAULT_EVENT
+    end -doc doc gridRow
+    
+    begin -doc doc gridRow
+      set buttonInARow [GetParameter $parameters buttonInARow 0]
+      create -doc doc checkbox -value $buttonInARow -onMatch 1
+      create -doc doc checkbox -value $buttonInARow -onMatch 2
+      create -doc doc checkbox -value $buttonInARow -onMatch 3
+    end -doc doc gridRow
+
+    end -doc doc column
+
+    # __
+    # \/ Names and Values of all Parameters
+    #
+    begin -doc doc column
+
+    foreach {name value} $parameters {
+      create -doc doc property -name $name -value $value
+    }
+
+    end -doc doc column
+
+    end -doc doc section
+
+    end -doc doc page
+    # ________________________________________________________________________
+
+    return $doc
+  }
+
+  ##
+  # \tpinternal
+  #
+  # Helper function for demonstrating date widgets that define an
+  # interval.
+  proc ComputeInterval {intervalInOut {distanceDays 0}} {
+    upvar $intervalInOut interval
+    
+    set distanceSeconds [expr {$distanceDays * 60 * 60 * 24}]
+
+    if {[dict exists $interval startDate]} {
+      if {[dict exists $interval endDate]} {
+        # Both exist
+        dict with interval {
+          if {$endDate - $startDate < $distanceSeconds} {
+            if {$oldStartDate != $startDate} {
+              # startDate was changed
+              set endDate [expr {$startDate + $distanceSeconds}]
+            } elseif {$oldEndDate != $endDate} {
+              # endDate was changed
+              set startDate [expr {$endDate - $distanceSeconds}]
+            }
+          }
+        }
+      } else {
+        # only startDate exists
+        dict set interval endDate [expr {[dict get $interval startDate] + $distanceSeconds}]
+      }
+    } else {
+      if {[dict exists $interval endDate]} {
+        # Only endDate exists
+        dict set interval startDate [expr {[dict get $interval endDate] - $distanceSeconds}]
+      } else {
+        # Neither of the two exist
+        dict set interval startDate [clock seconds]
+        dict set interval endDate [expr {[dict get $interval startDate] + $distanceSeconds}]
+      }
+    }
+    
+    dict set interval oldStartDate [dict get $interval startDate]
+    dict set interval oldEndDate [dict get $interval endDate]
+  }
+  
+  ##
+  # \tpinternal
+  #
+  # Create a page that demonstrate how to deal with parameters coming
+  # from the data view.
+  #
+  # @param parameters a Tcl dict with parameters that have been set by
+  # the user of the data view
+  proc ParametersDemo {parameters} {
+    namespace import ::T4X::PROP::MAPPING::*
+
+    # ___________
+    # Parameters \
+    # ____________\___________________________________________________________
+
+    begin -doc doc page -title "Parameters"
+
+    # __
+    # \/ Choosers with Parameters
+    #
+
+    begin -doc doc section -title "Choosers with Parameters"
+
+    # |          |
+    # | Choosers |
+    # |          |
+    begin -doc doc column
+    create -doc doc chooser -name "A chooser with -itemNames" -itemNames [list "First Item" "Second Item"] \
+      -parameter param1
+    create -doc doc chooser -name "A chooser with -itemDisplayNames" -itemDisplayNames [list item1 "First Item" item2 "Second Item"] \
+      -parameter param2
+    create -doc doc chooser -name "A chooser with both" -itemNames [list item1 item2] -itemDisplayNames [list item1 "First Item" item3 "Third Item"] \
+      -parameter param3
+    create -doc doc chooser -name "An editable chooser with -itemNames" -itemNames [list "First Item" "Second Item"] -editable true \
+      -parameter param4
+    create -doc doc chooser -name "A chooser that starts a submit operation" -itemNames [list "First Item" "Second Item"] -submitOn DEFAULT_EVENT \
+      -parameter param5
+    create -doc doc chooser -name "An editable chooser that starts a submit operation" -itemNames [list "First Item" "Second Item"] -submitOn DEFAULT_EVENT -editable true \
+      -parameter param6
+    create -doc doc chooser -name "An editable chooser that causes a failure" -itemNames [list "Good" "Tcl Error"] -submitOn DEFAULT_EVENT -editable true \
+      -parameter param7
+
+    create -doc doc separator
+
+    create -doc doc button -value "Submit" -submitOn DEFAULT_EVENT
+
+    end -doc doc column
+
+    # |        |
+    # | Values |
+    # |        |
+    begin -doc doc column
+
+    # Initialize array
+    foreach paramName {param1 param2 param3 param4 param5 param6 param7} {
+      set paramArray($paramName) "<$paramName does not exist yet>"
+    }
+
+    # Replace entries in array with the parameters coming in
+    array set paramArray $parameters
+
+    # Display parameters
+    foreach paramName {param1 param2 param3 param4 param5 param6 param7} {
+      create -doc doc property -name "$paramName" -value $paramArray($paramName)
+    }
+    end -doc doc column
+
+    end -doc doc section
+
+    switch $paramArray(param7) {
+      {Tcl Error} { blah }
+    }
+
+    # __
+    # \/ Properties with Parameters
+    #
+    begin -doc doc section -title "Properties with Parameters"
+
+    set paramArray(delay) 0
+    set paramArray(counter) 0
+    set paramArray(param11) ""
+    set paramArray(param21) false
+    set paramArray(weatherIsFine) false
+
+    array set paramArray $parameters
+
+    create -doc doc property -width 40 -name "Choose how many seconds to sleep while processing the mapping" \
+      -parameter delay -value $paramArray(delay)
+    create -doc doc property -width 40 -name "New value" -value $paramArray(delay)
+
+    create -doc doc property -name "Property without -reset true" -value [clock format [clock seconds]] -parameter taskStarted
+    create -doc doc property -name "Property with -reset true" -value [clock format [clock seconds]] -parameter taskFinished -reset true
+    MakeHelp doc \
+      "If the name of a parameter is given with -parameter the data view internally stores the value" \
+      "of the property including changes applied to it by the user. The value given with -value is only" \
+      "used to initialize the property. However if you use -reset true the data view will reset the" \
+      "property to the value given through the -value option ignoring what it had stored internally."
+
+    set paramArray(counter) [expr {$paramArray(counter) + 1}]
+
+    create -doc doc property -width 40 -name "If focus goes out of this the view is going to be refreshed" \
+      -parameter param11 -value $paramArray(param11) -submitOn DEFAULT_EVENT
+    create -doc doc property -width 40 -name "New value" -value $paramArray(param11)
+
+    create -doc doc property -width 40 -continueAlignment false \
+      -name "Below this is a hidden property you can use to save some state. Value" -value $paramArray(counter)
+    create -doc doc property -hide true -parameter counter -value $paramArray(counter) -reset true \
+      -tooltip "Note that \"-reset true\" is used here"
+
+    create -doc doc separator
+
+    create -doc doc button -value "Submit" -submitOn DEFAULT_EVENT
+
+    after [expr {$paramArray(delay) * 1000}]
+
+    end -doc doc section
+
+    # __
+    # \/ Date Widget with Parameters
+    #
+
+    begin -doc doc section -title "Date Widget with Parameters"
+    
+    create -doc doc property -name "A Property with a date" \
+      -value [clock format [clock seconds] -format "%a %b %d %Y"] -parameter aProp -backgroundColor 255-240-230
+    
+    create -doc doc date -name "A Date useless without parameter or value" \
+      -format "EEE MMM d y"
+    
+    create -doc doc date -name "A Date with value only" \
+      -format "EEE MMM d y" -value [clock seconds]
+    
+    create -doc doc date -name "A Date with parameter only" \
+      -format "EEE MMM d y" -parameter aDate
+    
+    create -doc doc date -name "A Date with value and parameter" \
+      -format "EEE MMM d y" -parameter epochSeconds -value [clock seconds]
+    
+    if {[dict exists $parameters epochSeconds]} {
+      set newEpochSeconds [dict get $parameters epochSeconds]
+      create -doc doc property -name "The internal date value" -value $newEpochSeconds
+      
+      create -doc doc property -name "The date formatted by Tcl" \
+        -value [clock format $newEpochSeconds -format "%a %b %d %Y"]
+      
+      create -doc doc date -name "The date reflected by the Date widget" \
+        -format "EEE MMM d y" -value $newEpochSeconds
+    }
+
+    create -doc doc separator
+    
+    set dateDefaults [dict create \
+      userEpochSeconds [clock seconds] \
+      userDateFormat "EEE MMM d y" \
+      cyclingDate [clock seconds] \
+    ]
+    
+    set userEpochSeconds [dict get [dict merge $dateDefaults $parameters] userEpochSeconds]
+    set userDateFormat [dict get [dict merge $dateDefaults $parameters] userDateFormat]
+    
+    if {$userEpochSeconds eq ""} {
+      set userEpochSeconds [dict get $dateDefaults userEpochSeconds]
+    }
+    
+    if {$userDateFormat eq ""} {
+      set userDateFormat [dict get $dateDefaults userDateFormat]
+    }
+
+    create -doc doc date -name "Today with the default or CSS-defined format" -value [clock seconds]
+    
+    create -doc doc date -name "Today with a very long format" -value [clock seconds] -format "EEE MMM d y 'is a beautiful day'"
+    
+    create -doc doc property -name "Enter your seconds since 1970 Jan 1" -parameter userEpochSeconds \
+      -submitOn DEFAULT_EVENT \
+      -value $userEpochSeconds
+
+    create -doc doc property -name "Enter your date format" -parameter userDateFormat \
+      -submitOn DEFAULT_EVENT \
+      -value $userDateFormat
+
+    create -doc doc date -name "Your date" -value $userEpochSeconds -format $userDateFormat
+        
+    create -doc doc separator
+    
+    create -doc doc date -name "A Date that remembers the value" \
+      -format "EEE MMM d y" -parameter cyclingDate \
+      -value [dict get [dict merge $dateDefaults $parameters] cyclingDate]
+    
+    
+    if {[dict exists $parameters intervalDict]} {
+      set intervalDict [dict get $parameters intervalDict]
+    } else {
+      set intervalDict [dict create]
+    }
+    
+    if {[dict exists $parameters startDate]} {
+      dict set intervalDict startDate [dict get $parameters startDate]
+    }
+    if {[dict exists $parameters endDate]} {
+      dict set intervalDict endDate [dict get $parameters endDate]
+    }
+    
+    ComputeInterval intervalDict
+
+    begin -doc doc column
+      create -doc doc date -name "Start Date" \
+        -format "EEE MMM d y" -parameter startDate \
+        -value [dict get $intervalDict startDate] -submitOn DEFAULT_EVENT
+    end -doc doc column
+    
+    begin -doc doc column
+      create -doc doc date -name "End Date" \
+        -format "EEE MMM d y" -parameter endDate \
+        -value [dict get $intervalDict endDate] -submitOn DEFAULT_EVENT
+    end -doc doc column
+    
+    # A hidden property to save the content of the
+    # intervalDict variable between two calls
+    create -doc doc property -hide true -parameter intervalDict -value $intervalDict -reset true
+    
+    end -doc doc section
+    
+    # __
+    # \/ Checkbox with Parameters
+    #
+    begin -doc doc section -title "Checkbox with Parameters"
+    create -doc doc checkbox -name "Weather is fine" -parameter weatherIsFine
+    create -doc doc checkbox -name "New value" -value $paramArray(weatherIsFine)
+    create -doc doc checkbox -name "If you switch this one the view is going to be refreshed" -parameter param21 -submitOn DEFAULT_EVENT
+    create -doc doc checkbox -name "New value" -value $paramArray(param21)
+
+    create -doc doc separator
+
+    create -doc doc button -value "Submit" -submitOn DEFAULT_EVENT
+
+    end -doc doc section
+
+    # __
+    # \/ Container with Parameter
+    #
+    begin -doc doc section -title "Container with -parameter demoContainer" -parameter demoContainer
+
+    create -doc doc chooser -name "A chooser with -parameter param1" -itemNames [list "First Item" "Second Item"] \
+      -parameter param1
+
+    # Initialize array
+    set paramArray(demoContainer.param1) "<$paramName does not exist yet>"
+
+    # Replace entries in array with the parameters coming in
+    array set paramArray $parameters
+
+    create -doc doc property -name "demoContainer.param1" -value $paramArray(demoContainer.param1) \
+      -tooltip "Note that parameter names of containers are used to qualify parameters of other widgets"
+
+    end -doc doc section
+
+    # __
+    # \/ Names and Values of all Parameters
+    #
+    begin -doc doc section -title "Names and Values of all Parameters" -parameter parameters
+
+    begin -doc doc table -name
+    
+      create -doc doc tableColumn -name "Name"
+      create -doc doc tableColumn -name "Value"
+    
+      foreach {name value} $parameters {
+        begin -doc doc tableRow
+          create -doc doc tableItem -value "$name"
+          create -doc doc tableItem -value "$value"
+        end -doc doc tableRow
+      }
+    
+    end -doc doc table
+
+    end -doc doc section
+
+    end -doc doc page
+    # ________________________________________________________________________
+
+    return $doc
+  }
+
+  ##
+  # \tpinternal
+  #
+  # Create a page that shows tables.
+  proc TableDemo {} {
+    namespace import ::T4X::PROP::MAPPING::*
+
+    # ______
+    # Table \
+    # _______\________________________________________________________________
+
+    begin -doc doc page -title "Table"
+
+    # __
+    # \/ Old-style Table Rendering
+    #
+    begin -doc doc section -title "Old-style Table Rendering"
+
+    append doc [createTableEntry "table1" "A Table" \
+      [list "firstName" "lastName"] \
+      [list "First Name" "Last Name"]]
+
+    append doc [createTableRecordEntry [list "Peter" "Hammer"]]
+    append doc [createTableRecordEntry [list "John" "Smith"]]
+
+    append doc [createTableEndEntry]
+
+    end -doc doc section
+
+    # __
+    # \/ New-style Table Rendering
+    #
+    begin -doc doc section -title "New-style Table Rendering"
+
+    # _|__|
+    #  |  |
+    # _|__|
+    begin -doc doc table -name "A Table"
+
+    create -doc doc tableColumn -name "First Name"
+    create -doc doc tableColumn -name "Last Name"
+
+    begin -doc doc tableRow
+    create -doc doc tableItem -value "Peter"
+    create -doc doc tableItem -value "Hammer"
+    end -doc doc tableRow
+
+    begin -doc doc tableRow
+    create -doc doc tableItem -value "John"
+    create -doc doc tableItem -value "Smith"
+    end -doc doc tableRow
+
+    end -doc doc table
+
+    end -doc doc section
+
+    end -doc doc page
+
+    return $doc
+  }
+
+  ##
+  # \tpinternal
+  #
+  # Create a page that shows date, time and dateTime widgets.
+  proc DateTimeDemo {parameters} {
+    namespace import ::T4X::PROP::MAPPING::*
+    
+    # ______________________
+    # Date and Time Widgets \
+    # _______________________\________________________________________________
+    
+    begin -doc doc page -title "Date and Time Widgets"
+    
+    # __
+    # \/ Date Widget
+    #
+    begin -doc doc section -title "Date Widget"
+    
+      # This looks like an empty property
+      create -doc doc date -name "No value, read-only"
+      # This looks like a property with a date value.
+      create -doc doc date -name "Today from server, read-only" -value [clock seconds]
+      # The expression ${appData.now.seconds} is evaluated in the WebDV.
+      create -doc doc date -name "Today from client, read-only" -template {${appData.now.seconds}}
+      # The same can be achieved with -initiallyToday true, however if a non-empty value is given, that will override
+      # today's time value.
+      create -doc doc date -name "Initially today from client, read-only" -initiallyToday true
+      # An example that overrides today's time value:
+      create -doc doc date -name "Initially today from client, overridden with tomorrow, read-only" -initiallyToday true \
+        -value [expr {[clock seconds] + 1*60*60*24}]
+      # With -modifiable true the user can pick a new date. If no value is given the user can unset the date by clearing
+      # the text field. NOTE that you would normally specify a parameter with -parameter rather than setting modifiable.
+      # The -parameter flag implicitly makes the widget modifiable.
+      create -doc doc date -name "No value, modifiable and unsettable with empty string" -modifiable true
+      # Here a value is given, which also means that the user cannot unset the date by clearing the text field
+      create -doc doc date -name "Today, modifiable and not unsettable with empty string" -modifiable true \
+        -value [clock seconds]
+      # The format of the date can be changed with -format. See
+      # https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html for the options.
+      # Note that the order of month and year choosers in the date picker are the same as in the format.
+      create -doc doc date -name "Today, modifiable, format = y/MM/dd - year before month in date picker" -modifiable true -value [clock seconds] -format "y/MM/dd"
+      # The default format is manifested in the CSS as the --format property. This is to test if the default from the CSS
+      # is effective or a hard-coded one.
+      create -doc doc date -name "Today, modifiable test format from CSS" -modifiable true -value [clock seconds] -cssClasses {test-format}
+      # The month choosers presents twelve months (small surprise) to the user but for the years there is no natural
+      # limit. The default is 21 and can be overridden with -choosableYearCount. It is not possible to choose a start and
+      # an end value.
+      create -doc doc date -name "Today, modifiable 101 years choosable" -modifiable true -value [clock seconds] -choosableYearCount 101
+      # Also this has its default in the CSS and here is the test for the effectiveness of the CSS setting.
+      create -doc doc date -name "Today, modifiable test years choosable from CSS" -modifiable true -value [clock seconds] -cssClasses {test-choosable-year-count}
+      
+      create -doc doc separator
+      
+      create -doc doc text -name "Note" -value "Unnamed date widget below will just be wide enough to display the date"
+      create -doc doc date -modifiable true -value [clock seconds]
+      
+      create -doc doc separator
+      
+      create -doc doc text -name "Note" -value "Same as above but with more verbose textual representation"
+      create -doc doc date -modifiable true -value [clock seconds] -cssClasses {test-format}
+        
+    end -doc doc section
+    
+    # __
+    # \/ Time Widget
+    #
+    begin -doc doc section -title "Time Widget"
+      create -doc doc time -name "No value, read-only"
+      create -doc doc time -name "Now, read-only" -value [clock seconds]
+      create -doc doc time -name "Now, read-only, GMT time zone" -value [clock seconds] -gmt true
+      create -doc doc time -name "Now from client, read-only" -initiallyNow true
+      # An example that overrides the current time:
+      create -doc doc time -name "Initially now from client, overridden with next hour, read-only" -initiallyToday true \
+        -value [expr {[clock seconds] + 1*60*60}]
+      # With -modifiable true the user can pick a new date. If no value is given the user can unset the date by clearing
+      # the text field. NOTE that you would normally specify a parameter with -parameter rather than setting modifiable.
+      # The -parameter flag implicitly makes the widget modifiable.
+      create -doc doc time -name "No value, modifiable" -modifiable true
+      # Here a value is given, which also means that the user cannot unset the time by clearing the text field
+      create -doc doc time -name "Now, modifiable and not unsettable with empty string" -modifiable true \
+        -value [clock seconds]
+      # The format of the time can be changed with -format. See
+      # https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html for the options.
+      create -doc doc time -name "Now, modifiable, format = K:mm a" -modifiable true -value [clock seconds] -format "K:mm a"
+    
+      create -doc doc time -name "Now, modifiable 15 Minutes increment, from 07:00 to 19:00" -modifiable true \
+        -value [clock seconds] -start [expr {7*60*60}] -stop [expr {19*60*60}] -increment [expr {15*60}]
+    
+      begin -doc doc gridRow
+        create -doc doc time -name "Now, with date" -parameter time_epochSeconds -value [clock seconds]
+        ShowDateTimeParameter doc $parameters time_epochSeconds -format "%H:%M"
+      end -doc doc gridRow
+    
+      begin -doc doc gridRow
+        # Normally the time widget works with the seconds since 1970 Jan 1st.
+        # The date part is used to account for daylight savings when converting
+        # the textual time into seconds since 1970 Jan 1st.
+        # If you just want to work with the seconds within a day you can do so.
+        # For the time widget it is just the seconds of 1970 Jan 1st. You need
+        # to use -gwt true for the time widget as well as for clock format -format.
+        create -doc doc time -name "Seconds of some day (use -gmt true)" -parameter time_someDaySeconds \
+          -value [GetParameter $parameters time_someDaySeconds 0] -gmt true
+          ShowDateTimeParameter doc $parameters time_someDaySeconds -gmt true -format "%H:%M"
+      end -doc doc gridRow
+    
+    end -doc doc section
+
+    # __
+    # \/ DateTime Widget
+    #
+    begin -doc doc section -title "DateTime Widget" -expanded true
+    
+      begin -doc doc gridRow
+        create -doc doc dateTime -name "Readonly, now" -value [clock seconds]
+      end -doc doc gridRow
+
+      begin -doc doc gridRow
+        create -doc doc dateTime -name "No initial value" -parameter dateTime_initiallyEmpty \
+          -value [GetParameter $parameters dateTime_initiallyEmpty ""]
+        ShowDateTimeParameter doc $parameters dateTime_initiallyEmpty
+      end -doc doc gridRow
+    
+      begin -doc doc gridRow
+        create -doc doc dateTime -name "Initially now" -parameter dateTime_initiallyNow \
+          -value [GetParameter $parameters dateTime_initiallyNow [clock seconds]]
+        ShowDateTimeParameter doc $parameters dateTime_initiallyNow
+      end -doc doc gridRow
+    
+      begin -doc doc gridRow
+        create -doc doc dateTime -name "Initially now from client" -parameter dateTime_initiallyNowClient \
+          -value [GetParameter $parameters dateTime_initiallyNowClient ""] -initiallyNow true
+        ShowDateTimeParameter doc $parameters dateTime_initiallyNowClient
+      end -doc doc gridRow
+
+      begin -doc doc gridRow
+        create -doc doc dateTime -name "Submits" -parameter dateTime_submits -submit true \
+          -value [GetParameter $parameters dateTime_submits [clock seconds]]
+        ShowDateTimeParameter doc $parameters dateTime_submits
+      end -doc doc gridRow
+
+      begin -doc doc gridRow
+        create -doc doc dateTime -name "Initially now, in GMT time zone" -parameter dateTime_initiallyNowGmt \
+          -value [GetParameter $parameters dateTime_initiallyNowGmt [clock seconds]] -gmt true
+        ShowDateTimeParameter doc $parameters dateTime_initiallyNowGmt
+      end -doc doc gridRow
+
+    end -doc doc section
+
+    # __
+    # \/ DateTime Widget: Beyond Defaults
+    #
+    begin -doc doc section -title "DateTime Widget: Beyond Defaults"
+
+      # DateTime widgets consist of a Date and a Time widget each. These are called Components and used with their
+      # defaults. In order to override the defaults Date and Time widgets can be explicitly added to DateTime widgets
+      # with attributes that override the defaults.
+      #
+      # The expr command rounds the time value to 15 minute increments not greater than the original value like the
+      # floor() function.
+      begin -doc doc dateTime -name "Embedded time widget, 15 Minutes increment, from 07:00 to 19:00, not editable" \
+        -parameter dateTime_embeddedTime \
+        -value [GetParameter $parameters dateTime_embeddedTime [expr {([clock seconds] / (15*60)) * 15*60}]]
+      
+        create -doc doc time \
+          -start [expr {7*60*60}] -stop [expr {19*60*60}] -increment [expr {15*60}] -editable false
+    
+      end -doc doc dateTime
+    
+      ShowDateTimeParameter doc $parameters dateTime_embeddedTime
+
+    
+      begin -doc doc dateTime -name "Embedded date widget, 101 years choosable" \
+        -parameter dateTime_embeddedDate \
+        -value [GetParameter $parameters dateTime_embeddedDate [clock seconds]]
+      
+        create -doc doc date -choosableYearCount 101
+    
+      end -doc doc dateTime
+    
+      ShowDateTimeParameter doc $parameters dateTime_embeddedDate
+
+    
+      begin -doc doc dateTime -name "Embedded both, time left" \
+        -parameter dateTime_embeddedBoth \
+        -value [GetParameter $parameters dateTime_embeddedBoth [expr {([clock seconds] / (15*60)) * 15*60}]] \
+        -format "HH:mm dd-MMM-y"
+      
+        create -doc doc date -choosableYearCount 101
+        
+        create -doc doc time \
+          -start [expr {7*60*60}] -stop [expr {19*60*60}] -increment [expr {15*60}] -editable false
+          
+      end -doc doc dateTime
+          
+      ShowDateTimeParameter doc $parameters dateTime_embeddedBoth
+
+    end -doc doc section
+    
+    
+    # __
+    # \/ DateTime Widget and Tcl
+    #
+    begin -doc doc section -title "DateTime Widget: Comparing Text With Clock Format Results" \
+      -expanded true
+    
+      begin -doc doc gridRow
+        create -doc doc dateTime -name "In local time zone" -parameter dateTime_rawTextExample \
+          -textParameter dateTime_rawTextExampleText -submit true \
+          -value [GetParameter $parameters dateTime_rawTextExample [clock seconds]]
+        if {[dict exists $parameters dateTime_rawTextExample]} {
+          set tclFormatted [clock format [dict get $parameters dateTime_rawTextExample] \
+            -format "%d-%b-%Y %H:%M"]
+          create -doc doc property -name "From clock format" \
+            -value $tclFormatted
+          
+          if {[dict exists $parameters dateTime_rawTextExampleText]} {
+            set textValue [dict get $parameters dateTime_rawTextExampleText]
+            create -doc doc property -name "From widget" -value $textValue
+            create -doc doc checkbox -name "Equality" -value [expr {$tclFormatted eq $textValue}]
+          }
+        }
+      end -doc doc gridRow
+
+      begin -doc doc gridRow
+        create -doc doc dateTime -name "In GMT time zone" -parameter dateTime_rawTextExampleGmt \
+          -textParameter dateTime_rawTextExampleGmtText -submit true -gmt true \
+          -value [GetParameter $parameters dateTime_rawTextExampleGmt [clock seconds]]
+        if {[dict exists $parameters dateTime_rawTextExampleGmt]} {
+          set tclFormatted [clock format [dict get $parameters dateTime_rawTextExampleGmt] -gmt true \
+            -format "%d-%b-%Y %H:%M"]
+          create -doc doc property -name "From clock format" \
+            -value $tclFormatted
+          
+          if {[dict exists $parameters dateTime_rawTextExampleGmtText]} {
+            set textValue [dict get $parameters dateTime_rawTextExampleGmtText]
+            create -doc doc property -name "From widget" -value $textValue
+            create -doc doc checkbox -name "Equality" -value [expr {$tclFormatted eq $textValue}]
+          }
+        }
+      end -doc doc gridRow
+
+    end -doc doc section
+
+    end -doc doc page
+    
+    return $doc
+  }
+  
+  ##
+  # \tpinternal
+  #
+  # Create a page that shows some extra features.
+  proc GoodiesDemo {} {
+    namespace import ::T4X::PROP::MAPPING::*
+
+    # ________
+    # Goodies \
+    # _________\______________________________________________________________
+
+    begin -doc doc page -title "Goodies"
+
+    # __
+    # \/ Icons
+    #
+    begin -doc doc section -title "Icons"
+
+    create -doc doc property -tooltip "A property with an icon; Name and icon cannot be displayed at the same time" -value "some value" -icon transaction_completed
+
+    end -doc doc section
+
+    # __
+    # \/ Containers with Background Color
+    #
+    begin -doc doc section -title "Containers with Background Color" -backgroundColor 255-240-230
+
+    begin -doc doc column -backgroundColor 230-230-230
+    create -doc doc property -name "A property in a column"
+    create -doc doc property -name "A property in a column"
+    create -doc doc property -name "A property in a column"
+    create -doc doc property -name "A property in a column"
+    create -doc doc property -name "A property in a column"
+    end -doc doc column
+
+    begin -doc doc column -backgroundColor 230-230-255
+    create -doc doc property -name "A property in another column"
+    create -doc doc property -name "A property in another column"
+    create -doc doc property -name "A property in another column"
+    create -doc doc property -name "A property in another column"
+    create -doc doc property -name "A property in another column"
+    end -doc doc column
+
+    begin -doc doc section -title "Section with Background Color" -expanded true -backgroundColor 230-230-230
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    end -doc doc section
+
+    begin -doc doc page -title "Page with Background Color" -backgroundColor 230-230-230
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    end -doc doc page
+
+    begin -doc doc page -title "Another Page with Background Color" -backgroundColor 230-230-255
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    end -doc doc page
+
+    begin -doc doc page -title "Now with a Tab that has a Background Color" -backgroundColor 230-230-255 \
+      -tabBackgroundColor 255-200-150
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    end -doc doc page
+
+    begin -doc doc page -title "Now with a Color Gradient" -backgroundColor 230-230-255 \
+      -tabBackgroundColor1 255-240-200 -tabBackgroundColor2 255-200-150
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    create -doc doc property -name "A property"
+    end -doc doc page
+
+    end -doc doc section
+
+    # __
+    # \/ Background Images
+    #
+    begin -doc doc section -title "Background Images"
+    # Make it the size of the image as otherwise the image will be repeated
+    begin -doc doc column -id splash -backgroundImage {${prop.org.eclipse.equinox.launcher.splash.location}} -width 633 -height 322
+    create -doc doc property -name "Location of the image" -template {${prop.org.eclipse.equinox.launcher.splash.location}} \
+      -nameForegroundColor 255-100-100 -namePosition ABOVE -width 400 -horizontalScrollBar true \
+      -spacing 200 -indent 50
+    end -doc doc column
+
+    # Empty column
+    begin -doc doc column
+    end -doc doc column
+
+    end -doc doc section
+
+    end -doc doc page
+
+    return $doc
+  }
+
+  ##
+  # \tpinternal
+  #
+  # Create a page that shows some extra features.
+  proc DataViewInfo {} {
+    namespace import ::T4X::PROP::MAPPING::*
+
+    # _______________
+    # Data View Info \
+    # ________________\_______________________________________________________
+
+    begin -doc doc page -title "Data View Info"
+
+    begin -doc doc section -title "The Data View XML"
+    create -doc doc text -template {${customDataEditing.rendering.xml}}
+    end -doc doc section
+
+    end -doc doc page
+
+    return $doc
+  }
+
+  ##
+  # \tpinternal
+  #
+  # Create a text widget to be used to display a help text.
+  #
+  # @param docVar name of the variable to store the document to be
+  # returned to the data view
+  #
+  # @param args more arguments to be passed to the command that
+  # creates the text widget.
+  proc MakeHelp {docVar args} {
+    upvar $docVar doc
+
+    create -doc doc text -backgroundColor 255-230-150 -border true -indent 30 -font "arial-*-*" \
+      -value [join $args "\n"]
+  }
+
+  proc GetParameter {parametersDict paramName {defaultValue "<$paramName does not exist yet>"}} {
+    if {[dict exists $parametersDict $paramName]} {
+      return [dict get $parametersDict $paramName]
+    } else {
+      return $defaultValue
+    }
+  }
+  
+  proc ShowDateTimeParameter {docInOut parameters parameterName args} {
+    upvar $docInOut doc
+    
+    set formatArgs [dict merge [dict create -format "%d-%b-%Y %H:%M"] $args]
+    
+    if {[dict exists $parameters $parameterName]} {
+      create -doc doc property -name "From clock format" \
+        -value [clock format [dict get $parameters $parameterName] {*}$formatArgs]
+    }
+  }
+  # \endcond
+}

@@ -1,0 +1,250 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for T4S vendor transfer
+#
+# \details       The namespace contains the custom specific part of a T4S vendor transfer:
+#                \li Procedure \b TC_Object2SAP_Vendor maps Teamcenter attributes to SAP attributes (so called \c mapping). 
+#                \li Procedure \b SAP_Vendor2TC_Object maps SAP attributes back to Teamcenter attributes (so called \c reverse \c mapping). 
+#
+# \note          SAP vendor transactions are using JCo. So JCo (Java Connector) has to be installed. \n
+#                For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred 
+#                and additional information about the current transaction. 
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n 
+#                SAP attributes can be read from \c ::SAPDat using function \c ::T4S::TC::MAPPING::SAPFieldMapping.\n
+#                SAP attributes can be written to \c ::SAPDat with \c set \c ::SAPDat(<key>) \c value.\n 
+#
+# \pre           For the vendor transfer the following preferences are used:
+#                \li \c T4S_VendorTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_VendorMapping4<ObjectType> : list of Teamcenter data types to read attributes from \n 
+#                \li \c T4S_VendorMapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping \n
+#                \li \c T4S_VendorFieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)\n
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::VENDOR::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_Vendor
+  namespace export SAP_Vendor2TC_Object
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::VENDOR::CUSTOM::MAPPING::TC_Object2SAP_Vendor
+  ##
+  #
+  # \brief         Customer specific mapping function to define the vendor to be transferred to SAP 
+  #
+  # \details       The procedure maps the following Teamcenter attributes to SAP attributes:
+  #                \n \c object_name -> \c SAP \c Name
+  #                \n \c object_desc -> line 1: \c SAP \c Id
+  #                \n \c supplier_addr -> line 1: \c SAP \c Street and \c House \c number; line 2: \c SAP \c Postal \c code and \c City \n
+  #                and some default values defined in \c t4s_mapping_config.sd. \n
+  #                In case of creation the SAP Id is pre-defined in the procedure. \n 
+  #                In case of gateway mode \c Portal the procedure also checks the \c Action type. 
+  #                If the action is prohibited the user will get an error message.
+  #                \li \c DISPLAY is only possible if the item has an assigned SAP Id
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         args Not used
+  #
+  # \return        Return code used by the following transfer function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will continue with the next transfer step
+  #                \n \c REVERSEMAPPINGONLY -> T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                \n \c SKIPPED            -> T4S will skip the transfer to SAP
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc TC_Object2SAP_Vendor {TransactionId ItemType ItemRevisionType args} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ItemType, $ItemRevisionType"
+  
+    # Define some relation name strings
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      
+    # Read some attributes from Teamcenter object
+    #
+    set SAPName           [string toupper [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]];     # object_name is used for description
+    set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev object_desc] ;                     # contains SAP Id if data exist in SAP and transfer status
+    set SAPAddress        [string toupper [::T4X::TC::MAPPING::FieldMapping $Item supplier_addr]];      # supplier_addr is used for address data
+    set ItemId            [::T4X::TC::MAPPING::FieldMapping $Item item_id]
+
+    # Decode SAPDesc
+    set SAPId             ""
+    set T4STransferStatus ""
+    set listDesc          [split $SAPDesc "\n"]
+    if {[llength $listDesc] > 0} {
+      set SAPId             [lindex $listDesc 0];  # contains SAP Id if data exist in SAP
+    }
+    if {[llength $listDesc] > 1} {
+      set T4STransferStatus [lindex $listDesc 1];  # it is empty if item was never transferred before
+    }
+    
+    # Decode SAPAddress
+    set SAPStreet     ""
+    set SAPHouseNo    ""
+    set SAPPostalCode ""
+    set SAPCity       ""
+    set listAddress [split $SAPAddress "\n"]
+    if {[llength $listAddress] > 1} {
+      set StreetAndHouseNo      [lindex $listAddress 0]
+      set listStreetAndHouseNo  [split $StreetAndHouseNo " "]
+      if {[llength $listStreetAndHouseNo] > 1} {
+        set SAPStreet  [lindex $listStreetAndHouseNo 0]
+        set SAPHouseNo [lindex $listStreetAndHouseNo 1]
+      }
+ 
+      set PostalAndCity     [lindex $listAddress 1]
+      set listPostalAndCity [split $PostalAndCity " "]
+      if {[llength $listPostalAndCity] > 1} {
+        set SAPPostalCode [lindex $listPostalAndCity 0]
+        set SAPCity       [lindex $listPostalAndCity 1]
+      }
+    }
+ 
+    # Store data to the data exchange array ::SAPDat
+    #
+    set ::SAPDat(Vendor:BasicData:CompanyCode)  $::T4S_Defaults(VendorCompanyCode)
+    set ::SAPDat(Vendor:BasicData:AccountGroup) $::T4S_Defaults(VendorAccountGroup)
+    set ::SAPDat(Vendor:BasicData:AddressFlag)  "X"
+    set ::SAPDat(Vendor:BasicData:Title)        ""
+    set ::SAPDat(Vendor:BasicData:Name1)        $SAPName
+    set ::SAPDat(Vendor:BasicData:SearchTerm)   $SAPName
+    set ::SAPDat(Vendor:BasicData:Street)       $SAPStreet
+    set ::SAPDat(Vendor:BasicData:HouseNo)      $SAPHouseNo
+    set ::SAPDat(Vendor:BasicData:City)         $SAPCity
+    set ::SAPDat(Vendor:BasicData:PostalCode)   $SAPPostalCode
+    set ::SAPDat(Vendor:BasicData:District)     ""
+    set ::SAPDat(Vendor:BasicData:Country)      $::T4S_Defaults(VendorCountry)
+    set ::SAPDat(Vendor:BasicData:Region)       ""  
+
+    # Check transfer status or SAP Id in case of action menus
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++ GatewayMode = $::TcData(GatewayMode)"
+    if {$::TcData(GatewayMode) eq "Portal"} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++ Action = $::TcData(Portal:Action)"
+      # For display a SAP Id is needed
+      if {($::TcData(Portal:Action) eq "DISPLAY") && ($SAPId eq "")} {
+        ::T4X::CORE::storeMessage2 MAPPING "SAP Id is missing for Item Id $ItemId" ERROR
+        set ::SAPDat(CtrlParam:ProhibitedAction) "X"
+        set rc "ERROR"
+      }
+    }
+   
+    # Define SAPId if needed
+    if {$SAPId eq "" && $rc eq "OK"} {
+      # In order to create different SAPIds, use the current second as last two characters:
+      set T4S_time_sec      [clock format [clock seconds] -format "%S"]
+      set T4S_time_day      [clock format [clock seconds] -format "%j"]
+      set T4S_time_pm_am    [clock format [clock seconds] -format "%p"]
+      set SAPId             "TP-${T4S_time_day}${T4S_time_pm_am}$T4S_time_sec"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++ generated SAPId = $SAPId"
+    }
+
+    set ::SAPDat(Vendor:BasicData:VendorNo)    $SAPId
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++ transfer starts for SAPId = $SAPId"
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+    
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::VENDOR::CUSTOM::MAPPING::SAP_Vendor2TC_Object
+  ##
+  #
+  # \brief         Customer specific reverse mapping function for the T4S vendor transfer
+  #
+  # \details       The procedure maps the following SAP attributes back to Teamcenter attributes: 
+  #                \n \c SAP \c Id and \c T4S \c transfer \c status -> \c object_desc  
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         Status SAP transfer status. 
+  #                The following values are valid:
+  #                \n \c SKIPPED                   -> the transfer was skipped
+  #                \n \c ERROR                     -> the transfer was stopped by an error
+  #                \n \c UNKNOWN                   -> the transfer was stopped by an unknown error
+  #                \n \c UPDATED_WITH_ERROR        -> the transfer was stopped by an minor error in one of the additional transfer steps
+  #                \n \c CREATED, \c CHANGED, \c UPDATED -> and some other values are used for a successful transfer
+  # \param         ObjectKey SAP Id of vendor
+  # \param         args Not used
+  #
+  # \return        Return code used by the following Tc object update function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will update the Tc object based on the reverse mapping preferences and the reverse mapping buffer
+  #                \n \c SKIPPED            -> T4S will skip the TcData object
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc SAP_Vendor2TC_Object {TransactionId Status ObjectKey args} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    # Define some relation name strings
+    set ItemRev $::TcData(ItemInfo:TypeName)
+
+    # Return in case of prohibited action
+    foreach data [array names ::SAPDat "CtrlParam:ProhibitedAction"] {
+      set rc "SKIPPED"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+      return $rc
+    }
+    
+    # Read some attributes from SAP object and define transfer status string
+    #
+    # The parameter ObjectKey is always in the internal format that you need for asking SAP for more data.
+    # For storing in TC, the external format is recommended (cut leading zeros...):
+    set SAPId    [::TPSAP::VENDOR::getExternalNumber $ObjectKey]
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN") || ($Status eq "SKIPPED") || ($Status eq "UPDATED_WITH_ERROR")} {
+      set T4STransferStatus "VENDOR transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    } else {
+      set T4STransferStatus "VENDOR transferred to $::T4S::SapInfo(SapSystem) at [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    }
+    set SAPDesc "$SAPId\n$T4STransferStatus"
+
+    # Store data to Teamcenter and write information to session log
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'object_desc': '$SAPDesc' ++++++++++"  
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute Vendor $ItemRev object_desc $SAPDesc
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+  
+}

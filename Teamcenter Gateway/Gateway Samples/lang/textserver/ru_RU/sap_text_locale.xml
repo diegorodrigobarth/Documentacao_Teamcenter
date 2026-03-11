@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+===============================================================================
+                Copyright (c) 2003-2005 UGS Corporation
+                   Unpublished - All Rights Reserved
+===============================================================================
+File description:
+
+            Filename:   sap_text_locale.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+
+ -->
+<textsrv filename="sap_text_locale.xml">
+
+<key id="T4S_MaterialMaster">SAP Основные записи материалов</key>
+<key id="T4S_DocumentInfoRecord">SAP Информационная запись документа</key>
+<key id="T4S_DocumentStructure">SAP Структура документа</key>
+<key id="T4S_BillOfMaterial">SAP Спецификация</key>
+<key id="T4S_OrderBillOfMaterial">SAP Порядок спецификации</key>
+<key id="T4S_EquipmentBillOfMaterial">SAP Спецификация оборудования</key>
+<key id="T4S_ChangeMaster">SAP Мастер изменения</key>
+<key id="T4S_EquipmentMaster">SAP Мастер оборудования</key>
+<key id="T4S_FunctionalLocation">SAP Техническое место</key>
+<key id="T4S_PurchaseInfoRecord">Запись информации о заказе SAP</key>
+<key id="T4S_Vendor">SAP Поставщик</key>
+<key id="T4S_GenericObject">SAP Общий объект</key>
+<key id="T4S_GenericBOM">SAP Общая спецификация</key>
+<key id="T4S_MaterialBatch">SAP Пакет материалов</key>
+<key id="T4S_Routing">SAP Маршрут</key>
+<key id="T4S_ReferenceOperationSet">SAP Набор операций</key>
+<key id="T4S_InspectionPlan">SAP План проверки</key>
+<key id="T4S_ProductionOrder">SAP Производственное задание</key>
+<key id="T4S_Scheduler">SAP Планировщик</key>
+<key id="T4S_iPPENode">SAP Узел iPPE</key>
+<key id="T4S_VariantClass">SAP Класс варианта</key>
+<key id="T4S_VariantCharacteristic">SAP Характеристика варианта</key>
+<key id="T4S_VariantValueRestriction">SAP Ограничение значения класса варианта</key>
+<key id="T4S_WBS_BillOfMaterial">SAP Структура работы</key>
+<key id="T4S_FunctionalLocationBillOfMaterial">SAP Функциональное расположение</key>
+<key id="T4S_Transferkey">T4S: SAP ошибка передачи ключа</key>
+<key id="T4S_ConnectedSystem">T4S: Вы соединены с SAP: </key>
+<key id="T4S_System">SAP</key>
+<key id="T4S_ApplicationName">Teamcenter Gateway for SAP Business Suite and S/4HANA</key>
+<key id="T4S4_ApplicationName">Teamcenter Gateway for SAP S/4HANA</key>
+
+<key id="T4ST_System">SAP</key>
+
+<key id="T4O_Item">Элемент Oracle EBS</key>
+<key id="T4O_BillOfMaterial">Oracle EBS Спецификация</key>
+<key id="T4O_ChangeOrder">Oracle EBS Запрос на изменение</key>
+<key id="T4O_GenericObject">Oracle EBS Общий объект</key>
+<key id="T4O_GenericBOM">Oracle EBS Общая спецификация</key>
+<key id="T4O_Transferkey">T4O: Ключ передачи данных Oracle EBS</key>
+<key id="T4O_ConnectedSystem">T4O: Вы подключены к системе Oracle EBS: </key>
+<key id="T4O_System">Oracle EBS</key>
+<key id="T4O_ApplicationName">Базовый модуль Teamcenter для Oracle EBS</key>
+
+<key id="T4O_invalid_login_credentials">T4O: Неверный пользователь EBS, пароль или полномочия!</key>
+<key id="T4O_no_active_system">T4O: Отсутствует допустимая активная система EBS!</key>
+<key id="T4O_no_access_string">T4O: Отсутствует доступная строка доступа в EBS. Проверьте t4o_mapping_conf.sd!</key>
+<key id="T4O_no_EBS_login_data">T4O: Не указаны данные для входа в EBS!</key>
+<key id="T4O_invalid_responsibility">T4O: У пользователя нет данных полномочий!</key>
+<key id="T4O_invalid_language">T4O: Недопустимый язык!</key>
+
+
+<key id="T4EA_GenericObject">EA Общий объект</key>
+<key id="T4EA_GenericBOM">EA Общая спецификация</key>
+<key id="T4EA_System">EA</key>
+<key id="T4EA_Transferkey">T4EA: Ошибка передачи ключа</key>
+<key id="T4EA_ConnectedSystem">T4EA: Вы подключены к системе EA: </key>
+<key id="T4EA_ApplicationName">Базовый модуль Teamcenter для Enterprise Applications</key>
+
+<key id="T4X_UnknownRuleError">Ошибка неизвестных бизнес правил</key>
+<key id="T4X_UnknownServiceError">Неизвестная ошибка сервиса приложения</key>
+<key id="T4X_GetTcDataModule">Модуль получения данных Базового модуля Teamcenter</key>
+
+<key id="T4X_RuleEntryIsNull">Недопустимая метка записи правила</key>
+<key id="T4X_NoEffectivityFound">Статус не включает в себя эффективность</key>
+<key id="T4X_NoEffectivityUnitExists">Эффективность не содержит объект</key>
+<key id="T4X_NoEffectivityEndItemExists">Эффективность не содержит конечный объект</key>
+<key id="T4X_NoEffectivityDateExists">Эффективность не содержит никакой даты</key>
+<key id="T4X_CreateRelationFailure">Отношение не создано</key>
+<key id="T4X_CopyRuleFailure">Не удалось скопировать правило ревизии</key>
+<key id="T4X_RelationTypeNotFound">Не найден тип отношения</key>
+<key id="T4X_CredentialAliasNotFound">Псевдоним учетных данных не найден</key>
+
+
+</textsrv>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Palette xmlns="http://www.ugsolutions.com/Schemas/2001/UGPalettes" schemaVersion="1.0">
+
+  <Presentation name="Drawing Templates (Inch)" bitmap="drawing_new.bmp" FileNewTab="Drawing" application="All" UsesMasterModel="Yes" Environment="Managed"/>  
+
+   <PaletteEntry id="d27">
+    <References/>
+    <Presentation name="A0 - Produto" description="Creates 841mm x 1189mm size drawing" tooltip="This NX template example creates an A0 size drawing that does not reference any existing models.">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="DrawingTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Produto_A0/A</Filename>
+        <Units>Metric</Units>
+	<UsesMasterModel>Yes</UsesMasterModel>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>specification</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+
+   <PaletteEntry id="d28">
+    <References/>
+    <Presentation name="A1 - Produto" description="Creates 841mm x 1189mm size drawing" tooltip="This NX template example creates an A0 size drawing that does not reference any existing models.">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="DrawingTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Produto_A1/A</Filename>
+        <Units>Metric</Units>
+	<UsesMasterModel>Yes</UsesMasterModel>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>specification</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+   <PaletteEntry id="d29">
+    <References/>
+    <Presentation name="A2 - Produto" description="Creates 841mm x 1189mm size drawing" tooltip="This NX template example creates an A0 size drawing that does not reference any existing models.">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="DrawingTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Produto_A2/A</Filename>
+        <Units>Metric</Units>
+	<UsesMasterModel>Yes</UsesMasterModel>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>specification</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+   <PaletteEntry id="d30">
+    <References/>
+    <Presentation name="A3 - Produto" description="Creates 841mm x 1189mm size drawing" tooltip="This NX template example creates an A0 size drawing that does not reference any existing models.">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="DrawingTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Produto_A3/A</Filename>
+        <Units>Metric</Units>
+	<UsesMasterModel>Yes</UsesMasterModel>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>specification</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+
+   <PaletteEntry id="d31">
+    <References/>
+    <Presentation name="A0 - Projeto" description="Creates 841mm x 1189mm size drawing" tooltip="This NX template example creates an A0 size drawing that does not reference any existing models.">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="DrawingTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Projeto_A0/A</Filename>
+        <Units>Metric</Units>
+	<UsesMasterModel>Yes</UsesMasterModel>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>specification</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+   <PaletteEntry id="d32">
+    <References/>
+    <Presentation name="A1 - Projeto" description="Creates 841mm x 1189mm size drawing" tooltip="This NX template example creates an A0 size drawing that does not reference any existing models.">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="DrawingTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Projeto_A1/A</Filename>
+        <Units>Metric</Units>
+	<UsesMasterModel>Yes</UsesMasterModel>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>specification</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+
+   <PaletteEntry id="d33">
+    <References/>
+    <Presentation name="A2 - Projeto" description="Creates 841mm x 1189mm size drawing" tooltip="This NX template example creates an A0 size drawing that does not reference any existing models.">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="DrawingTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Projeto_A2/A</Filename>
+        <Units>Metric</Units>
+	<UsesMasterModel>Yes</UsesMasterModel>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>specification</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+   <PaletteEntry id="d34">
+    <References/>
+    <Presentation name="A3 - Projeto" description="Creates 841mm x 1189mm size drawing" tooltip="This NX template example creates an A0 size drawing that does not reference any existing models.">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="DrawingTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Projeto_A3/A</Filename>
+        <Units>Metric</Units>
+	<UsesMasterModel>Yes</UsesMasterModel>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>specification</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+  
+</Palette>
+

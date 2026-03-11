@@ -1,0 +1,36 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  BRUN_33286
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\tcserver.exe5260d0b6.syslog
+LOG-FileName is:  Classification.plmxml.log
+XML-FileName is:  Classification.plmxml
+XSLT-FileName is:  
+TransferMode Name :  ICSExportSubtree
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+ERROR: ICS failed to export Class. ErrorCode= 71528
+
+****************************
+Teamcenter Object ====>
+Processed Object [QPCAAIhJZNTWKD] of type [smlb0]
+Robô_MIG/MAG
+Exported As ====>
+No Element Exported to PLMXML
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      71198    The class "Rob" for this Classification object does not exist. If this object was exported from another site, please contact the administrator to synchronize the associated class hierarchy.
+      ERROR      71528    The Class does not exist
+****************************
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: smlb0                                              Count:: 51 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: AdminClass                                         Count:: 50 
+///// Teamcenter Export Summary END: /////
+
+

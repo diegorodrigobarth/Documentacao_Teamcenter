@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2001 Electronic Data Systems Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_errors.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<!--  SAP                                            - Error Codes 212000 - 212999 -->
+<errors module="sap" error_base="212000">
+<error id="0">T4X 模組「%1$」中發生內部通訊錯誤</error>
+<error id="1">T4S：SAP 登入失敗。SAP 訊息：%1$</error>
+<error id="2">沒有可用的 Teamcenter Gateway (T4S/T4S4/T4O/T4EA) 授權</error>
+
+<error id="4">未知事務錯誤</error>
+<error id="5">T4S：未指定 SAP 登入資料</error>
+<error id="6">T4S：SAP 資料傳遞錯誤</error>
+<error id="7">T4X：物件屬性的新值被截斷至屬性長度</error>
+<error id="8">T4X：組態列出錯：%1$</error>
+  
+<error id="9">T4X：ObjectClassType 不受支援</error>
+<error id="10">T4X：模式不受支援</error>
+<error id="11">T4X：指定的空指標引數無效</error>
+<error id="12">T4X：無效的工作流程引數=%1$ 值=%2$</error>
+<error id="13">T4X：無法將臨時版本規則附加給目標。原因：%1$</error>
+<error id="14">T4X：不支援的版本規則有效性組態 (%1$)</error>
+<error id="15">%1$：無法遵循對臨時版本規則的指定參考 (%2$)。</error>
+<error id="16">T4X：無法遵循指定的關係或參考 (%1$)（針對目標物件 (%2$)）。</error>
+
+<!-- ################################################# -->
+<error id="19">內部通信錯誤。原因：%1$ 身份驗證未通過，請驗證身份驗證配置。</error>
+<error id="20">內部通訊錯誤。原因：無法存取 %1$ 通訊合作夥伴。詳細資訊：%2$</error>
+<error id="21">內部通訊錯誤。原因：與外部系統的通訊逾時。</error>
+<error id="22">%1$：偵測到無效的傳遞狀態 (%2$)。</error>
+<error id="23">%1$：不支援選定的/配置的功能表功能。</error>
+<!-- T4X_MODULE_ERROR for module based messages -  used to bypass Internationalisation -->
+<error id="25">%1$(%2$): %3$</error>
+<!-- T4X_SYSTEM_ERROR for system based messages - used to bypass Internationalisation -->
+<error id="26">%1$: %2$</error>
+
+<!-- ################################################# -->
+<error id="30">必填欄位 (%1$) 業務規則檢查未通過。</error>
+<error id="31">存在 (%1$) 業務規則檢查未通過。</error>
+
+<error id="40">%1$：無法叫用功能 %2$，功能未登錄/不可用。</error>
+
+
+<!-- ################################################# -->
+<!-- ## New messages for generic transfer ############ -->
+<!-- ################################################# -->
+<error id="100">沒有有效的 %1$ 連線</error>
+<error id="101">未指定 %1$ 登入資料</error>
+<error id="102">%1$：登入失敗。原因：%2$</error>
+
+<error id="103">%1$：更新 %2$ 失敗。</error>
+
+<error id="105">%1$：未滿足 %2$ 更新（對於 %3$）的業務規則。原因：%4$</error>
+<error id="106">%1$：沒有配置 Teamcenter 物件類型 %2$（針對 %3$ 傳遞）</error>
+<error id="107">%1$：警告：找不到 %2$ 傳遞的傳遞物件。</error>
+
+<!-- ################################################# -->
+<error id="110">匯入外部物件 (%1$) 失敗。原因：%2$</error>
+<error id="111">建立批次處理作業失敗。原因：批次處理服務未到達。</error>
+<error id="112">建立批次處理作業失敗。原因：批次處理服務已停用。</error>
+<error id="113">使用中 EA 連線與預期動作不符合。</error>
+<error id="114">無使用中/首選 EA 連線。</error>
+
+
+
+<!-- ################################################# -->
+<error id="200">T4S：更新 SAP 材質主屬性表失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="201">T4S：未滿足 %1$ 的 SAP 材質主屬性表更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="202">T4S：沒有為 SAP 材質主屬性表傳遞配置 Teamcenter 物件類型 %1$</error>
+<error id="203">T4S：沒有有效的 SAP 連線</error>
+<error id="204">T4S：找不到有效的 SAP 材質主屬性表</error>
+<error id="205">T4S：SAP 材質主屬性表的執行階段屬性沒有定義</error>
+<error id="300">T4S：更新 SAP 文件資訊記錄失敗。有關更多資訊，請檢視日誌檔案。</error>
+<error id="301">T4S：未滿足 %1$ 的 SAP 文件資訊記錄更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="302">T4S：文件資訊記錄處理常式中發生版本規則錯誤。</error>
+<error id="303">T4S：找不到指定版本規則的版本；項目被忽略</error>
+<error id="304">T4S：沒有為 SAP 文件資訊記錄傳遞配置 Teamcenter 物件類型 %1$</error>
+<error id="400">T4S：更新 SAP 物料清單失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="401">T4S：未滿足 %1$ 的 SAP 物料清單更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="403">T4S：沒有為 SAP 物料清單傳遞配置 Teamcenter 物件類型 %1$</error>
+
+<error id="405">%1$：更新 2$ 失敗。原因：%3$ 的 Teamcenter BOM 為空，傳遞被中止</error>
+<error id="406">%1$：更新 %2$ 失敗。原因：%3$(%4$) 的 Teamcenter BOM 具有未配置的 BOM 列，傳遞被中止</error>
+<error id="407">%1$：根據找到的 BOM 傳遞，不存在變型規則的相關目標物件，因此傳遞被中止</error>
+<error id="408">T4X：BOM 將多個衝突的產品配置器關聯指派給其中一個父 BOM 標頭，因此傳遞已中止</error>
+
+<error id="410">T4S：更新 SAP 訂單物料清單失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="411">T4S：未滿足 %1$ 的 SAP 訂單物料清單更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="413">T4S：沒有為 SAP 指令物料清單傳遞配置 Teamcenter 物件類型 %1$</error>
+<error id="420">T4S：更新 SAP 設備物料清單失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="421">T4S：未滿足 %1$ 的 SAP 設備物料清單更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="423">T4S：沒有為 SAP 設備物料清單傳遞配置 Teamcenter 物件類型 %1$</error>
+<error id="500">T4S：更新 SAP 變更主屬性表失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="501">T4S：未滿足 %1$ 的 SAP 變更主屬性表更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="502">T4S：沒有為 SAP 變更主屬性表傳遞配置 Teamcenter 物件類型 %1$</error>
+<error id="540">T4S：更新 SAP 設備主屬性表失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="541">T4S：未滿足 %1$ 的 SAP 設備主屬性表更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="542">T4S：沒有為 SAP 設備主屬性表傳遞配置 Teamcenter 物件類型 %1$</error>
+<error id="560">T4S：更新 SAP 功能位置失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="561">T4S：未滿足 %1$ 的 SAP 功能位置更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="562">T4S：沒有為 SAP 功能位置傳遞配置 Teamcenter 物件類型 %1$</error>
+<error id="563">T4S：更新 SAP 採購資訊記錄失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="564">T4S：未滿足 %1$ 的 SAP 採購資訊記錄的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="565">T4S：Teamcenter 物件類型 %1$ 沒有配置以用於 SAP 採購資訊記錄傳遞</error>
+<error id="570">T4S：更新 SAP 提供商失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="571">T4S：未滿足 %1$ 的 SAP 提供商更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="572">T4S：沒有為 SAP 提供商傳遞配置 Teamcenter 物件類型 %1$</error>
+<error id="575">T4S：更新 SAP 一般物件失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="576">T4S：未滿足 %1$ 的 SAP 一般物件更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="580">T4S：更新 SAP 一般 BOM 失敗。有關更多資訊，請檢視日誌檔案。</error>
+<error id="581">T4S：未滿足 %1$ 的 SAP 一般 BOM 更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="585">T4S：更新 SAP 材質批次處理失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="586">T4S：未滿足 %1$ 的 SAP 材質批次處理更新的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="701">T4S：AI 物件匯出失敗。原因：%1$</error>
+<error id="702">T4S：AI 物件匯入失敗。原因：%1$</error>
+<error id="704">T4S：未滿足 SAP 會簽的業務規則。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="707">T4S：匯出生產訂單失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="708">T4X：建立 AI 物件失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="709">T4S：新增表單失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="710">T4S：匯出會簽失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="711">T4S：匯入會簽失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="712">T4S：匯出 BOM 失敗。有關更多詳細資訊，請檢視日誌檔案。</error>
+<error id="720">T4S：不是受支援的類型。應為生產訂單、會簽或 BOM</error>
+<error id="721">T4X：AI 物件匯出失敗。原因：找不到同步要求物件</error>
+<error id="722">T4X：AI 物件匯出失敗。原因：找不到要匯出的 PLMXML 檔案</error>
+<error id="723">T4X：AI 物件匯出失敗。原因：找不到要匯出的檔案的磁碟區名</error>
+<error id="724">T4X：AI 物件匯出失敗。原因：找不到環境變數 TEMP</error>
+<error id="725">T4X：AI 物件匯出失敗。原因：匯出路徑和檔名太長</error>
+<error id="726">T4X：AI 物件匯出失敗。原因：PLMXML 檔案匯出失敗</error>
+<error id="727">T4X：AI 物件匯出失敗。原因：無法將同步要求物件的狀態變更為「已完成」</error>
+<error id="728">T4X：AI 物件匯入失敗。原因：無法處理發佈要求</error>
+<error id="729">T4X：AI 物件匯入失敗。原因：無法解鎖要求物件</error>
+<error id="730">T4X：AI 物件匯入失敗。原因：無法將 PLMXML 檔案新增到要求物件</error>
+<error id="731">T4X：AI 物件匯入失敗。原因：無法儲存已匯入的檔案</error>
+<error id="732">T4X：AI 物件匯入失敗。原因：無法匯入 PLMXML 檔案</error>
+<error id="733">T4X：AI 物件匯入失敗。原因：沒有 PLMXML 檔案的路徑和檔名</error>
+<error id="734">T4X：匯入 AI 物件失敗。原因：無法鎖定要變更的 AI 物件</error>
+<error id="735">T4X：AI 物件匯入失敗。原因：無法建立發佈要求物件</error>
+<error id="736">T4X：建立 AI 物件失敗。原因：無法建立或找到 %1$ 類型的 AI 物件</error>
+<error id="737">T4X：AI 物件建立失敗。原因：沒有為處理常式引數指定值：%1$</error>
+<error id="738">T4X：建立 AI 物件失敗。原因：不能將要求新增到現有 AI 物件</error>
+<error id="739">T4S：BOM 匯出未成功</error>
+<error id="740">T4S：生產訂單匯出未成功</error>
+<error id="741">T4S：匯出生產訂單失敗。原因：只有應用程式介面類型的物件可以由此工作流程來處理</error>
+<error id="742">T4S：匯入會簽失敗。原因：不能執行 SAP 資料的匯入，因為未成功傳遞到 SAP</error>
+<error id="743">T4X：只有應用程式介面類型的物件可以由此工作流程來處理</error>
+<error id="744">T4X：ITK 功能錯誤；請參閱日誌檔案 %1$</error>
+<error id="745">T4S：不符合 SAP 會簽業務規則。原因：CC 沒有 %1$ 類型的表單</error>
+<error id="746">T4X：只有協同關聯類型的物件可以由此工作流來處理</error>
+<error id="800">T4X：沒有足夠記憶體可供配置</error>
+<error id="801">T4X：ITK 功能傳遞了一個空輸入標記</error>
+<error id="802">T4S：TC 物件不屬於「項目」類類型</error>
+<error id="803">T4S：TC 物件不屬於「項目版本」類類型</error>
+<error id="804">T4S：TC 物件不屬於「資料集」類類型</error>
+<error id="805">T4S：TC 物件不屬於「BOM 視圖版本」類類型</error>
+<error id="806">T4S：TC 物件不屬於「表單」類類型</error>
+<error id="807">T4S：物件 %1$ 已簽出且無法修改</error>
+<error id="808">T4S：由於缺少寫許可權而無法修改物件 %1$</error>
+<error id="809">T4S：無法修改物件 %1$</error>
+<error id="810">T4S：ID 為 %1$ 的物件已存在。不能變更此物件</error>
+<error id="811">T4S：物件 %1$ 不會被重新命名，因為它的名稱中不包含舊物件 ID 的零件「%2$」</error>
+<error id="820">T4S：BOM 列屬性不屬於定義類型</error>
+<error id="821">T4S：BOM 列屬性不屬於類型字串</error>
+<error id="822">T4S：BOM 列屬性不屬於類型標記</error>
+<error id="850">T4S：找不到 UOM 符號 %1$</error>
+<error id="851">T4S：欄位 %1$，語言環境 %2$ 翻譯錯誤：狀態長度 %3$ 與值長度 %4$ 不符合</error>
+<error id="860">%1$：已達到項目 ID 驗證的最大數目，找不到可用數目</error>
+<error id="861">%1$：項目類型 %2$ 未附加命名規則</error>
+<error id="862">T4X：IDGEN 模組 %1$ 存在內部錯誤</error>
+
+<error id="870">%1$：映射中找不到使用者查詢 (%2$) 的實現</error>
+</errors>
+</textsrv>

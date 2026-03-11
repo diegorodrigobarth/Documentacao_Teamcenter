@@ -1,0 +1,112 @@
+dnoes APPSRV.INSTALLEDPRODUCTS                      [list T4S]
+
+dnoes APPSRV.EXWORKER                               on
+
+dnoes APPSRV.WTHCNT                                 5
+dnoes APPSRV.WTHSSZ                                 4194304
+
+dnoes APPSRV.SRVCONF                                [list \
+   [list \
+       IDSTR          "SERVER" \
+       PORT           "11301" \
+       IBIND          "ANY" \
+       IPSTACK        "IP64" \
+       APPPROTO       "ALL" \
+       TRANSPORT      "TCP" \
+       HTTPROOT       "$ipath/var/httpd/apps" \
+       FUNCTIONBIND   "*" \
+       CRYPTTYPE      "SSL" \
+       SERVERCERT     "$ipath/var/conf/cert/gs-server.server.pem" \
+       CLIENTCERT     "" \
+       SSLTYPE        "TLSv1" \
+       SSLCIPHER      "AESGCM AES512 AES256" \
+       HTTPBAUTH      "ON" \
+       SHAREDSECRET   "" \
+   ] \
+   [list \
+       IDSTR          "ADMIN_UI20" \
+       PORT           "11321" \
+       IBIND          "ANY" \
+       IPSTACK        "IP64" \
+       APPPROTO       "HTTP" \
+       TRANSPORT      TCP \
+       HTTPROOT       "$ipath/var/httpd/aui20" \
+       FUNCTIONBIND   [list ::JSON::appBatchClientGetStatus ::JSON::appBatchLoadGetStatus ::JSON::appBatchStatusGetStatus ::JSON::appBatchSwitchGetStatus ::JSON::appBatchSwitchSetStatus ::JSON::appSystemLoadGetStatus ::JSON::appSystemStatusGetStatus ::JSON::appThreadGetStatus ::JSON::continueTestScript ::JSON::createEmployee ::JSON::createUser ::JSON::deleteBatchJob ::JSON::deleteScriptInput ::JSON::deleteUploadedFile ::JSON::deleteUser ::JSON::demoDoomSession ::JSON::demoGetAllErrorNumbers ::JSON::demoGetErrorNumber ::JSON::demoGetSession ::JSON::demoProduceLargeStackTrace ::JSON::demoProduceLongErrorMessage ::JSON::demoRaiseErrorWithAttributes ::JSON::demoRaiseHttpError ::JSON::demoRaisePlainTextError ::JSON::demoRaiseTclError ::JSON::demoRaiseWarning ::JSON::demoReturnInvalidJson ::JSON::deployMappingCode ::JSON::doomSession ::JSON::enableDebugOutput ::JSON::executeTestScript ::JSON::exploreEmployee ::JSON::getBatchClientChartData ::JSON::getBatchJobChartData ::JSON::getCreditsInfo ::JSON::getLoadableSourceFiles ::JSON::getPermissions ::JSON::getServiceInfo ::JSON::getSession ::JSON::getSessionLogChartData ::JSON::getSystemLogChartData ::JSON::getTransactionLogChartData ::JSON::getUserLogChartData ::JSON::lookUpEmployee ::JSON::multiDeleteBatchJob ::JSON::multiUpdateBatchJobAttributes ::JSON::readAllBatchClientList ::JSON::readAllBatchJobList ::JSON::readAllSessionLogList ::JSON::readAllSystemLogList ::JSON::readAllTransactionLogList ::JSON::readAllUserLogList ::JSON::readBatchClient ::JSON::readBatchClientFilter ::JSON::readBatchClientList ::JSON::readBatchJob ::JSON::readBatchJobList ::JSON::readCertificateFiles ::JSON::readCommandHistoryList ::JSON::readConfiguration ::JSON::readEnvironmentVariableList ::JSON::readErrorList ::JSON::readFctBindingList ::JSON::readFlavor ::JSON::readHelp ::JSON::readLogfile ::JSON::readMappingCode ::JSON::readMappingConfig ::JSON::readMappingDir ::JSON::readMappingFileList ::JSON::readMultiBatchClient ::JSON::readMultiBatchJob ::JSON::readMultiScript ::JSON::readMultiSessionLog ::JSON::readMultiSystemLog ::JSON::readMultiTransactionLog ::JSON::readMultiUserLog ::JSON::readProcessFiles ::JSON::readProcessList ::JSON::readProxyList ::JSON::readScriptInputs ::JSON::readScriptServerInfo ::JSON::readServiceStatistics ::JSON::readSessionLog ::JSON::readSessionLogFilter ::JSON::readSessionLogList ::JSON::readSharedMemoryVariableList ::JSON::readSignatureList ::JSON::readSSLCiphers ::JSON::readStackTrace ::JSON::readSystemLog ::JSON::readSystemLogFilter ::JSON::readSystemLogList ::JSON::readTcpConnectionList ::JSON::readTestScript ::JSON::readTestScriptCode ::JSON::readTestScriptConsoleOutput ::JSON::readTestScriptList ::JSON::readTestScriptSourceCode ::JSON::readTestScriptSourceList ::JSON::readTestScriptStateList ::JSON::readTestScriptUplFileList ::JSON::readTestScriptVariableList ::JSON::readTransactionLog ::JSON::readTransactionLogFilter ::JSON::readTransactionLogFilterStandalone ::JSON::readTransactionLogList ::JSON::readTransactionLogListStandalone ::JSON::readTransactionLogStandalone ::JSON::readUserDirectory ::JSON::readUserLog ::JSON::readUserLogList ::JSON::recoverSession ::JSON::restartSystem ::JSON::retrievePerspectiveFromUser ::JSON::saveScriptInput ::JSON::startSession ::JSON::stepIntoTestScript ::JSON::stepOutTestScript ::JSON::stepOverTestScript ::JSON::stopProcess ::JSON::stopSession ::JSON::stopTestScript ::JSON::storePerspectiveWithSession ::JSON::storePerspectiveWithUser ::JSON::toggleTestScriptBreakpoint ::JSON::updateBatchJob ::JSON::updateConfiguration ::JSON::updateUser ::JSON::uploadFile ::JSON::writeMappingCode ::JSON::cleanBatchClientList ::JSON::deleteJobDependency ::JSON::createConnectionPreference] \
+       CRYPTTYPE      "SSL" \
+       SERVERCERT     "$ipath/var/conf/cert/gs-adminui.server.pem" \
+       CLIENTCERT     "" \
+       SSLTYPE        "TLSv1" \
+       SSLCIPHER      "AES512-SHA AES256-SHA" \
+       HTTPBAUTH      "OFF" \
+       SHAREDSECRET   "" \
+   ] \
+]
+
+dnoes NW.CONNECTIONS                                  [list \
+    [list \
+        IDSTR "DEFAULT" \
+        HOST "localhost" \
+        PORT "11301" \
+        IPSTACK "IP64" \
+        TRANSPORT "SSLSOCKET" \
+        SERVERCERT "$ipath/var/conf/cert/t4xdefault.ca.crt" \
+        CLIENTCERT "" \
+        PROXY "" \
+        SHAREDSECRET "" \
+    ] \
+    [list \
+        IDSTR "DEFAULT_WEB" \
+        HOST "localhost" \
+        PORT "11301" \
+        IPSTACK "IP64" \
+        TRANSPORT "HTTPS" \
+        SERVERCERT "$ipath/var/conf/cert/t4xdefault.ca.crt" \
+        CLIENTCERT "" \
+        PROXY "" \
+        SHAREDSECRET "" \
+    ] \
+    [list \
+        IDSTR "BGS" \
+        HOST "localhost" \
+        PORT "11300" \
+        IPSTACK "IP64" \
+        TRANSPORT "SSLSOCKET" \
+        SERVERCERT "$ipath/var/conf/cert/t4xdefault.ca.crt" \
+        CLIENTCERT "" \
+        PROXY "" \
+        SHAREDSECRET "" \
+    ] \
+    [list \
+        IDSTR "BGS_WEB" \
+        HOST "localhost" \
+        PORT "11300" \
+        IPSTACK "IP64" \
+        TRANSPORT "HTTPS" \
+        SERVERCERT "$ipath/var/conf/cert/t4xdefault.ca.crt" \
+        CLIENTCERT "" \
+        PROXY "" \
+        SHAREDSECRET "" \
+    ] \
+    [list \
+        IDSTR "LOG" \
+        HOST "localhost" \
+        PORT "11300" \
+        IPSTACK "IP64" \
+        TRANSPORT "SSLSOCKET" \
+        SERVERCERT "" \
+        CLIENTCERT "" \
+        PROXY "" \
+        SHAREDSECRET "" \
+    ] \
+    [list \
+      IDSTR "4TIER_SAPGUI_START" \
+      HOST "localhost" \
+      PORT "11331" \
+      IPSTACK "IP64" \
+      TRANSPORT "HTTP" \
+      SERVERCERT "" \
+      CLIENTCERT "" \
+      PROXY "" \
+      SHAREDSECRET "" \
+    ] \
+]

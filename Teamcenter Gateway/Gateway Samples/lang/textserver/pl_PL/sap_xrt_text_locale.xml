@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+Copyright 2012 Siemens Product Lifecycle Management Software Inc. All Rights Reserved.
+================================================================================
+Copyright 2012.
+Siemens Product Lifecycle Management Software Inc.
+All Rights Reserved.
+================================================================================
+Copyright 2012 Siemens Product Lifecycle Management Software Inc. All Rights Reserved.
+
+File description:
+
+    File Name: sap_xrt_text_locale.xml
+
+    This file contains all the keys related to stylesheet usage.
+===============================================================================
+-->
+  <textsrv filename="sap_xrt_text_locale.xml">
+    <!-- XML Rendering Template(XRT) key(s): sap_xrt_<Key>  -->
+
+    <!-- XRT keys for transfer window BOM transfer -->
+    <key id="sap_xrt_AttributeBomTransfer">Atrybuty nagłówka zestawienia materiałów</key>
+
+    <!-- XRT keys for transfer window ChangeMaster transfer -->
+    <key id="sap_xrt_AttributeChangeMasterRevMaster">Atrybuty głównego formularza rewizji do zmiany</key>
+
+    <!-- XRT keys for transfer window Document transfer -->
+    <key id="sap_xrt_AttributeDocumentKeyForm">Formularz kluczowych informacji o dokumencie</key>
+    <key id="sap_xrt_AttributeDocumentRevision">Właściwości rewizji dla dokumentów</key>
+
+    <!-- XRT keys for transfer window Equipment transfer -->
+    <key id="sap_xrt_AttributeEquipmentRevMaster">Atrybuty głównego formularza rewizji dla sprzętu</key>
+    <key id="sap_xrt_AttributeEquipmentRevision">Właściwości rewizji dla sprzętu</key>
+
+    <!-- XRT keys for transfer window Functional Location transfer -->
+    <key id="sap_xrt_AttributeFunctionalLocationRevMaster">Atrybuty głównego formularza rewizji dla położeń funkcjonalnych</key>
+
+    <!-- XRT keys for transfer window MaterialMaster transfer -->
+    <key id="sap_xrt_AttributeMaterialMasterTransfer">Atrybuty transferu głównego formularza materiału</key>
+
+    <!-- XRT keys for transfer window Vendor transfer -->
+    <key id="sap_xrt_AttributeVendorTransfer">Atrybuty transferu dostawcy</key>
+
+    <!-- XRT keys for summary view of the SAP2ItemAttrRev style-sheet-->
+    <key id="tc_xrt_sap_mpr_plant">Przykład listy wartości kluczowych i tabeli MRP</key>
+    <key id="tc_xrt_PlantTable">Tabela zakładu MRP</key>
+    <key id="tc_xrt_NameValueList">Lista wartości nazw</key>
+    
+    <!-- XML Rendering Template(XRT) key(s): ebs_xrt_<Key>  -->
+
+    <!-- XRT keys for transfer window Item -->
+    <key id="ebs_xrt_AttributeItemTransfer">Atrybuty obiektu</key>
+
+    <!-- XRT keys for transfer window BOM -->
+    <key id="ebs_xrt_AttributeBillOfMaterialTransfer">Atrybuty zestawienia materiałów</key>
+
+    <!-- XRT keys for transfer window ECO -->
+    <key id="ebs_xrt_AttributeChangeOrderTransfer">Atrybuty polecenia zmiany</key>
+
+ </textsrv>

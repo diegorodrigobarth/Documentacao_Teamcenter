@@ -1,0 +1,195 @@
+#
+#===================================================
+# copyright     2021
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for T4S import objects functions
+#
+# \details       The namespace contains the custom specific userexit to execute a Teamcenter import function.
+#
+# \pre           For the external object import the following preferences are used:
+#                \li \c T4S_ImportObjectTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_ImportObjectMapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::IMPORT {
+  namespace export ImportServerCall
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::IMPORT::ImportServerCall
+  ##
+  #
+  # \brief         Customer specific user-exit to import a Teamcenter object via the T4S Batchserver
+  #
+  # \details       The procedure creates a batch job based on template.
+  #
+  # \param         SessionId Unique session ID for the users Teamcenter session
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         TargetType
+  # \param         args Not used
+  #
+  # \return        \c OK or \c ERROR
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc ImportServerCall {SessionId TransactionId TargetType args} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Write information to session log
+    ::PL4X::LOG::ENTER
+    
+    ::T4X::TC::MAPPING::printTcData [::PL4X::CORE::getSessionLogChannel] 
+
+    set externalObjectType [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectType]
+
+    if {$externalObjectType eq "MaterialMaster"} {
+      set ImportQueryName "Find_MaterialMaster_in_TC"
+      set FieldName       "SAP Id"
+      set ObjectId        [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectId];
+      set AdditionalInfo  [list "QUERY" [list $ImportQueryName $FieldName $ObjectId]]
+      set StatusList      [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_MM $ObjectId "SAP2TC" NONE $AdditionalInfo]
+      ::PL4X::LOG::LOG "Job creation status=$StatusList"
+      set rc [lindex $StatusList 0]
+    } elseif {$externalObjectType eq "MaterialMasterDemo"} {
+      set ImportQueryName "T4S_DEMO_QUERY_ROW"
+      set FieldName       "SAPMatNo"
+      set ObjectId        [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectId];
+      set AdditionalInfo  [list "QUERY" [list $ImportQueryName $FieldName $ObjectId]]
+      set StatusList      [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_MM $ObjectId "SAP2TC" NONE $AdditionalInfo]
+      ::PL4X::LOG::LOG "Job creation status=$StatusList"
+      set rc [lindex $StatusList 0]
+    } elseif {$externalObjectType eq "Equipment"} {
+      set ImportQueryName "T4S_TEST_QUERY_ROW"
+      set FieldName       "SAP2EquiNo"
+      set ObjectId        [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectId];
+      set AdditionalInfo  [list "QUERY" [list $ImportQueryName $FieldName $ObjectId]]
+      set StatusList      [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_EQUI $ObjectId "SAP2TC" NONE $AdditionalInfo]
+      ::PL4X::LOG::LOG "Job creation status=$StatusList"
+      set rc [lindex $StatusList 0]
+    } elseif {$externalObjectType eq "Network"} {
+      set ImportQueryName "T4S_NETWORK_QUERY_ROW"
+      set FieldName       "SAP2NetworkID"
+      set ObjectId        [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectId];
+      dict set ObjectKeyDict NETWORK $ObjectId
+      dict set ObjectKeyDict OBJECT_STRING $ObjectId
+      set AdditionalInfo  [list "QUERY" [list $ImportQueryName $FieldName $ObjectId]]
+      set StatusList      [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_PROJECT_SCHEDULE $ObjectKeyDict "SAP2TC" NONE $AdditionalInfo]
+      ::PL4X::LOG::LOG "Job creation status=$StatusList"
+      set rc [lindex $StatusList 0]
+    } elseif {$externalObjectType eq "WBSElement"} {
+      set ImportQueryName "T4S_WBS_ELEMENT_QUERY_ROW"
+      set FieldName       "SAP2NetworkID"
+      set ObjectId        [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectId];
+      set ObjectName      [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectName];
+      dict set ObjectKeyDict WBS_ELEMENT $ObjectId
+      dict set ObjectKeyDict OBJECT_STRING $ObjectId
+      set AdditionalInfo  [list "QUERY" [list $ImportQueryName $FieldName $ObjectId SAP2ProjectID $ObjectName]]
+      set StatusList      [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_PROJECT_SCHEDULE $ObjectKeyDict "SAP2TC" NONE $AdditionalInfo]
+      ::PL4X::LOG::LOG "Job creation status=$StatusList"
+      set rc [lindex $StatusList 0]
+    } elseif {$externalObjectType eq "ProjectDefinition"} {
+      set ObjectId        [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectId];
+      set ObjectName      [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectName];
+      dict set ObjectKeyDict PROJECT_DEFINITION $ObjectId
+      dict set ObjectKeyDict PROJECT_ITEM       "PI-$ObjectId"
+      dict set ObjectKeyDict OBJECT_STRING      $ObjectName
+      dict set AdditionalInfo SELECT_MODE NORMAL
+      set StatusList      [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_PROJECT $ObjectKeyDict "SAP2TC" NONE $AdditionalInfo]
+      ::PL4X::LOG::LOG "Job creation status=$StatusList"
+      set rc [lindex $StatusList 0]
+    } elseif {$externalObjectType eq "iPPE"} {
+      set ObjectId        [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectId];
+      set ObjectName      [::T4X::TC::MAPPING::FieldMapping Ai0AIGExternalSystemObject ai0ExternalObjectName];
+      set NodeName  [string trim [lindex [split $ObjectId :] 1]]
+      set class     [string trim [lindex [split $ObjectId :] 0]]
+      set classNum  [string trim [lindex [split $class /] 1]]
+      set classType [string trim [lindex [split $class /] 0]]
+      dict set ObjectKeyDict CLASS_NUM $classNum
+      dict set ObjectKeyDict CLASS_TYPE $classType
+      dict set ObjectKeyDict KEY_DATE ""
+      dict set ObjectKeyDict LANGUAGE_ISO "EN"
+      dict set ObjectKeyDict item_id "OPT-${classType}-$classNum"
+      dict set ObjectKeyDict item_revision_id "A"
+      dict set ObjectKeyDict OPTION_FLAVOUR "classic"
+      dict set ObjectKeyDict CSV_FILE ""
+      dict set ObjectKeyDict DELETE_UNMATCHED_OPTIONS 0
+      dict set ObjectKeyDict OBJECT_STRING "Class: ${classType}/$classNum"
+      
+      set ::SAPDat(Class:PARAMETER:CLASSNUM)     $classNum
+      set ::SAPDat(Class:PARAMETER:CLASSTYPE)    $classType
+      set ::SAPDat(Class:PARAMETER:KEYDATE)      ""
+      set rc [::TPSAP::CLASS::classGetDetail TEST]
+      if {[info exists ::ClassResultDat(CLASSDESCRIPTIONS:CATCHWORD:1)]} {
+        dict set ObjectKeyDict object_name $::ClassResultDat(CLASSDESCRIPTIONS:CATCHWORD:1)
+      } else {
+        dict set ObjectKeyDict object_name "Global Option Item"
+      }
+      dict set ObjectKeyDict REVISION_RULE "Latest Working"
+      #
+      # The OBJECT_STRING key is used for the transaction log search and batch job description
+      #
+      set StatusList  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_VARIANT_OPTIONS $ObjectKeyDict "SAP2TC" NONE]        
+      ::PL4X::LOG::LOG "Job creation status=$StatusList"
+      set rc [lindex $StatusList 0]
+      
+      unset ObjectKeyDict
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_INIT_PARAMETER
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INIT]
+
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_INTERNAL_OBJECT_ID_PARAMETER
+
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:ALTERNATIVE_NAME) "" ; # Alternative of Item Node
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:APPLICATION_TYPE) "CMP" ; # Application Object Type for iPPE
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:CLASS_NUM) $classNum; # Class Number
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:CLASS_TYPE) $classType; # Class Type
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_EXISTENCE_ONLY) "X" ; # Display Existing GUIDs Only, Create No New Ones
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_MODE_ALL) "X" ; # Ignore Errors
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_MSG_HANDLING) "A" ; # Single-Character Indicator
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:NODE_NAME) $NodeName; # iPPE Node Description
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:VARIANT_NAME) "" ; # PVS Variant
+
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INTERNAL_OBJECT_ID]
+      if {[dict get $ResultDict Status] == "OK"} {
+        set ObjectId [dict get $ResultDict OBJECT_ID]
+      } else {
+        set ObjectId ""
+      }
+      #
+      dict set ObjectKeyDict ALTERNATIVE_NAME ""
+      dict set ObjectKeyDict APPLICATION_TYPE "CMP"
+      dict set ObjectKeyDict CLASS_NUM $classNum
+      dict set ObjectKeyDict CLASS_TYPE $classType
+      dict set ObjectKeyDict NODE_NAME $NodeName
+      dict set ObjectKeyDict VARIANT_NAME ""
+      dict set ObjectKeyDict NODE_ID $ObjectId
+      dict set ObjectKeyDict option_item_id "OPT-${classType}-$classNum"
+      dict set ObjectKeyDict option_item_revision_id "A"
+      #
+      # The OBJECT_STRING key is used for the transaction log search and batch job description
+      #
+      dict set ObjectKeyDict OBJECT_STRING "Structure Node: ${classType}-$classNum/CMP/$NodeName"
+      #
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_CLOSE_PARAMETER
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_CLOSE]
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::importQueryRowViaBatch T4S_IMPORT_IPPE_NODES $ObjectKeyDict"
+      set StatusList  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_IPPE_NODES $ObjectKeyDict "SAP2TC" NONE]        
+      ::PL4X::LOG::LOG "Job creation status=$StatusList"
+      set rc [lindex $StatusList 0]
+    }
+    
+    # Write return code to session log
+    ::PL4X::LOG::LEAVE $rc
+    
+    return $rc  
+  }
+}

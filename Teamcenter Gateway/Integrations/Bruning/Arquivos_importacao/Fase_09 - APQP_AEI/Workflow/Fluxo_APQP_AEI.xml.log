@@ -1,0 +1,191 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            IMPORT          
+****************************
+Server Hostname :  SRVTCCORP-PRD
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\2\tcserver.exe46e81bd9.syslog
+LOG-FileName is:  Fluxo_APQP_AEI.xml.log
+XML-FileName is:  Fluxo_APQP_AEI.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_import
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+****************************
+XML Element ====>
+Processed Element [WorkflowTemplate] Id [#id204]
+Imported As ====>
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      33121    This subtask template name already exists.
+****************************
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+****************************
+XML Element ====>
+Processed Element [WorkflowTemplate] Id [#id1222]
+Imported As ====>
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      33121    This subtask template name already exists.
+****************************
+Workflow Template Import Mode: No Overwrite
+****************************
+XML Element ====>
+Processed Element [WorkflowTemplate] Id [#id1631]
+Imported As ====>
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      33121    This subtask template name already exists.
+****************************
+Workflow Template Import Mode: No Overwrite
+****************************
+XML Element ====>
+Processed Element [WorkflowTemplate] Id [#id2040]
+Imported As ====>
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      33121    This subtask template name already exists.
+****************************
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+****************************
+XML Element ====>
+Processed Element [WorkflowTemplate] Id [#id2923]
+Imported As ====>
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      33121    This subtask template name already exists.
+****************************
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+****************************
+XML Element ====>
+Processed Element [WorkflowTemplate] Id [#id3417]
+Imported As ====>
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      33121    This subtask template name already exists.
+****************************
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+****************************
+XML Element ====>
+Processed Element [WorkflowTemplate] Id [#id6264]
+Imported As ====>
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      33121    This subtask template name already exists.
+****************************
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+Workflow Template Import Mode: No Overwrite
+****************************
+XML Element ====>
+Processed Element [WorkflowTemplate] Id [#id7330]
+Imported As ====>
+ERROR-Occurred with Message:
+  #Severity      #Code     #Detailed Message
+      ERROR      33121    This subtask template name already exists.
+****************************
+
+
+
+
+///// Teamcenter Import Summary BEGIN: Processed the following PLMXML Elements
+  Element:: Role                                               Count:: 1 
+  Element:: UserData                                           Count:: 561 
+  Element:: WorkflowBusinessRule                               Count:: 554 
+  Element:: WorkflowBusinessRuleHandler                        Count:: 554 
+  Element:: WorkflowHandler                                    Count:: 703 
+  Element:: WorkflowSignoffProfile                             Count:: 4 
+  Element:: WorkflowTemplate                                   Count:: 628 
+///// Teamcenter Import Summary: Processed the following Teamcenter Objects
+ TCObject:: EPMAddStatusTaskTemplate                           Count:: 10 
+ TCObject:: EPMBRHandler                                       Count:: 554 
+ TCObject:: EPMBusinessRule                                    Count:: 554 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 120 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 256 
+ TCObject:: EPMHandler                                         Count:: 703 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 82 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 10 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 10 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 10 
+ TCObject:: EPMSignoffProfile                                  Count:: 4 
+ TCObject:: EPMTaskTemplate                                    Count:: 122 
+ TCObject:: Role                                               Count:: 1 
+///// Teamcenter Import Summary END: /////
+
+

@@ -1,0 +1,221 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\SIEMEN~1.ALD\AppData\Local\Temp\2\tcserver.exe40c07557.syslog
+LOG-FileName is:  pack2.xml.log
+XML-FileName is:  pack2.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [kREAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Adicionar Cliente - Projeto PS - CodReferencia e Quantidade Atômica" does not have a master value.
++++ Object [0BBAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Add Cliente Projeto CodReferencia" does not have a master value.
++++ Object [0VMAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Add Quantidades Sumarizadas" does not have a master value.
++++ Object [EuOAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Alteracao via Ordem de Manutencao" does not have a master value.
++++ Object [E2AAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Alterar Projeto" does not have a master value.
++++ Object [E6EAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Inserir Dados Ordem Manutenção" does not have a master value.
++++ Object [USKAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Alteracao via Tryout ou Montagem" does not have a master value.
++++ Object [UWOAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer Processo" does not have a master value.
++++ Object [UqPAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Alterar Projeto" does not have a master value.
++++ Object [UeJAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Definir Datas" does not have a master value.
++++ Object [UmEAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Montagem" does not have a master value.
++++ Object [UyKAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Usinagem" does not have a master value.
++++ Object [AiBAwQ3mZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Apenas Liberar BRU" does not have a master value.
++++ Object [AuFAwQ3mZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Liberar Itens BRU" does not have a master value.
++++ Object [AqCAwQ3mZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Fluxo de Aprovacao" does not have a master value.
++++ Object [AmFAwQ3mZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate E3" does not have a master value.
++++ Object [h_HAwEUCZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Automacao de Ferramental" does not have a master value.
++++ Object [xCEAwEUCZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Automação de Ferramental" does not have a master value.
++++ Object [x6PAwEUCZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Cadastro do MAP" does not have a master value.
++++ Object [x_OAwEUCZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Cadastrar MAP" does not have a master value.
++++ Object [RLLAwEUCZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Confirmacao de Compras" does not have a master value.
++++ Object [RPIAwEUCZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Pedidos Criados" does not have a master value.
++++ Object [FQJAwQTuZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Criar Programa Medicao MMC" does not have a master value.
++++ Object [FUIAwQTuZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Programa MMC" does not have a master value.
++++ Object [CqNAwQ9QZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Encerramento de Projeto de Ferramental" does not have a master value.
++++ Object [C6OAwQ9QZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Analise de Estoque" does not have translation in "pt_BR".
++++ Object [CfDAwQ9QZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Encerramento Tecnico PS" does not have a master value.
++++ Object [SOHAwQ9QZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Tipo de Projeto de Ferramental" does not have a master value.
++++ Object [CyOAwQ9QZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Imobilizado Final" does not have a master value.
++++ Object [SmEAwQ9QZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Verificação de custo" does not have translation in "pt_BR".
++++ Object [SGMAwQ9QZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Tipo de Projeto de Ferramental 1" does not have a master value.
++++ Object [SWCAwQ9QZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Liberar Faturamento de Serviço" does not have a master value.
++++ Object [SeDAwQ9QZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Liberar para Faturamento de Material" does not have a master value.
++++ Object [CuIAwQ9QZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Ou 1" does not have a master value.
++++ Object [SCJAwQ9QZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Fluxo Liberação Item Projeto" does not have a master value.
++++ Object [yIBAwQZ1Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Fazer Processo" does not have a master value.
++++ Object [yIOAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Enviar para fornecedor e Aprovar orçamentos" does not have translation in "pt_BR".
++++ Object [yUDAwQZ1Z14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Existe terceirização de componente?" does not have a master value.
++++ Object [ywJAwQZ1Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Ou1" does not have a master value.
++++ Object [CJMAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer Processo Comprada" does not have a master value.
++++ Object [CxCAwQZ1Z14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Terceirizacao" does not have a master value.
++++ Object [ysAAwQZ1Z14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Checar Processista" does not have a master value.
++++ Object [yYMAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Iniciar Processo - Definir Recurso" does not have translation in "pt_BR".
++++ Object [CVBAwQZ1Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR56" does not have a master value.
++++ Object [ygFAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer Processo Manufatura" does not have a master value.
++++ Object [y0GAwQZ1Z14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Calculo de Custo" does not have a master value.
++++ Object [CBAAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Analise critica de custo" does not have a master value.
++++ Object [CFJAwQZ1Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate or" does not have a master value.
++++ Object [ClCAwQZ1Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate E" does not have a master value.
++++ Object [CZEAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Revisão de Cadastro Material" does not have translation in "pt_BR".
++++ Object [CdPAwQZ1Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR6" does not have a master value.
++++ Object [C5BAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Registro Info" does not have a master value.
++++ Object [y4PAwQZ1Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Fluxo de Aprovacao" does not have a master value.
++++ Object [C9MAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Liberar Itens BRU" does not have a master value.
++++ Object [ClPAwQZ1Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Imprimir OPs" does not have a master value.
++++ Object [gLCAwEmEZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Lubrificacao de Ferramental" does not have a master value.
++++ Object [gPBAwEmEZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Lubrificacao de Ferramental" does not have a master value.
++++ Object [E9HAwQ2CZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Montagem de Ferramental" does not have a master value.
++++ Object [UdEAwQ2CZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Tipo de Projeto" does not have a master value.
++++ Object [UtBAwQ2CZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Precisa Programa MMC" does not have a master value.
++++ Object [klOAwQ2CZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Cliente" does not have a master value.
++++ Object [URMAwQ2CZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Programa MMC" does not have a master value.
++++ Object [VUMAwQ2CZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Medir Terceira Parte" does not have a master value.
++++ Object [UBEAwQ2CZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Ou1" does not have a master value.
++++ Object [UFHAwQ2CZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Certificado de Aprovação - Sem Peça" does not have a master value.
++++ Object [lEGAwQ2CZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate E1" does not have a master value.
++++ Object [UNJAwQ2CZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Ou 1" does not have a master value.
++++ Object [UhPAwQ2CZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Finalizar Montagem" does not have a master value.
++++ Object [icGAwEtEZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Processo DMM Comprado" does not have a master value.
++++ Object [isDAwEtEZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Requisicao" does not have a master value.
++++ Object [ikIAwEtEZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Precisa de Programa de Medicao" does not have a master value.
++++ Object [iwNAwEtEZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Programa de Medicao" does not have a master value.
++++ Object [igFAwEtEZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR 2" does not have a master value.
++++ Object [UzPAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Projeto de Automacao" does not have a master value.
++++ Object [U3KAwQe$Z14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Fazer Projeto de Automação" does not have translation in "pt_BR".
++++ Object [kLBAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Descrever necessidade" does not have a master value.
++++ Object [kDDAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Requisição" does not have a master value.
++++ Object [kTDAwQe$Z14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Tem Compras?" does not have a master value.
++++ Object [kbBAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Encaminhar LT para Processo" does not have a master value.
++++ Object [kjDAwQe$Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Ou 1" does not have a master value.
++++ Object [TxCAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Projeto de Ferramental" does not have a master value.
++++ Object [DqHAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Terceirização" does not have a master value.
++++ Object [jBDAwQOxZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Detalhar Orçamento  Completo" does not have a master value.
++++ Object [zhPAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Iniciar Projeto" does not have translation in "pt_BR".
++++ Object [D6PAwQOxZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Detalhar Orçamento Projeto" does not have a master value.
++++ Object [jdMAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Criar Requisição Completa" does not have translation in "pt_BR".
++++ Object [zdEAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Criar Requisição Projeto" does not have translation in "pt_BR".
++++ Object [DKPAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or1" does not have a master value.
++++ Object [jRGAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate CT CNC" does not have a master value.
++++ Object [DGEAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: Property "fnd0Instructions" on object "EPMConditionTaskTemplate Precisa de Simulação por Especialista?" does not have translation in "pt_BR".
++++ Object [j1GAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Tipo de Ferramenta" does not have a master value.
++++ Object [j9HAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Simulação Estrutural FEA" does not have a master value.
++++ Object [DmEAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Ou 30" does not have a master value.
++++ Object [jpKAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Simulação de Solda" does not have a master value.
++++ Object [jxAAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Simulação de Corte CNC" does not have a master value.
++++ Object [z9OAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Simulação de Usinagem" does not have a master value.
++++ Object [zxDAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate ou 1" does not have a master value.
++++ Object [T9AAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OU70" does not have a master value.
++++ Object [z1GAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate E20" does not have a master value.
++++ Object [DyCAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Validação Aprovada" does not have translation in "pt_BR".
++++ Object [z5DAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Terceirizacao 2" does not have a master value.
++++ Object [zFOAwQOxZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Importar Projeto" does not have a master value.
++++ Object [DSAAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Update Propriedades" does not have translation in "pt_BR".
++++ Object [jJLAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Imprimir detalhamentos 2D" does not have translation in "pt_BR".
++++ Object [zBNAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR6" does not have a master value.
++++ Object [jZBAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Relatorio dimensional MMC?" does not have a master value.
++++ Object [TxPAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Programa MMC?" does not have a master value.
++++ Object [zNMAwQOxZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Matemático para MMC" does not have a master value.
++++ Object [zZEAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Criar Programa MMC" does not have a master value.
++++ Object [ztAAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR55" does not have a master value.
++++ Object [jlHAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR20" does not have a master value.
++++ Object [DaLAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Entregar para Requisitante" does not have translation in "pt_BR".
++++ Object [RJDAwEmEZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Receber Materiais" does not have a master value.
++++ Object [RNAAwEmEZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Confirmar Recebimento dos Materiais" does not have a master value.
++++ Object [0DOAwQe$Z14QYA] of type [EPMTaskTemplate]: Property "fnd0Instructions" on object "EPMTaskTemplate FER - Requisicoes de Materiais de Projeto" does not have translation in "pt_BR".
++++ Object [0HPAwQe$Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Ou 5" does not have a master value.
++++ Object [0PAAwQe$Z14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Tem compras de DMM pelo SM" does not have a master value.
++++ Object [0zFAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Requisições de Compra de DMM" does not have a master value.
++++ Object [0TLAwQe$Z14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Encaminhar para Processo" does not have translation in "pt_BR".
++++ Object [0nGAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate E 3" does not have a master value.
++++ Object [0bKAwQe$Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or 1" does not have a master value.
++++ Object [0rHAwQe$Z14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Criar Requisicoes de Compra" does not have translation in "pt_BR".
++++ Object [0fLAwQe$Z14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Tem compras de projetos" does not have a master value.
++++ Object [VEIAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulacao Estrutural FEA" does not have a master value.
++++ Object [VIJAwQe$Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR1" does not have a master value.
++++ Object [VQOAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer alteração do projeto" does not have a master value.
++++ Object [VMGAwQe$Z14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Simulação de Estrutural FEA" does not have a master value.
++++ Object [VMGAwQe$Z14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Aprovar Simulação de Estrutural FEA" does not have a master value.
++++ Object [VYJAwQe$Z14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [QBPAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Projetista" does not have translation in "pt_BR".
++++ Object [AbPAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Supervisor de Projetos" does not have translation in "pt_BR".
++++ Object [QTDAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Auxiliar Administrativo" does not have translation in "pt_BR".
++++ Object [grFAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Tecnico de Projetos" does not have translation in "pt_BR".
++++ Object [T8GAAAkvZ14QYA] of type [Role]: Property "role_name" on object "Role Aprovadores" does not have translation in "pt_BR".
++++ Object [x4HAAQIaZ14QYA] of type [Role]: Property "role_name" on object "Role Gestor de Projetos" does not have translation in "pt_BR".
++++ Object [hJLAAQIaZ14QYA] of type [Role]: Property "role_name" on object "Role Especialista em Simulacao" does not have translation in "pt_BR".
++++ Object [VgCAwQe$Z14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [FUPAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulacao de Conformacao" does not have a master value.
++++ Object [FcDAwQe$Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR1" does not have a master value.
++++ Object [FgEAwQe$Z14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Necessita de Simulação" does not have a master value.
++++ Object [FkPAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Importar Relatório e Geometrias" does not have a master value.
++++ Object [V8KAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulacao de Laser" does not have a master value.
++++ Object [lALAwQe$Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or 1" does not have a master value.
++++ Object [lMAAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer alteração do projeto" does not have a master value.
++++ Object [lEIAwQe$Z14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Simulação de Corte" does not have a master value.
++++ Object [lEIAwQe$Z14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Aprovar Simulação de Corte" does not have a master value.
++++ Object [lQLAwQe$Z14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [lYGAwQe$Z14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [QlBAAAWQZ14QYA] of type [Role]: Property "role_name" on object "Role Consulta" does not have translation in "pt_BR".
++++ Object [gxBAQscNZ14QYA] of type [Role]: Property "role_name" on object "Role Supervisor" does not have translation in "pt_BR".
++++ Object [wZLAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista Senior" does not have translation in "pt_BR".
++++ Object [Q1LAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Tecnico" does not have translation in "pt_BR".
++++ Object [l0MAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulacao de Solda" does not have a master value.
++++ Object [1AIAwQe$Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR1" does not have a master value.
++++ Object [l4NAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer alteração do projeto" does not have a master value.
++++ Object [1EFAwQe$Z14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Simulação de Solda" does not have a master value.
++++ Object [1EFAwQe$Z14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Aprovar Simulação de Solda" does not have a master value.
++++ Object [1INAwQe$Z14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [g9HAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista" does not have translation in "pt_BR".
++++ Object [Q$DAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Estagiario" does not have translation in "pt_BR".
++++ Object [1QGAwQe$Z14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [1sOAwQe$Z14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Simulacao de Usinagem" does not have a master value.
++++ Object [14HAwQe$Z14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR  1" does not have a master value.
++++ Object [18EAwQe$Z14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Fazer alteração do projeto" does not have a master value.
++++ Object [1wPAwQe$Z14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Simulação de Usinagem" does not have a master value.
++++ Object [1wPAwQe$Z14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Aprovar Simulação de Usinagem" does not have a master value.
++++ Object [FBPAwQe$Z14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [FJIAwQe$Z14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [SMPAwQpDZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Tryout de Ferramental" does not have a master value.
++++ Object [SgHAwQpDZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Book Ferramental" does not have a master value.
++++ Object [SoIAwQpDZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Revisar Cadastro do MAP" does not have a master value.
++++ Object [SYEAwQpDZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Requisito de Aprovação" does not have translation in "pt_BR".
++++ Object [SQOAwQpDZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Validação de Ferramental" does not have a master value.
++++ Object [SQOAwQpDZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Validação de Ferramental" does not have a master value.
++++ Object [SwCAwQpDZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [S0DAwQpDZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [jDHAwEUCZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Usinagem de Ferramental" does not have a master value.
++++ Object [jHGAwEUCZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Usinagem Completa" does not have a master value.
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 264 
+ TCObject:: EPMBRHandler                                       Count:: 160 
+ TCObject:: EPMBusinessRule                                    Count:: 160 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 21 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 62 
+ TCObject:: EPMHandler                                         Count:: 153 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 23 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 5 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 5 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 5 
+ TCObject:: EPMSignoffProfile                                  Count:: 5 
+ TCObject:: EPMTaskTemplate                                    Count:: 39 
+ TCObject:: Group                                              Count:: 9 
+ TCObject:: Role                                               Count:: 13 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: Organisation                                       Count:: 9 
+ Element:: Role                                               Count:: 13 
+ Element:: WorkflowAction                                     Count:: 264 
+ Element:: WorkflowBusinessRule                               Count:: 160 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 160 
+ Element:: WorkflowHandler                                    Count:: 153 
+ Element:: WorkflowSignoffProfile                             Count:: 5 
+ Element:: WorkflowTemplate                                   Count:: 160 
+///// Teamcenter Export Summary END: /////
+
+

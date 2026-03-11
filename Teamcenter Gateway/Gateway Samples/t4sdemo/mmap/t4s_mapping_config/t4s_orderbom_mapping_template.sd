@@ -1,0 +1,257 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_orderbom_mapping_template.sd
+#
+# @bug 20071002-JS: Updated for Support of the 7.0.0 Release
+##
+
+##
+####################################################
+# Order Bill of Material Mapping
+##
+####################################################
+
+namespace eval ::T4S::ORDERBOM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_BillOfMaterial
+  namespace export TC_Object2SAP_BillOfMaterialPostAction
+  namespace export TC_Object2SAP_BillOfMaterialPosition
+  namespace export SAP_BillOfMaterial2TC_Object
+  #
+  variable BomPositionInfo
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ORDERBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterial
+  # @brief 
+  # @author         kh, 20070110
+  # @return 
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterial {TransactionId ItemType ItemRevisionType args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    variable BomPositionInfo
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ORDERBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterial Start"
+    #
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    #
+    set ItemID               [::T4X::TC::MAPPING::IndexedFieldMapping "0" $Item "item_id"]
+    #
+    set MaterialNumber [::T4X::TC::MAPPING::IndexedFieldMapping 0 "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAPMatNo"]
+    #
+    set OrderNumber    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" "$ItemRevisionType:IMAN_reference:SAP2OrderRevision:IMAN_master_form_rev:SAP2OrderRevision Master" "sap2OrderNumber"]]
+    if {$OrderNumber eq ""} {
+      set OrderNumber    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster "sap2OrderNumber"]]
+    }
+    if {$OrderNumber eq ""} {
+      ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID, no assigned Order found" ERROR
+      return "ERROR"
+    }
+    #
+    set OrderPositionNumber    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster "sap2OrderPositionNo"]]
+    if {$OrderPositionNumber eq ""} {
+      ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID, no assigned OrderPositionNumber found" ERROR
+      return "ERROR"
+    }
+    #
+    set Plant    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" "$ItemRevisionType:IMAN_reference:SAP2_WBS_ElementRevision:IMAN_master_form_rev:SAP2_WBS_ElementRevision Master" "sap2Plant"]]
+    if {$Plant eq ""} {
+      set Plant    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster "sap2Plant"]]
+    }
+    if {$Plant eq ""} {
+      ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID, no assigned Plant found" ERROR
+      return "ERROR"
+    }
+
+    set ::SAPDat(OrderBom:Parameter:ALTERNATIVE) "1" ; # Bom Alternative
+    set ::SAPDat(OrderBom:Parameter:ORDER)       $OrderNumber  ; # OrderNumber
+    set ::SAPDat(OrderBom:Parameter:POSITION)    $OrderPositionNumber  ; # Order Position Number
+    set ::SAPDat(OrderBom:Parameter:MATERIAL)    $MaterialNumber ; # MaterialNumber
+    set ::SAPDat(OrderBom:Parameter:PLANT)       $Plant  ; # Plant
+    set ::SAPDat(OrderBom:Parameter:BOM_USAGE)   "2" ; # Bom Usage
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ORDERBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterial returns"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ORDERBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPostAction
+  # \brief          This function is called AFTER the general mapping and can be used
+  #                 to perform additional steps after the header and position mapping.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType
+  # \param          ItemRevisionType
+  # \param          MappingStatus
+  # \param          args Not used
+  #
+  # \author         kh, 20131022
+  #
+  # \return         OK
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterialPostAction { TransactionId ItemType ItemRevisionType MappingStatus args } {
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransactionId >$TransactionId<, ItemType >$ItemType<, ItemRevisionType >$ItemRevisionType< and MappingStatus >$MappingStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$Status<"
+    #
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ORDERBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPosition
+  # @brief 
+  # @author         kh, 20070110
+  # @return 
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterialPosition {TransactionId PositionIndex ItemType ItemRevisionType args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    variable BomPositionInfo
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ORDERBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPosition Start $TransactionId $PositionIndex $ItemType $ItemRevisionType"
+    #
+    # get position information for position
+    #
+    # set the values for each position
+
+    # set the position number:
+    set Position       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_sequence_no"]
+    # set the position type:
+    set PositionType   "L"
+    # set the material number:
+    set MaterialNumber [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAPMatNo"]
+   
+    # set description:
+    set Description    [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $ItemRevisionType "object_name"]
+    set SortField      ""
+    # set quantity:
+    set Quantity       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_quantity"]
+
+    if {[string length [string trim $Quantity]] == 0 || [string trim $Quantity] == 0} {
+      set Quantity       "1"
+    }
+    # Force the number to have exactly three decimals (and if they are only zeros;
+    #    if the input string is longer, then it is rounded):
+    set Quantity  [format "%0.3f" $Quantity]
+    # Replace the dot in the Quantity string by a comma:
+    regsub -all {\.} $Quantity  {,} Quantity
+
+    # set the values for each position
+
+    set ::SAPDat(OrderBom:T_STPO:COMPONENT:$PositionIndex)       $MaterialNumber
+    set ::SAPDat(OrderBom:T_STPO:COMP_QTY:$PositionIndex)        $Quantity
+    set ::SAPDat(OrderBom:T_STPO:ITEM_NO:$PositionIndex)         $Position
+    set ::SAPDat(OrderBom:T_STPO:ITEM_CATEG:$PositionIndex)      $PositionType
+    set ::SAPDat(OrderBom:T_STPO:SORTSTRING:$PositionIndex)      $SortField
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ORDERBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPosition Returns $PositionIndex"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ORDERBOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object
+  # @brief 
+  # @author         kh, 20070110
+  # @return 
+  #
+  #
+  # @bug 20040701-JS: The SAP-Forms only support 240 characters, so we trim the message
+  # @bug 20070315-JS: Handling for status UPDATED_WITH_ERROR included
+  #
+  #
+  proc SAP_BillOfMaterial2TC_Object {TransactionId Status args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set MappingStatus "OK"
+    #
+    set BomViewType $::TcData(ItemInfo:TypeName)
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ORDERBOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object Start $TransactionId $Status"
+    #
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${BomViewType}:structure_revisions:ItemRevision:IMAN_master_form_rev:ItemRevision Master" SentBOMToSAP "ERROR ($Status)"
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${BomViewType}:structure_revisions:ItemRevision:IMAN_master_form_rev:ItemRevision Master" SentBOMToSAP "[clock format [clock seconds] -format "BOM: %Y-%m-%d %T"]"
+      #
+      # do something else, if one of the additional transactions failed
+      #
+      if {$Status eq "UPDATED_WITH_ERROR"} {
+        #
+        #
+      }
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ORDERBOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object Returns $MappingStatus"
+    #
+    return $MappingStatus
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ORDERBOM::CUSTOM::MAPPING::callCustomerRuleHandler
+  # @brief     Customer specific BOM RuleHandler function template
+  #
+  #
+  # @author         kh, 20070110
+  # @return           EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ORDERBOM::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $ItemType $ItemRevisionType"
+    #
+    set Decision "EPM_nogo"
+    set Status "OK"
+    #
+    if {[string toupper $RuleName] eq "CHECK_BOMHEADER"} {
+      if {[string length $::SAPDat(OrderBom:Parameter:MATERIAL)] > 0} {
+        set Decision "EPM_go"
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    }
+    #
+    tpwrite  "::T4S::ORDERBOM::CUSTOM::MAPPING::callCustomerRuleHandler Returns $Decision"
+    #
+    return $Decision
+  }
+}

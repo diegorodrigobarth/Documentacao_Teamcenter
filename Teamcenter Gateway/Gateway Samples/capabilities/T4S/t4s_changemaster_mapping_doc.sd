@@ -1,0 +1,47 @@
+######
+# Create Change Master 
+######
+# Example 1 -Create the ECM as a copy of an existing ECM
+set get_ECM [::TPSAP::ECM::getChangeMasterInfo "ChangeNumber"]
+if {$get_ECM == "OK"} {
+  ::TPSAP::ECM::initSAPChangeMasterStructure
+    # initialize the data array fort he new ECM
+
+  foreach elem [array names ::SAPDat ChangeMaster:HeadData:*] {
+      set LineList [split $elem :]
+      set LineKey  [lindex $LineList end]
+      #
+      # Copy all the data to the new array:
+      if {[info exists ::ECMResultDat($LineKey)]} {
+         set ::SAPDat($elem) $::ECMResultDat($LineKey)
+      }
+  }
+} else {
+  tpwrite "Given ECM does not exist"
+  # Maybe react with aborting the transaction:   return "ERROR" 
+}
+
+
+######
+# Maintain ECM Data
+#######
+# T4S should not try to convert the SAP object ID into the SAP external number format which is required for a standard modification
+set ::SAPDat(AffectedItem:NO_CONVERT) TRUE ;# "NO_CONVERT" here means "no convert" (not "number convert")
+set ECN [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster SAPChangeNo]
+set ECMObjectDesc "ECM $ObjectType item description"
+#  For MM:
+set ObjectType Material
+set ObjectKey [::TPSAP::MM::getInternalMaterialNumber $SAPMatNo]
+#  For DIR:
+set ObjectType Document
+set ObjectKey [list [::TPSAP::DIR::getInternalDocumentNumber $DIR_No] $DIR_Type $DIR_Part $DIR_Version]
+#  For BOM:
+set ObjectType BillOfMaterial
+set ObjectKey [list [::TPSAP::MM::getInternalMaterialNumber $SAPMatNo] M $BomUsage $Plant]
+# The “M” here is the “BOM category”:
+# M (Material BOM), E (Equipment BOM) or S (Standard BOM) so in the very most cases M is correct.
+# BomUsage and Plant are the same parameters you need for modifying the BOM
+# Then call the actual function with those parameters and write the result
+# to the T4S session log file:
+set ECMResult [::TPSAP::ECM::updateObjectManagementRecord $ECN $ECMObjectDesc 000 $ObjectType $ObjectKey]
+

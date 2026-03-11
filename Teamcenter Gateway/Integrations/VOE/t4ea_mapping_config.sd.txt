@@ -1,0 +1,153 @@
+#===================================================
+# \copyright     2014-2018
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:       T4EA
+# \file          t4ea_mapping_config.sd
+# \brief         Configuration file for all needed defaults of the T4EA gateway
+
+set ::errorInfo ""
+tpwrite -mtype INTERN "t4ea_mapping_config.sd :: START INIT"
+
+#***************************************************************************************************
+#   Here you can define all customer specific default values for the T4EA gateway
+#***************************************************************************************************
+
+# maximum number of search results returned by the external query
+set ::T4EA_Defaults(MaxSearchResults) 100
+
+# enable the full BOM mapping result logging
+set ::T4X::TRANSLOG::LogMode "full"
+
+# our test VMs mostly use the latin1-encoding - adjust your setting here!
+set ::T4X::TC::MAPPING::CtrlInfo(useTcCodePage)  "cp1252"
+  
+# Teamcenter connection parameter
+
+set Status [::ITK::setCredentialsAlias "Default@Teamcenter"]
+
+#set active connection
+set Status [::T4X::CONNECTION2EA::selectActiveConnection2EA "T4EA" "*" "TOTVs1"]
+#
+set Status [::T4X::CONNECTION2EA::setCredentialsAlias4UseCase T4EA TOTVs TOTVs1 ALL]
+
+# set ::T4X::TC::MAPPING::CtrlInfo(useTcCodePage) cp1252
+
+#********
+# set the active session 
+# set Status [::T4X::CONNECTION2EA::selectActiveConnection2EA "T4EA" "*" "OFBiz1"]
+#
+# for import batch jobs, assign a connection identifier to each pseudo session id
+# set Status [::T4X::CONNECTION2EA::selectActiveConnection2EA "T4EA" "BATCH:Oracle1"  "Oracle1"]
+# set Status [::T4X::CONNECTION2EA::selectActiveConnection2EA "T4EA" "BATCH:Oracle2"  "Oracle2"]
+# set Status [::T4X::CONNECTION2EA::selectActiveConnection2EA "T4EA" "BATCH:OFBiz1"   "OFBiz1"]
+# set Status [::T4X::CONNECTION2EA::selectActiveConnection2EA "T4EA" "BATCH:DemoERP1" "DemoERP1"]
+#
+# --- SOAP Webservice ---
+# ERP server connection (parameters: system, URL, username, password)
+# ::T4EA::CONNECTION2EA::setConnectionInfoPlain DemoERP1 "http://<yourERPServer>:8089/T4EADemoERPBinding" "" ""
+#
+# Share for document transfer
+#set ::ERPTransferArea                              "\\vaegfsbr01\Desenhos Revisados\estudos"; # Windows
+set ::ERPTransferArea								"C://temp//T4EA";
+# set ::ERPTransferArea                             "/tmp/ERPTransfer"; # Unix
+
+# Flag for writing xml file to transfer directory ::ERPTransferArea (0/1)
+# set ::WriteTransferFile2ERPTransferArea             1
+
+# --- Apache OFBiz --
+# OFBiz server connection (parameters: system, URL, username, password)
+# ::T4EA::CONNECTION2EA::setConnectionInfoPlain OFBiz1 "http://<yourERPServer>:8081/webtools/control/SOAPService" admin ofbiz
+
+# --- JDBC connections to Oracle databases --
+# ::T4EA::CONNECTION2EA::setConnectionInfoPlain Oracle1 "jdbc:oracle:thin:@<yourOracleServer>:1521:t4eatest" OE OE
+# this only sets the connection string, but no credentials (cannot be used for batch processing)
+# ::T4X::CONNECTION2EA::setConnectString T4EA Oracle2 "jdbc:oracle:thin:@<yourOracleServer>:1521:t4eat2"
+
+# --- JMS connections to IBM MQ
+# create configuration dictionary:
+# set config_consumer [dict create t4x.connectionFactoryName "myFactory"]
+# dict set config_consumer t4x.acknowledgeMode "CLIENT_ACKNOWLEDGE"
+# dict set config_consumer t4x.queueName "Q1"
+# dict set config_consumer java.naming.factory.initial "com.sun.jndi.fscontext.RefFSContextFactory"
+# dict set config_consumer java.naming.provider.url "file://\\\\c:\\\\JMSBindings"
+# this key is defined and evaluated by application:
+# dict set config_consumer t4x.direction CONSUMER
+# pass dictionary as string to T4EA connection handling, user and password empty:
+# ::T4EA::CONNECTION2EA::setConnectionInfoPlain IBMMQ_Q1_Receive $config_consumer "" ""
+  
+  
+# proxy settings
+# set ::T4X::SOA::CtrlParam(HTTPProxyUser)            ""
+# set ::T4X::SOA::CtrlParam(HTTPProxyPass)            ""
+
+#***************************************************************************************************
+#   Source the customer specific mapping functions and all other customer specific
+#   function modules of the configuration (all *.sd files in the var/mmap directory):
+#***************************************************************************************************
+
+# connection handling
+source -relax t4ea_connection_mapping.sd
+
+# mapping for objects
+source -relax t4ea_genobj_mapping.sd
+source -relax t4ea_genobj_mapping_Item.sd
+source -relax t4ea_genbom_mapping.sd
+source -relax t4ea_genobj_mapping_ExportDocument.sd
+source -relax t4ea_genobj_mapping_ExportDWG.sd
+
+
+# basic implementations for integration of ...
+# --- SOAP Webservice ---
+#source -relax t4ea_custom_services_demoerp.sd
+
+# --- OFBiz ---
+# source -relax t4ea_custom_services_ofbiz.sd
+
+# --- JDBC DB connection ---
+#source -relax t4ea_oracle_connection_handling.sd
+#source -relax t4ea_custom_functions_oracle.sd
+
+# --- Import mappings ---
+#source -relax t4ea_item_import_ofbiz.sd
+#source -relax t4ea_item_import_oracle.sd
+#source -relax t4ea_bom_item_import_template.sd
+
+# --- Generation/Verification of Teamcenter ItemID ---
+#source -relax t4ea_idgen_mapping_template.sd
+
+# DataView
+#source -relax t4ea_prop_mapping_demo.sd
+
+
+# set oracle settings after sourcing sd files otherwise namespace is unknown
+#
+# --- Oracle DB --
+#
+#set ::T4EA::JDBC::ORACLE::CtrlParam(queryTimeout)  120
+
+# to allow Java debugging:
+#::T4X::JAVASERVER::setRemoteDebuggingEnabled ::T4X::SOA::soaJavaServer true
+#::T4X::JAVASERVER::setWaitForRemoteDebugger ::T4X::SOA::soaJavaServer true
+#::T4X::OBJECTS::setRemoteDebuggingEnabled true
+#::T4X::OBJECTS::setWaitForRemoteDebugger true
+
+#***************************************************************************************************
+#   Source TCL language files
+#***************************************************************************************************
+foreach f [glob -nocomplain -types f -path "[rcwd]/var/lang/T4EA/" "*.msg"] { source $f }
+#
+# Now we can activate the language we want
+#
+set strLanguageCode "en_US" ; # default language (check /var/lang/T4EA/ for more language codes)
+#
+if { [info exists ::env(TP_LANGUAGE_CODE)] } {
+  set strLanguageCode $::env(TP_LANGUAGE_CODE)
+}
+#
+::msgcat::mclocale $strLanguageCode
+
+tpwrite -mtype INTERN "t4ea_mapping_config.sd :: STOP INIT"
+if {$::errorInfo != ""} {tpwrite -mtype ERROR "t4ea_mapping_config.sd :: ERROR -> [tpco_clearbinstring2 $::errorInfo]"}
+

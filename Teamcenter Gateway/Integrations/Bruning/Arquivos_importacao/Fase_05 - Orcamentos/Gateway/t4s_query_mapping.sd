@@ -1,0 +1,1025 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# remote query mapping functions
+#
+##
+# Project:       T4S
+# \file           t4s_query_mapping_template.sd
+#
+# \bug 20091113-JS: created
+##
+
+namespace eval ::T4S::QUERY::CUSTOM::MAPPING {
+  
+  namespace export executeQuery
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::executeQuery
+  #
+  # \brief          Customer specific user-exit to execute a Teamcenter user query via 
+  #                 a SAP match code search function.
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          QueryName Name of the user query
+  #
+  # \author         J.S., 20091113
+  # \return 
+  #
+  #
+  # \bug 20091113-JS: created
+  # 
+  ##
+  proc executeQuery {SessionId QueryName} {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery Start $SessionId $QueryName"
+
+    if {$QueryName eq "T4S_DEMO_QUERY"} {
+      set Status [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4MaterialMaster $SessionId $QueryName]
+    } elseif {$QueryName eq "T4S_TEST_QUERY"} {
+      set Status [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Equipment $SessionId $QueryName]    
+    } elseif {$QueryName eq "T4S_NETWORK_QUERY"} { 
+      set Status [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Network $SessionId $QueryName]     
+    } elseif {$QueryName eq "T4S_WBS_ELEMENT_QUERY"} { 
+      set Status [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4WBSElement $SessionId $QueryName]  
+    } elseif {$QueryName eq "SAP iPPE - Structure Node"} { 
+      set Status [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4iPPENode $SessionId $QueryName]  
+    } elseif {$QueryName eq "Find SAP Project Definition"} { 
+      set Status [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4ProjectDefinition $SessionId $QueryName]  
+	} elseif {$QueryName eq "T4S_BUSCA_ORDEM_VENDA"} { 
+      set Status [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Ordemvenda $SessionId $QueryName] 
+	} elseif {$QueryName eq "T4S_VERIFICA_STATUS_MATERIAL"} { 
+      set Status [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4verificamaterial $SessionId $QueryName]  	  
+    } else {
+      set Status UNKNOWN
+    }
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery returns $Status"
+    return $Status
+  } 
+  
+  
+   proc executeQuery4verificamaterial {SessionId QueryName args} {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    set SAPId [string range [::T4X::TC::MAPPING::getQueryArgumentValue "Codigo Material p/ SAP"] 3 40]
+    #set SAPDesc [::T4X::TC::MAPPING::getQueryArgumentValue "Name"]
+	
+	    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4verificamaterial for $SAPId Start $SessionId $QueryName"
+
+    set Status "OK"
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "MARA"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "MATNR LIKE '%$SAPId%'"
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$::SAPDat(ReadTable:OPTIONS:TEXT:1)"
+	set ::SAPDat(ReadTable:OPTIONS:TEXT:2) "and (MSTAE = '03')"
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$::::SAPDat(ReadTable:OPTIONS:TEXT:2)"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "MATNR"
+    #
+    # SAP call
+ 
+	set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+	set Index [lindex [split $elem :] end]
+	set Row [expr $Index - 1]
+	
+	    set retornoSAP [split $::MiscResultDat($elem) "|"]
+	  
+		set Result          [concat [string trim [lindex $retornoSAP 0]]]
+	  	set SAPMaterial     [string trim [lindex $retornoSAP 0]]
+			  
+		  if {[llength $retornoSAP] == 1 } {
+		  
+			set ::StatusInfo(Query:NumberOfColumns) "2"
+			set ::StatusInfo(Query:Column:0) ""
+			set ::StatusInfo(Query:Column:1) "Material"
+
+			set ::StatusInfo(Query:NumberOfRows) [llength [array names ::MiscResultDat DATA:WA:*]]
+		  
+			  set ::StatusInfo(Query:Row:$Row:0) [buildRowQueryDataString "T4S_Material" "MatrlNo" "$SAPMaterial"]	
+			  set ::StatusInfo(Query:Row:$Row:1) $Result 			  
+			  set ::StatusInfo(Query:Row:$Row:2) $SAPMaterial	  
+
+		  
+		  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "index: $Index elemento: $elem Linha: $Row Material: $SAPMaterial retornoSAP: $retornoSAP "
+		  }
+		
+	  }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Ordemvenda returns $Status"
+    return $Status
+  } 
+ 
+  
+  proc executeQuery4Ordemvenda {SessionId QueryName args} {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    set SAPId [::T4X::TC::MAPPING::getQueryArgumentValue "ID"]
+    set SAPDesc [::T4X::TC::MAPPING::getQueryArgumentValue "Name"]
+	
+	    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Ordemvenda for $SAPId - $SAPDesc Start $SessionId $QueryName"
+
+    set Status "OK"
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "VBAP"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "MATNR = '000000000000000247'"
+	#set ::SAPDat(ReadTable:OPTIONS:TEXT:2) "ARKTX EQ 'Dispositivos de Solda OSC-26004'"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "VBELN"
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "PSTYV"
+	set ::SAPDat(ReadTable:FIELDS:FIELDNAME:3) "NETWR"	
+    #
+    # SAP call
+	
+	 tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Iniciando o contador"
+	 
+	set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+	set Index [lindex [split $elem :] end]
+	set Row [expr $Index - 1]
+	
+	    set retornoSAP [split $::MiscResultDat($elem) "|"]
+	  
+		set Result          [concat [string trim [lindex $retornoSAP 0]] "::" [string trim [lindex $retornoSAP 1]] "::" [string trim [lindex $retornoSAP 2]]]
+	  	set SAPOrdem        [string trim [lindex $retornoSAP 0]]
+		set SAPCategoria    [string trim [lindex $retornoSAP 1]]
+	    set SAPValor        [string trim [lindex $retornoSAP 2]]	 
+			  
+		  if {[llength $retornoSAP] == 3 } {
+		  
+			set ::StatusInfo(Query:NumberOfColumns) "5"
+			set ::StatusInfo(Query:Column:0) ""
+			set ::StatusInfo(Query:Column:1) "teste"
+			set ::StatusInfo(Query:Column:2) "Order"
+			set ::StatusInfo(Query:Column:3) "Type"
+			set ::StatusInfo(Query:Column:4) "Price"
+			set ::StatusInfo(Query:NumberOfRows) [llength [array names ::MiscResultDat DATA:WA:*]]
+		  
+			  set ::StatusInfo(Query:Row:$Row:0) [buildRowQueryDataString "T4S_Ordemvenda" "OrderNo" "$SAPOrdem"]	
+			  set ::StatusInfo(Query:Row:$Row:1) $Result 			  
+			  set ::StatusInfo(Query:Row:$Row:2) $SAPOrdem 		  
+			  set ::StatusInfo(Query:Row:$Row:3) $SAPCategoria		    
+			  set ::StatusInfo(Query:Row:$Row:4) $SAPValor 	
+		  
+		  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "index: $Index elemento: $elem Linha: $Row Ordem: $SAPOrdem Categoria: $SAPCategoria Valor: $SAPValor retornoSAP: $retornoSAP "
+		  }
+		
+	  }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Ordemvenda returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::executeQuery4ProjectDefinition
+  #
+  # \brief          Customer specific user-exit to execute a Teamcenter user query via 
+  #                 a SAP Project Definition search function.
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          QueryName Name of the user query
+  #
+  # \author         JS, 20131119
+  # \return 
+  #
+  #
+  proc executeQuery4ProjectDefinition {SessionId QueryName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status OK
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4ProjectDefinition Start $QueryName"
+  
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "SAP2ProjectID"]
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      ##
+      #
+      # PROJECT_DEFINITION_RANGE->
+      #
+      set ::SAPDat(ProjectDefinition:PROJECT_DEFINITION_RANGE:SIGN:1)   "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(ProjectDefinition:PROJECT_DEFINITION_RANGE:OPTION:1) "CP" ; # Selection operator OPTION for range tables
+      set ::SAPDat(ProjectDefinition:PROJECT_DEFINITION_RANGE:LOW:1)    [lindex $MyArgValueList 1] ; # Project Definition
+      set ::SAPDat(ProjectDefinition:PROJECT_DEFINITION_RANGE:HIGH:1)   "" ; # Project Definition
+    }
+    #
+    # MATERIALSHORTDESCSEL->Structure for Material Master BAPI Interface: Short Description Range
+    #
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "SAP2ProjectName"]
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      ##
+      #
+      # DESCRIPTION_RANGE->
+      #
+      set ::SAPDat(ProjectDefinition:DESCRIPTION_RANGE:SIGN:1)   "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(ProjectDefinition:DESCRIPTION_RANGE:OPTION:1) "CP" ; # Selection operator OPTION for range tables
+      set ::SAPDat(ProjectDefinition:DESCRIPTION_RANGE:LOW:1)    [lindex $MyArgValueList 1] ; # PS: Short description (1st text line)
+      set ::SAPDat(ProjectDefinition:DESCRIPTION_RANGE:HIGH:1) "" ; # PS: Short description (1st text line)
+    }
+    set ::SAPDat(ProjectDefinition:PARAMETER:MAX_ROWS) "0" ; # Maximum number of rows to select
+          
+    set StatusInfo [::TPSAP::PROJECT::callBAPI_PROJECTDEF_GETLIST]
+
+    if {[dict get $StatusInfo Status] eq "OK"} {
+      set ::StatusInfo(Query:NumberOfColumns) "3"
+      set ::StatusInfo(Query:Column:0) "" 
+      set ::StatusInfo(Query:Column:1) "Project Id"
+      set ::StatusInfo(Query:Column:2) "Project Description"
+      
+      #
+      # write the search result lines into the rows
+      #
+      set RowIndex 0
+      foreach RowInfo [::T4X::CORE::sortIndexedInterfaceTable [array names ::ProjectDefResultDat "PROJECT_DEFINITION_LIST:PROJECT_DEFINITION:*"]] {
+        set Index [lindex [split $RowInfo :] end]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$::ProjectDefResultDat($RowInfo) : $::ProjectDefResultDat(PROJECT_DEFINITION_LIST:DESCRIPTION:$Index) - $RowIndex"
+        
+        # for each line at the index 0 we need to give the internal TC search query data
+        # the line is build with the buildRowQueryDataString procedure - input parametes are queryName, master form field name, master form fiel value
+        # original row query
+        set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "Find SAP Project Definition_ROW" "SAP2ProjectID" $::ProjectDefResultDat($RowInfo)]
+        
+        set ::StatusInfo(Query:Row:$RowIndex:1) "$::ProjectDefResultDat($RowInfo) : $::ProjectDefResultDat(PROJECT_DEFINITION_LIST:DESCRIPTION:$Index)"
+        set ::StatusInfo(Query:Row:$RowIndex:2) $::ProjectDefResultDat(PROJECT_DEFINITION_LIST:DESCRIPTION:$Index)
+        incr RowIndex
+      }
+      
+      set ::StatusInfo(Query:NumberOfRows)    $RowIndex 
+    }  
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4ProjectDefinition returns $Status"
+    return $Status    
+  }  
+
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::executeQuery4WBSElement
+  #
+  # \brief          Customer specific user-exit to execute a Teamcenter user query via 
+  #                 a SAP WBS element search function.
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          QueryName Name of the user query
+  #
+  # \author         J.K, 20120212
+  # \return 
+  #
+  #
+  # \bug 20091113-JS: created
+  # 
+  proc executeQuery4WBSElement {SessionId QueryName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status OK
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4WBSElement Start $QueryName"
+  
+    set WBSElementID [::T4X::TC::MAPPING::getQueryArgumentValue "sap2WBS_ElementId"]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4WBSElement Start WBSElementID $WBSElementID"
+    if {[lindex $WBSElementID 0] ne "OK"} {
+      set WBSElementID [::T4X::TC::MAPPING::getQueryArgumentValue "SAP WBS Element Id"]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4WBSElement Start WBSElementID $WBSElementID"
+    }
+
+    set ProjectID [::T4X::TC::MAPPING::getQueryArgumentValue "SAP2ProjectID"]
+    if {[lindex $ProjectID 0] ne "OK"} {
+      set ProjectID [::T4X::TC::MAPPING::getQueryArgumentValue "SAP Project ID"]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4WBSElement Start ProjectID $ProjectID"
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4WBSElement Start"
+    if {[lindex $WBSElementID 0] eq "OK" && [string length [lindex $WBSElementID 1]] > 0 && \
+        [lindex $ProjectID 0] eq "OK" && [string length [lindex $ProjectID 1]] > 0} {
+       
+            
+    
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype OK "::T4S::SCHEDULE::executeQuery4WBSElement starts with $ProjectID - $WBSElementID"
+    
+      set rc [dict get [::TPSAP::PROJECT::getProjectInfo2 [lindex $ProjectID 1]] Status]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype OK "::T4S::SCHEDULE::executeQuery4WBSElement $rc"
+      foreach elem [lsort [array names ::ProjectInfoResultDat]] {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype OK "::T4S::SCHEDULE::executeQuery4WBSElement ::ProjectInfoResultDat($elem) - $::ProjectInfoResultDat($elem)"
+      }  
+  
+      if { $rc eq "OK" } {
+        set ::StatusInfo(Query:NumberOfColumns) "4"
+        set ::StatusInfo(Query:Column:0) "" 
+        set ::StatusInfo(Query:Column:1) "WBS-ELEMENT"
+        set ::StatusInfo(Query:Column:2) "START DATE"
+        set ::StatusInfo(Query:Column:3) "FINISH DATE" 
+        
+        #
+        # write the search result lines into the rows
+        #
+        set RowIndex 0
+        
+        regsub -all {\*} [lindex $WBSElementID 1] ".*" searchPattern 
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "searchPattern - $searchPattern"
+        
+        foreach RowInfo [array names ::ProjectInfoResultDat "E_WBS_ELEMENT_TABLE:SHORT_ID:*"] {      
+          set Index [lindex [split $RowInfo :] end]
+          set pattern ^$searchPattern
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$::ProjectInfoResultDat($RowInfo) - $Index - $pattern - [regexp $pattern $::ProjectInfoResultDat($RowInfo)]"
+          
+          if {[regexp $pattern $::ProjectInfoResultDat($RowInfo)]} {          
+            # for each line at the index 0 we need to give the internal TC search query data
+            # the line is build with the buildRowQueryDataString procedure - input parameters are queryName, master form field name, master form fiel value
+            # original search row query
+            #set RowQueryDataString [buildRowQueryDataString "T4S_WBS_ELEMENT_QUERY_ROW" "SAP2NetworkID" $::ProjectInfoResultDat($RowInfo)]
+            #set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_WBS_ELEMENT_QUERY_ROW" "SAP2ProjectID" [lindex $ProjectID 1] $RowQueryDataString]
+            # row query to look up itemId=wbsId
+            #set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_WBS_ELEMENT_QUERY_ROW" "ID" [lindex $ProjectID 1]]
+            
+            set RowQueryDataString [buildRowQueryDataString T4S_WBS_ELEMENT_QUERY_ROW sap2wbs_element_id $::ProjectInfoResultDat($RowInfo)]
+            set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString T4S_WBS_ELEMENT_QUERY_ROW SAP2ProjectID [lindex $ProjectID 1] $RowQueryDataString]
+            set ::StatusInfo(Query:Row:$RowIndex:1) "$::ProjectInfoResultDat($RowInfo) : $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:PROJECT_DEFINITION:$Index)"
+            set ::StatusInfo(Query:Row:$RowIndex:2) $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ACTUAL_START_DATE:$Index)
+            set ::StatusInfo(Query:Row:$RowIndex:3) $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ACTUAL_FINISH_DATE:$Index)
+            incr RowIndex
+          }
+        }
+        
+        set ::StatusInfo(Query:NumberOfRows)    $RowIndex 
+      }  
+    }
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4WBSElement returns $Status"
+    return $Status    
+  }  
+  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Network
+  #
+  # \brief          Customer specific user-exit to execute a Teamcenter user query via 
+  #                 a SAP network match code search function.
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          QueryName Name of the user query
+  #
+  # \author         J.K, 20120212
+  # \return 
+  #
+  #
+  # \bug 20091113-JS: created
+  # 
+  proc executeQuery4Network {SessionId QueryName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status OK
+    
+    array unset ::SAPDat
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Network Start $QueryName"
+    #
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "SAP2NetworkID"]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Network Start MyArgValueList $MyArgValueList"
+    if {[lindex $MyArgValueList 0] ne "OK"} {
+      set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "SAP Network ID"]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Network Start MyArgValueList $MyArgValueList"
+    }
+    if {[lindex $MyArgValueList 0] ne "OK"} {
+      set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "SAP Netzplan ID"]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Network Start MyArgValueList $MyArgValueList"
+    }
+    #
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      set ::SAPDat(Network:PARAMETER:MAX_ROWS)          100
+      
+      set ::SAPDat(Network:NETWORK_RANGE:SIGN:1)        I
+      set ::SAPDat(Network:NETWORK_RANGE:OPTION:1)      CP
+      set ::SAPDat(Network:NETWORK_RANGE:LOW:1)         [lindex $MyArgValueList 1]
+      set ::SAPDat(Network:NETWORK_RANGE:HIGH:1)        ""
+    
+    
+      set rc [::TPSAP::PROJECT::NETWORK::getNetworkList]
+    
+      if {[lindex $rc 0] eq "OK"} {
+        # define the columns with descriptions for the search result
+        set Status "OK"
+        set ::StatusInfo(Query:NumberOfColumns) "3"
+        # index 0 columns has to stay empty, it contains internal search query info that shall not be shown
+        set ::StatusInfo(Query:Column:0) "" 
+        set ::StatusInfo(Query:Column:1) "NETWORKID"
+        set ::StatusInfo(Query:Column:2) "DESCRIPTION"
+        set ::StatusInfo(Query:NumberOfRows)    [llength [array names ::NetworkResultDat NETWORK_LIST:NETWORK:*]]
+        #
+
+        #
+        # write the search result lines into the rows
+        #
+        set RowIndex 0
+        foreach RowInfo [array names ::NetworkResultDat "NETWORK_LIST:NETWORK:*"] {
+          set Index [lindex [split $RowInfo :] end]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$::NetworkResultDat($RowInfo) : $::NetworkResultDat(NETWORK_LIST:SHORT_TEXT:$Index) - $RowIndex"
+          
+          # for each line at the index 0 we need to give the internal TC search query data
+          # the line is build with the buildRowQueryDataString procedure - input parametes are queryName, master form field name, master form fiel value
+          # original row query
+          #set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_NETWORK_QUERY_ROW" "SAP2NetworkID" $::NetworkResultDat($RowInfo)]
+          # query to look up itemId = networkId
+          #set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_NETWORK_QUERY_ROW" "ID" $::NetworkResultDat($RowInfo)]
+          
+          set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_NETWORK_QUERY_ROW" "SAP2NetworkID" $::NetworkResultDat($RowInfo)]
+          set ::StatusInfo(Query:Row:$RowIndex:1) "$::NetworkResultDat($RowInfo) : $::NetworkResultDat(NETWORK_LIST:SHORT_TEXT:$Index)"
+          set ::StatusInfo(Query:Row:$RowIndex:2) $::NetworkResultDat(NETWORK_LIST:SHORT_TEXT:$Index)
+          incr RowIndex
+        }
+      }
+    }
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Network returns $Status"
+    return $Status    
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::executeQuery4iPPENode
+  #
+  # \brief          Customer specific user-exit to execute a Teamcenter user query via 
+  #                 a SAP material master match code search function.
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          QueryName Name of the user query
+  #
+  # \author         J.S., 20091113
+  # \return 
+  #
+  #
+  # \bug 20091113-JS: created
+  # 
+  ##
+  proc executeQuery4iPPENode {SessionId QueryName args} {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4iPPENode Start $SessionId $QueryName"
+
+    ::TPSAP::IPPE::PVSHI::init_PVSHI_INIT_PARAMETER
+    set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INIT]
+
+    set ::SAPDat(MaterialSelection:PARAMETER:MAX_ROWS)          100
+    #
+    # MATNRSELECTION->Structure for Material Master BAPI Interface: Matl No. Range
+    #
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "Item ID"]
+    #
+    ::TPSAP::IPPE::PVSHI::CMP::init_PVSHI_PNCMP_GETLIST_PARAMETER
+
+    set Index 1
+    ::TPSAP::IPPE::PVSHI::CMP::init_CLASSSELECTION $Index
+    #
+    # CLASSSELECTION->Class for GetList-API CMP Node
+    #
+    set ::SAPDat(PVSHI_PNCMP_GETLIST:CLASSSELECTION:CLASS_NUM:$Index)  $::TcData(Query:Argument:Value:0) ; # Class
+    set ::SAPDat(PVSHI_PNCMP_GETLIST:CLASSSELECTION:CLASS_TYPE:$Index) "300"  ; # Class Type
+    
+    set ResultDict [::TPSAP::IPPE::PVSHI::CMP::callPVSHI_PNCMP_GETLIST]
+    if {[dict get $ResultDict Status] eq "OK"} {
+      foreach elem [::T4X::CORE::sortIndexedInterfaceTable [array names ::CmpListResultDat COMPONENTNODELIST:NODE_ID:*]] {
+        ::TPSAP::IPPE::PVSHI::CMP::init_PVSHI_PNCMP_READ_PARAMETER
+
+        set Index [lindex [split $elem :] end]
+        ::TPSAP::IPPE::PVSHI::CMP::init_COMPONENTNODEDATA $Index
+        ##
+        #
+        # COMPONENTNODEDATA->iPPE/BAPI: Attributes of Component Node
+        #
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_ID:$Index) $::CmpListResultDat($elem) ; # CHAR32 GUID for iPPE Node with Conversion
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_NAME:$Index) "" ; # iPPE Node Description
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:CLASS_NUM:$Index) "" ; # Class
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:CLASS_TYPE:$Index) "" ; # Class Type
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_TYPE:$Index) "" ; # iPPE Node Type
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:DELETE_FLG:$Index) "" ; # Object Deleted
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:SELECT_MANDATORY:$Index) "" ; # Required Component
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:SELECT_MULTIPLE:$Index) "" ; # Multiple Selection Allowed
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:FREE_POSITIONS:$Index) "" ; # Assembly Item Allowed Without Assignment to a Node
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:EVALUATION_PRIORITY:$Index) "" ; # Evaluation of Priority at Variants
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:LOG_SYSTEM:$Index) "" ; # Logical system
+        set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:DEEP_DELETE_FLG:$Index) "" ; # Delete an Object with Entire Environment
+
+        set ResultDict [::TPSAP::IPPE::PVSHI::CMP::callPVSHI_PNCMP_READ]
+      }
+    }
+    # define the columns with descriptions for the search result
+    set Status "OK"
+    set ::StatusInfo(Query:NumberOfColumns) "5"
+    # index 0 columns has to stay empty, it contains internal search query info that shall not be shown
+    set ::StatusInfo(Query:Column:0) ""
+    set ::StatusInfo(Query:Column:1) "iPPE-OBJSTRING"
+    set ::StatusInfo(Query:Column:2) "NODE_NAME"
+    set ::StatusInfo(Query:Column:3) "NODE_TYPE"
+    set ::StatusInfo(Query:Column:4) "NODE_DESC"
+    set ::StatusInfo(Query:NumberOfRows)    [llength [array names ::CmpReadResultDat COMPONENTNODEDATA:CLASS_NUM:*]]
+    #
+    # write the search result lines into the rows
+    #
+    set RowIndex 0
+    foreach ComponentData [::T4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTNODEDATA:CLASS_NUM:*]] {
+      set Index [lindex [split $ComponentData :] end]
+      #
+      set NodeId $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+      dict set iPPECompData($NodeId) NODE_ID $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+      dict set iPPECompData($NodeId) NODE_TYPE $::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index)
+      dict set iPPECompData($NodeId) NODE_NAME $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index)
+      dict set iPPECompData($NodeId) CLASS_NUM $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index)
+      dict set iPPECompData($NodeId) CLASS_TYPE $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index)
+      set Description ""
+      foreach TextData [::T4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTNODETEXT:NODE_ID:*]] {
+        if {$NodeId eq $::CmpReadResultDat($TextData)} {
+          set TextIndex [lindex [split $TextData :] end]
+          set Description $::CmpReadResultDat(COMPONENTNODETEXT:TEXT:$TextIndex)
+          break
+        }
+      }
+      # for each line at the index 0 we need to give the internal TC search query data
+      # the line is build with the buildRowQueryDataString procedure - input parameters are queryName, master form field name, master form field value
+      set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "SAP iPPE - Structure Node_ROW" "NodeID" $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)]
+      set ::StatusInfo(Query:Row:$RowIndex:1) "$::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index)/$::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index) : $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index): $Description"
+      set ::StatusInfo(Query:Row:$RowIndex:2) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index)
+      set ::StatusInfo(Query:Row:$RowIndex:3) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index)
+      set ::StatusInfo(Query:Row:$RowIndex:4) $Description
+      incr RowIndex
+    }
+    #
+    array unset ::SAPDat PVSHI_PNCMP_READ:*
+    ::TPSAP::IPPE::PVSHI::init_PVSHI_CLOSE_PARAMETER
+    set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_CLOSE]
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4iPPENode returns $Status"
+    return $Status
+  }  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::executeQuery4MaterialMaster
+  #
+  # \brief          Customer specific user-exit to execute a Teamcenter user query via 
+  #                 a SAP material master match code search function.
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          QueryName Name of the user query
+  #
+  # \author         J.S., 20091113
+  # \return 
+  #
+  #
+  # \bug 20091113-JS: created
+  # 
+  ##
+  proc executeQuery4MaterialMaster {SessionId QueryName args} {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4MaterialMaster Start $SessionId $QueryName"
+
+    set ::SAPDat(MaterialSelection:PARAMETER:MAX_ROWS)          100
+    #
+    # MATNRSELECTION->Structure for Material Master BAPI Interface: Matl No. Range
+    #
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "ID"]
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      set ::SAPDat(MaterialSelection:MATNRSELECTION:SIGN:1)       "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(MaterialSelection:MATNRSELECTION:OPTION:1)     "CP" ; # Selection operator OPTION for range tables
+      set ::SAPDat(MaterialSelection:MATNRSELECTION:MATNR_LOW:1)  [lindex $MyArgValueList 1]   ;# From material number
+      set ::SAPDat(MaterialSelection:MATNRSELECTION:MATNR_HIGH:1) "" ; # To material number
+    }
+    #
+    # MATERIALSHORTDESCSEL->Structure for Material Master BAPI Interface: Short Description Range
+    #
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "Name"]
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:SIGN:1)       "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:OPTION:1)     "CP" ; # Selection operator OPTION for range tables
+      set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:DESCR_LOW:1)  [lindex $MyArgValueList 1]; # Material description from
+      set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:DESCR_HIGH:1) "" ; # Material description to
+    }
+    #
+    # MANUFACTURERPARTNUMB->BAPI Structure for Material
+    #
+    set ::SAPDat(MaterialSelection:MANUFACTURERPARTNUMB:MANU_MAT:1) "" ; # Manufacturer part number
+    set ::SAPDat(MaterialSelection:MANUFACTURERPARTNUMB:MFR_NO:1)   "" ; # Manufacturer number
+    #
+    # PLANTSELECTION->Structure for BAPI interface mat.master: Range - plant
+    #
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:SIGN:1)       "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:OPTION:1)     "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:PLANT_LOW:1)  "" ; # From plant
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:PLANT_HIGH:1) "" ; # To plant
+    #
+    # STORAGELOCATIONSELECT->Structure for BAPI interface mat. master: Range SLoc
+    #
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:SIGN:1)        "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:OPTION:1)      "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:STLOC_LOW:1)   "" ; # From storage location
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:STLOC_HIGH:1)  "" ; # To storage location
+    #
+    # SALESORGANISATIONSELECTION->Structure for Material Master BAPI Interface: SOrg. Range
+    #
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SIGN:1)          "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:OPTION:1)        "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SALESORG_LOW:1)  "" ; # Sales Organization From
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SALESORG_HIGH:1) "" ; # Sales Organization To
+    #
+    # DISTRIBUTIONCHANNELSELECTION->Structure for Material Master BAPI Interface: DChannel Range
+    #
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:SIGN:1)            "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:OPTION:1)          "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:DISTR_CHAN_LOW:1)  "" ; # Distribution Channel From
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:DISTR_CHAN_HIGH:1) "" ; # Distribution Channel To
+    #
+    ::TPSAP::MM::getMaterialList $SessionId
+    #
+
+    # define the columns with descriptions for the search result
+    set Status "OK"
+    set ::StatusInfo(Query:NumberOfColumns) "4"
+    # index 0 columns has to stay empty, it contains internal search query info that shall not be shown
+    set ::StatusInfo(Query:Column:0) ""
+    set ::StatusInfo(Query:Column:1) "MATERIAL-OBJSTRING"
+    set ::StatusInfo(Query:Column:2) "MATERIAL"
+    set ::StatusInfo(Query:Column:3) "MATL_DESC"
+    set ::StatusInfo(Query:NumberOfRows)    [llength [array names ::MMResultDat BAPIMATLST:MATERIAL:*]]
+    #
+
+    #
+    # write the search result lines into the rows
+    #
+    set RowIndex 0
+    foreach RowInfo [array names ::MMResultDat BAPIMATLST:MATERIAL:*] {
+      set Index [lindex [split $RowInfo :] end]
+
+      # for each line at the index 0 we need to give the internal TC search query data
+      # the line is build with the buildRowQueryDataString procedure - input parameters are queryName, master form field name, master form field value
+      # original row query
+      #set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_DEMO_QUERY_ROW" "SAPMatNo" $::MMResultDat($RowInfo)]
+      # row query tp find itemId = materialNr
+      #set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_DEMO_QUERY_ROW" "ID" $::MMResultDat($RowInfo)]
+      
+      set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_DEMO_QUERY_ROW" "SAPMatNo" $::MMResultDat($RowInfo)]
+      
+      set ::StatusInfo(Query:Row:$RowIndex:1) "$::MMResultDat($RowInfo) : $::MMResultDat(BAPIMATLST:MATL_DESC:$Index)"
+      set ::StatusInfo(Query:Row:$RowIndex:2) $::MMResultDat($RowInfo)
+      set ::StatusInfo(Query:Row:$RowIndex:3) $::MMResultDat(BAPIMATLST:MATL_DESC:$Index)
+      incr RowIndex
+    }
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4MaterialMaster returns $Status"
+    return $Status
+  }  
+  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Equipment
+  #
+  # \brief          Customer specific user-exit to execute a Teamcenter user query via 
+  #                 a SAP equipment master match code search function.
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          QueryName Name of the user query
+  #
+  # \author         J.S., 20091113
+  # \return 
+  #
+  #
+  # \bug 20091113-JK: created
+  # 
+  ##
+  proc executeQuery4Equipment {SessionId QueryName args} {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Equipment Start $SessionId $QueryName"
+
+    set ::SAPDat(EQUI:PARAMETER:MAX_ROWS)          100
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "ID"]
+    #
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      set ::SAPDat(EQUI:EQUIPMENT_RA:SIGN:1)     "I" 
+      set ::SAPDat(EQUI:EQUIPMENT_RA:OPTION:1)   "CP" 
+      set ::SAPDat(EQUI:EQUIPMENT_RA:LOW:1)      "[lindex $MyArgValueList 1]" 
+      set ::SAPDat(EQUI:EQUIPMENT_RA:HIGH:1)     ""         
+    }
+    #
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "Name"]
+    #
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      set ::SAPDat(EQUI:DESCRIPT_RA:SIGN:1)     "I" 
+      set ::SAPDat(EQUI:DESCRIPT_RA:OPTION:1)   "CP" 
+      set ::SAPDat(EQUI:DESCRIPT_RA:LOW:1)      "[lindex $MyArgValueList 1]"
+      set ::SAPDat(EQUI:DESCRIPT_RA:HIGH:1)     "" 
+    }        
+    #
+    #set ::SAPDat(EQUI:MAINTPLANT_RA:SIGN:1)    "" 
+    #set ::SAPDat(EQUI:MAINTPLANT_RA:OPTION:1)  "" 
+    #set ::SAPDat(EQUI:MAINTPLANT_RA:LOW:1)     "" 
+    #set ::SAPDat(EQUI:MAINTPLANT_RA:HIGH:1)    "" 
+    #
+    #set ::SAPDat(EQUI:PLANTGROUP_RA:SIGN:1)   "" 
+    #set ::SAPDat(EQUI:PLANTGROUP_RA:OPTION:1) "" 
+    #set ::SAPDat(EQUI:PLANTGROUP_RA:LOW:1)    "" 
+    #set ::SAPDat(EQUI:PLANTGROUP_RA:HIGH:1)   "" 
+    # 
+    #set ::SAPDat(EQUI:PLANTPLANT_RA:SIGN:1)   "" 
+    #set ::SAPDat(EQUI:PLANTPLANT_RA:OPTION:1) "" 
+    #set ::SAPDat(EQUI:PLANTPLANT_RA:LOW:1)    "" 
+    #set ::SAPDat(EQUI:PLANTPLANT_RA:HIGH:1)   ""       
+    # 
+    #set ::SAPDat(EQUI:SORTFIELD_RA:SIGN:1)    "" 
+    #set ::SAPDat(EQUI:SORTFIELD_RA:OPTION:1)  "" 
+    #set ::SAPDat(EQUI:SORTFIELD_RA:LOW:1)     "" 
+    #set ::SAPDat(EQUI:SORTFIELD_RA:HIGH:1)    ""       
+    #  
+    set Status [::TPSAP::EQUI::Equi_getList $SessionId]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Equipment ::TPSAP::EQUI::Equi_getList returns $Status"
+    #
+    set Status "OK"
+    set ::StatusInfo(Query:NumberOfColumns) "4"
+    set ::StatusInfo(Query:Column:0) ""
+    set ::StatusInfo(Query:Column:1) "EQUI-OBJSTRING"
+    set ::StatusInfo(Query:Column:2) "EQUI"
+    set ::StatusInfo(Query:Column:3) "EQUI_DESC"
+    set ::StatusInfo(Query:NumberOfRows)    [llength [array names ::EquiResult EQUIPMENT_LIST:EQUIPMENT:*]]
+    #
+    set RowIndex 0
+      
+    foreach RowInfo [array names ::EquiResult EQUIPMENT_LIST:EQUIPMENT:*] {
+      set Index [lindex [split $RowInfo :] end]
+      # original row query
+      #set ::StatusInfo(Query:Row:$RowIndex:0) "T4S_TEST_QUERY_ROW:SAP2EquiNo=$::EquiResult($RowInfo);"
+      # row query to find itemId = equiNr
+      #set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_TEST_QUERY_ROW" "ID" $::EquiResult($RowInfo)]
+      
+      set ::StatusInfo(Query:Row:$RowIndex:0) "T4S_TEST_QUERY_ROW:SAP2EquiNo=$::EquiResult($RowInfo);"
+      set ::StatusInfo(Query:Row:$RowIndex:1) "$::EquiResult($RowInfo) : $::EquiResult(EQUIPMENT_LIST:DESCRIPT:$Index)"
+      set ::StatusInfo(Query:Row:$RowIndex:2) $::EquiResult($RowInfo)
+      set ::StatusInfo(Query:Row:$RowIndex:3) $::EquiResult(EQUIPMENT_LIST:DESCRIPT:$Index)
+      incr RowIndex
+    }
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4Equipment returns $Status"
+    return $Status
+  }  
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::executeQuery4BuildResultSample
+  #
+  # \brief          Dummy procedure to test the construction of the result list in TC and check the TC search query
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \param          QueryName Name of the user query
+  #
+  # \author         J.K., 20091113
+  # \return 
+  #
+  #
+  # \bug 20091113-JK: created
+  # 
+  ##
+  proc executeQuery4BuildResultSample {SessionId QueryName args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4BuildResultSample Start $SessionId $QueryName"
+    
+    set Status "OK"
+    set ::StatusInfo(Query:NumberOfColumns) "4"
+    # index 0 columns has to stay empty, it contains internal search query info that shall not be shown
+    set ::StatusInfo(Query:Column:0) ""
+    set ::StatusInfo(Query:Column:1) "SAMPLE-OBJSTRING"
+    set ::StatusInfo(Query:Column:2) "Sample"
+    set ::StatusInfo(Query:Column:3) "Sample Description"
+    set ::StatusInfo(Query:NumberOfRows) 3
+    
+    set RowIndex 0
+
+    # for each line at the index 0 we need to give the internal TC search query data
+    # the line is build with the buildRowQueryDataString procedure - input parameters are queryName, master form field name, master form field value
+
+    #example for using the procedure to build row query search string with more then 1 entry
+    #set RowSearchString [buildRowQueryDataString "T4S_TEST_QUERY_ROW" "SAP2EquiNo" "P-935"]
+    #set RowSearchString [buildRowQueryDataString "T4S_TEST_QUERY_ROW" "SAP2MatNo" "P-xxx" $RowSearchString]
+    #set ::StatusInfo(Query:Row:$RowIndex:0) $RowSearchString   
+    # for one search entry it enough to just call it this way
+    set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_TEST_QUERY_ROW" "SAP2EquiNo" "P-935"]
+    set ::StatusInfo(Query:Row:$RowIndex:1) "P-935 : a"
+    set ::StatusInfo(Query:Row:$RowIndex:2) "P-935"
+    set ::StatusInfo(Query:Row:$RowIndex:3) "a"
+    set RowIndex 1
+    set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_TEST_QUERY_ROW" "SAP2EquiNo" "P-936"]
+    set ::StatusInfo(Query:Row:$RowIndex:1) "P-936 : b"
+    set ::StatusInfo(Query:Row:$RowIndex:2) "P-936"
+    set ::StatusInfo(Query:Row:$RowIndex:3) "b"
+    set RowIndex 2
+    set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "T4S_TEST_QUERY_ROW" "SAP2EquiNo" "P-937"]
+    set ::StatusInfo(Query:Row:$RowIndex:1) "P-937 : c"
+    set ::StatusInfo(Query:Row:$RowIndex:2) "P-937"
+    set ::StatusInfo(Query:Row:$RowIndex:3) "c" 
+    #test    
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::executeQuery4BuildResultSample returns $Status"
+    return $Status
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::importQueryRowViaBatch
+  #
+  # \brief          Customer specific user-exit to import a Teamcenter user query row via 
+  #                 the T4S Batch-server.
+  #
+  # \param          SessionId unique session ID for the users Teamcenter session
+  # \author         J.S., 20101203
+  # \return 
+  #
+  #
+  # \bug 20101203-JS: created
+  # 
+  ##
+  proc importQueryRowViaBatch {SessionId QueryName ObjectKey args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::importQueryRowViaBatch Start $SessionId $QueryName $ObjectKey"
+    
+    #
+    # createBatchjob {FunctionName ImportObjectId {TransferDirection "TC_IMPORT"} {ZTabId NONE} {AdditionalInfo NONE} {SessionId BATCH} {Filter NONE} {DependOnIds {}} args}
+    #
+    if {$QueryName eq "T4S_DEMO_QUERY"} {
+      # prepare the search query string for additionalInfo        
+      set AdditionalInfo [list "QUERY" "T4S_DEMO_QUERY_ROW SAPMatNo [string trim [lindex [split $ObjectKey :] 0]]"]
+      
+      set Status [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_MM [string trim [lindex [split $ObjectKey :] 0]] "SAP2TC" NONE $AdditionalInfo]
+    } elseif {$QueryName eq "T4S_TEST_QUERY"} {
+      # prepare the search query string for additionalInfo        
+      set AdditionalInfo [list "QUERY" "T4S_TEST_QUERY_ROW SAP2EquiNo [string trim [lindex [split $ObjectKey :] 0]]"]
+      
+      set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_EQUI [string trim [lindex [split $ObjectKey :] 0]] "SAP2TC" NONE $AdditionalInfo]
+    } elseif {$QueryName eq "T4S_NETWORK_QUERY"} {
+      
+      set Network [lindex [split $ObjectKey :] 0]
+      #
+      dict set ObjectKeyDict NETWORK $Network
+      dict set ObjectKeyDict OBJECT_STRING $Network
+
+      # prepare the search query string for additionalInfo
+      set AdditionalInfo [list "QUERY" "T4S_NETWORK_QUERY_ROW SAP2NetworkID [string trim [lindex [split $ObjectKey :] 0]]"]
+      
+      set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_PROJECT_SCHEDULE $ObjectKeyDict "SAP2TC" NONE $AdditionalInfo]
+    } elseif {$QueryName eq "T4S_WBS_ELEMENT_QUERY"} {
+      set WBSElementId [string trim [lindex [split $ObjectKey :] 0]]
+      set ProjectId    [string trim [lindex [split $ObjectKey :] end]]
+      
+      dict set ObjectKeyDict WBS_ELEMENT $WBSElementId
+      dict set ObjectKeyDict OBJECT_STRING $WBSElementId
+        
+      # prepare the search query string for additionalInfo        
+      set AdditionalInfo [list "QUERY" "T4S_WBS_ELEMENT_QUERY_ROW SAP2NetworkID {$WBSElementId} SAP2ProjectID {$ProjectId}"]
+      
+      set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_PROJECT_SCHEDULE $ObjectKeyDict "SAP2TC" NONE $AdditionalInfo]        
+    } elseif {$QueryName eq "Find SAP Project Definition"} { 
+      #
+      # 
+      #
+      set ProjectId    [string trim [lindex [split $ObjectKey :] 0]]
+      #
+      dict set ObjectKeyDict PROJECT_DEFINITION $ProjectId
+      dict set ObjectKeyDict PROJECT_ITEM       "PI-$ProjectId"
+      dict set ObjectKeyDict OBJECT_STRING      $ObjectKey
+      
+      #dict set AdditionalInfo SELECT_MODE QUERY "{Schedule for SAP Project Definition} SAP2ProjectID $ProjectId"
+      dict set AdditionalInfo SELECT_MODE NORMAL
+      set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_PROJECT $ObjectKeyDict "SAP2TC" NONE $AdditionalInfo]        
+    } elseif {$QueryName eq "SAP iPPE - Structure Node"} {
+      set ClassInfo [string trim [lindex [split $ObjectKey :] 0]]
+      set classNum  [string trim [lindex [split $ClassInfo /] 1]]
+      set classType [string trim [lindex [split $ClassInfo /] 0]]
+      set NodeName  [string trim [lindex [split $ObjectKey :] 1]]
+      dict set ObjectKeyDict CLASS_NUM $classNum
+      dict set ObjectKeyDict CLASS_TYPE $classType
+      dict set ObjectKeyDict KEY_DATE ""
+      dict set ObjectKeyDict LANGUAGE_ISO "EN"
+      dict set ObjectKeyDict item_id "OPT-${classType}-$classNum"
+      dict set ObjectKeyDict item_revision_id "A"
+      dict set ObjectKeyDict OPTION_FLAVOUR "classic"
+      dict set ObjectKeyDict CSV_FILE ""
+      dict set ObjectKeyDict DELETE_UNMATCHED_OPTIONS 0
+      dict set ObjectKeyDict OBJECT_STRING "Class: ${classType}/$classNum"
+      
+      set ::SAPDat(Class:PARAMETER:CLASSNUM)     $classNum
+      set ::SAPDat(Class:PARAMETER:CLASSTYPE)    $classType
+      set ::SAPDat(Class:PARAMETER:KEYDATE)      ""
+      set rc [::TPSAP::CLASS::classGetDetail TEST]
+      if {[info exists ::ClassResultDat(CLASSDESCRIPTIONS:CATCHWORD:1)]} {
+        dict set ObjectKeyDict object_name $::ClassResultDat(CLASSDESCRIPTIONS:CATCHWORD:1)
+      } else {
+        dict set ObjectKeyDict object_name "Global Option Item"
+      }
+      dict set ObjectKeyDict REVISION_RULE "Latest Working"
+      #
+      # The OBJECT_STRING key is used for the transaction log search and batch job description
+      #
+      set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_VARIANT_OPTIONS $ObjectKeyDict "SAP2TC" NONE]        
+      
+      unset ObjectKeyDict
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_INIT_PARAMETER
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INIT]
+
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_INTERNAL_OBJECT_ID_PARAMETER
+
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:ALTERNATIVE_NAME) "" ; # Alternative of Item Node
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:APPLICATION_TYPE) "CMP" ; # Application Object Type for iPPE
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:CLASS_NUM) $classNum; # Class Number
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:CLASS_TYPE) $classType; # Class Type
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_EXISTENCE_ONLY) "X" ; # Display Existing GUIDs Only, Create No New Ones
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_MODE_ALL) "X" ; # Ignore Errors
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_MSG_HANDLING) "A" ; # Single-Character Indicator
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:NODE_NAME) $NodeName; # iPPE Node Description
+      set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:VARIANT_NAME) "" ; # PVS Variant
+
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INTERNAL_OBJECT_ID]
+      if {[dict get $ResultDict Status] == "OK"} {
+        set ObjectId [dict get $ResultDict OBJECT_ID]
+      } else {
+        set ObjectId ""
+      }
+      #
+      dict set ObjectKeyDict ALTERNATIVE_NAME ""
+      dict set ObjectKeyDict APPLICATION_TYPE "CMP"
+      dict set ObjectKeyDict CLASS_NUM $classNum
+      dict set ObjectKeyDict CLASS_TYPE $classType
+      dict set ObjectKeyDict NODE_NAME $NodeName
+      dict set ObjectKeyDict VARIANT_NAME ""
+      dict set ObjectKeyDict NODE_ID $ObjectId
+      dict set ObjectKeyDict option_item_id "OPT-${classType}-$classNum"
+      dict set ObjectKeyDict option_item_revision_id "A"
+      #
+      # The OBJECT_STRING key is used for the transaction log search and batch job description
+      #
+      dict set ObjectKeyDict OBJECT_STRING "Structure Node: ${classType}-$classNum/CMP/$NodeName"
+      #
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_CLOSE_PARAMETER
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_CLOSE]
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::importQueryRowViaBatch T4S_IMPORT_IPPE_NODES $ObjectKeyDict"
+      set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_IPPE_NODES $ObjectKeyDict "SAP2TC" NONE]        
+    } else {
+      set Status UNKNOWN
+    }    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::importQueryRowViaBatch returns $Status"
+    return $Status
+  }
+
+  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::QUERY::CUSTOM::MAPPING::buildRowQueryDataString
+  #
+  # \brief          procedure to build the result string for TC, containing TCQuery,FieldName,Value in a special format
+  #
+  # \param          RowQueryName Name of the user query
+  # \param          EntryFiledName Name master form entry field
+  # \param          EntryValue the wanted value of the master form field 
+  # \param          RowQueryDataString used to build row query search string with more then 1 entry
+  #
+  # \author         J.K., 20091113
+  # \return 
+  #
+  #
+  # \bug 20091113-JK: created
+  # 
+  ##
+  proc buildRowQueryDataString {RowQueryName EntryFiledName EntryValue {RowQueryDataString ""} args} {  
+    if {[string trim $RowQueryDataString] eq ""} {
+      set RowQueryDataString "${RowQueryName}:${EntryFiledName}=${EntryValue};"
+    } else {
+      set RowQueryDataString "${RowQueryDataString}${EntryFiledName}=${EntryValue};"
+    }
+    return $RowQueryDataString
+  }
+}

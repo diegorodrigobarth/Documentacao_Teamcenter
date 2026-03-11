@@ -1,0 +1,37 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            IMPORT          
+****************************
+Server Hostname :  SRVTCCORP-PRD
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\2\tcserver.exef103e08.syslog
+LOG-FileName is:  ORC - Envia Portal.xml.log
+XML-FileName is:  ORC - Envia Portal.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_import
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+Workflow Template Import Mode: No Overwrite
+
+
+
+
+///// Teamcenter Import Summary BEGIN: Processed the following PLMXML Elements
+  Element:: UserData                                           Count:: 3 
+  Element:: WorkflowBusinessRule                               Count:: 2 
+  Element:: WorkflowBusinessRuleHandler                        Count:: 2 
+  Element:: WorkflowHandler                                    Count:: 4 
+  Element:: WorkflowTemplate                                   Count:: 3 
+///// Teamcenter Import Summary: Processed the following Teamcenter Objects
+ TCObject:: EPMBRHandler                                       Count:: 2 
+ TCObject:: EPMBusinessRule                                    Count:: 2 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 1 
+ TCObject:: EPMHandler                                         Count:: 4 
+ TCObject:: EPMTaskTemplate                                    Count:: 1 
+ TCObject:: EPMTesisSAPLogonTemplate                           Count:: 1 
+///// Teamcenter Import Summary END: /////
+
+

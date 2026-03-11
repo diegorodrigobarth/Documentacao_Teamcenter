@@ -1,0 +1,66 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\SIEMEN~1.ALD\AppData\Local\Temp\2\tcserver.exe40c07557.syslog
+LOG-FileName is:  projeto.xml.log
+XML-FileName is:  projeto.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [TxCAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Projeto de Ferramental" does not have a master value.
++++ Object [DqHAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Terceirização" does not have a master value.
++++ Object [jBDAwQOxZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Detalhar Orçamento  Completo" does not have a master value.
++++ Object [zhPAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Iniciar Projeto" does not have translation in "pt_BR".
++++ Object [D6PAwQOxZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Detalhar Orçamento Projeto" does not have a master value.
++++ Object [jdMAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Criar Requisição Completa" does not have translation in "pt_BR".
++++ Object [zdEAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Criar Requisição Projeto" does not have translation in "pt_BR".
++++ Object [DKPAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or1" does not have a master value.
++++ Object [jRGAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate CT CNC" does not have a master value.
++++ Object [DGEAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: Property "fnd0Instructions" on object "EPMConditionTaskTemplate Precisa de Simulação por Especialista?" does not have translation in "pt_BR".
++++ Object [j1GAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Tipo de Ferramenta" does not have a master value.
++++ Object [j9HAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Simulação Estrutural FEA" does not have a master value.
++++ Object [DmEAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Ou 30" does not have a master value.
++++ Object [jpKAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Simulação de Solda" does not have a master value.
++++ Object [jxAAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Simulação de Corte CNC" does not have a master value.
++++ Object [z9OAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Simulação de Usinagem" does not have a master value.
++++ Object [zxDAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate ou 1" does not have a master value.
++++ Object [T9AAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OU70" does not have a master value.
++++ Object [z1GAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate E20" does not have a master value.
++++ Object [DyCAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Validação Aprovada" does not have translation in "pt_BR".
++++ Object [z5DAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Terceirizacao 2" does not have a master value.
++++ Object [zFOAwQOxZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Importar Projeto" does not have a master value.
++++ Object [DSAAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Update Propriedades" does not have translation in "pt_BR".
++++ Object [jJLAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Imprimir detalhamentos 2D" does not have translation in "pt_BR".
++++ Object [zBNAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR6" does not have a master value.
++++ Object [jZBAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Relatorio dimensional MMC?" does not have a master value.
++++ Object [TxPAwQOxZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Programa MMC?" does not have a master value.
++++ Object [zNMAwQOxZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Matemático para MMC" does not have a master value.
++++ Object [zZEAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Criar Programa MMC" does not have a master value.
++++ Object [ztAAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR55" does not have a master value.
++++ Object [jlHAwQOxZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR20" does not have a master value.
++++ Object [DaLAwQOxZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Entregar para Requisitante" does not have translation in "pt_BR".
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 53 
+ TCObject:: EPMBRHandler                                       Count:: 43 
+ TCObject:: EPMBusinessRule                                    Count:: 43 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 7 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 11 
+ TCObject:: EPMHandler                                         Count:: 24 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 7 
+ TCObject:: EPMTaskTemplate                                    Count:: 7 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: WorkflowAction                                     Count:: 53 
+ Element:: WorkflowBusinessRule                               Count:: 43 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 43 
+ Element:: WorkflowHandler                                    Count:: 24 
+ Element:: WorkflowTemplate                                   Count:: 32 
+///// Teamcenter Export Summary END: /////
+
+

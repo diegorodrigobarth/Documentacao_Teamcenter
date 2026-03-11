@@ -1,0 +1,510 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Work Breakdown Structure Bill of Material Mapping
+#
+# \file          t4s_wbs_bom_mapping_template.sd
+# \pre           For the Work Breakdown Structure Bill of Material (WBS BOM)
+#                the following preference are used:
+#                  T4S_WBS_BillOfMaterialTypeList
+#                  T4S_WBS_BillOfMaterialMapping4<ViewType>
+#                  T4S_WBS_BillOfMaterialHeaderTypeList or T4S_MaterialMasterTypeList
+#                  T4S_WBS_BillOfMaterialHeaderMapping4<ObjectType> or T4S_MaterialMasterMapping4<ObjectType>
+#                  T4S_WBS_BillOfMaterialLineMapping4<ObjectType> or T4S_MaterialMasterMapping4<ObjectType>
+#                  T4S_WBS_BillOfMaterialOccurrenceNotes4<BOM View>
+#                  T4S_WBS_BillOfMaterialMapping2<ViewType>
+#                  T4S_WBS_BillOfMaterialFieldMapping2<RelationInformation>
+#
+#
+namespace eval ::T4S::WBS_BOM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_WBS_BillOfMaterial
+  namespace export TC_Object2SAP_WBS_BillOfMaterialPostAction
+  namespace export TC_Object2SAP_WBS_BillOfMaterialPosition
+  namespace export SAP_WBS_BillOfMaterial2TC_Object
+  namespace export getTcData
+
+  variable BomPositionInfo
+  variable BomHeaderInfo
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          This function is called to extract the WBS BOM data for a given BOM view tag, the resulting 
+  #                 Tc data is stored in the TcData buffer.
+  #                 
+  # \author         J.S., 20130306
+  #
+  # \param          ObjectTag of the BOM view that represents the WBS BOM in Tc.
+  # \param          args not used
+  #
+  # \return         ITK_ok (=0) or List of ITK status and error message.
+  #
+  #
+  proc getTcData {ObjectTag args} {
+    # the rules can be added here 
+    # they are evaluated only for batch jobs
+    # set ObjectStatus [::ITK::getObjectData $ObjectTag T4S WBS_BOM WBS_BillOfMaterial MaterialMaster -unpack_all_bomlines=true -hide_variants_bomlines=true]
+    set ObjectStatus [::ITK::getObjectData $ObjectTag T4S WBS_BOM WBS_BillOfMaterial MaterialMaster]
+    return $ObjectStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific WBS BOM header mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          TargetTypeName specified transaction target type name
+  # \param          args not used
+  #
+  # \author         J.S., 20130306
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_WBS_BillOfMaterial {TransactionId SourceObjectInfo TargetTypeName args} {
+    variable BomPositionInfo
+    variable BomHeaderInfo
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set BomPositionInfo(BomLineIndex) 0
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::TC_Object2SAP_WBS_BillOfMaterial Start $SourceObjectInfo $TargetTypeName"
+    #
+    # First we init the SAP Datastructure
+    #
+    ::TPSAP::WBS_BOM::initSAPBomStructures
+    #
+    if {[dict exists $SourceObjectInfo ItemRevisionType]} {
+      set ItemRevisionType [dict get $SourceObjectInfo ItemRevisionType]
+      set ItemType         [dict get $SourceObjectInfo ItemType]
+
+      set Item                 "$ItemRevisionType:items_tag:$ItemType"
+      set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+      set ItemRev              $ItemRevisionType
+      set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      set ItemID               [::T4X::TC::MAPPING::IndexedFieldMapping "0" $Item "item_id"]
+
+      # Set the WBSElement number of the BOM header:
+      set WBSElement    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" "$ItemRevisionType:IMAN_reference:SAP2WBS_ElementRevision:IMAN_master_form_rev:SAP2WBS_ElementRevisionMaster" "sap2WBS_ElementId"]]
+      if {$WBSElement eq ""} {
+        set WBSElement    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster "sap2WBS_ElementId"]]
+      }
+      if {$WBSElement eq ""} {
+        ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID, no assigned WBS Element found" ERROR
+        return "ERROR"
+      }
+      set Plant    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" "$ItemRevisionType:IMAN_reference:SAP2WBS_ElementRevision:IMAN_master_form_rev:SAP2WBS_ElementRevisionMaster" "sap2Plant"]]
+      if {$Plant eq ""} {
+        set Plant    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster "sap2Plant"]]
+      }
+      if {$Plant eq ""} {
+        ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID, no assigned Plant found" ERROR
+        return "ERROR"
+      }
+      # Set the material number of the BOM header:
+      set SAPMatNo    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster "SAPMatNo"]]
+      if {$SAPMatNo eq ""} {
+        ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID, no Material Master has been created yet" ERROR
+        return "ERROR"
+      }
+      #
+      # please make sure that you remove the number mask before you call the convertion function for the WBS ID
+      #
+      set ::SAPDat(WBS_BOM:ECSIN:PSPNR)                 [::TPSAP::PROJECT::getInternalPSPNR $WBSElement]
+      if {[string length $::SAPDat(WBS_BOM:ECSIN:PSPNR)] == 0} {
+        set ::SAPDat(WBS_BOM:ECSIN:PSPNR)               $WBSElement
+      }
+      set ::SAPDat(WBS_BOM:ECSIN:MATNR)                 [::TPSAP::MM::getInternalMaterialNumber $SAPMatNo]
+      set ::SAPDat(WBS_BOM:ECSIN:WERKS)                 $Plant ; # Plant
+      set ::SAPDat(WBS_BOM:ECSIN:STLAN)                 "2" ; # Bom Usage
+      set ::SAPDat(WBS_BOM:ECSIN:STLTY)                 "P" ; # Bom type (P = WBS BOM)
+      set ::SAPDat(WBS_BOM:ECSIN:STLAL)                 "1" ; # Bom Alternative
+      #
+      # Caution: do not use ChangeNumber and BomValidFrom together!
+      #
+      #set ::SAPDat(WBS_BOM:ECSIN:AENNR)                [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster "SAPChangeNo"] ; # ChangeNumber
+      #set ::SAPDat(WBS_BOM:ECSIN:DATUV)                "" ; # Valid from
+    } else {
+      ::T4X::CORE::storeMessage2 MAPPING "::T4S::WBS_BOM::CUSTOM::MAPPING::TC_Object2SAP_WBS_BillOfMaterial ItemRevisionType not found in SourceObjectInfo" ERROR
+      return "ERROR"
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::TC_Object2SAP_WBS_BillOfMaterial returns OK"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::WBS_BOM::CUSTOM::MAPPING::TC_Object2SAP_WBS_BillOfMaterialPostAction
+  # \brief          This function is called AFTER the general mapping and can be used
+  #                 to perform additional steps after the header and position mapping.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType
+  # \param          ItemRevisionType
+  # \param          MappingStatus
+  # \param          args Not used
+  #
+  # \author         kh, 20131022
+  #
+  # \return         OK
+  #
+  #
+  proc TC_Object2SAP_WBS_BillOfMaterialPostAction { TransactionId SourceObjectInfo TargetTypeName MappingStatus args } {
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransactionId >$TransactionId<, SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName< and MappingStatus >$MappingStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$Status<"
+    #
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific WBS BOM position mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          TargetTypeName specified transaction target type name
+  # \param          args not used
+  #
+  # \author         J.S., 20130306
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_WBS_BillOfMaterialPosition {TransactionId PositionIndex SourceObjectInfo TargetTypeName args} {
+    variable BomPositionInfo
+    variable BomHeaderInfo
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::TC_Object2SAP_WBS_BillOfMaterialPosition Start $TransactionId $PositionIndex $SourceObjectInfo $TargetTypeName"
+
+    if {[dict exists $SourceObjectInfo ItemRevisionType]} {
+      set ItemRevisionType [dict get $SourceObjectInfo ItemRevisionType]
+      set ItemType         [dict get $SourceObjectInfo ItemType]
+      set Item                 "$ItemRevisionType:items_tag:$ItemType"
+      set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+      set ItemRev              $ItemRevisionType
+      set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+
+      # Set Position number and type:
+      set Position         [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_sequence_no"]
+      set PositionType     "L"   ;# standard position type (see below)
+
+      # set the material number:
+      set SAPMatNo         [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $ItemRevMaster "SAPMatNo"]]
+      set ItemID           [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $Item "item_id"]
+
+      
+      if {$SAPMatNo eq ""} {
+        ::T4X::CORE::storeMessage2 MAPPING "BOM error: no SAP Material number stored for Pos $Position (ItemID $ItemID). Does the MM already exist?" ERROR
+        return "ERROR"
+      }
+
+      set Description    [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $ItemRev "object_name"]
+    } else {
+      ::T4X::CORE::storeMessage2 MAPPING "::T4S::WBS_BOM::CUSTOM::MAPPING::TC_Object2SAP_WBS_BillOfMaterialPosition ItemRevisionType not found in SourceObjectInfo" ERROR
+      return "ERROR"
+    }
+    #
+    set ITEM_TEXT1     "Test text 1"   ;#"[::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "BEMERKUNG"]"
+    set SortField      ""
+    set Quantity       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_quantity"]
+
+    if {[string trim $Quantity] eq "" || [string trim $Quantity] == 0} {
+      set Quantity       "1"
+    }
+    # Force the number to have exactly three decimals
+    #    (and if they are only zeros; if the input string is longer, then it is rounded):
+    set Quantity  [format "%0.3f" $Quantity]
+    # Replace the dot in the Quantity string by a comma:
+    regsub -all {\.} $Quantity  {,} Quantity
+    # Caution: there may be the need to format it in a different way, depending on the SAP system!
+
+    #
+    # Read a user defined Occurrence Note from the current BOM line,
+    # the extraction of the user defined Occurrence Note can be defined in
+    # the corresponding "T4S_WBS_BillOfMaterialOccurrenceNotes4<BOM View>" preference
+    #
+    # If the OccNote is "Rohmass" or "Text" then set the PosType accordingly; else to default:
+    set T4S_PosType      [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "SAP2T4S_OccNote"]]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++++++ SAP2T4S_OccNote: '$T4S_PosType' +++++++++++++++++++++++++++++++++++"
+
+    if {$::T4S::WBS_BOM::MAPPING::CtrlParam(AutoInitOfPositionData) ne "TRUE"} {
+      incr BomPositionInfo(BomLineIndex)
+      set BomLineIndex $BomPositionInfo(BomLineIndex)
+    } else {
+      set BomLineIndex $PositionIndex
+    }
+    
+    ::TPSAP::WBS_BOM::initPositionStructure $BomLineIndex
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++++++ BomLineIndex: '$BomLineIndex' +++++++++++++++++++++++++++++++++++"
+    puts "++++++++++++++ BomLineIndex: '$BomLineIndex' +++++++++++++++++++++++++++++++++++"
+    # Set the values for the current position:
+    set ::SAPDat(WBS_BOM:T_STPOB:CADPO:$BomLineIndex)       "X"
+    set ::SAPDat(WBS_BOM:T_STPOB:MENGE:$BomLineIndex)       $Quantity
+    set ::SAPDat(WBS_BOM:T_STPOB:POSNR:$BomLineIndex)       $Position
+    set ::SAPDat(WBS_BOM:T_STPOB:SORTF:$BomLineIndex)       $SortField
+    set ::SAPDat(WBS_BOM:T_STPOB:POSTP:$BomLineIndex)       $PositionType
+
+    if {$T4S_PosType eq "TEXT" } {
+      set set ::SAPDat(WBS_BOM:T_STPOB:POSTP:$BomLineIndex)  "T"
+      set ::SAPDat(WBS_BOM:T_STPOB:POTX1:$BomLineIndex)       $ITEM_TEXT1
+      set ::SAPDat(WBS_BOM:T_STPOB:POTX2:$BomLineIndex)       "POTX2 $ITEM_TEXT1"
+      # Caution: SAP only allows creating a "Text position" when no IDNRK is transferred, but POTX1
+    } else {
+      # PosType = standard, as defined in $PositionType (mostly "L")
+      set ::SAPDat(WBS_BOM:T_STPOB:POSTP:$BomLineIndex)       $PositionType
+      set ::SAPDat(WBS_BOM:T_STPOB:IDNRK:$BomLineIndex)       [::TPSAP::MM::getInternalMaterialNumber $SAPMatNo]
+      set ::SAPDat(WBS_BOM:T_STPOB:POTX1:$BomLineIndex)       $ITEM_TEXT1
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::TC_Object2SAP_WBS_BillOfMaterialPosition Returns $PositionIndex"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  # \author         J.S., 20130306
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  # \param          ObjectKey SAP object id information
+  #
+  # @return 
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::getObjectInfo starts"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific WBS BOM reverse mapping function template
+  # \author         J.S., 20130306
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          ObjectKey SAP object id information
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_WBS_BillOfMaterial2TC_Object {TransactionId SourceObjectInfo TargetTypeName Status ObjectKey args} {
+  
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set MappingStatus "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::SAP_WBS_BillOfMaterial2TC_Object Start $TransactionId $Status"
+
+    set BomViewType $::TcData(ItemInfo:TypeName)
+
+    set ItemRevisionType $::TcData(0:ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+    set ItemType [string trim $ItemType]
+
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SentBOMToSAP "ERROR ($Status)"
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::SAP_WBS_BillOfMaterial2TC_Object itemtype $ItemRevisionType"
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SentBOMToSAP "[clock format [clock seconds] -format "%Y-%m-%d %T"]"
+      #
+      # If one of the additional transactions failed, do something else:
+      if {$Status eq "UPDATED_WITH_ERROR"} {
+        #
+      }
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::SAP_WBS_BillOfMaterial2TC_Object Returns $MappingStatus"
+    return $MappingStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::WBS_BOM::CUSTOM::MAPPING::ctrlBeforeMultiTransferLoop
+  # \brief          Customer specific mapping function to control the
+  #                 MultiTransferLoop. This function is called before
+  #                 every transfer within such a loop. It can be used
+  #                 to perform any action in between two transfers
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          args Not used
+  #
+  # \author         kh, 20131211
+  #
+  # \return         Status to control the loop (OK (=continue), SKIPPED (=skip this transfer) or ERROR (=stop loop))
+  #
+  #
+  proc ctrlBeforeMultiTransferLoop { TransactionId TransferIndex args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::WBS_BOM::CUSTOM::MAPPING::ctrlAfterMultiTransferLoop
+  # \brief          Customer specific mapping function to control the
+  #                 MultiTransferLoop. This function is called after
+  #                 every transfer within such a loop. It can be used
+  #                 to perform any action in between two transfers or
+  #                 to cancel the loop by modified the returned status.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          TransferStatus The status of the previously performed transfer
+  # \param          args Not used
+  #
+  # \author         kh, 20131211
+  #
+  # \return         Status of the transfer
+  #
+  #
+  proc ctrlAfterMultiTransferLoop { TransactionId TransferIndex TransferStatus args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex< and TransferStatus >$TransferStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $TransferStatus] "$FunctionName finished with >$TransferStatus<"
+    #
+    return $TransferStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::WBS_BOM::CUSTOM::MAPPING::ctrlAfterMultiTransferLoop_ContinueOnError
+  # \brief          Customer specific mapping function to control, if the
+  #                 MultiTransferLoop should continue even if there was
+  #                 an error in the previous transfer during the loop.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          TransferStatus The status of the previously performed transfer
+  # \param          args Not used
+  #
+  # \author         kh, 20140204
+  #
+  # \return         TRUE -> Loop will continue in case of an ERROR; FALSE -> Loop will stop in case of an ERROR (default)
+  #
+  #
+  proc ctrlAfterMultiTransferLoop_ContinueOnError { TransactionId TransferIndex TransferStatus args } {
+    #
+    set rc "FALSE"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex< and TransferStatus >$TransferStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific WBS BOM RuleHandler function template
+  #
+  # \author         J.S., 20130306
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments 
+  #                 named "-user_rule". If the argument is not specified the value 
+  #                 is "Default"
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId SourceObjectInfo Action RuleName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Decision "EPM_nogo"
+    set Status "OK"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $SourceObjectInfo"
+
+    if {$RuleName eq "Default"} {
+      if {[string length $::SAPDat(WBS_BOM:ECSIN:PSPNR)] > 0 && [string length $::SAPDat(WBS_BOM:ECSIN:MATNR)] > 0} {
+        set Decision "EPM_go"
+      } else {
+        set ::StatusInfo(DecisionInfo) "MISSING_MANDATORYFIELDS"
+      }
+    } else {
+      #
+      # add your own checks for different rule names here
+      #
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::WBS_BOM::CUSTOM::MAPPING::callCustomerRuleHandler Returns $Decision"
+    return $Decision
+  }
+}

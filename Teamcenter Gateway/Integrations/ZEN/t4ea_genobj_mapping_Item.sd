@@ -1,0 +1,527 @@
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:        T4EA
+# \file           t4ea_genobj_mapping_Item.sd
+# \brief          Generic Object Mapping - Focco Integrador
+
+namespace eval ::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM {
+  namespace export TC_Object2EA_Object
+  namespace export performTransfer
+  namespace export getObjectInfo
+  namespace export EA_Object2TC_Object
+  namespace export checkConnection2EA4Transaction
+  namespace export callCustomerRuleHandler
+
+  ##
+  # \brief This variable stores the input to the target EA system.
+  variable ERPInputDat
+  ##
+  # \brief Variable to store the output of the EA call.
+  variable ERPOutputDat
+  ##
+  # \brief Mode of the export: UPDATE or CREATE
+  variable Mode
+  ##
+  # \details The identifying value for the EA object
+  variable ERPMatNo
+  #
+  variable payload
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object mapping function for TargetTypeName
+  #
+  # \param          TransactionId     TC session id
+  # \param          TargetTypeName    TargetTypeName specified in the TC preferences
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+
+    variable ERPInputDat
+    variable ERPOutputDat
+    variable Mode
+    variable payload
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $TargetTypeName $ItemType"
+
+    set ERPInputDat   [dict create]
+    set ERPOutputDat  [dict create]
+    set Mode          "CREATE"
+
+    # Definir objetos base
+    set Item               $ItemRevisionType:items_tag:$ItemType
+    set ItemMaster        "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev            $ItemRevisionType
+    set ItemRevMaster     "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set GlobalItemType 		 $ItemType
+
+    # Mapeamento de campos principais
+    set ItemCode          [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id]
+    set ItemRevision      [::T4X::TC::MAPPING::FieldMapping $ItemRev item_revision_id]
+    set TcItemDesc        [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]
+    set ItemDesc          "${ItemCode}-${TcItemDesc}"
+
+    # Campos customizados
+    set ChaveProduto      [::T4X::TC::MAPPING::FieldMapping $ItemRev ""]
+    set ItemBase          [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_ItemBase"]
+    set CodigoMarca       [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_CodigoMarca"]
+
+    # PDM
+    set PDMGrupo          	[::T4X::TC::MAPPING::FieldMapping $ItemMaster ""]
+    set PDMModificador    	[::T4X::TC::MAPPING::FieldMapping $ItemMaster ""]
+    set PDMAtributoDesc   	[::T4X::TC::MAPPING::FieldMapping $ItemMaster ""]
+    set PDMAtributoConteudo [::T4X::TC::MAPPING::FieldMapping $ItemMaster ""]
+    set PDMAtributoAbrev  	[::T4X::TC::MAPPING::FieldMapping $ItemMaster ""]
+
+    # Estoque
+    set ClassifEstoque    [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Classificacao"]
+    set AlmoxarifadoEstoque [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_AlmoxEstoque"]
+	set UnidadeMedida     "UN"
+    #set UnidadeMedida     [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_UnidadeMedida"]
+    set BaixaAutomatica   [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_BaixaAutomat"]
+
+    # Engenharia
+    set ClassifEngenharia [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Classificacao"]
+    set TipoItem          [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_TipoItem"]
+    set TipoEstrutura     [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_TipoEstrutura"]
+    set PesoLiquido       [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_PesoLiquido"]
+    set PesoBruto         [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_PesoBruto"]
+    set CodigoDesenho     [::T4X::TC::MAPPING::FieldMapping $Item 	 "item_id"]
+    set Cubagem           [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Cubagem"]
+    set TipoProduto       [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_TipoProduto"]
+    set TipoPerda         [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_TipoPerda"]
+    set PerdaSetup        [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_PerdaSetup"]
+    set Perda             [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Perda"]
+    set Inspecao          [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Inspecao"]
+    set InspecaoLab       [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_InspecaoLab"]
+    set Rastreabilidade   [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Rast"]
+
+    # Planejamento
+    set ClassifPlanejamento [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Classificacao"]
+    set Fantasma          	[::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Fantasma"]
+    set TipoApontamento   	[::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_TpApontamento"]
+
+    # Comercial
+    set ClassifComercial  	[::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Classificacao"]
+    set DescComercial     	[::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_DescComercial"]
+    set IndicadorEmbalagem 	[::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_IndicEmbalagem"]
+
+    # Contábil
+    set ClassifContabil   [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Classificacao"]
+    set ClassifFiscal     [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_ClassifFiscal"]
+
+    # Custos e Suprimentos
+    set ClassifCustos     	[::T4X::TC::MAPPING::FieldMapping $ItemRev ""]
+    set ClassifSuprimentos 	[::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Classificacao"]
+
+    # Características
+    set CaractCodigo      [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_CaractCodigo"]
+    set CaractResposta    [::T4X::TC::MAPPING::FieldMapping $ItemRev ""]
+    set CaractFormula     [::T4X::TC::MAPPING::FieldMapping $ItemRev ""]
+    set CaractSequencia   [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_CaracSequencia"]
+	#
+	set Configurado      [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Config"]
+	set Processo      	 [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_ItemProcesso"]
+	set Prototipo	     [::T4X::TC::MAPPING::FieldMapping $ItemRev "z9_focco_int_Prototipo"]
+
+	
+    # Outros
+	set Observacoes ""
+	set DadoAdicionalPasta ""
+	set CNPJ "57006264000170"
+	set Cliente ""
+	set Estabelecimento ""
+	set Fornecedor ""
+	set DadoAdicionalCampo "Created By Teamcenter"
+	
+    # Valores padrão se campos estiverem vazios
+    if {$ChaveProduto eq ""} { set ChaveProduto "9620704954" }
+    if {$CodigoMarca eq ""} { set CodigoMarca "999999" }
+    if {$TipoItem eq ""} { set TipoItem "0" }
+    if {$TipoEstrutura eq ""} { set TipoEstrutura "0" }
+    if {$TipoProduto eq ""} { set TipoProduto "0" }
+    if {$TipoPerda eq ""} { set TipoPerda "0" }
+    if {$TipoApontamento eq ""} { set TipoApontamento "0" }
+    if {$BaixaAutomatica eq ""} { set BaixaAutomatica "false" }
+    if {$Inspecao eq ""} { set Inspecao "false" }
+    if {$InspecaoLab eq ""} { set InspecaoLab "false" }
+    if {$Rastreabilidade eq ""} { set Rastreabilidade "false" }
+    if {$Fantasma eq ""} { set Fantasma "false" }
+    if {$IndicadorEmbalagem eq ""} { set IndicadorEmbalagem "false" }
+    if {$Observacoes eq ""} { set Observacoes "Criado por integração Teamcenter - Focco" }
+	if {$Configurado eq ""} {set Configurado "false"}
+	if {$Processo eq ""} {set Processo "false"}
+	if {$Prototipo eq ""} {set Prototipo "false"}
+	
+
+    # Tratamento de valores numéricos
+    if {$PesoLiquido eq ""} { set PesoLiquido "0.0" }
+    if {$PesoBruto eq ""} { set PesoBruto "0.0" }
+    if {$Cubagem eq ""} { set Cubagem "0.0" }
+    if {$PerdaSetup eq ""} { set PerdaSetup "0.0" }
+    if {$Perda eq ""} { set Perda "0.0" }
+    if {$CaractSequencia eq ""} { set CaractSequencia "99999" }
+    if {$DadoAdicionalPasta eq ""} { set DadoAdicionalPasta "0" }
+    if {$ItemBase eq ""} {set indicadorItemBase "false"} else {set indicadorItemBase "true"}
+
+    # Log dos campos mapeados
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItemCode > $ItemCode"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItemDesc > $ItemDesc"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ChaveProduto > $ChaveProduto"
+
+ # Construção do JSON payload conforme modelo fornecido
+    set payload "\{"
+    append payload "\"chaveProduto\":\"$ChaveProduto\","
+    append payload "\"cnpj\":\"$CNPJ\","
+    append payload "\"item\":\{"
+    append payload "\"codigo\":\"$ItemCode\","
+    append payload "\"descricao\":\"$ItemDesc\","
+    append payload "\"indicadorItemBase\":\"$indicadorItemBase\","
+    append payload "\"itemBase\":\"$ItemBase\","
+    append payload "\"configurado\":\"$Configurado\","
+    append payload "\"itemProcesso\":\"$Processo\","
+    append payload "\"prototipo\":\"$Prototipo\","
+    append payload "\"codigoMarca\":$CodigoMarca,"
+    append payload "\"observacoes\":\"$Observacoes\","
+    
+    # PDM
+    #append payload "\"pdm\":\{"
+    #append payload "\"grupo\":\"$PDMGrupo\","
+    #append payload "\"modificador\":\"$PDMModificador\","
+    #append payload "\"atributos\":\["
+    #append payload "\{"
+    #append payload "\"descricaoAtributo\":\"$PDMAtributoDesc\","
+    #append payload "\"conteudo\":\"$PDMAtributoConteudo\","
+    #append payload "\"abreviacao\":\"$PDMAtributoAbrev\""
+    #append payload "\}"
+    #append payload "\]"
+    #append payload "\},"
+    
+    # Características
+    # append payload "\"caracteristicas\":\{"
+    # append payload "\"caracteristica\":\["
+    # append payload "\{"
+    # append payload "\"codigoCaracteristica\":\"$CaractCodigo\","
+    # append payload "\"sequenciaCaracteristica\":$CaractSequencia"
+    # append payload "\}"
+    # append payload "\]"
+    # append payload "\},"
+    
+    # Estoque
+    append payload "\"estoque\":\{"
+    append payload "\"classificacaoItemEstoque\":\"$ClassifEstoque\","
+    append payload "\"almoxarifadoEstoque\":\"$AlmoxarifadoEstoque\","
+    append payload "\"unidadeMedidaEstoque\":\"$UnidadeMedida\","
+    append payload "\"baixaAutomatica\":$BaixaAutomatica"
+    append payload "\},"
+    
+    # Engenharia
+    append payload "\"engenharia\":\{"
+    append payload "\"classificacaoItemEngenharia\":\"$ClassifEngenharia\","
+    append payload "\"tipoItem\":\"$TipoItem\","
+    append payload "\"tipoEstrutura\":\"$TipoEstrutura\","
+    append payload "\"pesoLiquido\":$PesoLiquido,"
+    append payload "\"pesoBruto\":$PesoBruto,"
+    append payload "\"codigoDesenho\":\"$CodigoDesenho\","
+    append payload "\"cubagem\":$Cubagem,"
+    append payload "\"tipoProduto\":\"$TipoProduto\","
+    append payload "\"tipoPerda\":\"$TipoPerda\","
+    append payload "\"perdaSetup\":$PerdaSetup,"
+    append payload "\"perda\":$Perda,"
+    append payload "\"inspecao\":$Inspecao,"
+    append payload "\"inspecaoLaboratorial\":$InspecaoLab,"
+    append payload "\"rastreabilidade\":$Rastreabilidade,"
+    append payload "\"cliente\":\"$Cliente\","
+    append payload "\"estabelecimento\":\"$Estabelecimento\","
+    append payload "\"fornecedor\":\"$Fornecedor\""
+    append payload "\},"
+    
+    # Planejamento
+    append payload "\"planejamento\":\{"
+    append payload "\"classificacaoItemPlanejamento\":\"$ClassifPlanejamento\","
+    append payload "\"fantasma\":$Fantasma,"
+    append payload "\"tipoApontamento\":\"$TipoApontamento\""
+    append payload "\},"
+    
+    # Comercial
+    append payload "\"comercial\":\{"
+    append payload "\"classificacaoItemComercial\":\"$ClassifComercial\","
+    append payload "\"descricaoComercial\":\"$DescComercial\","
+    append payload "\"indicadorEmbalagem\":$IndicadorEmbalagem"
+    append payload "\},"
+    
+    # Contábil
+    append payload "\"contabil\":\{"
+    append payload "\"classificacaoItemContabil\":\"$ClassifContabil\","
+    append payload "\"codigoClassificacaoFiscal\":\"$ClassifFiscal\""
+    append payload "\},"
+    
+    # Custos
+    append payload "\"custos\":\{"
+    append payload "\"classificacaoItemCustos\":\"$ClassifCustos\""
+    append payload "\},"
+    
+    # Suprimentos
+    append payload "\"suprimentos\":\{"
+    append payload "\"classificacaoItemSuprimentos\":\"$ClassifSuprimentos\""
+    append payload "\},"
+    
+    # Dados Adicionais
+    #append payload "\"dadoAdicional\":\{"
+    #append payload "\"pasta\":$DadoAdicionalPasta,"
+    #append payload "\"campo\":\"$DadoAdicionalCampo\""
+    #append payload "\}"
+    
+    append payload "\}"
+    append payload "\}"
+
+    # Log do payload
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "JSON Payload: $payload"
+
+    set Status OK
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific function to perform the actual transfer to the EA system
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  #
+  # \return         OK, ERROR, UNKNOWN OR UPDATED
+  #
+  proc performTransfer { TransactionId TargetTypeName args } {
+
+    variable Mode
+    variable payload
+    variable ERPOutputDat
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "ERROR"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $TransactionId ($Mode)"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Iniciando Integracao do Item com Focco Integrador"
+         
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN $payload		  
+
+    # Set the URL of the web service
+    set url "https://foccoerp.zensa.com.br/TESWeb/api/foccointegrador/v1/itens"
+    
+    # Set the Bearer token
+    set bearerToken "CfDJ8FKWRJAD1HxLoPDJoBaZxYJhteAZAvEWztHqPVJan1auGZRA-My1dHFp-pIXUNh9sAXC8ACXHFY6MhekfDGXhPartZuXKPGOwtxktDM110h5MHf-b1HK42Z44zUyxcPSQC9QwW9y4KjdYKrOkDp4sdHz-yoTFqCRphOdS9vOhrXO3N8nu61WkOhHwg9AQb8pBJqq8ihA3l_qjHuY7OngQvXKTySOc2P0iDxZ4-t0njREl4YApJrUeyC1-i_hEW_AuN9AmJ_QTUepntTqlYMsIfM0grM9vORAFCM4_d3s8GLMPo417YT48k1knlSX4NRmqKLa8gqIleCZ9q-zRgytCzVCungGsm3GRohSKoc2CgrtAgszm8TY9K6-PzJOzj5efkXgXE-ZjpQ93iswKOeTQTxGlg2-rGVmJ1rHMDBlrrcyJodhR8kBe1gGBUTayT-RKR64PCJGYtilaulBgcEdhwlSdZB5x8N9Md7gq3Gvf9bIfP5HM8wagGupqOi_zuepkcDFL3PjwoJHWt_lVkS1OizXluCsnu5I5ZdECXt2mpFvWbEPFE-LiZdmPV4JXS2MrA"
+    
+    # Set headers for Bearer Authentication and JSON content
+    set headers [list "Authorization: Bearer $bearerToken" "Content-Type: application/json" "accept: application/json"]
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Headers configurados"
+
+    # Make the HTTP POST request using tpco_httpClient
+    set response ""
+    
+    if {[catch {
+        set response [tpco_httpClient -post $payload -exheader $headers $url]
+        
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Response: $response"
+        
+        # Simple parsing of JSON response without requiring json package
+        set Status "ERROR"
+        
+        # Check for "succeeded":true or "succeeded": true
+        if {[regexp {"succeeded"\s*:\s*true} $response] || [regexp {"succeeded"\s*:\s*1} $response]} {
+            set Status "OK"
+            
+            # Try to extract ID if available
+            if {[regexp {"id"\s*:\s*"?(\[^",\}\]+)"?} $response -> itemId]} {
+                set ERPOutputDat "Item cadastrado com sucesso no Focco. ID: $itemId"
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Item criado com sucesso. ID: $itemId"
+            } else {
+                set ERPOutputDat "Item cadastrado com sucesso no Focco."
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Item criado com sucesso"
+            }
+        } elseif {[regexp {"succeeded"\s*:\s*false} $response] || [regexp {"succeeded"\s*:\s*0} $response]} {
+            set Status "ERROR"
+            
+            # Try to extract error message
+            if {[regexp {"errorMessage"\s*:\s*"(\[^"\]+)"} $response -> errorMsg]} {
+                set ERPOutputDat "Erro ao cadastrar item: $errorMsg"
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro retornado pela API: $errorMsg"
+            } elseif {[regexp {"baseErrorMessage"\s*:\s*"(\[^"\]+)"} $response -> errorMsg]} {
+                set ERPOutputDat "Erro ao cadastrar item: $errorMsg"
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro base retornado pela API: $errorMsg"
+            } else {
+                set ERPOutputDat "Erro ao cadastrar item. Status succeeded: false"
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro: succeeded = false, sem mensagem de erro específica"
+            }
+        } else {
+            # No succeeded field - check for error messages
+            if {[regexp {"errorMessage"\s*:\s*"(\[^"\]+)"} $response -> errorMsg]} {
+                set Status "ERROR"
+                set ERPOutputDat "Erro ao cadastrar item: $errorMsg"
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro retornado pela API: $errorMsg"
+            } elseif {[regexp {"baseErrorMessage"\s*:\s*"(\[^"\]+)"} $response -> errorMsg]} {
+                set Status "ERROR"
+                set ERPOutputDat "Erro ao cadastrar item: $errorMsg"
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro base retornado pela API: $errorMsg"
+            } else {
+                # No error found,
+                set Status "DESCONHECIDO"
+                set ERPOutputDat "Nenhuma informacao recebida do Focco"
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Nenhuma informacao recebida do Focco"
+            }
+        }
+        
+    } errorMsg]} {
+        set Status "ERROR"
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro na chamada HTTP: $errorMsg"
+        set ERPOutputDat "Erro na comunicacao com Focco: $errorMsg"
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+	
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific Mapping function to retrieve the object information from EA
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK, NOT_FOUND, ERROR OR UNKNOWN
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    set Status OK
+
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object reverse mapping function for TargetTypeName
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK or ERROR
+  #
+  proc EA_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    variable ERPOutputDat
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+
+    set ItemType       [string trim $ItemType]
+    if {$ItemType eq "Item"} {
+      set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    } else {
+      set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:${ItemRevisionType}Master"
+    }
+
+    # Preparar mensagem de comentário com timestamp
+    set timestamp [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+    
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      set comment "Focco Integration ERROR - $timestamp\n$ERPOutputDat"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro na integração: $ERPOutputDat"
+    } else {
+      set comment "Focco Integration SUCCESS - $timestamp\n$ERPOutputDat"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Integração bem sucedida: $ERPOutputDat"
+    }
+    
+    # Gravar comentário no item
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment $comment
+	
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific connection check
+  #
+  # \param          SessionId         unique session ID for the users teamcenter session
+  # \param          TransactionId     unique ID for the transfer transaction
+  # \param          TargetTypeName    specified transaction target type name for generic TC object transfer
+  # \param          Mode              Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...; default = "*" for all.
+  # \param          ObjectType        EA target object type like MM, ECM, ...; default = "*" for all.
+  # \param          Action            transfer action in the GUI like CREATE, CHANGE, ...; default = "*" for all.
+  # \param          ItemType          type of item to transfer
+  # \param          ItemRevisionType  type of item revision to transfer
+  #
+  # \return         LOGON_OK, LOGON_ERROR, MISSING_LOGIN_DATA, ERROR_CONNECTION_MISMATCH or ERROR_NO_ACTIVE_CONNECTION
+  #
+  proc checkConnection2EA4Transaction {SessionId TransactionId TargetTypeName Mode ObjectType Action ItemType ItemRevisionType} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Status "LOGON_OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+
+    return $Status
+
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object RuleHandler function template
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Decision "EPM_nogo"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName $ItemType $ItemRevisionType"
+
+    set Decision "EPM_go"
+
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "$FunctionName returns $Decision"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+
+    return $Decision
+
+  }
+}

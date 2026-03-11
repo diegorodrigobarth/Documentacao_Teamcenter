@@ -1,0 +1,510 @@
+##
+#===================================================
+# \copyright     2025
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+
+#==================================================
+#
+##
+# Project:      T4EA
+# @file         Job_ProcessarArranjos.tcl
+# @author       Generated Script
+# @date         20251219
+#
+##
+
+::TestScript::setScriptDesc    "Processar Arranjos da API"
+::TestScript::setScriptFlavour "T4EA"
+::TestScript::setScriptComment "<h1>Processa arranjos retornados pela API REST</h1><p>Este script faz chamada à API REST para obter arranjos e processar cada um no Teamcenter</p>"
+catch {
+  ::TestScript::setScriptCategoryList [list "Job Management" "Import" "API Integration"]
+}
+
+#==================================================
+# Procedure: GetObjectTagProperty
+# Description: Obtém propriedade de um objeto do Teamcenter
+#==================================================
+proc GetObjectTagProperty { objectTag propName } {
+  set retorno ""
+  
+  set Connection [::ITK::connect2TcDB]
+  if {[string length $objectTag] > 5} {
+    if {$Connection == 0} {
+      set ItkStatusObj [::ITK::AOM_ask_values $objectTag $propName]
+      if {[::ITK::isITK_ok $ItkStatusObj]} {
+        set retorno [lindex $ItkStatusObj 1]
+      } else {
+        set ErrorNumber   [::ITK::getITKStatusNumber $ItkStatusObj]
+        set ErrorMesssage [::ITK::getErrorMessage4Status $ItkStatusObj]
+        puts "ERROR: GetObjectTagProperty $objectTag $propName Returns - $ErrorNumber:$ErrorMesssage"
+      }
+    }
+  }
+  
+  return $retorno
+}
+
+#==================================================
+# Procedure: CallRestAPI
+# Description: Faz chamada HTTP a API REST com autenticacao basica
+#==================================================
+proc CallRestAPI { url username password } {
+  puts "======================================================================"
+  puts "Iniciando chamada a API REST"
+  puts "URL: $url"
+  puts "Username: $username"
+  puts "Password: $password"
+  puts "======================================================================"
+  
+  # Criar credenciais Basic Authentication
+  set credentials [binary encode base64 "${username}:${password}"]
+  
+  # Fazer requisicao HTTP
+  package require http
+  
+  # Configurar headers
+  set headers [list "Authorization: $credentials" "Content-Type: application/json" "accept: application/json"]
+  puts "Headers: $headers"
+  # Fazer requisicao
+  set token ""
+  set jsonData ""
+  
+  if {[catch {
+    set token [tpco_httpClient -get -exheader $headers $url]
+    puts "token: $token"
+    
+    if {[regexp {"arranjos"\s*:\s*\[} $token]} {
+      set jsonData $token
+      puts "OK: Resposta recebida com sucesso"
+    } else {
+      puts "ERROR: Falha na requisicao HTTP"
+      set jsonData ""
+    }
+  } error]} {
+    puts "ERROR: Exception durante chamada HTTP - $error"
+    set jsonData ""
+  }
+  return $jsonData
+}
+
+#==================================================
+# Procedure: ParseJSON
+# Description: Parse simples de JSON usando parser manual
+# Retorno esperado: Array de objetos com Empresa, Arranjo, Descricao
+# Formato esperado: [{"Empresa":"02","Arranjo":"999","Descricao":"..."},...]
+#==================================================
+proc ParseJSON { jsonString } {
+  set arranjos [list]
+  
+  puts "Iniciando parse manual do JSON..."
+  puts "Tamanho do JSON: [string length $jsonString] caracteres"
+  
+  # Remove espacos em branco e quebras de linha extras
+  set jsonString [string trim $jsonString]
+  
+  # CORRIGIDO: Extrair o array "arranjos" do objeto JSON
+  # O JSON tem formato: {"hasNext":true,"arranjos":[...]}
+  # Precisamos extrair apenas o array de dentro de "arranjos"
+  
+  if {![regexp {"arranjos"\s*:\s*\[([^\]]*(?:\][^\]]*)*)\]} $jsonString -> arrayContent]} {
+    puts "ERROR: Não foi possível encontrar o array 'arranjos' no JSON"
+    puts "JSON recebido: [string range $jsonString 0 200]..."
+    return [list]
+  }
+  
+  puts "Array 'arranjos' extraído com sucesso"
+  puts "Tamanho do array: [string length $arrayContent] caracteres"
+  
+  # Agora trabalhar com o conteúdo do array
+  set jsonString $arrayContent
+  set jsonString [string trim $jsonString]
+  
+  # Divide em objetos individuais
+  # Procura por padroes {...} considerando objetos aninhados
+  set objetos [list]
+  set nivel 0
+  set objetoAtual ""
+  set dentroString 0
+  
+  for {set i 0} {$i < [string length $jsonString]} {incr i} {
+    set char [string index $jsonString $i]
+    
+    # Controla se esta dentro de uma string (entre aspas)
+    if {$char eq "\""} {
+      # Verifica se a aspa está escapada
+      if {$i > 0 && [string index $jsonString [expr {$i-1}]] ne "\\"} {
+        set dentroString [expr {!$dentroString}]
+      }
+    }
+    
+    # Se nao estiver dentro de string, conta chaves
+    if {!$dentroString} {
+      if {$char eq "\{"} {
+        incr nivel
+        if {$nivel == 1} {
+          set objetoAtual ""
+        }
+      } elseif {$char eq "\}"} {
+        set objetoAtual "${objetoAtual}${char}"
+        incr nivel -1
+        if {$nivel == 0} {
+          lappend objetos $objetoAtual
+          set objetoAtual ""
+          continue
+        }
+      }
+    }
+    
+    if {$nivel > 0} {
+      set objetoAtual "${objetoAtual}${char}"
+    }
+  }
+  
+  puts "Objetos encontrados: [llength $objetos]"
+  
+  # Processa cada objeto
+  set contador 0
+  foreach obj $objetos {
+    incr contador
+    
+    # Remove chaves do objeto
+    set obj [string trim $obj "\{\}"]
+    set obj [string trim $obj]
+    
+    if {$obj eq ""} {
+      puts "  Objeto $contador: vazio - ignorado"
+      continue
+    }
+    
+    # Inicializa dict para este objeto
+    set currentArr [dict create]
+    
+    # Extrai campos usando regex
+    # Empresa
+    if {[regexp {"Empresa"\s*:\s*"([^"]*)"} $obj -> empresa]} {
+      dict set currentArr Empresa [string trim $empresa]
+    } else {
+      puts "  Objeto $contador: campo 'Empresa' não encontrado"
+    }
+    
+    # Arranjo
+    if {[regexp {"Arranjo"\s*:\s*"([^"]*)"} $obj -> arranjo]} {
+      dict set currentArr Arranjo [string trim $arranjo]
+    } else {
+      puts "  Objeto $contador: campo 'Arranjo' não encontrado"
+    }
+    
+    # Descricao - pode conter espaços e caracteres especiais
+    if {[regexp {"Descricao"\s*:\s*"([^"]*)"} $obj -> descricao]} {
+      dict set currentArr Descricao [string trim $descricao]
+    } else {
+      puts "  Objeto $contador: campo 'Descricao' não encontrado"
+    }
+    
+    # Debug: mostra o que foi extraido
+    if {[dict exists $currentArr Arranjo]} {
+      puts "-----------------------------------------------------------------------"
+      puts "+++ Numero do Objeto: $contador"
+      puts "+++++ Empresa: [dict get $currentArr Empresa]"
+      puts "+++++ Arranjo: [dict get $currentArr Arranjo]"
+      puts "+++++ Descricao: [dict get $currentArr Descricao]"
+      lappend arranjos $currentArr
+    } else {
+      puts "  WARNING: Objeto $contador sem campo Arranjo ignorado"
+      puts "    Conteúdo: [string range $obj 0 100]..."
+    }
+  }
+  puts "-----------------------------------------------------------------------"
+  puts "Total de arranjos validos parseados: [llength $arranjos]"
+  return $arranjos
+}
+
+#==================================================
+# Procedure: CriarItemNoTeamcenter
+# Description: Cria um novo item no Teamcenter quando não encontrado
+# Parâmetros:
+#   itemId      -> Código do arranjo (usado como item_id)
+#   itemName    -> Descrição do arranjo (usado como object_name)
+#   empresa     -> Código da empresa
+#==================================================
+proc CriarItemNoTeamcenter { itemId itemName empresa } {
+  puts ""
+  puts "-----------------------------------------------------------------------"
+  puts "CRIANDO NOVO ITEM NO TEAMCENTER"
+  puts "    Item ID (Arranjo): $itemId"
+  puts "    Item Name (Descricao): $itemName"
+  puts "    Empresa: $empresa"
+  puts "-----------------------------------------------------------------------"
+  
+  set itemTag ""
+  set revTag ""
+  
+  # Tipo de item para arranjos - AJUSTE CONFORME SEU MODELO
+  set itemType "H9_itemCad"
+  
+  puts "  Passo 1: Construindo create input..."
+  set CreateInputStatus [::ITK::TCTYPE_construct_create_input $itemType]
+  
+  if {![::ITK::isITK_ok $CreateInputStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $CreateInputStatus]
+    puts "   Erro ao construir create input - $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+  
+  set createInputTag [lindex $CreateInputStatus 1]
+  puts "   Create input tag: $createInputTag"
+  
+  # Passo 2: Configurar propriedades do item
+  puts "  Passo 2: Configurando propriedades..."
+  
+  # Item ID
+  set SetIdStatus [::ITK::TCTYPE_set_create_display_value $createInputTag "item_id" $itemId]
+  if {![::ITK::isITK_ok $SetIdStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $SetIdStatus]
+    puts "   WARNING: Erro ao configurar item_id - $ErrorMsg"
+  } else {
+    puts "   Item ID configurado: $itemId"
+  }
+  
+  # Object Name
+  set SetNameStatus [::ITK::TCTYPE_set_create_display_value $createInputTag "object_name" $itemName]
+  if {![::ITK::isITK_ok $SetNameStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $SetNameStatus]
+    puts "   WARNING: Erro ao configurar object_name - $ErrorMsg"
+  } else {
+    puts "   Object Name configurado: $itemName"
+  }
+  
+  # Passo 3: Criar o objeto
+  puts "  Passo 3: Criando objeto..."
+  set CreateObjectStatus [::ITK::TCTYPE_create_object $createInputTag]
+  
+  if {[::ITK::isITK_ok $CreateObjectStatus]} {
+    set itemTag [lindex $CreateObjectStatus 1]
+    puts "   Objeto criado: $itemTag"
+    
+    # Passo 4: Salvar o objeto
+    puts "  Passo 4: Salvando objeto..."
+    set SaveStatus [::ITK::AOM_save $itemTag]
+    if {![::ITK::isITK_ok $SaveStatus]} {
+      set ErrorMsg [::ITK::getErrorMessage4Status $SaveStatus]
+      puts "  WARNING: Erro ao salvar item - $ErrorMsg"
+    } else {
+      puts "   Objeto salvo com sucesso"
+    }
+    
+    puts "    Item criado com sucesso"
+    puts "    Item Tag: $itemTag"
+    puts "    Rev Tag: $revTag"
+      
+    puts "-----------------------------------------------------------------------"
+    puts "ITEM CRIADO COM SUCESSO: $itemId ($itemName)"
+    puts "-----------------------------------------------------------------------"
+    
+    return [list $itemTag $revTag]
+    
+  } else {
+    set ErrorNumber [::ITK::getITKStatusNumber $CreateObjectStatus]
+    set ErrorMsg [::ITK::getErrorMessage4Status $CreateObjectStatus]
+    puts "   Falha ao criar item - $ErrorNumber: $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+}
+
+#==================================================
+# Procedure: ProcessarArranjo
+# Description: Processa um arranjo no Teamcenter
+# Parâmetros:
+#   empresa    -> Código da empresa
+#   arranjo    -> Código do arranjo (item_id para busca)
+#   descricao  -> Descrição do arranjo (object_name)
+#==================================================
+proc ProcessarArranjo { empresa arranjo descricao } {
+  puts ""
+  puts "***********************************************************************"
+  puts "Processando Arranjo:"
+  puts "  Empresa: $empresa"
+  puts "  Arranjo (Item ID): $arranjo"
+  puts "  Descrição (Item Name): $descricao"
+  puts "***********************************************************************"
+  
+  # Conectar ao Teamcenter
+  set Connection [::ITK::connect2TcDB]
+  
+  if {$Connection == 0} {
+    # Query para buscar arranjos
+    # Usando query "Hergen_Arranjos_T4S" com parâmetro Item ID
+    set QueryName "Hergen_Arranjos_T4S"
+    
+    # Executar query buscando pelo item_id (arranjo)
+    # arranjo = item_id do arranjo
+    set QueryResult [::ITK::executeQuery $QueryName "ID" $arranjo]
+    if {[lindex $QueryResult 0] == 0} {
+      # Query executada com sucesso
+      set resultTags [lindex $QueryResult 1]
+      set numResults [llength $resultTags]
+      
+      puts "Query por Item ID '$arranjo' retornou $numResults resultado(s)"
+      
+      if {$numResults == 0} {
+        puts "   ITEM NÃO ENCONTRADO - Iniciando criação..."
+        
+        # Criar item no Teamcenter
+        # itemId = código do arranjo (campo "Arranjo" do JSON) -> item_id
+        # itemName = descrição (campo "Descricao" do JSON) -> object_name
+        set createResult [CriarItemNoTeamcenter $arranjo $descricao $empresa]
+        
+        set newItemTag [lindex $createResult 0]
+        set newRevTag [lindex $createResult 1]
+        
+        if {$newItemTag ne ""} {
+          puts "   Item criado e será processado"
+          
+          # Adicionar novo item à lista para processar
+          set resultTags [list $newItemTag]
+          set numResults 1
+          
+        } else {
+          puts "   Falha ao criar item - pulando processamento"
+          return 1
+        }
+      }
+      
+      # Processar cada resultado (encontrado ou recém-criado)
+      foreach Tag $resultTags {
+        puts "  - Processando Tag: $Tag"
+        
+        # Obter propriedades do item
+        set item_id [GetObjectTagProperty $Tag "item_id"]
+        set object_name [GetObjectTagProperty $Tag "object_name"]
+        
+        puts "    Item ID: $item_id"
+        puts "    Object Name: $object_name"
+        puts "    Item processado com sucesso"
+      }
+      
+    } else {
+      # Erro na query
+      set ErrorNumber [lindex $QueryResult 1]
+      puts "ERROR: Falha ao executar query - Error: $ErrorNumber"
+      return 1
+    }
+    
+  } else {
+    puts "ERROR: Não foi possível conectar ao Teamcenter"
+    return 1
+  }
+  
+  return 0
+}
+
+#==================================================
+# MAIN EXECUTION
+#==================================================
+
+puts "======================================================================"
+puts "INICIO DO JOB - PROCESSAR ARRANJOS DA API"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Configurações da API
+set apiUrl "http://192.168.11.245:8299/rest/rest/restlogix/here/v1/arranjo?Empresa=02"
+set apiUsername "admlog";
+set apiPassword "w28r12w2";
+
+# Conectar ao Teamcenter
+puts "\nConectando ao Teamcenter..."
+set Connection [::ITK::connect2TcDB]
+
+if {$Connection != 0} {
+  puts "ERROR: Falha ao conectar ao Teamcenter"
+  exit 1
+}
+
+puts "Conexao estabelecida com sucesso"
+
+# Configurar bypass de permissoes
+set bypass [::ITK::ADMIN_set_bypass TRUE]
+puts "Bypass habilitado: $bypass"
+
+# Fazer chamada a API
+puts "\n======================================================================"
+puts "CHAMANDO API REST"
+puts "======================================================================"
+
+set jsonResponse [CallRestAPI $apiUrl $apiUsername $apiPassword]
+
+if {$jsonResponse eq ""} {
+  puts "ERROR: Nao foi possivel obter resposta da API"
+  exit 1
+}
+
+puts "\nResposta JSON recebida:"
+puts "======================================================================"
+puts $jsonResponse
+puts "======================================================================"
+
+# Parse do JSON
+puts "\nFazendo parse do JSON..."
+set arranjosList [ParseJSON $jsonResponse]
+set numArranjos [llength $arranjosList]
+
+puts "Total de arranjos encontrados: $numArranjos"
+
+# Processar cada arranjo
+if {$numArranjos > 0} {
+  puts "\n======================================================================"
+  puts "PROCESSANDO ARRANJOS"
+  puts "======================================================================"
+  
+  set contador 0
+  foreach arranjoDict $arranjosList {
+    incr contador
+    
+    # Extrair dados do arranjo
+    set empresa ""
+    set arranjo ""
+    set descricao ""
+    
+    if {[catch {
+      set empresa [dict get $arranjoDict Empresa]
+      set arranjo [dict get $arranjoDict Arranjo]
+      set descricao [dict get $arranjoDict Descricao]
+    } error]} {
+      puts "WARNING: Erro ao extrair dados do arranjo $contador - $error"
+      continue
+    }
+    
+    # Validar dados
+    if {$arranjo eq "" || $descricao eq ""} {
+      puts "WARNING: Arranjo $contador com dados incompletos - pulando"
+      continue
+    }
+    
+    # Processar arranjo no Teamcenter
+    # arranjo = item_id
+    # descricao = object_name
+    ProcessarArranjo $empresa $arranjo $descricao
+  }
+  
+  puts "\n======================================================================"
+  puts "PROCESSAMENTO CONCLUÍDO"
+  puts "Total processado: $contador arranjos"
+  puts "======================================================================"
+  
+} else {
+  puts "WARNING: Nenhum arranjo encontrado no retorno da API"
+}
+
+puts "\n======================================================================"
+puts "FIM DO JOB"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Finalizar conexão
+# ::ITK::disconnect

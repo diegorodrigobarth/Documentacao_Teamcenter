@@ -1,0 +1,34 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\3\tcserver.exe2a3446e2.syslog
+LOG-FileName is:  FER - Projeto de Ferramental.xml.log
+XML-FileName is:  FER - Projeto de Ferramental.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 53 
+ TCObject:: EPMBRHandler                                       Count:: 43 
+ TCObject:: EPMBusinessRule                                    Count:: 43 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 7 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 11 
+ TCObject:: EPMHandler                                         Count:: 24 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 7 
+ TCObject:: EPMTaskTemplate                                    Count:: 7 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: WorkflowAction                                     Count:: 53 
+ Element:: WorkflowBusinessRule                               Count:: 43 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 43 
+ Element:: WorkflowHandler                                    Count:: 24 
+ Element:: WorkflowTemplate                                   Count:: 32 
+///// Teamcenter Export Summary END: /////
+
+

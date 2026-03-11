@@ -1,0 +1,372 @@
+#===================================================
+# \copyright     2024
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:        T4EA
+# \file           t4ea_genobj_mapping_Item_hergen.tcl
+# \brief          Generic Object Mapping - Hergen API Integration
+
+namespace eval ::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM {
+  namespace export TC_Object2EA_Object
+  namespace export performTransfer
+  namespace export getObjectInfo
+  namespace export EA_Object2TC_Object
+  namespace export checkConnection2EA4Transaction
+  namespace export callCustomerRuleHandler
+
+  ##
+  # \brief This variable stores the input to the target EA system.
+  variable ERPInputDat
+  ##
+  # \brief Variable to store the output of the EA call.
+  variable ERPOutputDat
+  ##
+  # \brief Mode of the export: UPDATE or CREATE
+  variable Mode
+  ##
+  # \details The identifying value for the EA object
+  variable ERPMatNo
+  #
+  variable payload
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object mapping function for TargetTypeName
+  #
+  # \param          TransactionId     TC session id
+  # \param          TargetTypeName    TargetTypeName specified in the TC preferences
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+
+    variable ERPInputDat
+    variable ERPOutputDat
+    variable Mode
+    variable payload
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $TargetTypeName $ItemType"
+
+    set ERPInputDat   [dict create]
+    set ERPOutputDat  [dict create]
+    set Mode          "CREATE"
+
+    # Definir objetos base
+    set Item               $ItemRevisionType:items_tag:$ItemType
+    set ItemMaster        "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev            $ItemRevisionType
+    set ItemRevMaster     "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+
+    # Mapeamento de campos principais
+    set ItemCode          [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id]
+    set ItemDesc          [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]
+
+    # Campos customizados - adapte conforme seus campos no Teamcenter
+    set DescReduzida      [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]
+    set UnidadeMedida     [::T4X::TC::MAPPING::FieldMapping $ItemMaster z9_unid_medida]
+    set Peso              [::T4X::TC::MAPPING::FieldMapping $ItemRev h9_pesoLiquido]
+    set TipoItem          [::T4X::TC::MAPPING::FieldMapping $ItemMaster h9_tipo]
+    set Situacao          ""
+
+    # Tratamento de algumas propriedades (logicas do Negocio)
+    if {$TipoItem eq "P" || $TipoItem eq "F" || $TipoItem eq "T" } {set set GrupoEstoque "6"}
+    if {$TipoItem eq "C"} {set set GrupoEstoque "1"}
+    if {$TipoItem eq "B"} {set set GrupoEstoque "59"}
+    #
+    if {$TipoItem eq "F"} {set set Familia "139"}
+    if {$TipoItem eq "B"} {set set Familia "401"}
+    if {$TipoItem eq "P"} {set set Familia "402"}
+    if {$TipoItem eq "C"} {set set Familia "403"}
+
+    # Valores padrão se campos estiverem vazios
+    if {$ItemDesc eq ""} { set ItemDesc "CRIADO TEAMCENTER" }
+    if {$DescReduzida eq ""} { set DescReduzida "CRIADO TEAMCENTER" }
+    if {$UnidadeMedida eq ""} { set UnidadeMedida "PC" }
+    if {$Peso eq ""} { set Peso "0" }
+    if {$TipoItem eq ""} { set TipoItem "C" }
+    if {$Familia eq ""} { set Familia "1" }
+    if {$GrupoEstoque eq ""} { set GrupoEstoque "1" }
+    if {$Situacao eq ""} { set Situacao "A" }
+
+    # Log dos campos mapeados
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItemCode > $ItemCode"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItemDesc > $ItemDesc"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Peso > $Peso"
+
+    # Construção do JSON payload conforme modelo Hergen API
+    set payload "\{"
+    append payload "\"Empresa\":\"02\","
+    append payload "\"Item\":\"$ItemCode\","
+    append payload "\"Descricao\":\"$ItemDesc\","
+    append payload "\"Descricao_Reduzida\":\"$DescReduzida\","
+    append payload "\"Unidade_Medida\":\"$UnidadeMedida\","
+    append payload "\"Peso\":$Peso,"
+    append payload "\"Tipo_Item\":\"$TipoItem\","
+    append payload "\"Familia\":\"$Familia\","
+    append payload "\"Grupo_Estoque\":\"$GrupoEstoque\","
+    append payload "\"Situacao\":\"$Situacao\""
+    append payload "\}"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "JSON Payload construído com sucesso"
+    
+    set Status "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+	
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific function to perform the actual transfer to the EA system
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  #
+  # \return         OK, ERROR, UNKNOWN OR UPDATED
+  #
+  proc performTransfer { TransactionId TargetTypeName args } {
+
+    variable Mode
+    variable payload
+    variable ERPOutputDat
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "ERROR"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $TransactionId ($Mode)"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Iniciando Integração do Item com API Hergen"
+         
+    tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype INTERN $payload
+
+    # Import the necessary Tcl packages
+    package require http
+    package require base64
+    package require json
+    
+    # Credenciais de autenticação - CONFIGURAR AQUI
+    set username "admlog"
+    set password "w28r12w2"
+    set auth "Basic [base64::encode ${username}:${password}]"
+    
+    # Set the URL of the web service
+    set url "http://192.168.11.145:8299/rest/rest/restlogix/here/v1/item"
+    
+    # Set the JSON body
+    set body $payload
+
+    # Set the headers for Basic Authentication and JSON content
+    set headers [list Authorization $auth Content-Type "application/json"]
+    tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype INTERN "Headers configurados"
+
+    # Make the HTTP POST request
+    set token ""
+    set response ""
+    set httpStatus ""
+    
+    if {[catch {
+        set token [http::geturl $url -headers $headers -query $body -timeout 30000]
+        tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype INTERN "Token: $token"
+
+        # Get the response
+        set response [http::data $token]
+        set httpStatus [http::ncode $token]
+        
+        tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype INTERN "HTTP Status: $httpStatus"
+        tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype INTERN "Response: $response"
+        
+        # Parse JSON response
+        if {[catch {set jsonResponse [::json::json2dict $response]} jsonError]} {
+            tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro ao parsear JSON: $jsonError"
+            set Status "ERROR"
+            set ERPOutputDat "Erro ao parsear resposta da API: $jsonError"
+        } else {
+            # JSON parseado com sucesso - verificar Status
+            if {[dict exists $jsonResponse Status]} {
+                set responseStatus [dict get $jsonResponse Status]
+                
+                # Extrair Mensagem
+                if {[dict exists $jsonResponse Mensagem]} {
+                    set mensagem [dict get $jsonResponse Mensagem]
+                } else {
+                    set mensagem "Sem mensagem retornada"
+                }
+                
+                # Validar Status
+                if {$responseStatus == "201" || $responseStatus == 201} {
+                    set Status "OK"
+                    set ERPOutputDat "$mensagem"
+                    
+                    # Log do Código_Item se disponível
+                    if {[dict exists $jsonResponse Código_Item]} {
+                        set codigoItem [dict get $jsonResponse Código_Item]
+                        tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype INTERN "Item criado com sucesso. Código: $codigoItem"
+                    } else {
+                        tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype INTERN "Item criado com sucesso"
+                    }
+                } else {
+                    set Status "ERROR"
+                    set ERPOutputDat "$mensagem"
+                    tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro: $mensagem (Status: $responseStatus)"
+                }
+            } else {
+                set Status "ERROR"
+                set ERPOutputDat "Resposta da API não contém campo Status"
+                tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype ERROR "Campo Status não encontrado na resposta JSON"
+            }
+        }
+
+        # Close the connection
+        http::cleanup $token
+
+        } errorMsg]} {
+            set Status "ERROR"
+            tpwrite -logchannel [::PL4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro na chamada HTTP: $errorMsg"
+            set ERPOutputDat "Erro na comunicação com API Hergen: $errorMsg"
+            if {$token ne ""} {
+                catch {http::cleanup $token}
+            }
+        }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+	
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific Mapping function to retrieve the object information from EA
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK, NOT_FOUND, ERROR OR UNKNOWN
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    set Status OK
+
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object reverse mapping function for TargetTypeName
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK or ERROR
+  #
+  proc EA_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    variable ERPOutputDat
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+
+    set ItemType       [string trim $ItemType]
+    if {$ItemType eq "Item"} {
+      set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    } else {
+      set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:${ItemRevisionType}Master"
+    }
+
+    # Preparar mensagem de comentário com timestamp
+    set timestamp [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+    
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      set comment "Hergen API Integration ERROR - $timestamp\n$ERPOutputDat"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro na integração: $ERPOutputDat"
+    } else {
+      set comment "Hergen API Integration SUCCESS - $timestamp\n$ERPOutputDat"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Integração bem sucedida: $ERPOutputDat"
+    }
+    
+    # Gravar comentário no item
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment $comment
+	
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific connection check
+  #
+  # \param          SessionId         unique session ID for the users teamcenter session
+  # \param          TransactionId     unique ID for the transfer transaction
+  # \param          TargetTypeName    specified transaction target type name for generic TC object transfer
+  # \param          Mode              Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...; default = "*" for all.
+  # \param          ObjectType        EA target object type like MM, ECM, ...; default = "*" for all.
+  # \param          Action            transfer action in the GUI like CREATE, CHANGE, ...; default = "*" for all.
+  # \param          ItemType          type of item to transfer
+  # \param          ItemRevisionType  type of item revision to transfer
+  #
+  # \return         LOGON_OK, LOGON_ERROR, MISSING_LOGIN_DATA, ERROR_CONNECTION_MISMATCH or ERROR_NO_ACTIVE_CONNECTION
+  #
+  proc checkConnection2EA4Transaction {SessionId TransactionId TargetTypeName Mode ObjectType Action ItemType ItemRevisionType} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Status "LOGON_OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+
+    return $Status
+
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object RuleHandler function template
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Decision "EPM_nogo"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName $ItemType $ItemRevisionType"
+
+    set Decision "EPM_go"
+
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "$FunctionName returns $Decision"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+
+    return $Decision
+
+  }
+}

@@ -1,0 +1,776 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Project:       T4S
+# \file          t4s_project_schedule_structure_import_template.sd
+# \brief         Customer specific name-space template for the Schedule Structure import/update based on a SAP Project object (Project Definition, WBS or Network)
+#                and its structure information
+#
+# \author        J.S., 20131121
+#
+#
+
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportCodeProxy "T4S_IMPORT_PROJECT_SCHEDULE_STRUCTURE"                                                     \
+                                                           "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob"                               \
+                                                           "::T4S::ZPTC::verifyZTableIdStatus"                                                 \
+                                                           "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::getImportStructureInfo"               \
+                                                           "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectTC_ScheduleObject"                        \
+                                                           "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::createTC_ScheduleObject"                        \
+                                                           "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::importStructure2TeamcenterStructure" \
+                                                           "SKIP"                                 \
+                                                           "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::updateTC_ScheduleObject"                        \
+                                                           "::T4S::ZPTC::Set_ZPTC_Status"                                                      \
+                                                           "NONE" "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::cleanUp" "T4S" "ProjectStructure"]    
+if {$Status ne "OK"} {tpwrite -mtype DEBUG "::T4X::BATCHJOB::IMPORT::CreateImportCodeProxy T4S_IMPORT_PROJECT_DEFINITION - $Status"}  
+
+namespace eval ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT {
+  namespace export SAP_ProjectStructureMapping2TC_ScheduleObject
+  namespace export getImportStructureInfo
+  namespace export getCurrentTcStructureInfo
+  namespace export importStructure2TeamcenterStructure
+
+  namespace export selectTCBOMview_Object
+  namespace export createTCBOMview_Object
+
+  namespace export selectTC_ScheduleObject
+  namespace export createTC_ScheduleObject
+  namespace export updateTC_ScheduleObject
+  #
+  #
+  variable ImportStructure
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectTC_ScheduleObject
+  # \brief          Customer specific select function to identify the corresponding target project item revision.
+  #
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information      
+  # \return         Return StatusDict with the following elements object_tag and Status
+  #                 The Status Element can have the following values:
+  #                 \li \c FOUND \c 
+  #                 \li \c NOT_FOUND \c 
+  #                 \li \c ITEMID_DOESNT_EXIST \c
+  #                 \li \c SKIPPED \c
+  #                 \li \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  # 
+  #
+  proc selectScheduleTask {Function ObjectKeyDict AdditionalInfo args} {
+
+    dict set StatusDict Status     "NOT_FOUND"
+    dict set StatusDict object_tag "NULLTAG"
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_TASK_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_TASK_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_TASK_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_TASK_MODE QUERY] 
+      }
+    }
+    #
+    set ObjectType "ScheduleTask"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectScheduleTask Starts with $Function $ObjectKeyDict $AdditionalInfo"
+
+    set ElementId    [dict get $ObjectKeyDict WBS_ELEMENT]        
+    #    
+    if {[string length $ElementId] > 0} {
+      if {[string toupper $Mode] eq "QUERY" } {
+        #
+        # Example code sequence for a query based item revision selection selection
+        #
+        #set QueryResult [::ITK::executeQuery "T4S_NETWORK_QUERY" "SAP2ProjectID" $ElementId]
+        
+        # args contain the mode = QUERY and query name, searchField1, searchValue1...serachFieldX, searchValueX
+        set QueryResult [eval "::ITK::executeQuery $QueryString"]        
+        if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectScheduleTask->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+          if {[llength [lindex $QueryResult 1]] == 0} {
+            dict set StatusDict Status NOT_FOUND
+            lappend Status "ItemRevision not found!"
+          } else {
+            #
+            # if more than one hit, define the update target
+            #
+            set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+          }
+        } elseif {[llength $QueryResult] == 2} {
+          dict set StatusDict Status ERROR
+          lappend Status [lindex $QueryResult 1]
+        }
+      } else {
+        #
+        # We check if the Schedule is already existing
+        #
+        # we are looking for schedule task with id = ElementId
+        #
+        set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_ScheduleObject $ObjectType $ElementId]
+        if {[lindex $Status 0] eq "OK"} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectScheduleTask->ItemId already exists"
+
+          dict set StatusDict Status     [lindex $Status 0]
+          dict set StatusDict object_tag [lindex $Status 1]
+        } else {
+          # ItemId doesn't exist
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectScheduleTask -> INFO: ItemId doesn't exist!"
+          dict set StatusDict Status ITEMID_DOESNT_EXIST          
+        }        
+      }
+    } else {
+      # Schedule is invalid
+      dict set StatusDict Status ID_INVALID
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectScheduleTask Returns $StatusDict"
+    return $StatusDict
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::createScheduleTask
+  # \brief          Customer specific function for the creation of a Tc project item based on a SAP project object (Project Definition, WBS Element or Network).
+  #
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION or PROJECT_ITEM for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  proc createScheduleTask {Function ObjectKeyDict AdditionalInfo args} {
+    variable ImportStructure
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::createScheduleTask Starts with $Function $ObjectKeyDict $AdditionalInfo"
+
+    dict set StatusDict Status     "NOT_FOUND"
+    dict set StatusDict object_tag "NULLTAG"
+    #
+    set ScheduleId         $ImportStructure(PROJECT_DEFINITION)
+    set ScheduleTaskId     [dict get $ObjectKeyDict WBS_ELEMENT]        
+    set ScheduleTaskName   [dict get $ObjectKeyDict DESCRIPTION]        
+    set StartDate          [dict get $ObjectKeyDict WBS_BASIC_START_DATE]
+    set FinishDate         [dict get $ObjectKeyDict WBS_BASIC_FINISH_DATE]
+    set WorkEstimate       [expr {[dict get $ObjectKeyDict WBS_BASIC_DURATION] * 480}]; # based on the fact that a day has 8h working hours
+    set WorkEstimate       [expr {int($WorkEstimate)}]
+    set ParentTaskId       [dict get $ObjectKeyDict UP]
+    set PreviousTaskId     ""
+    #
+    # 
+    #
+    if {[string trim $StartDate] eq "00000000" || [string trim $FinishDate] eq "00000000"} {
+      dict set StatusDict Status "INVALID_RANGE_DATES"
+    } else {
+      
+      dict set TaskCreateDict Schedule item_id $ScheduleId
+      dict set TaskCreateDict Schedule object_type Schedule
+
+      if {[string length $ParentTaskId] > 0} {
+       dict set TaskCreateDict ParentTask item_id $ParentTaskId
+       dict set TaskCreateDict ParentTask object_type ScheduleTask
+      }
+      if {[string length $PreviousTaskId] > 0} {
+       dict set TaskCreateDict PreviousSiblingTask item_id $PreviousTaskId
+       dict set TaskCreateDict PreviousSiblingTask object_type ScheduleTask
+      }
+
+      dict set TaskCreateDict Task item_id $ScheduleTaskId
+      dict set TaskCreateDict Task object_type ScheduleTask
+      dict set TaskCreateDict Task object_name $ScheduleTaskName
+
+      dict set TaskCreateDict Task start_date $StartDate
+      dict set TaskCreateDict Task finish_date $FinishDate
+      dict set TaskCreateDict Task work_estimate $WorkEstimate
+      #
+      # dict set TaskCreateDict Task otherAttributes.String.wbs_code xxxxx; #sample for an additional string attribute
+      #
+      set Status [::TC11::SCHMGR::createScheduleTask $TaskCreateDict]      
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::TC11::SCHMGR::createScheduleTask $Status" 
+      if {[info exists ::TCData(ScheduleTask:object_tag)]} {
+        dict set StatusDict object_tag $::TCData(ScheduleTask:object_tag)
+        dict set StatusDict Status "CREATED"
+      }
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::createScheduleTask Returns $StatusDict"
+    return $StatusDict
+  }
+    
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::validateScheduleTaskList
+  # \brief          Customer specific validateScheduleTaskList verifies that all needed Schedule Tasks elements are already created 
+  #                 before the structure of the Schedule is updated.
+  #
+  # \author         JS., 20140130
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information      
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \li \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_ITEMElementMapping2TC_Object  
+  #                 \li \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_ITEMElementMapping2TC_Object
+  #                 \li \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_ScheduleObject (using search query)
+  #                 \li \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_ScheduleObject (using ::ITK::ITEM_exists)
+  #                 \li \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \li \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  # 
+  #
+  proc validateScheduleTaskList {Function ObjectKeyDict AdditionalInfo args} {
+    #
+    variable ImportStructure
+    #
+    dict set StatusDict Status "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "INTERN: validateScheduleTaskList List:[array names ImportStructure WBS_ELEMENT:*]"
+    foreach elem [lsort [array names ImportStructure WBS_ELEMENT:*]] {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "INTERN: validateScheduleTaskList $elem -> $ImportStructure($elem)"
+      #
+      # In this sample sequence we only process the first level tasks, for the processing of more that one level the sequence needs to be enhanced
+      #
+      if {[dict exists $ImportStructure($elem) UP]} {
+        #
+        if {[string length [string trim [dict get $ImportStructure($elem) UP]]] == 0} {
+          set SelectionStatusDict [selectScheduleTask $Function $ImportStructure($elem) $AdditionalInfo]
+          #
+          if {[dict get $SelectionStatusDict Status] eq "FOUND" || [dict get $SelectionStatusDict Status] eq "OK"} {
+            #
+            # if the task was found we use the ItemId of the found object
+            #
+            set itkStatusInfo [::ITK::getObjectPropertyByName [dict get $SelectionStatusDict object_tag] "item_id"]
+            dict set ImportStructure($elem) TC_ITEM_ID [binary format H* [lindex [lindex $itkStatusInfo 1] 0]]
+          } elseif {[dict get $SelectionStatusDict Status] eq "NOT_FOUND" || [dict get $SelectionStatusDict Status] eq "ITEMID_DOESNT_EXIST"} {
+            #
+            # if the task was not found we create the needed ScheduleTask
+            #
+            set SelectionStatusDict [createScheduleTask $Function $ImportStructure($elem) $AdditionalInfo]
+            if {[dict get $SelectionStatusDict Status] eq "INVALID_RANGE_DATES"} {
+              #
+              # if the task was not created because of an issue with the date, we stop
+              #
+              dict set StatusDict Status [dict get $SelectionStatusDict Status]
+              break
+            }
+            set itkStatusInfo [::ITK::getObjectPropertyByName [dict get $SelectionStatusDict object_tag] "item_id"]
+            dict set ImportStructure($elem) TC_ITEM_ID [binary format H* [lindex [lindex $itkStatusInfo 1] 0]]
+          } elseif {[dict get $SelectionStatusDict Status] eq "INVALID_RANGE_DATES"} {
+            dict set StatusDict Status [dict get $SelectionStatusDict Status]
+            break
+          } else {
+            #
+            dict set StatusDict Status [dict get $SelectionStatusDict Status]
+          }
+        }
+      }
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "INTERN: ImportStructure($elem) $ImportStructure($elem)"
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "INTERN: validateScheduleTaskList returns $StatusDict"
+    return $StatusDict
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::getImportStructureInfo
+  # \brief          Reads the SAP project structure or sub-structure before the corresponding Teamcenter structure is 
+  #                 updated. 
+  # \details        The function support the following two different ways to share the structure information of the 
+  #                 SAP project: 
+  #                 \li As a list of items as part of the return value 
+  #                 \li As the content of the name-space variable ImportStructure
+  #
+  # \author         J.S., 20131126
+  #
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return         StatusDict containing the following keys:
+  #                 \li Status of the data retrieval from the SAP project system
+  #                 \li ObjectKeyDict
+  #                          
+  #
+  #
+  proc getImportStructureInfo {ObjectKeyDict AdditionalInfo args} {
+
+    variable ImportStructure
+    
+    dict set StatusDict Status "UNKNOWN"
+    dict set StatusDict ObjectKeyDict $ObjectKeyDict
+    
+    set FunctionName "[lindex [info level 0] 0]"
+
+    array unset ImportStructure
+    
+    set ProjectId      [dict get $ObjectKeyDict PROJECT_DEFINITION] 
+    ##
+    # Read the Project Structure
+    ##
+    set StatusDict [::TPSAP::PROJECT::getProjectInfo2 $ProjectId]
+    #
+    if { [dict get $StatusDict Status] eq "OK"} {
+      set LevelString 0
+      set LineIndex 0
+      #
+      # In this sample sequence we only process the first level tasks, for the processing of more that one level the sequence needs to be enhanced
+      #
+      set ImportStructure(PROJECT_DEFINITION) $ProjectId
+      set ImportStructure(PROJECT_DEFINITION:DESCRIPTION) $::ProjectInfoResultDat(E_PROJECT_DEFINITION:DESCRIPTION)
+      #
+      # first we store all WBS elements into a fast access buffer, so that it is easier in one of the next steps to create the missing tasks or to get the coresponding TC_ITEM_ID
+      #
+      foreach elem [::PL4X::CORE::sortIndexedInterfaceTable [array names ::ProjectInfoResultDat E_WBS_ELEMENT_TABLE:WBS_ELEMENT:*]] {
+        set Index [lindex [split $elem :] end]
+        dict set ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat($elem)) WBS_ELEMENT $::ProjectInfoResultDat($elem)
+        dict set ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat($elem)) DESCRIPTION $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:DESCRIPTION:$Index)
+        dict set ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat($elem)) WBS_BASIC_DURATION $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BASIC_DURATION:$Index)
+        dict set ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat($elem)) WBS_BASIC_START_DATE $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BASIC_START_DATE:$Index)
+        dict set ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat($elem)) WBS_BASIC_FINISH_DATE $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BASIC_FINISH_DATE:$Index)
+        #
+        dict set ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat($elem)) TC_ITEM_ID ""
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "INTERN: getImportStructureInfo-> ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat($elem)) $ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat($elem))"
+      }
+      #
+      # In the 2nd step we get the structure information
+      #
+      foreach elem [::PL4X::CORE::sortIndexedInterfaceTable [array names ::ProjectInfoResultDat E_WBS_HIERARCHIE_TABLE:UP:*]] {
+        if {[string length $::ProjectInfoResultDat($elem)] == 0} {
+          set Index [lindex [split $elem :] end]
+          incr LineIndex
+          dict set ImportStructure($LevelString:$LineIndex) WBS_ELEMENT $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:WBS_ELEMENT:$Index)
+          dict set ImportStructure($LevelString:$LineIndex) UP $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:UP:$Index)
+          dict set ImportStructure(WBS_ELEMENT:$::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:WBS_ELEMENT:$Index)) UP $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:UP:$Index)
+          dict set ImportStructure($LevelString:$LineIndex) DOWN $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:DOWN:$Index)
+          dict set ImportStructure($LevelString:$LineIndex) RIGHT $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:RIGHT:$Index)
+          dict set ImportStructure($LevelString:$LineIndex) LEFT $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:LEFT:$Index)
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "INTERN: getImportStructureInfo-> ImportStructure($LevelString:$LineIndex) : $ImportStructure($LevelString:$LineIndex)"
+        }
+      }
+      #
+      # In the 3rd step we check, if all needed Tasks are already created in the TC Schedule and if not it might be possible to create them
+      #
+      
+      set ValidationStatusDict [validateScheduleTaskList Function $ObjectKeyDict $AdditionalInfo]
+      if { [dict get $ValidationStatusDict Status] eq "OK"} {
+        #
+        dict set StatusDict Status "OK"
+      } else {
+        set StatusDict $ValidationStatusDict
+      }
+      #
+    } else {
+      dict set StatusDict Status "ERROR"
+    }
+    return [dict get $StatusDict Status]
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::importStructure2TeamcenterStructure
+  # \brief          The importStructure2TeamcenterStructure function uses the result of the getImportStructureInfo and getCurrentTcStructureInfo
+  #                 as an input to update the Teamcenter structure so that after the update it has the same content as the corresponding SAP project
+  #                 object structure.
+  #
+  # \author         js, 20061128
+  # \param          BomViewTag     
+  # \param          CurrentTcBomList     Teamcenter BOM lines data
+  # \param          SAPProjectItemList   SAP BOM lines data
+  # \param          AdditionalInfo       additional information    
+  # \return         Status of the action (OK or ERROR)
+  #
+  #
+  proc importStructure2TeamcenterStructure {BomViewTag CurrentTcBomList SAPProjectItemList AdditionalInfo args} {
+
+    variable ImportStructure
+    variable TcViewInfo
+
+    set FunctionName "[lindex [info level 0] 0]"
+    set MessageInfoPrefix    "T4S-INFO"
+    set MessageErrorPrefix   "T4S-ERROR"
+    set MessageSuccessPrefix "T4S-SUCCESS"
+    set LogChannelName       "tmp/import_sap_project_schedule_structure.log"
+
+    set Status               "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "${MessageInfoPrefix}: importStructure2TeamcenterStructure starts ..."
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructure starts ..."
+
+    #
+    set MaxTcBomLineIndex 0
+    set PatternString "^0:\[\[:digit:\]\]+\$"
+    set MaxStructureNodeIndex [llength [array names ImportStructure -regexp $PatternString]]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructurePatternString : $PatternString"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructureImportStructure: [array names ImportStructure -regexp $PatternString]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructureImportStructure: [array names ImportStructure]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructureMaxTcBomLineIndex = $MaxTcBomLineIndex; MaxStructureNodeIndex =$MaxStructureNodeIndex"
+    #
+    # remove task from Schedule (not yet supported)
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructure MaxTcBomLineIndex = $MaxTcBomLineIndex; MaxStructureNodeIndex =$MaxStructureNodeIndex"
+    #
+    # Now we resequence the bomlines and add the missing items
+    #
+    for {set LineIndex 1; set LastFoundLine 0} {$LineIndex <= $MaxStructureNodeIndex} {incr LineIndex; set LastFoundLine 0} {
+      #
+      puts "importStructure2TeamcenterStructure -> processing line $LineIndex"
+      #
+      set LevelString "0:$LineIndex"
+      puts "importStructure2TeamcenterStructure -> processing line $LevelString"
+      if {[info exists ImportStructure($LevelString)]} {
+        if {[dict exists $ImportStructure($LevelString) WBS_ELEMENT]} {
+          set WBS_Element [dict get $ImportStructure($LevelString) WBS_ELEMENT]
+        } else {
+          set WBS_Element {}
+        }
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->ImportStructure($LevelString) $ImportStructure($LevelString)"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->WBS_Element $WBS_Element"
+
+        if {[string length [dict get $ImportStructure($LevelString) LEFT]] != 0} {
+          #
+          # define a dependency between to tasks, in the moment we are using "Finish->Start"; because it is not clear how to get a different one
+          #
+          set predecessor_task_id [dict get $ImportStructure(WBS_ELEMENT:[dict get $ImportStructure($LevelString) LEFT]) TC_ITEM_ID]
+          set successor_task_id   [dict get $ImportStructure(WBS_ELEMENT:$WBS_Element) TC_ITEM_ID]
+          set dependency_type     "FS" ;# Finish->Start
+          set schedule_id         $ImportStructure(PROJECT_DEFINITION) 
+          set lag_time            0
+          #
+          dict set DependencyCreateDict Schedule item_id $schedule_id
+          dict set DependencyCreateDict Schedule object_type Schedule
+
+          dict set DependencyCreateDict PredecessorTask item_id $predecessor_task_id
+          dict set DependencyCreateDict PredecessorTask object_type ScheduleTask
+
+          dict set DependencyCreateDict SuccessorTask item_id $successor_task_id
+          dict set DependencyCreateDict SuccessorTask object_type ScheduleTask
+
+          dict set DependencyCreateDict Dependency dependency_type $dependency_type
+          dict set DependencyCreateDict Dependency lag_time $lag_time
+
+          set Status [::TC11::SCHMGR::createDependencies $DependencyCreateDict]
+          puts "::TC11::SCHMGR::createDependencies $Status"
+          if { $Status ne "OK"} {
+            break;
+          }
+        } 
+        #        
+        if {[string length [dict get $ImportStructure($LevelString) RIGHT]] != 0 } {
+          #
+          # define a dependency between to tasks, in the moment we are using "Finish->Start"; because it is not clear how to get a different one
+          #
+          set predecessor_task_id [dict get $ImportStructure(WBS_ELEMENT:$WBS_Element) TC_ITEM_ID]
+          set successor_task_id   [dict get $ImportStructure(WBS_ELEMENT:[dict get $ImportStructure($LevelString) RIGHT]) TC_ITEM_ID]
+          set dependency_type     "FS" ;# Finish->Start
+          set schedule_id         $ImportStructure(PROJECT_DEFINITION) 
+          set lag_time            0
+          #
+          dict set DependencyCreateDict Schedule item_id $schedule_id
+          dict set DependencyCreateDict Schedule object_type Schedule
+
+          dict set DependencyCreateDict PredecessorTask item_id $predecessor_task_id
+          dict set DependencyCreateDict PredecessorTask object_type ScheduleTask
+
+          dict set DependencyCreateDict SuccessorTask item_id $successor_task_id
+          dict set DependencyCreateDict SuccessorTask object_type ScheduleTask
+
+          dict set DependencyCreateDict Dependency dependency_type $dependency_type
+          dict set DependencyCreateDict Dependency lag_time $lag_time
+
+          set Status [::TC11::SCHMGR::createDependencies $DependencyCreateDict]
+          puts "::TC11::SCHMGR::createDependencies $Status" 
+          if { $Status ne "OK"} {
+            break;
+          }
+        } else {
+          #
+          # we don't need to set a dependency between two tasks because there is none
+          #
+        }
+        #
+        #
+      }
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure returns ... $Status"
+    return $Status
+  }  
+  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectTC_ScheduleObject
+  # \brief          Customer specific select function to identify the corresponding target project item revision.
+  #
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information      
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \li \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_ITEMElementMapping2TC_Object  
+  #                 \li \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_ITEMElementMapping2TC_Object
+  #                 \li \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_ScheduleObject (using search query)
+  #                 \li \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_ScheduleObject (using ::ITK::ITEM_exists)
+  #                 \li \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \li \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  # 
+  #
+  proc selectTC_ScheduleObject {Function ObjectKeyDict AdditionalInfo args} {
+    variable ProjectItemData
+
+    set Status "NOT_FOUND"
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_MODE QUERY] 
+      }
+    }
+    #
+    set ObjectType "Schedule"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectItem Starts with $Function $ObjectKeyDict $AdditionalInfo"
+
+    set ProjectDefinitionId    [dict get $ObjectKeyDict PROJECT_DEFINITION]        
+    #    
+    if {[string length $ProjectDefinitionId] > 0} {
+      if {[string toupper $Mode] eq "QUERY" } {
+        #
+        # Example code sequence for a query based item revision selection selection
+        #
+        #set QueryResult [::ITK::executeQuery "T4S_NETWORK_QUERY" "SAP2ProjectID" $ProjectDefinitionId]
+        
+        # args contain the mode = QUERY and query name, searchField1, searchValue1...serachFieldX, searchValueX
+        set QueryResult [eval "::ITK::executeQuery $QueryString"]        
+        if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectItem->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+          if {[llength [lindex $QueryResult 1]] == 0} {
+            set Status NOT_FOUND
+            lappend Status "ItemRevision not found!"
+          } else {
+            #
+            # if more than one hit, define the update target
+            #
+            set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+          }
+        } elseif {[llength $QueryResult] == 2} {
+          set Status ERROR
+          lappend Status [lindex $QueryResult 1]
+        }
+      } else {
+        #
+        # We check if the Item is already existing
+        #
+        # we are looking for schedule with id = wbselementid
+        #
+        set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_ScheduleObject $ObjectType $ProjectDefinitionId]
+        if {[lindex $Status 0] ne "OK"} {
+          # ItemId doesn't exist
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject->INFO: ItemId doesn't exist!"
+          set Status ITEMID_DOESNT_EXIST          
+        } else {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject->ItemId already exists"
+        }        
+      }
+    } else {
+      # Schedule is invalid
+      set Status ID_INVALID
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectItem Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::createTC_ScheduleObject
+  # \brief          Customer specific function for the creation of a Tc project item based on a SAP project object (Project Definition, WBS Element or Network).
+  #
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION or PROJECT_ITEM for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  proc createTC_ScheduleObject {Function ObjectKeyDict AdditionalInfo args} {
+    variable ImportStructure
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::createTC_ScheduleObject Starts with $Function $ObjectKeyDict $AdditionalInfo"
+    set Status "ERROR" 
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_MODE QUERY] 
+      }
+    }
+    #    
+    if {[dict exists $ObjectKeyDict PROJECT_DEFINITION]} {
+      set ProjectItemId    [dict get $ObjectKeyDict PROJECT_DEFINITION]        
+    } elseif {[dict exists $ObjectKeyDict WBS_ELEMENT]} {
+      set ProjectItemId    [dict get $ObjectKeyDict WBS_ELEMENT]        
+    } else {
+      set ProjectItemId    [dict get $ObjectKeyDict PROJECT_DEFINITION]        
+    }
+    #
+    # 
+    #
+    if {[dict exists $ObjectKeyDict DESCRIPTION]} {
+      set ProjectDescription    [dict get $ObjectKeyDict DESCRIPTION]        
+      if {[string trim $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:START)] eq "00000000" || [string trim $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FINISH)] eq "00000000"} {
+        set Status "INVALID_RANGE_DATES"
+      } else {
+        #
+        # Based on the use case you create a new Schedule without any task or create new one based on a template Schedule
+        #
+        set ScheduleTemplateId  ""
+        #
+        set ScheduleId          $ProjectItemId
+        set ScheduleName        $ProjectDescription
+        set ScheduleTypeName    "Schedule"
+        set ScheduleDescription $ProjectDescription
+        set StartDate           $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:START) ; # Project planned start date
+        set FinishDate          $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FINISH) ; # Project planned finish date
+      
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ScheduleTypeName  "SAP2ProjectID"  $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_DEFINITION)
+        #::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ScheduleTypeName "SAP2SentToSAP"  [clock format [clock seconds] -format "%Y.%m.%d %R"]
+        
+        dict set ScheduleCreateDict Schedule item_id $ScheduleId; # Schedule Id
+        dict set ScheduleCreateDict Schedule object_type Schedule; # Schedule object type 
+        dict set ScheduleCreateDict Schedule object_name $ScheduleName
+        dict set ScheduleCreateDict Schedule start_date $StartDate
+        dict set ScheduleCreateDict Schedule finish_date $FinishDate
+        
+        if {[string length $ScheduleTemplateId] == 0} {
+
+          set Status [::TC11::SCHMGR::createSchedule $ScheduleCreateDict]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::TC11::SCHMGR::createSchedule $Status" 
+        } else {
+
+          dict set ScheduleCreateDict ScheduleTemplate item_id $ScheduleTemplateId; # Schedule template Id
+          dict set ScheduleCreateDict ScheduleTemplate object_type Schedule; # Schedule template object type 
+
+          dict set CopyOptionsDict copy_baseline  "0"; # copy baselines also to the new Schedule
+          dict set CopyOptionsDict reset_work     "1"; # reset work status of the tasks
+          set Status [::TC11::SCHMGR::createScheduleFromTemplate $ScheduleCreateDict $CopyOptionsDict]
+
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::TC11::SCHMGR::createScheduleFromTemplate $Status" 
+        }
+        #if {$Status eq "OK"} {
+        #  set Status [selectTC_ScheduleObject $Function $ObjectKeyDict $AdditionalInfo]
+        #}
+      
+        set Status "NOT_CREATED"
+      }   
+    } else {
+      #
+      # This is used in the case that we have to create the top level object if it is missing
+      #
+      set ProjectDescription    $ImportStructure(PROJECT_DEFINITION:DESCRIPTION)
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::createTC_ScheduleObject Returns $Status"
+    return $Status
+  }
+
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::SAP_ProjectStructureMapping2TC_ScheduleObject
+  # \brief          Customer specific Mapping function for the import/update of SAP project structure
+  #                 info to a tc item 
+  #
+  # \author         jk, 20120717
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information    
+  # \return         OK
+  #
+  #
+  proc SAP_ProjectStructureMapping2TC_ScheduleObject {Function ItemType ItemRevisionType ObjectKeyDict AdditionalInfo args} {
+    variable ImportStructure
+
+    set Status "OK" 
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::SAP_ProjectStructureMapping2TC_ScheduleObject starts with $Function $ObjectKeyDict"
+
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::SAP_ProjectStructureMapping2TC_ScheduleObject Returns $Status"
+    
+    return $Status
+  }    
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::updateTC_ScheduleObject
+  # \brief          Customer specific function to start an additional customer specific post-action after the normal update
+  #     
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemTag          hexed import item tag
+  # \param          ItemRevisionTag  hexed import item revision tag
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information    
+  # \return         OK or errorMsg
+  #
+  #
+  proc updateTC_ScheduleObject {Function ItemTag ItemRevisionTag ItemType ItemRevisionType ObjectKeyDict AdditionalInfo args} {
+    variable ImportStructure
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::updateTC_ScheduleObject Starts with $Function $ItemTag $ItemRevisionTag $ItemType $ItemRevisionType $ObjectKeyDict $AdditionalInfo"
+    set Status "OK"    
+    #
+    # nothing to do for update yet
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::updateTC_ScheduleObject Returns $Status"
+    
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          BatchJobStatus   end state of the import batch job
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  proc cleanUp {Function ObjectKeyDict BatchJobStatus AdditionalInfo args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::cleanUp Starts with $Function $ObjectKeyDict $BatchJobStatus $AdditionalInfo"
+    set Status "OK"
+
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::cleanUp Returns $Status"
+    return $Status
+  }
+}

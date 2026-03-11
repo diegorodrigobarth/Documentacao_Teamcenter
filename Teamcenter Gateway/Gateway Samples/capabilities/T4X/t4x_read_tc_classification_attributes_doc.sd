@@ -1,0 +1,102 @@
+# Example 1
+# Read the value of the classification attribute with ID 1000
+# of the Class "TestClass" (class ID "ICM01"):
+set ClassAttributeID   1000
+set ClassID            ICM01
+set ClassPath         "$ItemRevisionType:IMAN_classification:$ClassID"
+set ClassAttrValue    [::T4X::TC::MAPPING::FieldMapping $ClassPath "ClassAttributeValue:$ClassAttributeID"]
+
+# Example 2
+# Read the LOV value of the classification attribute with ID 1001
+# of the Class "TestClass":
+set ClassAttributeID   1001
+set ClassID2            ICM01
+set ClassPath          "$ItemRevisionType:IMAN_classification:$ClassID2"
+set ClassValue         [::T4X::TC::MAPPING::FieldMapping $ClassPath "ClassAttributeLovValue:$ClassAttributeID"]
+# The only difference is the name “ClassAttributeLovValue” instead
+# of “ClassAttributeValue”
+
+# Example 3
+set MyClass     "$ItemRevisionType:IMAN_classification:ClassID2"
+set MyClassName [::T4X::TC::MAPPING::FieldMapping $MyClass "ClassAttributeName:-60005"]
+
+#Example 4
+#
+# Loop to get the whole classification info of the current Item Revision
+#
+set ICO_List [::T4X::TC::MAPPING::findObjectList "$ItemRevisionType:IMAN_classification:*" cid]
+tpwrite "Read TC classification: [llength $ClassList] classification objects  found"
+if {[lindex $ICO_List 0] eq "OK"} {
+  # If the first element (index 0) is OK, then evaluate all the other elements:
+  set ClassIndex 1
+  foreach ICO_Info [lrange $ICO_List 1 end] {
+    set TcClass [::T4X::TC::MAPPING::getObjectAttributeValue $ICO_Info "$ItemRevisionType:IMAN_classification:*" cid]
+    set Class($ClassIndex) [lindex $TcClass 1]  
+    # Class is "OK " + class ID;
+    set ::ClassID($ClassIndex)  [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)"  cid]
+    set ::ClassName($ClassIndex) [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" ClassName]
+    tpwrite "Class #$ClassIndex: class ID: '$::ClassID($ClassIndex)', class name: '$::ClassName($ClassIndex)'"
+    set ClassAttributeList($ClassIndex) [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" ClassAttributeList]
+    tpwrite "   Number of found attributes in class $::ClassName($ClassIndex): [llength $ClassAttributeList($ClassIndex)]"
+    set AttrIndex 0
+    foreach ClassAttribute $ClassAttributeList($ClassIndex) {
+      incr AttrIndex
+      set ClassAttributeId($ClassIndex:$AttrIndex) $ClassAttribute
+      set ClassAttributeName($ClassIndex:$AttrIndex)             [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification: $Class($ClassIndex)" "ClassAttributeName:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeValue($ClassIndex:$AttrIndex)            [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeValue:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeUnit($ClassIndex:$AttrIndex)             [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeUnit:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeFormatType($ClassIndex:$AttrIndex)       [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeFormatType:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeModifier1($ClassIndex:$AttrIndex)        [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeModifier1:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeModifier2($ClassIndex:$AttrIndex)        [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeModifier2:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeLength($ClassIndex:$AttrIndex)           [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeLength:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      tpwrite "   Attribute name: '$ClassAttributeName($ClassIndex:$AttrIndex)', value: '$ClassAttributeValue($ClassIndex:$AttrIndex)'"
+      set ClassAttributeUser1($ClassIndex:$AttrIndex)            [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeProperty:USER1:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeUser2($ClassIndex:$AttrIndex)            [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeProperty:USER2:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeUser3($ClassIndex:$AttrIndex)            [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeProperty:USER3:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      set ClassAttributeAnno($ClassIndex:$AttrIndex)             [::T4X::TC::MAPPING::FieldMapping \
+        "$ItemRevisionType:IMAN_classification:$Class($ClassIndex)" "ClassAttributeProperty:ANNOTATION:$ClassAttributeId($ClassIndex:$AttrIndex)"]
+      tpwrite "   Attribute properties: User1: '$ClassAttributeUser1($ClassIndex:$AttrIndex)', User2: '$ClassAttributeUser2($ClassIndex:$AttrIndex)', Annotation: '$ClassAttributeAnno($ClassIndex:$AttrIndex)'"
+    }
+    incr ClassIndex
+  }
+}
+
+#Example 5
+# Example to read classification attributes of type "string array"
+# (also known as "multi-valued classification attributes"):
+set ClassAttribute1   1000
+set Class1            ICM01
+set ClassAttribute_Value [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:$Class1" "ClassAttributeValue:$ClassAttribute1"]
+set StringArrayList [split $ClassAttribute_Value "\n"]
+
+set Value1 [lindex $StringArrayList 0]
+set Value2 [lindex $StringArrayList 1]
+# If there are more than two parts, put more of these lines
+# or use a loop instead
+
+#Example 6
+# Example to read classification attributes of an Item Revision that
+# is attached to the “references” of the current Workflow job:
+
+# First tell T4x to try and read the classification data from such
+# an attached object: add the following Workflow argument to the
+# handler that should read these data (see T4x Configuration Guide
+# for more information about that argument):
+#   -AddObject4Mapping=
+#    EPM_reference_attachment:MyItem Revision:IMAN_classification:icm0
+
+# Then find the list of the classification data on that object:
+set ICO_List [::T4X::TC::MAPPING::findRootTaskObjectList2 "RootTask:EPM_reference_attachment:MyItem Revision:IMAN_classification:*" cid]
+
+# Then this list can be evaluated for reading all the classes and
+# their class attributes as in the example above

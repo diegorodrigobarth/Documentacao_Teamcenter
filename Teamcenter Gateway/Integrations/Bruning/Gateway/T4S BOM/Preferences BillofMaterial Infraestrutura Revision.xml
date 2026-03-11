@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="SAP Gateway">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_BillOfMaterialFieldMapping2BR4InfraestrutRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>SAP Gateway reverse mapping</preference_description>
+      <context name="Teamcenter">
+        <value>br4Gateway_2</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialHeaderMapping4BR4InfraestrutRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM do Infraestrut para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Infraestrut</value>
+        <value>items_tag:BR4Infraestrut:IMAN_master_form:BR4InfraestrutMaster</value>
+        <value>items_tag:BR4Infraestrut:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BR4InfraestrutRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialLineMapping4BR4InfraestrutRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM Infraestrut para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Infraestrut</value>
+        <value>items_tag:BR4Infraestrut:IMAN_master_form:BR4InfraestrutMaster</value>
+        <value>items_tag:BR4Infraestrut:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BR4InfraestrutRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

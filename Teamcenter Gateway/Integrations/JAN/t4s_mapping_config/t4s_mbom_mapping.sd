@@ -1,0 +1,913 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Bill of Material Mapping
+#
+# \file          t4s_bom_mapping_template.sd
+# \pre           For the Bill of Material (BOM)
+#                the following preference are used for a BOMview based transfer:
+#                  T4S_BillOfMaterialTypeList
+#                  T4S_BillOfMaterialMapping4<ViewType>
+#                  T4S_BillOfMaterialHeaderTypeList or T4S_MaterialMasterTypeList
+#                  T4S_BillOfMaterialHeaderMapping4<ObjectType> or T4S_MaterialMasterMapping4<ObjectType>
+#                  T4S_BillOfMaterialLineMapping4<ObjectType> or T4S_MaterialMasterMapping4<ObjectType>
+#                  T4S_BillOfMaterialOccurrenceNotes4<BOM View>
+#                  T4S_BillOfMaterialMapping2<ViewType>
+#                  T4S_BillOfMaterialFieldMapping2<RelationInformation>
+#                the following preference are used for a BOM4Relation based transfer:
+#                  T4S_BOM4RelationTypeList
+#                  T4S_BOM4RelationRelatedMappingObjectList4<ObjectType>
+#                  T4S_BOM4RelationRelatedMappingObject4<ObjectType>
+#                  T4S_BOM4RelationMapping2<ObjectType>
+#                  T4S_BOM4RelationFieldMapping2<RelationInformation>
+# 
+namespace eval ::T4S::BOM::CUSTOM::MBOM {
+  namespace export TC_Object2SAP_BillOfMaterial
+  namespace export TC_Object2SAP_BillOfMaterialPostAction
+  namespace export TC_Object2SAP_BillOfMaterialPosition
+  namespace export SAP_BillOfMaterial2TC_Object
+  namespace export getTcData
+
+  variable BomPositionInfo
+  variable BomHeaderInfo
+  variable BomHeaderItem
+  variable BomHeaderItemRevisionID
+  variable FlexCount
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          This function is called to extract the WBS BOM data for a given BOM view tag, the resulting 
+  #                 Tc data is stored in the TcData buffer.
+  #                 
+  # \author         J.S., 20040512
+  #
+  # \param          ObjectTag of the BOM view that represents the WBS BOM in Tc.
+  # \param          args not used
+  #
+  # \return         ITK_ok (=0) or List of ITK status and error message.
+  #
+  #
+  proc getTcData {ObjectTag args} {
+    # the rules can be added here 
+    # they are evaluated only for batchjobs
+    # set ObjectStatus [::ITK::getObjectData $ObjectTag T4S BOM BillOfMaterial MaterialMaster -unpack_all_bomlines=true -hide_variants_bomlines=true]
+    set ObjectStatus [::ITK::getObjectData $ObjectTag T4S BOM BillOfMaterial MaterialMaster]
+    return $ObjectStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific BOM header mapping function template
+  #
+  # \note           The bom plant will be taken from the item revision master form field "sap2Plant"  
+  #                 if the value equals  "" the default setting of the variable ::T4S_Defaults(PlantId), if any given, will be used for plant
+  #                 No plant will be set if neither sap2Plant nor ::T4S_Defaults(PlantId) is set  
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         J.S., 20040512
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterial {TransactionId ItemType ItemRevisionType args} {
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    variable BomHeaderItem
+    variable BomHeaderItemRevisionID
+    variable FlexCount
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set BomPositionInfo(BomLineIndex) 0
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterial mBOM Start"
+
+    #set ::SAPDat(Bom:Parameter:useOldBomFunctions "TRUE"
+    #
+    # Automatically set SAP BOM position numbers if not set in the BOM position mapping:
+    #set ::SAPDat(Bom:Parameter:useAutoPositionNumbers) YES ;# NO is default
+    #
+    # Initialize the BOM positions with all the data SAP requires for a BOM position:
+    #set ::T4S::BOM::MAPPING::CtrlParam(AutoInitOfPositionData) FALSE ;# TRUE is default
+    # If set to false, you have to set all the data separately in the BOM position mapping or
+    # add the following line to the BOM position mapping:
+    # ::TPSAP::BOM::initPositionStructure $BomPositionInfo(BomLineIndex)
+
+    #
+    # Please set the following switch to TRUE in order to create global instead of local dependencies
+    # in SAP based on TC product configurator variant formula information on the BOM line.
+    #
+    set ::SAPDat(Bom:CtrlParam:Preceding:UpdateGlobalDependencies) "FALSE"
+
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    # 
+    set  BomHeaderItem            [::T4X::TC::MAPPING::IndexedFieldMapping "0" $Item "item_id"]
+    set  BomHeaderItemRevisionID  [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRev "item_revision_id"]
+    set  SAPPlanta                [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRev "jan2planta"];
+    set  SAPRegModificacao        [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRev "jan2regmodificacao"];
+    # Set the material number of the BOM header:
+    set SAPMatNo    [::T4X::TC::MAPPING::IndexedFieldMapping "0" $Item "item_id"]
+    if {$SAPMatNo eq ""} {
+      ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $SAPMatNo, no Material Master has been created yet" ERROR
+      return "ERROR"
+    }
+    #
+    set ::SAPDat(Bom:BomHeader:MaterialNumber)       $SAPMatNo;
+    set ::SAPDat(Bom:BomHeader:Plant)                $SAPPlanta;
+	  set ::SAPDat(Bom:Parameter:FL_CAD)               "";
+    set ::SAPDat(Bom:BomHeader:CADKZ)                ""; # CAD indicator
+    set ::SAPDat(Bom:BomHeader:BomAlternative)       "1";
+    set ::SAPDat(Bom:BomHeader:BomUsage)             "1";
+    set ::SAPDat(Bom:BomHeader:BomAlternativeText)   "";
+    set ::SAPDat(Bom:BomHeader:BomText)              "";
+    set ::SAPDat(Bom:BomHeader:BomState)             "";
+    set ::SAPDat(Bom:BomHeader:BomApplication)       "PP01";
+    set ::SAPDat(Bom:BomHeader:BomAction)            "5";
+    set ::SAPDat(Bom:BomHeader:ChangeNumber)         $SAPRegModificacao
+    set ::SAPDat(Bom:BomHeader:BomValidFrom)         "";
+    #
+    set FlexCount   [dict create]
+    # Handle transfer of BOM without any BOM positions
+    #
+    # Switch "allowEmptyBomTransfer"
+    # YES: transfer of empty BOM will be done
+    # NO (default): switch "skipEmptyBomTransfer" is considered
+    set ::SAPDat(Bom:Parameter:allowEmptyBomTransfer) YES
+    #
+    # Switch "skipEmptyBomTransfer"
+    # YES: do nothing but exit the transaction with SKIPPED
+    # NO (default): abort the transaction with ERROR
+    # Skip transfer of BOM without any BOM positions and don't create an error. Default: NO
+    #set ::SAPDat(Bom:Parameter:skipEmptyBomTransfer) YES
+    #
+    #
+    set ::T4S::BOM::MAPPING::CtrlParam(AutoInitOfPositionData) "FALSE"
+    #
+    # Caution: do not use ChangeNumber and BomValidFrom together!
+    #
+    # Sample Code for the support of the variant selection conditions
+    #
+    #set BomHeaderInfo(NumberOfOptions)  [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevisionType "NumberOfOptions"]
+    #set BomHeaderInfo(TopItemId) [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevisionType:revision_list:$ItemType "item_id"]
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterial returns OK"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::BOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPostAction
+  # \brief          This function is called AFTER the general mapping and can be used
+  #                 to perform additional steps after the header and position mapping.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType
+  # \param          ItemRevisionType
+  # \param          MappingStatus
+  # \param          args Not used
+  #
+  # \author         kh, 20131022
+  #
+  # \return         OK
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterialPostAction { TransactionId ItemType ItemRevisionType MappingStatus args } {
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts with TransactionId >$TransactionId<, ItemType >$ItemType<, ItemRevisionType >$ItemRevisionType< and MappingStatus >$MappingStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName finished with >$Status<"
+    #
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific BOM position mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         J.S., 20040512
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterialPosition {TransactionId PositionIndex ItemType ItemRevisionType args} {
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    variable FlexCount
+    #
+    set rc "OK"
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPosition Start $TransactionId $PositionIndex $ItemType $ItemRevisionType"
+    #
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    #
+      # Check if the item has prop SE Reports/Part.
+      set Reportpartlist         [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "SE Assembly Reports"]
+      # Set the Storage Location
+      set SAPDeposito       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_Jan2masterRevision_jan2deposito"]
+      # Neste requisito será marcado no Solid Edge o "Report/Part List" como "No", como efeito a propriedade "SE Reports/Part List" da e-BOM no Teamcenter armazenará o valor "0". A integração só vai levar para o SAP quando essa propriedade conter o valor "1".
+      if {$Reportpartlist eq "0"} {
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Reportpartlist: $Reportpartlist ++++++ ItemRevisionType: $ItemRevisionType +++++ Return rc: $rc"
+        return "SKIPPED"
+      }
+   
+      # set the material number:
+      if {$ItemRev eq "Jan2flexRevision" || $ItemRev eq "Jan2flexrohRevision" || $ItemRev eq "Jan2flexhalbRevision"} {
+        set ItemID           [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $Item "item_id"]
+        set SAPMatNo         [string range $ItemID 0 [string first "_" $ItemID]-1]
+      } else {
+        set SAPMatNo         [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $Item "item_id"]]
+      }
+      #
+      if {$SAPMatNo eq ""} {
+        if {$::TcData(GatewayMode) eq "Portal" && ($::TcData(Portal:Action) eq "DISPLAY" || $::TcData(Portal:Action) eq "PSB")} {
+        } else {
+          ::T4X::CORE::storeMessage2 MAPPING "BOM error: no SAP Material number stored for Pos $Position (ItemID $ItemID). Does the MM already exist?" ERROR
+          return "ERROR"
+        }
+      }
+      #
+      set Description             [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $ItemRev "object_name"]
+      set SortField               ""
+      # check if dict FlexCount already exists 
+      set exists [info exists "FlexCount"]
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Dict exists : $exists, if 0 than NO, if 1 then YES. +++++"
+      #
+      set QtyFlex ""
+      if {($exists eq 1)} {
+        # if dict exists, check if it contains the Item
+        if {[dict exists $FlexCount $SAPMatNo]} {
+          # if contains the item, skipped this BOMLine
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Dict already exists for this Material, Integration will Skip +++++"
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ FlexCount => $FlexCount"
+          return "SKIPPED"
+        } else {
+          # Add Item to FlexCount Dict
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Adding $SAPMatNo to Dict +++++"
+          set QtyFlex [Getflexqty $SAPMatNo $Item $ItemRev]
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ FlexCount => $FlexCount"
+        }
+      } elseif {($exists eq 0)} {
+        # Creates dict FlexCount
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Dict does not Exist, Creating new Dict +++++"
+        # Create a new dict for the Item
+        set FlexCount   [dict create]
+        set QtyFlex [Getflexqty $SAPMatNo $Item $ItemRev]
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ FlexCount => $FlexCount"
+
+      }
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ QtyFlex: $QtyFlex +++++"
+      # Set Quantity : if bl_quantity is empty get value from bl_pack_count.         
+      set bom_line_Quantity       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_quantity"]
+      set bom_line_pack_count     [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_pack_count"]
+      #
+      if {$ItemRev eq "Jan2flexRevision" || $ItemRev eq "Jan2flexrohRevision" || $ItemRev eq "Jan2flexhalbRevision"} {
+        set Quantity $QtyFlex
+      } elseif {$bom_line_Quantity eq "" || $bom_line_Quantity eq "0.000"} {
+          set Quantity $QtyFlex
+          #set Quantity $bom_line_pack_count
+      } else {
+          set Quantity $QtyFlex
+          #set Quantity $bom_line_Quantity
+      }
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ bom_line_pack_count: $bom_line_pack_count  +++++ bom_line_Quantity: $bom_line_Quantity  +++++ Quantity: '$Quantity' +++++++++++++++++++++++++++++++++++"
+      #
+      # Force the number to have exactly three decimals
+      #    (and if they are only zeros; if the input string is longer, then it is rounded):
+      set Quantity  [format "%0.3f" $Quantity]
+      # Replace the dot in the Quantity string by a comma:
+      regsub -all {\.} $Quantity  {,} Quantity
+      # Caution: there may be the need to format it in a different way, depending on the SAP system!
+      #
+      # Read a user defined Occurrence Note from the current BOM line,
+      # the extraction of the user defined Occurrence Note can be defined in
+      # the corresponding "T4S_BomOccurrenceNotes4<BOM View>" preference
+      #
+      # If the OccNote is "Rohmass" or "Text" then set the PosType accordingly; else to default:
+      set T4S_PosType        [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "SAP2T4S_OccNote"]]
+      #
+      set bl_ref_designator  [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_ref_designator"]]
+      #
+      # If the bl_ref_designator value is defined, we try to find the corresponding BOM position in the list
+      #
+      if {[string length $bl_ref_designator] > 0} {
+        set BomLineIndex 0
+        foreach BomLine [array names ::SAPDat Bom:Position:POSNR:*] {
+          if {$::SAPDat($BomLine) == $Position} {
+            set BomLineIndex [lindex [split $BomLine :] end]
+            break
+          }
+        }
+        if {$BomLineIndex == 0} {
+          if {$::T4S::BOM::MAPPING::CtrlParam(AutoInitOfPositionData) ne "TRUE"} {
+            incr BomPositionInfo(BomLineIndex)
+            ::TPSAP::BOM::initPositionStructure $BomPositionInfo(BomLineIndex)
+            set BomLineIndex $BomPositionInfo(BomLineIndex)
+          } else {
+            set BomLineIndex $PositionIndex
+          }
+        }
+      } else {
+        if {$::T4S::BOM::MAPPING::CtrlParam(AutoInitOfPositionData) ne "TRUE"} {
+          incr BomPositionInfo(BomLineIndex)
+          ::TPSAP::BOM::initPositionStructure $BomPositionInfo(BomLineIndex)
+          set BomLineIndex $BomPositionInfo(BomLineIndex)
+        } else {
+          set BomLineIndex $PositionIndex
+        }
+      }
+      # Set Position number and type:
+      set Position         [expr $BomLineIndex * 10]
+      set PositionType     "L"   ;# standard position type (see below)
+
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++++++ BomLineIndex: '$BomLineIndex' +++++++++++++++++++++++++++++++++++"
+      puts "++++++++++++++ BomLineIndex: '$BomLineIndex' +++++++++++++++++++++++++++++++++++"
+    
+      # Set the values for the current position:
+
+      set ::SAPDat(Bom:Position:CADPO:$BomLineIndex)       ""
+      set ::SAPDat(Bom:Position:POSTP:$BomLineIndex)       "L"
+      set ::SAPDat(Bom:Position:IDNRK:$BomLineIndex)       $SAPMatNo
+      set ::SAPDat(Bom:Position:MENGE:$BomLineIndex)       $Quantity
+      set ::SAPDat(Bom:Position:POSNR:$BomLineIndex)       $Position
+      set ::SAPDat(Bom:Position:POTX1:$BomLineIndex)       $Description
+      set ::SAPDat(Bom:Position:LGORT:$PositionIndex)      $SAPDeposito; # Issue location for production order
+      #
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ SapDat SAPMatNo: $SAPMatNo ' +++++"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ SapDat Quantity: $Quantity ' +++++"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ SapDat Position: $Position ' +++++"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ SapDat Description: $Description ' +++++"
+      #
+      # example handling for the support of sub position transfers
+      #
+      if {[string length $bl_ref_designator] > 0} {
+        set ::SAPDat(Bom:Position:UPSKZ:$BomLineIndex)       "X"
+        set ::SAPDat(Bom:Position:MENGE:$BomLineIndex)       $Quantity
+        set NewSubPositionIndex [llength [array names ::SAPDat Bom:SubPosition:POSID:*]]
+        if {![info exists BomPositionInfo(Position:NoOfSubItems:$BomLineIndex)] } {
+            set BomPositionInfo(Position:NoOfSubItems:$BomLineIndex) 0
+        }
+        incr  BomPositionInfo(Position:NoOfSubItems:$BomLineIndex)
+        incr  NewSubPositionIndex
+        ::TPSAP::BOM::setSAPBomSubPositionStructure $NewSubPositionIndex $Position $bl_ref_designator $Quantity $BomPositionInfo(Position:NoOfSubItems:$BomLineIndex) $bl_ref_designator
+        }
+      #
+      # Maintain BOM line selection condition, if a 150% BOM transfer is triggered
+      #                                        otherwise in the context of a 100% BOM transfer (in this case enabled by handler argument -use_VariantRuleTransfer=false)
+      #                                        we ignore the selection conditions
+      #
+      if {[dict get [::T4X::TC::MAPPING::getWorkflowArgumentValue3 "-use_VariantRuleTransfer" "false"] ArgumentValue] == false} {
+        set rc [::T4S::BOM::CUSTOM::MAPPING::maintainBOMLineSelectionCondition $TransactionId $PositionIndex $BomLineIndex $ItemType $ItemRevisionType $args]
+      }
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "::T4S::BOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPosition finished with >$rc< for position index >$PositionIndex<!"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::BOM::CUSTOM::MAPPING::maintainBOMLineSelectionCondition
+  # \brief          Customer specific BOM position mapping function template
+  #                 to maintain BOM line selection condition.
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         kh, 20161122
+  # \return         NONE
+  #
+  #
+  proc maintainBOMLineSelectionCondition { TransactionId PositionIndex BomLineIndex ItemType ItemRevisionType args } {
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts with PositionIndex >$PositionIndex<, BomLineIndex >$BomLineIndex<, ItemType >$ItemType< and ItemRevisionType >$ItemRevisionType<"
+    #
+    set TcVariantMode "" ; # Possible values: CLASSIC, MODULAR or PRODUCT CONFIGURATOR. If empty, no SAP BOM line selection will be created.
+    #
+    set TcVariantConditionOccNote "bl_variant_condition"; # Possible values: bl_variant_condition or bl_formula
+    #
+    if { [string toupper $TcVariantMode] eq "PRODUCT CONFIGURATOR" } {
+      set TcVariantConditionOccNote "#__bl_expression_dict__#"
+    }
+    #
+    set TcConditionString [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine $TcVariantConditionOccNote]
+    #
+    set SAPDependencySourceString    ""     ;# selection condition string in SAP syntax
+    set SAPDependencyInternalName    ""     ; # unique name used for global SAP dependencies (can be empty - in case of a global dependency this is mandatory and is set automatically)
+    set SAPDependencyExternalName    ""     ; # unique name used for global SAP dependencies - this name is mandatory and must be unique in the SAP system for global dependencies
+    set SAPDependencyStatus          "1"    ; # 1 = released; 2 = in preperation; 3 = locked (this is typically the case when there is a syntax error in the source string)
+    set SAPDependencyGroup           ""     ; # can be defined in the variant configuration customizing in order to group similar dependencies
+    set SAPDependencySortOrder       "0000" ; # defines the processing order of multiple object dependencies - usually not relevant for type SelectionCondition
+    set SAPDependencyDescList        [list $SAPDependencyExternalName $SAPDependencyExternalName] ; # defines the description in case of a global SAP dependency (can be a TCL list for more than one description)
+    set SAPDependencyDescLangList    [list "E" "D"] ; # defines the language of the description in case of a global SAP dependency (can be a TCL list for more than one description - must be the same order as SAPDependencyDescList)
+    set SAPDependencyDescLangIsoList [list "EN" "DE"] ; # defines the language of the description in ISO format in case of a global SAP dependency (can be a TCL list for more than one description - must be the same order as SAPDependencyDescList)
+    set SAPDependencyChangeNumber    ""     ; # only relevant for global SAP dependencies
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName - TcVariantMode             -> >$TcVariantMode<"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName - TcConditionString         -> >$TcConditionString<"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName - SAPDependencyExternalName -> >$SAPDependencyExternalName<"
+    #
+    if { $TcConditionString ne "" } {
+      #
+      switch -exact -- [string toupper $TcVariantMode] {
+        "CLASSIC" {
+          #
+          # Classic/Legacy Variant Expression
+          #
+          set SAPDependencySourceString [::T4S::BOM::MAPPING::convertTcClassicSelectionCondition2SAP $TcConditionString]
+        }
+        "MODULAR" {
+          #
+          # Modular Variant Expression
+          #
+          if {[info exists BomHeaderInfo(TopItemId)]} {
+            set SAPDependencySourceString [::T4S::BOM::MAPPING::convertTcVariantSelectionCondition2SAP $TcConditionString $BomHeaderInfo(TopItemId)]
+          }
+        }
+        "PRODUCT CONFIGURATOR" {
+          #
+          # Product Configurator Variant Formula Expression
+          #
+          set SAPDependencySourceString [::T4S::BOM::MAPPING::convertTcSelectionCondition2SAP_2 $TcConditionString]
+        }
+      }
+    }
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName - SAPDependencySourceString -> >$SAPDependencySourceString<"
+    #
+    # Check for global dependencies if the external name is empty or exceeds the max name length - SAP only allows 30 characters and truncates without an error message.
+    # Another restriction: The global dependency name cannot be numeric...
+    #
+    if { [info exists ::SAPDat(Bom:CtrlParam:Preceding:UpdateGlobalDependencies)] && $::SAPDat(Bom:CtrlParam:Preceding:UpdateGlobalDependencies) eq "TRUE" } {
+      #
+      # In case of global dependencies, SAP needs both names (the internal and the external name)...
+      #
+      set SAPDependencyInternalName $SAPDependencyExternalName
+      #
+      if { [string length $SAPDependencyExternalName] == 0 || [string length $SAPDependencyExternalName] > 30 || [string is digit $SAPDependencyExternalName] == 1 } {
+        #
+        set strErrorMessage "SAP global dependency name >$SAPDependencyExternalName< is numeric, is empty or exceeds the maximum number of allowed characters (30)!"
+        #
+        ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+        #
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+        #
+        set rc "ERROR"
+      }
+      #
+      # Perform check for mandatory description
+      #
+      if { [llength $SAPDependencyDescList] == 0 || ([llength $SAPDependencyDescLangList] == 0 && [llength $SAPDependencyDescLangIsoList] == 0) } {
+        #
+        set strErrorMessage "Missing or invalid definition of the description for SAP global dependency >$SAPDependencyExternalName<!"
+        #
+        ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+        #
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+        #
+        set rc "ERROR"
+      }
+    }
+    #
+    # Store valid SAP dependency data in the internal data buffer...
+    #
+    if { $rc eq "OK" && $SAPDependencySourceString ne "" } {
+      #
+      ::TPSAP::BOM::setSelectionCondition $BomLineIndex $SAPDependencySourceString $SAPDependencyInternalName $SAPDependencyExternalName $SAPDependencyStatus $SAPDependencyGroup $SAPDependencySortOrder $SAPDependencyDescList $SAPDependencyDescLangList $SAPDependencyDescLangIsoList $SAPDependencyChangeNumber
+    }
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished >$rc<!"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific BOM reverse mapping function template
+  # \author         J.S., 20040512
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_BillOfMaterial2TC_Object {TransactionId Status args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set MappingStatus "OK"
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object Start $TransactionId $Status"
+
+    set ItemRevisionType $::TcData(0:ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+    set ItemType [string trim $ItemType]
+    #
+    # check if the transfer is based in a BOMView
+    #
+    if {[info exists ::TcData(ItemInfo:TypeName)]} {
+      #
+      # Reverse mapping for BOMView based transfer
+      #
+      set BomViewType $::TcData(ItemInfo:TypeName)
+      if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SentBOMToSAP "ERROR ($Status)"
+      } else {
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object itemtype $ItemRevisionType"
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SentBOMToSAP "[clock format [clock seconds] -format "%Y-%m-%d %T"]"
+        #
+        # If one of the additional transactions failed, do something else:
+        if {$Status eq "UPDATED_WITH_ERROR"} {
+          #
+        }
+      }
+    } else {
+      #
+      # Reverse mapping for BOM4Relation based transfer
+      #
+      if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SentBOMToSAP "ERROR ($Status)"
+      } else {
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object itemtype $ItemRevisionType"
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SentBOMToSAP "[clock format [clock seconds] -format "%Y-%m-%d %T"]"
+        #
+        # If one of the additional transactions failed, do something else:
+        if {$Status eq "UPDATED_WITH_ERROR"} {
+          #
+        }
+      }
+    }
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object Returns $MappingStatus"
+    return $MappingStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::BOM::CUSTOM::MAPPING::ctrlBeforeMultiTransferLoop
+  # \brief          Customer specific mapping function to control the
+  #                 MultiTransferLoop. This function is called before
+  #                 every transfer within such a loop. It can be used
+  #                 to perform any action in between two transfers
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          args Not used
+  #
+  # \author         kh, 20131211
+  #
+  # \return         Status to control the loop (OK (=continue), SKIPPED (=skip this transfer) or ERROR (=stop loop))
+  #
+  #
+  proc ctrlBeforeMultiTransferLoop { TransactionId TransferIndex args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::BOM::CUSTOM::MAPPING::ctrlAfterMultiTransferLoop
+  # \brief          Customer specific mapping function to control the
+  #                 MultiTransferLoop. This function is called after
+  #                 every transfer within such a loop. It can be used
+  #                 to perform any action in between two transfers or
+  #                 to cancel the loop by modified the returned status.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          TransferStatus The status of the previously performed transfer
+  # \param          args Not used
+  #
+  # \author         kh, 20131211
+  #
+  # \return         Status of the transfer
+  #
+  #
+  proc ctrlAfterMultiTransferLoop { TransactionId TransferIndex TransferStatus args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex< and TransferStatus >$TransferStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $TransferStatus] "$FunctionName finished with >$TransferStatus<"
+    #
+    return $TransferStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::BOM::CUSTOM::MAPPING::ctrlAfterMultiTransferLoop_ContinueOnError
+  # \brief          Customer specific mapping function to control, if the
+  #                 MultiTransferLoop should continue even if there was
+  #                 an error in the previous transfer during the loop.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          TransferStatus The status of the previously performed transfer
+  # \param          args Not used
+  #
+  # \author         kh, 20140204
+  #
+  # \return         TRUE -> Loop will continue in case of an ERROR; FALSE -> Loop will stop in case of an ERROR (default)
+  #
+  #
+  proc ctrlAfterMultiTransferLoop_ContinueOnError { TransactionId TransferIndex TransferStatus args } {
+    #
+    set rc "FALSE"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex< and TransferStatus >$TransferStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific BOM RuleHandler function template
+  #
+  # \author         J.S., 20050505
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  # \param          args not used
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  # 
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Decision "EPM_nogo"
+    set Status "OK"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $ItemType $ItemRevisionType"
+
+    if {[string toupper $RuleName] eq "CHECK_BOMHEADER"} {
+      if {[string length $::SAPDat(Bom:BomHeader:MaterialNumber)] > 0} {
+        set Decision "EPM_go"
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    }
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "::T4S::BOM::CUSTOM::MAPPING::callCustomerRuleHandler Returns $Decision"
+    return $Decision
+  }
+  #
+  proc Getflexqty {ChildLine Item ItemRev args} {
+    variable BomHeaderItem
+    variable BomHeaderItemRevisionID
+    variable FlexCount
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Entering Proc to Get Total Qty for each Part +++++"
+    #  
+    set Connection [::ITK::connect2TcDB]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Connection to TC DB : $Connection, if 0 sucessfull +++++"
+    #
+    set status [::ITK::ITEM_find $BomHeaderItem]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ status : $status +++++"
+    #
+    set FatherRevisionTag [ITK::ITEM_find_revision [string trim [lindex $status 1]] $BomHeaderItemRevisionID]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ FatherRevisionTag : $FatherRevisionTag +++++"
+    #
+    set bom_window_tag [::ITK::BOM_create_bom_view_window [string trim [lindex $FatherRevisionTag 1]]]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ bom_window_tag : $bom_window_tag +++++"
+    # Get BOM Parent Line
+    set topLine [::ITK::BOM_ask_window_top [string trim [lindex $bom_window_tag 1]]]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ topLine : $topLine +++++"
+    # get BOM lines
+    set childLines [lindex [::ITK::BOM_line_ask_child_lines [string trim [lindex $topLine 1]]] 1]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ childLines : $childLines +++++"
+    #
+    set Qty 0
+    set Cont 1
+    foreach child $childLines {
+      set ObjectType  [tpco_formatHEX16 [lindex [ITK::BOM_line_ask_attribute $child "bl_item_object_type"] 1]]
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ ObjectType: $ObjectType +++++"
+      #
+      set SEReportpartlist  [tpco_formatHEX16 [lindex [ITK::BOM_line_ask_attribute $child "SE Assembly Reports"] 1]] 
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ SEReportpartlist: $SEReportpartlist +++++"     
+      #
+      if {$ObjectType eq "Peca Flexivel" || $ObjectType eq "FLEX HALB" || $ObjectType eq "FLEX ROH"} {
+        set FlexFullName  [tpco_formatHEX16 [lindex [ITK::BOM_line_ask_attribute $child "bl_item_item_id"] 1]]
+        set FlexItemID    [string range $FlexFullName 0 [string first "_" $FlexFullName]-1]
+      } else {
+        set FlexItemID    [tpco_formatHEX16 [lindex [ITK::BOM_line_ask_attribute $child "bl_item_item_id"] 1]]
+      }
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ for ChildLine: $child,  $ChildLine eq $FlexItemID +++++"
+      if {($ChildLine eq $FlexItemID) && ($SEReportpartlist ne "0")} {
+        set bom_line_Quantity       [::T4X::TC::MAPPING::IndexedFieldMapping $Cont BOMLine "bl_quantity"]
+        set bom_line_pack_count     [::T4X::TC::MAPPING::IndexedFieldMapping $Cont BOMLine "bl_pack_count"]
+        if {$bom_line_Quantity eq "" || $bom_line_Quantity eq "0.000"} {
+          set Quantity $bom_line_pack_count
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ bom_line_pack_count: $bom_line_pack_count  +++++"
+        } else {
+          set Quantity $bom_line_Quantity
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ bom_line_Quantity: $bom_line_Quantity  +++++"
+        }
+        set Qty [expr $Qty + $Quantity]
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ Qty: $Qty  +++++"
+      }
+      incr Cont
+    }
+    
+
+    # Set total Quatity in Dict
+    dict set FlexCount $ChildLine $Qty
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "+++++ New Item $ChildLine Added to Dict FlexCount +++++"
+    return [dict get $FlexCount $ChildLine]
+  }
+}
+
+#
+# Examples for possible settings for BOM:
+#
+#SAP BOM header data (�BomHeader� data structure)
+#set ::SAPDat(Bom:BomHeader:MaterialNumber) "" ; # Material number > MATNR
+#set ::SAPDat(Bom:BomHeader:Plant) "" ; # Plant > WERKS
+#set ::SAPDat(Bom:BomHeader:BomAlternative) "" ; # Alternative BOM > STLAL
+#set ::SAPDat(Bom:BomHeader:BomUsage) "" ; # BOM usage > STLAN
+#set ::SAPDat(Bom:BomHeader:BomAlternativeText) "" ; # Alternative BOM text > STKTX
+#set ::SAPDat(Bom:BomHeader:BomText) "" ; # BOM text > ZTEXT
+#set ::SAPDat(Bom:BomHeader:BomState) "" ; # BOM status (BTCI)
+#set ::SAPDat(Bom:BomHeader:BomApplication) "" ; # BOM Application > CAPID
+#set ::SAPDat(Bom:BomHeader:BomState) "" ; # BOM state >  STLST
+#set ::SAPDat(Bom:BomHeader:BomAction) "" ; # BOM Action indicator: '1', '2', '3'
+#set ::SAPDat(Bom:BomHeader:ChangeNumber) "" ; # Change number > AENNR
+#set ::SAPDat(Bom:BomHeader:BomValidFrom) "" ; # Valid from date (BTCI) > DATUV
+#set ::SAPDat(Bom:BomHeader:CADKZ) "" ; # CAD indicator
+#set ::SAPDat(Bom:BomHeader:BMENG) "" ; # Base quantity (BTCI)
+#set ::SAPDat(Bom:BomHeader:BMEIN) "" ; # Base unit of measure for BOM
+#set ::SAPDat(Bom:BomHeader:STLBE) "" ; # Authorization group for bills of material
+#set ::SAPDat(Bom:BomHeader:STLBE) "" ; # Authorization group for bills of material
+#set ::SAPDat(Bom:BomHeader:LABOR) "" ; # Laboratory/design office (only available for the CSAP based functions)
+#set ::SAPDat(Bom:BomHeader:LOSBS) "" ; # To lot size (only available for the CSAP based functions)
+#set ::SAPDat(Bom:BomHeader:LOSVN) "" ; # From lot size (only available for the CSAP based functions)
+#set ::SAPDat(Bom:BomHeader:OITXT) "" ; # Object management record description (only available for the CSAP based functions)
+#set ::SAPDat(Bom:BomHeader: MATNR_LONG) "" ; # 40 character MaterialNumber (only available for the CSAP based functions)
+#
+#SAP bill of material position data (�BomPositionList� data structure)
+#set ::SAPDat(Bom:Position:UPSKZ:$PositionIndex) "" ; # Indicator: sub-items exist
+#set ::SAPDat(Bom:Position:AUSKZ:$PositionIndex) "" ; # Selection indicator
+#set ::SAPDat(Bom:Position:ALPOS:$PositionIndex) "" ; # Indicator: alternative item
+#set ::SAPDat(Bom:Position:AUSCH:$PositionIndex) "" ; # Component scrap in percent (BTCI)
+#set ::SAPDat(Bom:Position:AVOAU:$PositionIndex) "" ; # Operation scrap (BTCI)
+#set ::SAPDat(Bom:Position:BEIKZ:$PositionIndex) "" ; # Material provision indicator
+#set ::SAPDat(Bom:Position:CADPO:$PositionIndex) "" ; # CAD indicator
+#set ::SAPDat(Bom:Position:EKGRP:$PositionIndex) "" ; # Purchasing group
+#set ::SAPDat(Bom:Position:ERSKZ:$PositionIndex) "" ; # Indicator: spare part
+#set ::SAPDat(Bom:Position:FMENG:$PositionIndex) "" ; # Fixed qty
+#set ::SAPDat(Bom:Position:IDNRK:$PositionIndex) "" ; # BOM component
+#set ::SAPDat(Bom:Position:LIFNR:$PositionIndex) "" ; # Account number of vendor or creditor
+#set ::SAPDat(Bom:Position:LIFZT:$PositionIndex) "" ; # Delivery time in days
+#set ::SAPDat(Bom:Position:MATKL:$PositionIndex) "" ; # Material group
+#set ::SAPDat(Bom:Position:MEINS:$PositionIndex) "" ; # Component unit of measure
+#set ::SAPDat(Bom:Position:MENGE:$PositionIndex) "" ; # Component quantity (BTCI)
+#set ::SAPDat(Bom:Position:NETAU:$PositionIndex) "" ; # Indicator: Net scrap
+#set ::SAPDat(Bom:Position:NFMAT:$PositionIndex) "" ; # Follow-up material in BOM item - NOT IN USE
+#set ::SAPDat(Bom:Position:NLFZT:$PositionIndex) "" ; # Follow-up time (BTCI)
+#set ::SAPDat(Bom:Position:PEINH:$PositionIndex) "" ; # Price unit (BTCI)
+#set ::SAPDat(Bom:Position:POSNR:$PositionIndex) "" ; # BOM item number
+#set ::SAPDat(Bom:Position:POSTP:$PositionIndex) "" ; # Item category (bill of material)
+#set ::SAPDat(Bom:Position:PREIS:$PositionIndex) "" ; # Price (BTCI)
+#set ::SAPDat(Bom:Position:POTX1:$PositionIndex) "" ; # BOM item text (line 1)
+#set ::SAPDat(Bom:Position:POTX2:$PositionIndex) "" ; # BOM item text (line 2)
+#set ::SAPDat(Bom:Position:PSWRK:$PositionIndex) "" ; # Issuing plant
+#set ::SAPDat(Bom:Position:REKRS:$PositionIndex) "" ; # Indicator: recursiveness allowed
+#set ::SAPDat(Bom:Position:RFORM:$PositionIndex) "" ; # Formula key
+#set ::SAPDat(Bom:Position:ROANZ:$PositionIndex) "" ; # Number of variable-size items (BTCI)
+#set ::SAPDat(Bom:Position:ROAME:$PositionIndex) "" ; # Unit of measure for variable-size items
+#set ::SAPDat(Bom:Position:ROKME:$PositionIndex) "" ; # Unit of measure for variable-size component
+#set ::SAPDat(Bom:Position:ROMEI:$PositionIndex) "" ; # Unit of measure for sizes 1 to 3
+#set ::SAPDat(Bom:Position:ROMEN:$PositionIndex) "" ; # Quantity of variable-size item (BTCI)
+#set ::SAPDat(Bom:Position:ROMS1:$PositionIndex) "" ; # Size 1 (BTCI)
+#set ::SAPDat(Bom:Position:ROMS2:$PositionIndex) "" ; # Size 2 (BTCI)
+#set ::SAPDat(Bom:Position:ROMS3:$PositionIndex) "" ; # Size 3 (BTCI)
+#set ::SAPDat(Bom:Position:RVREL:$PositionIndex) "" ; # Indicator: item relevant to sales
+#set ::SAPDat(Bom:Position:SAKTO:$PositionIndex) "" ; # Cost element
+#set ::SAPDat(Bom:Position:SANFE:$PositionIndex) "" ; # Indicator: item relevant to production
+#set ::SAPDat(Bom:Position:SANIN:$PositionIndex) "" ; # Indicator: item relevant to plant maintenance
+#set ::SAPDat(Bom:Position:SANKA:$PositionIndex) "" ; # Indicator for relevancy to costing
+#set ::SAPDat(Bom:Position:SANKO:$PositionIndex) "" ; # Indicator: item relevant to engineering
+#set ::SAPDat(Bom:Position:SANVS:$PositionIndex) "" ; # Indicator: high-level configuration
+#set ::SAPDat(Bom:Position:SCHGT:$PositionIndex) "" ; # Indicator: bulk material
+#set ::SAPDat(Bom:Position:SELAL:$PositionIndex) "" ; # Alternative BOM
+#set ::SAPDat(Bom:Position:SELID:$PositionIndex) "" ; # BOM component
+#set ::SAPDat(Bom:Position:SELPO:$PositionIndex) "" ; # BOM item number
+#set ::SAPDat(Bom:Position:SELSB:$PositionIndex) "" ; # Sort string
+#set ::SAPDat(Bom:Position:SORTF:$PositionIndex) "" ; # Sort string
+#set ::SAPDat(Bom:Position:STKKZ:$PositionIndex) "" ; # PM assembly indicator
+#set ::SAPDat(Bom:Position:STKTX:$PositionIndex) "" ; # Alternative BOM text
+#set ::SAPDat(Bom:Position:STLAL:$PositionIndex) "" ; # Alternative BOM
+#set ::SAPDat(Bom:Position:STLKZ:$PositionIndex) "" ; # Indicator: assembly
+#set ::SAPDat(Bom:Position:VERTI:$PositionIndex) "" ; # Distribution key for component consumption
+#set ::SAPDat(Bom:Position:WEBAZ:$PositionIndex) "" ; # Processing time for goods receipt in days (BTCI)
+#set ::SAPDat(Bom:Position:WAERS:$PositionIndex) "" ; # Currency key (BTCI)
+#set ::SAPDat(Bom:Position:DOKAR:$PositionIndex) "" ; # Document type
+#set ::SAPDat(Bom:Position:DOKNR:$PositionIndex) "" ; # Document number
+#set ::SAPDat(Bom:Position:DOKVR:$PositionIndex) "" ; # Document version
+#set ::SAPDat(Bom:Position:DOKTL:$PositionIndex) "" ; # Document part
+#set ::SAPDat(Bom:Position:EWAHR:$PositionIndex) "" ; # Usage probability in % (BTCI)
+#set ::SAPDat(Bom:Position:EKORG:$PositionIndex) "" ; # Purchasing organization
+#set ::SAPDat(Bom:Position:LGORT:$PositionIndex) "" ; # Issue location for production order
+#set ::SAPDat(Bom:Position:CLASS:$PositionIndex) "" ; # Class number
+#set ::SAPDat(Bom:Position:KLART:$PositionIndex) "" ; # Class type
+#set ::SAPDat(Bom:Position:POTPR:$PositionIndex) "" ; # Resulting item category
+#set ::SAPDat(Bom:Position:ALPGR:$PositionIndex) "" ; # Alternative item: group
+#set ::SAPDat(Bom:Position:ALPST:$PositionIndex) "" ; # Alternative item: strategy
+#set ::SAPDat(Bom:Position:ALPRF:$PositionIndex) "" ; # Alternative item: ranking order
+#set ::SAPDat(Bom:Position:DSPST:$PositionIndex) "" ; # Explosion type
+#set ::SAPDat(Bom:Position:PRVBE:$PositionIndex) "" ; # Supply area
+#set ::SAPDat(Bom:Position:NFEAG:$PositionIndex) "" ; # Discontinuation group
+#set ::SAPDat(Bom:Position:NFGRP:$PositionIndex) "" ; # Follow-up group
+#set ::SAPDat(Bom:Position:KZKUP:$PositionIndex) "" ; # Indicator: co-product
+#set ::SAPDat(Bom:Position:INTRM:$PositionIndex) "" ; # Intra material
+#set ::SAPDat(Bom:Position:KZCLB:$PositionIndex) "" ; # Indicator: classification as selection condition
+#set ::SAPDat(Bom:Position:NLFZV:$PositionIndex) "" ; # Lead-time offfor operation (BTCI)
+#set ::SAPDat(Bom:Position:NLFMV:$PositionIndex) "" ; # Unit for lead-time offfor operation
+#set ::SAPDat(Bom:Position:RFPNT:$PositionIndex) "" ; # Reference point for BOM transfer

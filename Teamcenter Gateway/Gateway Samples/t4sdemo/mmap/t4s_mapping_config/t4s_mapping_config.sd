@@ -1,0 +1,228 @@
+##
+#===================================================
+# \copyright     2014-2021
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_mapping_config.sd
+#     Configuration file for all needed defaults of the T4S gateway
+##
+
+set ::errorInfo ""
+tpwrite -mtype INTERN "t4s_mapping_config.sd :: START INIT"
+
+#***************************************************************************************************
+#   Here you can define all customer specific default values for the T4S gateway
+#***************************************************************************************************
+
+# Enable test configuration, otherwise line shall be commented out
+set ::T4S_Defaults(TestConfig)           "ON"
+
+# enable the full BOM mapping result logging
+set ::T4X::TRANSLOG::LogMode "full"
+
+# T4S default settings for MM:
+set ::T4S_Defaults(Industry)           "M"
+set ::T4S_Defaults(SAPMaterialType)    "FERT"
+set ::T4S_Defaults(BaseUnit)           "EA"
+set ::T4S_Defaults(PlantId)            ""
+set ::T4S_Defaults(Office)             "KB1"
+set ::T4S_Defaults(MMClassification)   "basic"  ;# Type of TC classification - basic or advanced
+
+# T4S default settings for BOM:
+set ::T4S_Defaults(BomApplication)     "PP01"
+set ::T4S_Defaults(BomAlternative)     "1"
+set ::T4S_Defaults(BomAction)          "5"
+set ::T4S_Defaults(BomUsage)           "2"
+
+set ::T4S_Defaults(BOMViewName)        "view"
+
+# T4S default settings for Equipment:
+set ::T4S_Defaults(Equi_Category)      "M"    ;# Equipment category - a list of possible values is defined in the target SAP system
+
+# T4S default settings for Functional Location:
+set ::T4S_Defaults(FuncLoc_Category)   "M"    ;# FunctionalLocation category (LOV: I, M, S, ...) - a list of possible values is defined in the target SAP system
+set ::T4S_Defaults(FuncLoc_Struct_Ind) "A"    ;# Functional Location category - a list of possible values is defined in the target SAP system
+
+# T4S default settings for Vendor:
+set ::T4S_Defaults(VendorCompanyCode)  "0001"
+set ::T4S_Defaults(VendorAccountGroup) "MNFR"
+set ::T4S_Defaults(VendorCountry)      "DE"
+
+set ::T4S_Defaults(CommercialPartType)   "CommercialPart Revision"
+set ::T4S_Defaults(ManufacturerPartType) "ManufacturerPart Revision"
+
+set ::T4S_Defaults(Commercial_MM_Type)   "ERSA"
+set ::T4S_Defaults(Manufacturer_MM_Type) "HERS"
+
+set ::T4S_Defaults(VendorPart_Relation)  "IMAN_specification"
+set ::T4S_Defaults(VendorPart_Form)      "T4S_MM_Status"
+
+set ::T4S_Defaults(MfrPartProfile)       "2000"
+set ::T4S_Defaults(VendorPartMatGroup)   "0001"
+set ::T4S_Defaults(PurchasingGroup)      "000"
+#set ::T4S_Defaults(PurchasingOrg)        "0001"
+set ::T4S_Defaults(VendorPlant)          "1000"
+
+
+# Schedule WBS / NETWORK
+set ::T4S_Defaults(TC2SAPType)           "NETWORK"
+set ::T4S_Defaults(ProjectProfile)       "U"
+set ::T4S_Defaults(NetworkProfile)       "Z000002"
+
+# look up mapping dict for tcl format
+set ::Date_Defaults(DateTimeFormatMap) [dict create "DD.MM.YYYY" "%d.%m.%Y" "YY.MM.DD HH:MM:SS" "%Y.%m.%d %H:%M:%S" "%d-%b-%Y %H:%M" "%Y.%m.%d %H:%M:%S"]
+set ::T4S_Defaults(TimeFormat) "HHMM"
+
+#
+# EXPORT / IMPORT BATCH JOB TC CONNECTIONS
+# Standard - Batch job Attributes =PRIO TOUT TWI0 TWI1 USER CAHO EXPR LOCK STAT MTIM CTIM PRIP PRPR RTRY DESC ISTN
+
+# default
+#::ITK::MULTI::CONNECT::setCredentialsAlias4Job CredentialsAlias
+# settings for all jobs on the job agent 1 (see column "job agent" in the job agent configuration), use 0 for job agent 1, 1 for job agent 2, ..., n for job agent n+1), unless no more specific settings found
+#::ITK::MULTI::CONNECT::setCredentialsAlias4Job CredentialsAlias 0
+# settings for jobs on the job agent 1 (use 0 for job agent 1, 1 for job agent 2, ..., n for job agent n+1) and PRIO = 30
+#::ITK::MULTI::CONNECT::setCredentialsAlias4Job CredentialsAlias         0 PRIO 30
+# settings for jobs on the job agent 2 (use 0 for job agent 1, 1 for job agent 2, ..., n for job agent n+1) and DESC = ^T4S_TRANSFER_.* - starting with T4S_TRANSFER_
+#::ITK::MULTI::CONNECT::setCredentialsAlias4Job CredentialsAlias         1 DESC "^T4S_TRANSFER_.*"
+# settings for jobs on all job agents and PRIO=20
+#::ITK::MULTI::CONNECT::setCredentialsAlias4Job CredentialsAlias *   PRIO 20
+#
+#
+
+# WORKFLOW BATCH JOB TC CONNECTIONS
+# ::ITK::MULTI::CONNECT::setCredentialsAlias4Workflow "userid" "CredentialsAlias"
+# ::ITK::MULTI::CONNECT::setCredentialsAlias4Workflow "t4x_batch" t4x_batch@Teamcenter
+
+#***************************************************************************************************
+# SAP connection definition:
+# Please adapt settings to your needs. 
+# Please use the script sapconnect.tcl to set connection parameters and credentials!
+#***************************************************************************************************
+# set SAP connection info from secure store
+#::T4X::CONNECTION2EA::setCredentialsAlias4UseCase T4S destination@client MyCredentialsAlias
+# define active SAP system
+#::T4X::CONNECTION2EA::selectActiveConnection2EA T4S "*" destination client
+
+#***************************************************************************************************
+# Presence of tabs to list connections for a particular product in the Connection Overview in the
+# Active Workspace: Use before <OTHER> / after <OTHER> to specify the tab's positions in relation to
+# the tabs of <OTHER> products, display true / display false to show or hide the tab for this
+# product, eaShortName "<NAME>" to specify an alternative "<NAME>" for the type of external system
+# or tabTitle "<NAME>" to alter the entire name of the tab. With
+# -i18n true tabTitle {<LANGUAGE1> "<NAME1>" <LANGUAGE2> "<NAME2>" ...} you can provide different
+# names for different languages. <LANGUAGE1>, <LANGUAGE2>, ... identify languages by locale codes.
+# These are cs_CZ, de, en_US, es, fr, it, ja_JP, ko_KR, pl_PL, pt_BR, ru_RU, zh_CN, zh_TW and are
+# listed in <TC_ROOT>\aws2\stage\src\repo\tc-aw-framework\src\assets\i18n\LoginLocale.json.
+#***************************************************************************************************
+::PL4X::UI::AW::configureEaConnectionOverviewTab T4S
+
+#***************************************************************************************************
+# Teamcenter connection definition:
+# Please use the script itk_connect2db.tcl to set connection parameters and credentials!
+#***************************************************************************************************
+#::ITK::setCredentialsAlias <CredentialsAlias>
+
+
+#***************************************************************************************************
+#   Source the customer specific mapping functions and all other customer specific
+#   function modules of the configuration (all *.sd files in the var/mmap/t4s_mapping_config directory):
+#***************************************************************************************************
+source -relax t4s_mm_mapping_template.sd
+source -relax t4s_bom_mapping_template.sd
+source -relax t4s_ecm_mapping_template.sd
+source -relax t4s_dir_mapping_template.sd
+source -relax t4s_pir_mapping_template.sd
+source -relax t4s_equi_mapping_template.sd
+source -relax t4s_funcloc_mapping_template.sd
+source -relax t4s_rtp_mapping_template.sd
+source -relax t4s_prop_mapping_template.sd
+source -relax t4s_query_mapping_template.sd
+source -relax t4s_query_import_mapping_template.sd
+source -relax t4s_idgen_mapping_template.sd
+#source -relax t4s_pir_item_import_template.sd
+
+#source -relax t4s_genobj_mapping_template.sd
+#source -relax t4s_genbom_mapping_template.sd
+source -relax t4s_vendor_mapping_template.sd
+source -relax t4s_vendor_item_import_template.sd
+source -relax t4s_bp_mapping_template.sd
+source -relax t4s_bp_item_import_template.sd
+source -relax t4s_mm_item_import_template.sd
+source -relax t4s_bom_item_import_template.sd
+source -relax t4s_dir_item_import_template.sd
+#source -relax t4s_dirbom_mapping_template.sd
+source -relax t4s_ecm_item_import_template.sd
+#source -relax t4s_equi_item_import_template.sd
+#source -relax t4s_equibom_mapping_template.sd
+#source -relax t4s_equibom_import_template.sd
+#source -relax t4s_funcloc_item_import_template.sd
+#source -relax t4s_funcloc_bom_mapping_template.sd
+#source -relax t4s_funcloc_bom_import_template.sd
+#source -relax t4s_genobj_import_template.sd
+#source -relax t4s_lov_mapping_template.sd
+#source -relax t4s_orderbom_mapping_template.sd
+#source -relax t4s_prodorder_import_template.sd
+#source -relax t4s_plmxml2_bom_mapping_template.sd
+#source -relax t4s_plmxml2_routing_mapping_template.sd
+#source -relax t4s_plmxml2_inspectionplan_mapping_template.sd
+#source -relax t4s_plmxml_refsetofoperations_mapping_template.sd
+source -relax t4s_wbs_bom_mapping_template.sd
+#source -relax t4s_wbs_bom_import_template.sd
+
+#source -relax t4s_workcenter_import_template.sd
+
+#
+# SAP Project related mapping 
+#
+#source -relax t4s_project_import_template.sd; # meta job example that executes the project_item_import and the project_schedule_import and creates a link between the created objects
+#source -relax t4s_project_item_import_template.sd; # imports a SAP Project to a Tc Item based representation
+#source -relax t4s_project_item_structure_import_template.sd; # imports a SAP Project to a Tc Schedule based representation
+#source -relax t4s_project_schedule_import_template.sd; # imports a SAP Project Structure to a Tc Item Structure based representation
+#source -relax t4s_project_schedule_structure_import_template.sd; # imports a SAP Project to a Tc Schedule Structure based representation 
+#source -relax t4s_schedule_mapping_template.sd; # updates an SAP Project object based on a given Tc object
+
+#
+# SAP iPPE related mapping files
+#
+#source -relax t4s_ippe_node_mapping_template.sd;# transfers BOMLines as iPPE node updates
+#source -relax t4s_ippe_structure_import_template.sd;# imports the SAP iPPE structure to a Tc BOMView
+#source -relax t4s_variant_option_import_template.sd;# imports the SAP variant classification as Tc options
+
+#
+# Sample mappings for meta import or transfer job
+#
+#source -relax t4s_meta_import_template.sd
+#source -relax t4s_meta_mapping_template.sd
+
+#
+# Sample mapping for definition of SAP connection mapping
+#
+#source -relax t4s_connection_mapping_template.sd
+
+#
+# Product Configurator related mapping files
+#
+#source -relax t4s_variant_mapping_toolbox_template.sd
+#source -relax t4s_variant_characteristic_mapping_template.sd
+#source -relax t4s_variant_class_mapping_template.sd
+#source -relax t4s_variant_value_restriction_mapping_template.sd
+
+#
+# Lst's activate the language we want
+#
+set strLanguageCode "en_US" ; # default language (check /var/lang/T4S/ for more language codes)
+#
+if { [info exists ::env(TP_LANGUAGE_CODE)] } {
+  set strLanguageCode $::env(TP_LANGUAGE_CODE)
+}
+#
+::msgcat::mclocale $strLanguageCode
+
+
+tpwrite -mtype INTERN "t4s_mapping_config.sd :: STOP INIT"
+if {$::errorInfo ne ""} {tpwrite -mtype ERROR "t4s_mapping_config.sd :: ERROR -> $::errorInfo"}

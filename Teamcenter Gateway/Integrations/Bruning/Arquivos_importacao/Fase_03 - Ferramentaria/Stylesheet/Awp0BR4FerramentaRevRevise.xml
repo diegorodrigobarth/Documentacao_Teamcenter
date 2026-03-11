@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+=====================================================================================
+                Copyright (c) 2015 Siemens Product Lifecycle Management Software Inc.
+                   Unpublished - All Rights Reserved
+=====================================================================================
+
+    Filename: Awp0ItemRevRevise.xml
+
+    This is the Revise stylesheet for ItemRevision data types.
+ -->
+
+<rendering>
+    <page>
+        <section>
+           <property name="item_revision_id" />
+           <property name="object_name" />
+           <property name="object_desc" />
+           <property name="br4Tipodeprojetorev" />
+           <property name="br4Mascaradeprojetorev" />
+           <property name="br4NovoouAdaptacao" />
+           <property name="br4Finalidadeprojeto" />
+           <property name="br4Programainvestimento" />
+           <property name="br4programainvestimentoano" />
+           <property name="br4IDposicaoCarta"  />
+           <property name="br4Valororcamentoorginal"/>
+           
+           <inject type="dataset" src="Ads1CurrentCageCodeProperty"/>
+           <inject type="dataset" src="Cm1ChangeContextProviderForSaveAsAndRevise"/>
+        </section>
+    </page>
+</rendering>
+
+
+

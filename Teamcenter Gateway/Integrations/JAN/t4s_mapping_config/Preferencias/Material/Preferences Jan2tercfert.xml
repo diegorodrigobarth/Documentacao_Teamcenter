@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="SAP Gateway">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2tercfertRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2tercfert" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2tercfert</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+		<value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2tercfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2tercfertRevisionMaster</value>
+        <value>items_tag:Jan2tercfert</value>
+        <value>items_tag:Jan2tercfert:IMAN_master_form:Jan2tercfertMaster</value>
+        <value>Jan2tercfertRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2tercfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercfert</value>
+        <value>items_tag:Jan2tercfert:IMAN_master_form:Jan2tercfertMaster</value>
+        <value>items_tag:Jan2tercfert:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercfertRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference> 
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2tercfertRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

@@ -1,0 +1,395 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_mm_item_import_template.sd
+# \brief    Customer specific namespace template for the material master based
+#                Tc item import/update.
+#
+# \author        J.S., 20060417
+#
+#
+namespace eval ::T4S::MM::CUSTOM::ITEM::IMPORT {
+  namespace export SAP_MaterialMasterMapping2TC_Object
+  namespace export selectTC_Object
+  namespace export createTC_Object
+  namespace export updateTC_Object
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::ITEM::IMPORT::getMaterialMasterInfo
+  # \brief          Customer specific Mapping function for the get MaterialMaster infos
+  #
+  # \author         J.S., 20060427
+  # \param          MaterialNumber      
+  # \param          AdditionalInfo   additional information      
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getMaterialMasterInfo {MaterialNumber AdditionalInfo args} {
+
+    set SAPVERSION [::TPSAP::getReleaseInfo]
+    ##
+    # getMaterialMaster Info
+    ##
+    if {$SAPVERSION ne "UNKNOWNRELEASE"} {
+      if {$SAPVERSION eq "46A" || $SAPVERSION eq "46B" || $SAPVERSION eq "46C" } {
+        set Status [::TPSAP::MM::getMaterialMasterInfo $MaterialNumber]
+        set Status [::TPSAP::MM::getMaterialMasterInfoRfc $MaterialNumber]
+      } else {
+        set Status [::TPSAP::MM::getAllMaterialMasterInfos $MaterialNumber]
+      }
+      lappend Status $MaterialNumber
+    } else {
+      set Status "NO Connection to SAP"
+    }
+    ::T4X::TRANSLOG::writeArrayLog [::T4X::CORE::getTransactionLogChannel] ARRAYPRINT "::SapMatDat" [lindex $Status 0]
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::ITEM::IMPORT::getTargetRevisionFromList
+  # \brief          Customer specific Mapping function for the selection of the correct IR from a given list of IR's
+  #
+  # \author         J.S., 20060427
+  # \param          ItemRevisionTagList  list of tags found by selectTC_Object   
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getTargetRevisionFromList {ItemRevisionTagList args} {
+
+
+    if {[llength $ItemRevisionTagList] == 1} {
+      set Status OK
+      lappend Status [lindex $ItemRevisionTagList 0]
+    } else {
+      #
+      # if get more than one hit, we have to define the update target
+      #
+      set ItemRevisionIdList {}
+      foreach HexItemRevisionTag $ItemRevisionTagList {
+        set ObjectStatus [::ITK::getObjectMetaData $HexItemRevisionTag]
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          set ItemRevisionId [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 3]]
+          lappend ItemRevisionIdList "$ItemRevisionId:$HexItemRevisionTag"
+        }
+      }
+      set ItemRevisionIdList [lsort -dictionary $ItemRevisionIdList]
+      set TargetRevision [lindex $ItemRevisionIdList end]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object->TargetRevision $TargetRevision"
+      set Status OK
+      lappend Status [lindex [split $TargetRevision :] end]
+    }
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::ITEM::IMPORT::SAP_MaterialMasterMapping2TC_Object
+  # \brief          Customer specific mapping function for the import/update of SAP material master
+  #                 info to a tc item (see also the normal MM reverse mapping funtion)
+  #
+  # \author         J.S., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          MaterialNumber      
+  # \param          AdditionalInfo   additional information       
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc SAP_MaterialMasterMapping2TC_Object {Function ItemType ItemRevisionType MaterialNumber AdditionalInfo args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::SAP_MaterialMasterMapping2TC_Object starts with $Function $MaterialNumber"
+
+#    set ExternalMaterialNumber [::TPSAP::MM::getExternalMaterialNumber $MaterialNumber]
+
+    if {[info exists ::T4S_Defaults(TestConfig)]} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SAPMatNo $MaterialNumber
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SentMMToSAP [clock format [clock seconds] -format "%Y.%m.%d %H:%M"]
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" user_data_1 [clock format [clock seconds] -format "%Y.%m.%d %H:%M"]
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" user_data_2 [clock format [clock seconds] -format "%Y.%m.%d %H:%M"]
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" user_data_3 [clock format [clock seconds] -format "%Y.%m.%d %H:%M"]
+    }
+    #Examples:
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "ItemRevision:items_tag:Item" item_id "TP-$MaterialNumber"
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "ItemRevision" Description "Transfered at [clock format [clock seconds] -format "%Y-%m-%d"]"
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "ItemRevision:IMAN_master_form_rev:ItemRevision Master" user_data_1 $MaterialNumber
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "ItemRevision:IMAN_master_form_rev:ItemRevision Master" SendToSAP  "$SapSystem-$SapClient-[clock format [clock seconds] -format "%Y-%m-%d %T"]"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::SAP_MaterialMasterMapping2TC_Object Returns"
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object
+  # \brief          Customer specific select function to identify the corresponding target item revision.
+  #
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          MaterialNumber      
+  # \param          AdditionalInfo   additional information     
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \n \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_MaterialMasterMapping2TC_Object  
+  #                 \n \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_MaterialMasterMapping2TC_Object
+  #                 \n \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using search query)
+  #                 \n \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using ::ITK::ITEM_exists)
+  #                 \n \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \n \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  #
+  #
+  # \bug 20060427-JS: Additional example code added for selecting the ItemRev via a query
+  # 
+  ##
+  proc selectTC_Object {Function MaterialNumber AdditionalInfo args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object Starts with $Function $MaterialNumber $AdditionalInfo"
+    set Status     "NOT_FOUND"
+    
+    set Mode   "NORMAL"
+    if {[llength $AdditionalInfo] > 0} {
+      if {[lindex $AdditionalInfo 0] eq "QUERY"} {set Mode "QUERY"}
+    } 
+    #
+    # Check the connection to Tc
+    #
+    if {[string length $MaterialNumber] > 0} {
+      if {[string toupper $Mode] eq "QUERY" } {
+        #
+        # Example code sequence for a query based item revision selection selection
+        #
+        #   set QueryResult [::ITK::executeQuery "T4S SAPMatNo Query" "SAPMatNo" $MaterialNumber]
+    
+        # args contain the mode = QUERY and query name, searchField1, searchValue1...serachFieldX, searchValueX
+        set QueryResult [eval "::ITK::executeQuery [lindex $AdditionalInfo 1]"]
+        if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+          if {[llength [lindex $QueryResult 1]] == 0} {
+            set Status NOT_FOUND
+            lappend Status "ItemRevision not found!"
+          } else {
+            # if get more than one hit, we have to define the update target
+            set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+          }
+        } elseif {[llength $QueryResult] == 2} {
+          set Status ERROR
+          lappend Status [lindex $QueryResult 1]
+        }
+      } else {
+        #
+        # Example code sequence for an item id based item revision selection
+        #
+
+        # We check if the Item is already created
+        set ItemStatus [::ITK::ITEM_exists "item_id" $MaterialNumber]
+        if {[llength $ItemStatus] == 2 && [lindex $ItemStatus 1] == 1} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object->ItemId already exists"
+
+          # if instead of specific revision LATEST is given as input - we get the latest working revision
+          # item_id >item_id< HAS to be given, another attributes are opt. for standard case
+          set ItemRevisionId "LATEST"
+          set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object $ItemRevisionId "item_id" $MaterialNumber]
+        } else {
+          # ItemId doesnt exist
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object -> INFO: ItemId doesnt exist!"
+          set Status ITEMID_DOESNT_EXIST          
+        }
+      }
+    } else {
+      # Material Number is invalid
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object -> ERROR: Material Number is invalid!"  
+      set Status MATERIAL_NUMBER_INVALID
+    }  
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::ITEM::IMPORT::createTC_Object
+  # \brief          Customer specific function for the creation of a Tc item based on a material number.
+  #
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          MaterialNumber      
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc createTC_Object {Function MaterialNumber AdditionalInfo args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::createTC_Object Starts with $Function $MaterialNumber $AdditionalInfo"
+    set Status "ERROR"
+    
+    set Mode   "NORMAL"
+    if {[llength $args] > 0} {
+      if {[lindex [lindex $args 0] 0] eq "QUERY"} {set Mode "QUERY"}
+    } 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::createTC_Object Starts with $Mode"
+    
+    #
+    # ItemId doesnt exist, so we create a new Item
+    #
+    if {[string toupper $Mode] eq "QUERY" } {
+      # itemId will be created automatically
+      set NewItemId         ""
+    } else {
+      set NewItemId         $MaterialNumber
+    }
+    
+    set NewItemName         [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber MATERIALDESCRIPTION:MATL_DESC:1]
+    set NewItemRevisionId   "000"
+    #
+    if {[info exists ::T4S_Defaults(TestConfig)]} {
+      set NewItemType       "SAP2_T4S_Item"
+    } else {
+      set NewItemType       "Item"
+    }
+  
+    set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::createTC_Object $NewItemId $NewItemName $NewItemRevisionId $NewItemType]
+    
+    if {[lindex $Status 0] eq "OK"} { 
+      #
+      # Example how to set the UOM
+      #
+      set ItemStatus [::ITK::ITEM_ask_item_of_rev [lindex $Status 1]]
+      if {[llength $ItemStatus] == 2 && [lindex $ItemStatus 0] == 0} {
+        set ItemTag [lindex $ItemStatus 1]
+        if {[info exists ::T4S_Defaults(TestConfig)]} {
+          set UoM       [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:BASE_UOM_ISO]
+          if {[string length $UoM ] != 0} {
+            set UoMStatus [::ITK::ITEM_SetUnitOfMeasureByName $ItemTag "SAP2$UoM"]
+            if {[lindex $UoMStatus 0] == 0} {
+              #
+              # UoM was updated
+              #
+            } else {
+              tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4S::MM::CUSTOM::ITEM::IMPORT::createTC_Object->UoMStatus [lindex $UoMStatus 0] [tpco_formatHEX16 [lindex $UoMStatus 1]]"
+            }
+          }
+        }
+      }
+    }        
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::createTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::ITEM::IMPORT::updateTC_Object
+  # \brief          Customer specific function to start an additional customer specific post-action after the normal update
+  #     
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemTag          hexed import item tag
+  # \param          ItemRevisionTag  hexed import item revision tag
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          MaterialNumber      
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc updateTC_Object {Function ItemTag ItemRevisionTag ItemType ItemRevisionType MaterialNumber AdditionalInfo args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::updateTC_Object Starts with $Function $MaterialNumber"
+    set Status "OK"
+
+    set IdContextName "SAP"
+    set Identifier    "Identifier"
+    set AltId         "XXX"
+    set AltRevId      "00"
+
+    set ObjectStatus [::ITK::IDCXT_find_idcontext $IdContextName]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "ObjectStatus $ObjectStatus"
+    if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+      set FindInfo [::ITK::IDFR_find_identifiers $AltId [lindex $ObjectStatus 1]]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "FindInfo $FindInfo"
+      if {[llength $FindInfo] == 2 && [lindex $FindInfo 0] == 0 && [llength [lindex $FindInfo 1]] == 0} {
+        set AltIdstatus [::ITK::IDFR_create_altid $Identifier $ItemTag $ItemRevisionTag [lindex $ObjectStatus 1]]
+        if {[llength $AltIdstatus] == 2 && [lindex $AltIdstatus 0] == 0} {
+          set UpdateStatus [::ITK::ID_setAlternateIDAttribute [lindex [lindex $AltIdstatus 1] 0] idfr_id $AltId]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "UpdateStatus $UpdateStatus"
+          set UpdateStatus [::ITK::ID_setAlternateIDAttribute [lindex [lindex $AltIdstatus 1] 1] idfr_id $AltRevId]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "UpdateStatus $UpdateStatus"
+          set UpdateStatus [::ITK::ID_setAlternateIDAttribute [lindex [lindex $AltIdstatus 1] 0] object_name "${AltId}_name"]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "UpdateStatus $UpdateStatus"
+          set UpdateStatus [::ITK::ID_setAlternateIDAttribute [lindex [lindex $AltIdstatus 1] 1] object_name "${AltRevId}_name"]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "UpdateStatus $UpdateStatus"
+        }
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX  IdContextName found!"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX"
+      } else {
+        foreach Id [lindex $FindInfo 1] {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Id $Id"
+          set IdInfo [::ITK::IDFR_ask_id $Id]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "IdInfo [tpco_formatHEX16 [lindex $IdInfo 1]]"
+        }
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX  Id already exists!!!"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX"
+      }
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX  IdContextName not found!"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "XXXX"
+    }
+    
+    
+    # try to save the item (to satisfy TC complex properties)
+    set ItemInfo [::ITK::AOM_refresh_lock $ItemTag]
+    if {[lindex $ItemInfo 0] != 0} {
+      set Status [list ERROR [tpco_formatHEX16 [lindex $ItemInfo 1]]]
+    } else {
+      set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::saveItemWithUnlock $ItemTag]
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::updateTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::ITEM::IMPORT::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         KH., 20061130
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          MaterialNumber      
+  # \param          BatchJobStatus   end status f the import batch job  
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc cleanUp {Function MaterialNumber BatchJobStatus AdditionalInfo args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::cleanUp Starts with $Function $MaterialNumber $BatchJobStatus $AdditionalInfo"
+    set Status "OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::cleanUp Returns $Status"
+    return $Status
+  }
+}

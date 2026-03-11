@@ -1,0 +1,366 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Generic GENBOM Mapping
+#
+# \file          t4s_genbom_mapping_template.sd
+#
+# \pre           For the "Generic BOM" transfer the following preferences are used:
+#                  T4S_<GenBom>TypeList
+#                  T4S_<GenBom>Mapping4<ViewType>
+#                  T4S_<GenBom>HeaderTypeList or T4S_<GenBomLine>TypeList
+#                  T4S_<GenBom>HeaderMapping4<ObjectType> or T4S_<GenBomLine>Mapping4<ObjectType>
+#                  T4S_<GenBom>LineMapping4<ObjectType> or T4S_<GenBomLine>Mapping4<ObjectType>
+#                  T4S_<GenBom>OccurrenceNotes4<BOM View>
+#                  T4S_<GenBom>Mapping2<ViewType>
+#                  T4S_<GenBom>FieldMapping2<RelationInformation>
+#
+#                <GenBom> stands for the specified workflow argument "-TargetTypeName" value used in the generic transfer handler
+#                <GenBomLine> stands for the specified workflow argument "-BomHeaderTypeList" value used in the generic transfer handler
+#
+namespace eval ::T4S::GENBOM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_Object
+  namespace export TC_Object2SAP_ObjectPostAction
+  namespace export TC_Object2SAP_ObjectPosition
+  namespace export SAP_Object2TC_Object
+  namespace export getObjectInfo
+  namespace export performSapTransfer
+  namespace export callCustomerRuleHandler
+
+  variable BomPositionInfo
+  variable BomHeaderInfo
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENBOM::CUSTOM::MAPPING::TC_Object2SAP_Object
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ItemType
+  # \param          ItemRevisionType
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  #
+  proc TC_Object2SAP_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::TC_Object2SAP_Object starts with $ItemType"
+
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemID               [::T4X::TC::MAPPING::IndexedFieldMapping "0" $Item "item_id"]
+
+    set BomHeaderInfo $ItemID
+
+    if {$TargetTypeName eq "GenericBom"} {
+
+      #
+    } elseif {[string range $TargetTypeName 0 2] eq "WIZ"} {
+      ::T4S::GENBOM::WIZ::CUSTOM::MAPPING::TC_Object2SAP_Object $TransactionId $TargetTypeName $ItemType $ItemRevisionType $args
+    } else {
+      set BomHeaderInfo $ItemID
+      }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::TC_Object2SAP_Object Returns"
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENBOM::CUSTOM::MAPPING::TC_Object2SAP_ObjectPostAction
+  # \brief          This function is called AFTER the general mapping and can be used
+  #                 to perform additional steps after the header and position mapping.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType
+  # \param          ItemRevisionType
+  # \param          MappingStatus
+  # \param          args Not used
+  #
+  # \author         kh, 20131022
+  #
+  # \return         OK
+  #
+  #
+  proc TC_Object2SAP_ObjectPostAction { TransactionId TargetTypeName ItemType ItemRevisionType MappingStatus args } {
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransactionId >$TransactionId<, TargetTypeName >$TargetTypeName<, ItemType >$ItemType<, ItemRevisionType >$ItemRevisionType< and MappingStatus >$MappingStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$Status<"
+    #
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENBOM::CUSTOM::MAPPING::TC_Object2SAP_ObjectPosition
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          TcPositionIndex Tc BOMLine index
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_ObjectPosition { TransactionId TargetTypeName TcPositionIndex ItemType ItemRevisionType args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+
+    # Set Position number and type:
+    set ItemID         [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex $Item "item_id"]
+    set Description    [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex $ItemRev "object_name"]
+    set Quantity       [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex "BOMLine" "bl_quantity"]
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_ObjectPosition starts with $ItemType"
+
+    if {$TargetTypeName eq "GenericBom"} {
+           #
+    } elseif {[string range $TargetTypeName 0 2] eq "WIZ"} {
+      ::T4S::GENBOM::WIZ::CUSTOM::MAPPING::TC_Object2SAP_ObjectPosition $TransactionId $TargetTypeName $TcPositionIndex $ItemType $ItemRevisionType $args
+    } else {
+      set BomPositionInfo($TcPositionIndex) "$TcPositionIndex :: $ItemID :: $Description :: $Quantity "
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_ObjectPosition Returns"
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENBOM::CUSTOM::MAPPING::SAP_Object2TC_Object
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  # \param          ObjectKey
+  #
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  #
+  proc SAP_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::SAP_Object2TC_Object starts with $Status - $ObjectKey"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::SAP_Object2TC_Object targettype - $TargetTypeName"
+
+    set ItemRevisionType $::TcData(0:ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+    set ItemType [string trim $ItemType]
+
+    if {$TargetTypeName eq "GenericBom"} {
+       #
+    } elseif {[string range $TargetTypeName 0 2] eq "WIZ"} {
+      ::T4S::GENBOM::WIZ::CUSTOM::MAPPING::SAP_Object2TC_Object $TransactionId $TargetTypeName $Status $ObjectKey $args
+    } else {
+      if {[info exists ::TcData(ItemInfo:TypeName)]} {
+        set BomViewType $::TcData(ItemInfo:TypeName)
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute BomHeader "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SentBOMToSAP "genbom.txt written"
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::SAP_Object2TC_Object Returns"
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENBOM::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ObjectKey
+  #
+  # \return         list of status and object key
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::getObjectInfo starts"
+
+    if {$TargetTypeName eq "GenericBom"} {
+       #
+    } elseif {[string range $TargetTypeName 0 2] eq "WIZ"} {
+      ::T4S::GENBOM::WIZ::CUSTOM::MAPPING::getObjectInfo $TransactionId $TargetTypeName $ObjectKey $args
+    } else {
+       if { [file exists "/tmp/genbom.txt"] } {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "genbom.txt will be overwritten!"
+       }
+    #
+    }
+    lappend Status $ObjectKey
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENBOM::CUSTOM::MAPPING::performSapTransfer
+  # \brief          Customer specific function to call SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \return         StatusDict dict structure with the following element:
+  #                          - Status OK|ERROR
+  #                          - OBJECT_KEY object key of the resulting object in the external system
+  #                          - ErrorMessage last error message
+  #                          - NoOfMessages 0 or n (optional if more that one error messages needs to be returned)
+  #                          - LogMessageMessage(1 .. n) (optional if more that one error messages needs to be returned)
+  #                          - LogMessageSeverity(1 .. n) (optional if more that one error messages needs to be returned)
+  #
+  #
+  proc performSapTransfer { TransactionId TargetTypeName args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    dict set StatusDict Status "OK"
+    dict set StatusDict OBJECT_KEY ""
+    dict set StatusDict ErrorMessage ""
+
+    variable BomPositionInfo
+    variable BomHeaderInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::performSapTransfer starts"
+
+    if {$TargetTypeName eq "GenericBom"} {
+      #
+      # just write single line into the output file
+      #
+      set fileId [open "/tmp/genbom.txt" w]
+      puts $fileId "TargetTypeName is GenericBom"
+      close $fileId
+      dict set StatusDict Status "OK"
+      dict set StatusDict OBJECT_KEY "TEST"
+      dict set StatusDict ErrorMessage ""
+    } elseif {[string range $TargetTypeName 0 2] eq "WIZ"} {
+      ::T4S::GENBOM::WIZ::CUSTOM::MAPPING::performSapTransfer $TransactionId $TargetTypeName $args
+      dict set StatusDict Status "OK"
+      dict set StatusDict OBJECT_KEY "TEST"
+      dict set StatusDict ErrorMessage ""
+    } else {
+      #
+      # \details File based transfer example, writes the content of the mapping into a file
+      #
+      set fileId [open "/tmp/genbom.txt" w]
+      puts $fileId $BomHeaderInfo
+
+      foreach Posnr [array names BomPositionInfo] {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN $BomPositionInfo($Posnr)
+        puts $fileId $BomPositionInfo($Posnr)
+      }
+      close $fileId
+      dict set StatusDict Status "OK"
+      dict set StatusDict OBJECT_KEY "TEST"
+      dict set StatusDict ErrorMessage ""
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::performSapTransfer returns with >$StatusDict<"
+    return $StatusDict
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENBOM::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief     Customer specific object RuleHandler function template
+  #
+  # \author         kh, 25.10.2005
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  #                 named "-user_rule". If the argument is not specified the value
+  #                 is "Default"
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $ItemType $ItemRevisionType"
+    set Decision "EPM_nogo"
+    set Status "OK"
+
+    # Here you can add your test conditions (see the other mapping files for examples):
+    set Decision "EPM_go"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENBOM::CUSTOM::MAPPING::callCustomerRuleHandler returns $Decision"
+    return $Decision
+  }
+}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="Bruning Tecnometal (T4S)">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_DIR_KproName4ref_list/DXF:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>DXF file transfer to SAP</preference_description>
+      <context name="Teamcenter">
+        <value>ZDMS</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_WorkstationApplication4ref_list/DXF:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>DXF File transfer to SAP</preference_description>
+      <context name="Teamcenter">
+        <value>DXF</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordFieldMapping2DXF" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>DXF file transfer to SAP</preference_description>
+      <context name="Teamcenter">
+        <value>br4_SAP_DirNo</value>
+        <value>br4_SAP_DirType</value>
+        <value>br4_SAP_DirPart</value>
+        <value>br4_SAP_DirVersion</value>
+        <value>br4_SentDIRToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping2DXF" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>DXF file transfer to SAP</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+        <value>DXF</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping4DXF" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>DXF file transfer</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_manifestation:BR4ProdutoRevision:#__getAllProperties__#:Properties</value>
+        <value>IMAN_manifestation:BR4ProdutoRevision:items_tag:BR4Produto</value>
+        <value>IMAN_manifestation:BR4ProdutoRevision:IMAN_master_form:BR4ProdutoRevisionMaster</value>
+        <value>IMAN_manifestation:DXF</value>
+        <value>IMAN_manifestation:DXF:ref_list/DXF:ImanFile</value>
+        <value>ref_list/DXF:ImanFile</value>
+        <value>ref_list/propsync:T4S_DatasetExtensionForm</value>
+        <value>DXF</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4DXF" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>DXF file transfer</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/DXF:ImanFile</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

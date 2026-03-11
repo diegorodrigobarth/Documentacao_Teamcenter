@@ -1,0 +1,636 @@
+##
+#===================================================
+# \copyright     2025
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+
+#==================================================
+#
+##
+# Project:      T4EA
+# @file         Job_ProcessarArranjos.tcl
+# @author       Generated Script
+# @date         20251212
+#
+##
+
+::TestScript::setScriptDesc    "Processar Arranjos da API"
+::TestScript::setScriptFlavour "T4EA"
+::TestScript::setScriptComment "<h1>Processa arranjos retornados pela API REST</h1><p>Este script faz chamada à API REST para obter arranjos e processar cada um no Teamcenter, criando automaticamente quando não encontrados</p>"
+catch {
+  ::TestScript::setScriptCategoryList [list "Job Management" "Import" "API Integration" "Arranjos"]
+}
+
+#==================================================
+# Procedure: GetObjectTagProperty
+# Description: Obtém propriedade de um objeto do Teamcenter
+#==================================================
+proc GetObjectTagProperty { objectTag propName } {
+  set retorno ""
+  
+  set Connection [::ITK::connect2TcDB]
+  if {[string length $objectTag] > 5} {
+    if {$Connection == 0} {
+      set ItkStatusObj [::ITK::AOM_ask_values $objectTag $propName]
+      if {[::ITK::isITK_ok $ItkStatusObj]} {
+        set retorno [lindex $ItkStatusObj 1]
+      } else {
+        set ErrorNumber   [::ITK::getITKStatusNumber $ItkStatusObj]
+        set ErrorMesssage [::ITK::getErrorMessage4Status $ItkStatusObj]
+        puts "ERROR: GetObjectTagProperty $objectTag $propName Returns - $ErrorNumber:$ErrorMesssage"
+      }
+    }
+  }
+  
+  return $retorno
+}
+
+#==================================================
+# Procedure: CallRestAPI
+# Description: Faz chamada HTTP à API REST com autenticação básica
+#==================================================
+proc CallRestAPI { url username password } {
+  puts "======================================================================"
+  puts "Iniciando chamada à API REST"
+  puts "URL: $url"
+  puts "======================================================================"
+  
+  # Criar credenciais Basic Authentication
+  set credentials [binary encode base64 "${username}:${password}"]
+  
+  # Fazer requisição HTTP
+  package require http
+  package require tls
+  
+  # Registrar TLS para HTTPS (se necessário)
+  ::http::register https 443 ::tls::socket
+  
+  # Configurar headers
+  set headers [list Authorization "Basic $credentials" \
+                    Accept "application/json" \
+                    Content-Type "application/json"]
+  
+  # Fazer requisição
+  set token ""
+  set jsonData ""
+  
+  if {[catch {
+    set token [::http::geturl $url \
+                -headers $headers \
+                -timeout 30000]
+    
+    set status [::http::status $token]
+    set httpCode [::http::ncode $token]
+    
+    puts "Status: $status"
+    puts "HTTP Code: $httpCode"
+    
+    if {$status eq "ok" && $httpCode == 200} {
+      set jsonData [::http::data $token]
+      puts "Resposta recebida com sucesso"
+    } else {
+      puts "ERROR: Falha na requisição HTTP - Status: $status, Code: $httpCode"
+      set jsonData ""
+    }
+    
+    ::http::cleanup $token
+  } error]} {
+    puts "ERROR: Exception durante chamada HTTP - $error"
+    if {$token ne ""} {
+      catch {::http::cleanup $token}
+    }
+    set jsonData ""
+  }
+  
+  return $jsonData
+}
+
+#==================================================
+# Procedure: ParseJSON
+# Description: Parse simples de JSON para arranjos
+#==================================================
+proc ParseJSON { jsonString } {
+  set arranjos [list]
+  
+  # Parse manual do JSON (alternativa: usar package json se disponível)
+  
+  if {[catch {
+    # Tentar usar package JSON se disponível
+    package require json
+    set jsonDict [::json::json2dict $jsonString]
+    
+    if {[dict exists $jsonDict arranjos]} {
+      set arranjos [dict get $jsonDict arranjos]
+    }
+  } error]} {
+    puts "WARNING: Package JSON não disponível, usando parser manual"
+    
+    # Parser manual simplificado para o formato específico
+    # Procura padrão: "Empresa": "XX", "Arranjo": "YYY", "Descricao": "ZZZ"
+    
+    set lines [split $jsonString "\n"]
+    set currentArranjo [dict create]
+    
+    foreach line $lines {
+      set line [string trim $line]
+      
+      # Detecta início de objeto
+      if {[string match "*{*" $line] && [llength [dict keys $currentArranjo]] == 0} {
+        set currentArranjo [dict create]
+      }
+      
+      # Extrai campos
+      if {[regexp {"Empresa":\s*"([^"]+)"} $line -> empresa]} {
+        dict set currentArranjo Empresa $empresa
+      }
+      if {[regexp {"Arranjo":\s*"([^"]+)"} $line -> arranjo]} {
+        dict set currentArranjo Arranjo $arranjo
+      }
+      if {[regexp {"Descricao":\s*"([^"]+)"} $line -> descricao]} {
+        dict set currentArranjo Descricao $descricao
+      }
+      
+      # Detecta fim de objeto
+      if {[string match "*}*" $line] && [llength [dict keys $currentArranjo]] > 0} {
+        if {[dict exists $currentArranjo Arranjo]} {
+          lappend arranjos $currentArranjo
+        }
+        set currentArranjo [dict create]
+      }
+    }
+  }
+  
+  return $arranjos
+}
+
+#==================================================
+# Procedure: CriarArranjoNoTeamcenter
+# Description: Cria um novo arranjo no Teamcenter quando não encontrado
+#==================================================
+proc CriarArranjoNoTeamcenter { arranjoId arranjoName descricao empresa } {
+  puts ""
+  puts "-----------------------------------------------------------------------"
+  puts "CRIANDO NOVO ARRANJO NO TEAMCENTER"
+  puts "  Arranjo ID: $arranjoId"
+  puts "  Nome: $arranjoName"
+  puts "  Descrição: $descricao"
+  puts "  Empresa: $empresa"
+  puts "-----------------------------------------------------------------------"
+  
+  set itemTag ""
+  set revTag ""
+  
+  # Definir tipo de item - AJUSTE CONFORME NECESSÁRIO
+  # Tipos comuns para arranjos físicos:
+  # - "Mfg0BvrPlant" para planta/fábrica
+  # - "Mfg0BvrWorkArea" para área de trabalho
+  # - "Item" para item genérico
+  # - "A4_DesignElement" para elemento de design
+  set itemType "Item"  ;# AJUSTE: Use o tipo apropriado para arranjos
+  # Nota: A revisão será criada automaticamente pelo sistema
+  
+  # Criar o Item usando TCTYPE_construct_create_input e TCTYPE_create_object
+  # Primeiro: Construir o create input tag
+  set CreateInputStatus [::ITK::TCTYPE_construct_create_input \
+                          $itemType \
+                          "item_id" $arranjoId \
+                          "object_name" $arranjoName \
+                          "object_desc" $descricao]
+  
+  if {![::ITK::isITK_ok $CreateInputStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $CreateInputStatus]
+    puts "  ✗ Erro ao construir create input - $ErrorMsg"
+    return ""
+  }
+  
+  set createInputTag [lindex $CreateInputStatus 1]
+  puts "  ✓ Create input tag criado: $createInputTag"
+  
+  # Segundo: Criar o objeto usando o create input tag
+  set CreateObjectStatus [::ITK::TCTYPE_create_object $createInputTag]
+  
+  if {[::ITK::isITK_ok $CreateObjectStatus]} {
+    set itemTag [lindex $CreateObjectStatus 1]
+    
+    # Salvar o novo objeto (IMPORTANTE!)
+    set SaveStatus [::ITK::AOM_save $itemTag]
+    if {![::ITK::isITK_ok $SaveStatus]} {
+      set ErrorMsg [::ITK::getErrorMessage4Status $SaveStatus]
+      puts "  WARNING: Erro ao salvar item - $ErrorMsg"
+    }
+    
+    # Obter a revision criada automaticamente
+    set RevListStatus [::ITK::ITEM_list_all_revs $itemTag]
+    set revTag ""
+    if {[::ITK::isITK_ok $RevListStatus]} {
+      set revList [lindex $RevListStatus 1]
+      if {[llength $revList] > 0} {
+        set revTag [lindex $revList 0]
+      }
+    }
+    
+    puts "  ✓ Arranjo criado com sucesso"
+    puts "    Item Tag: $itemTag"
+    puts "    Rev Tag: $revTag"
+    
+    # Configurar propriedades do Item
+    # Nota: object_desc já foi configurado no TCTYPE_construct_create_input
+    # O código abaixo é mantido por compatibilidade, mas geralmente não é necessário
+    # Descrição
+    set SetDescStatus [::ITK::AOM_set_value_string $itemTag "object_desc" $descricao]
+    if {[::ITK::isITK_ok $SetDescStatus]} {
+      puts "  ✓ Descrição configurada"
+    } else {
+      set ErrorMsg [::ITK::getErrorMessage4Status $SetDescStatus]
+      puts "  WARNING: Erro ao configurar descrição - $ErrorMsg"
+    }
+    
+    # Propriedades customizadas para arranjos (ajuste conforme necessário)
+    # Código do arranjo
+    catch {
+      set SetArrStatus [::ITK::AOM_set_value_string $itemTag "u4_cod_arranjo" $arranjoId]
+      if {[::ITK::isITK_ok $SetArrStatus]} {
+        puts "  ✓ Código do arranjo configurado"
+      }
+    }
+    
+    # Código da empresa
+    catch {
+      set SetEmpStatus [::ITK::AOM_set_value_string $itemTag "u4_cod_empresa" $empresa]
+      if {[::ITK::isITK_ok $SetEmpStatus]} {
+        puts "  ✓ Código da empresa configurado"
+      }
+    }
+    
+    # Tipo de arranjo
+    catch {
+      set SetTipoStatus [::ITK::AOM_set_value_string $itemTag "u4_tipo" "ARRANJO"]
+      if {[::ITK::isITK_ok $SetTipoStatus]} {
+        puts "  ✓ Tipo configurado como ARRANJO"
+      }
+    }
+    
+    # Categoria do arranjo (FISICO, LOGICO, etc.)
+    catch {
+      # Tentar identificar categoria pela descrição
+      set categoria "GERAL"
+      if {[string match -nocase "*FISICO*" $descricao]} {
+        set categoria "FISICO"
+      } elseif {[string match -nocase "*LOGICO*" $descricao]} {
+        set categoria "LOGICO"
+      } elseif {[string match -nocase "*DOUGLAS*" $descricao]} {
+        set categoria "PERSONALIZADO"
+      }
+      
+      set SetCatStatus [::ITK::AOM_set_value_string $itemTag "u4_categoria" $categoria]
+      if {[::ITK::isITK_ok $SetCatStatus]} {
+        puts "  ✓ Categoria configurada: $categoria"
+      }
+    }
+    
+    # Status do arranjo
+    catch {
+      set SetStatusAttr [::ITK::AOM_set_value_string $itemTag "u4_status" "ATIVO"]
+      if {[::ITK::isITK_ok $SetStatusAttr]} {
+        puts "  ✓ Status configurado como ATIVO"
+      }
+    }
+    
+    # Data de criação
+    catch {
+      set timestamp [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+      set SetDataStatus [::ITK::AOM_set_value_string $itemTag "u4_data_criacao" $timestamp]
+      if {[::ITK::isITK_ok $SetDataStatus]} {
+        puts "  ✓ Data de criação registrada"
+      }
+    }
+    
+    # Localização (se aplicável)
+    catch {
+      set SetLocStatus [::ITK::AOM_set_value_string $itemTag "u4_localizacao" ""]
+      if {[::ITK::isITK_ok $SetLocStatus]} {
+        puts "  ✓ Localização inicializada"
+      }
+    }
+    
+    # Configurar propriedades da Revision
+    set SetRevDescStatus [::ITK::AOM_set_value_string $revTag "object_desc" $descricao]
+    if {[::ITK::isITK_ok $SetRevDescStatus]} {
+      puts "  ✓ Descrição da revisão configurada"
+    }
+    
+    # Salvar mudanças
+    set SaveItemStatus [::ITK::AOM_save $itemTag]
+    set SaveRevStatus [::ITK::AOM_save $revTag]
+    
+    if {[::ITK::isITK_ok $SaveItemStatus] && [::ITK::isITK_ok $SaveRevStatus]} {
+      puts "  ✓ Arranjo e Revisão salvos com sucesso"
+      
+      # Refresh para garantir que as mudanças foram aplicadas
+      ::ITK::AOM_refresh $itemTag
+      ::ITK::AOM_refresh $revTag
+      
+      puts "-----------------------------------------------------------------------"
+      puts "ARRANJO CRIADO COM SUCESSO: $arranjoId"
+      puts "-----------------------------------------------------------------------"
+      
+      return [list $itemTag $revTag]
+      
+    } else {
+      set ErrorMsg1 [::ITK::getErrorMessage4Status $SaveItemStatus]
+      set ErrorMsg2 [::ITK::getErrorMessage4Status $SaveRevStatus]
+      puts "  ERROR: Falha ao salvar arranjo/revisão"
+      puts "    Item Save Error: $ErrorMsg1"
+      puts "    Rev Save Error: $ErrorMsg2"
+      return [list "" ""]
+    }
+    
+  } else {
+    set ErrorNumber [::ITK::getITKStatusNumber $CreateItemStatus]
+    set ErrorMsg [::ITK::getErrorMessage4Status $CreateItemStatus]
+    puts "  ERROR: Falha ao criar arranjo - $ErrorNumber: $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+}
+
+#==================================================
+# Procedure: ProcessarArranjo
+# Description: Processa um arranjo no Teamcenter
+#==================================================
+proc ProcessarArranjo { empresa arranjo descricao } {
+  puts ""
+  puts "***********************************************************************"
+  puts "Processando Arranjo:"
+  puts "  Empresa: $empresa"
+  puts "  Arranjo: $arranjo"
+  puts "  Descrição: $descricao"
+  puts "***********************************************************************"
+  
+  # Conectar ao Teamcenter
+  set Connection [::ITK::connect2TcDB]
+  
+  if {$Connection == 0} {
+    # Query para buscar arranjos - AJUSTE O NOME DA QUERY
+    set QueryName "Item..." ;# AJUSTE: Use "Arranjo...", ou nome específico da sua query
+    
+    # Executar query com parâmetros do arranjo
+    # Você pode buscar por:
+    # - "Item ID" se o arranjo for armazenado como item_id
+    # - "u4_cod_arranjo" se usar propriedade customizada
+    # - Ou outros critérios conforme seu data model
+    set QueryResult [::ITK::executeQuery $QueryName "Item ID" $arranjo]
+    
+    if {[lindex $QueryResult 0] == 0} {
+      # Query executada com sucesso
+      set resultTags [lindex $QueryResult 1]
+      set numResults [llength $resultTags]
+      
+      puts "Query retornou $numResults resultado(s)"
+      
+      if {$numResults == 0} {
+        puts "  ⚠ ARRANJO NÃO ENCONTRADO - Iniciando criação..."
+        
+        # Criar arranjo no Teamcenter
+        set arranjoName "ARR_${empresa}_${arranjo}"  ;# Formato do nome - ajuste conforme necessário
+        set createResult [CriarArranjoNoTeamcenter $arranjo $arranjoName $descricao $empresa]
+        
+        set newItemTag [lindex $createResult 0]
+        set newRevTag [lindex $createResult 1]
+        
+        if {$newItemTag ne ""} {
+          puts "  ✓ Arranjo criado e será processado"
+          
+          # Adicionar novo arranjo à lista para processar
+          set resultTags [list $newItemTag]
+          set numResults 1
+          
+        } else {
+          puts "  ✗ Falha ao criar arranjo - pulando processamento"
+          return 1
+        }
+      }
+      
+      # Processar cada resultado (encontrado ou recém-criado)
+      foreach Tag $resultTags {
+        puts "  - Processando Tag: $Tag"
+        
+        # Obter propriedades do arranjo
+        set item_id [GetObjectTagProperty $Tag "item_id"]
+        set object_name [GetObjectTagProperty $Tag "object_name"]
+        set object_desc [GetObjectTagProperty $Tag "object_desc"]
+        
+        puts "    Item ID: $item_id"
+        puts "    Object Name: $object_name"
+        puts "    Object Desc: $object_desc"
+        
+        # Obter propriedades customizadas do arranjo
+        catch {
+          set cod_arranjo [GetObjectTagProperty $Tag "u4_cod_arranjo"]
+          set cod_empresa [GetObjectTagProperty $Tag "u4_cod_empresa"]
+          set categoria [GetObjectTagProperty $Tag "u4_categoria"]
+          set status [GetObjectTagProperty $Tag "u4_status"]
+          
+          puts "    Código Arranjo: $cod_arranjo"
+          puts "    Código Empresa: $cod_empresa"
+          puts "    Categoria: $categoria"
+          puts "    Status: $status"
+        }
+        
+        # Adicionar lógica de processamento adicional aqui
+        
+        # Exemplo 1: Atualizar timestamp de última sincronização
+        catch {
+          set timestamp [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+          set UpdateStatus [::ITK::AOM_set_value_string $Tag "u4_ultima_sync_api" $timestamp]
+          if {[::ITK::isITK_ok $UpdateStatus]} {
+            ::ITK::AOM_save $Tag
+            puts "    ✓ Timestamp de sincronização atualizado"
+          }
+        }
+        
+        # Exemplo 2: Atualizar descrição se mudou
+        if {$object_desc ne $descricao} {
+          set UpdateDescStatus [::ITK::AOM_set_value_string $Tag "object_desc" $descricao]
+          if {[::ITK::isITK_ok $UpdateDescStatus]} {
+            ::ITK::AOM_save $Tag
+            puts "    ✓ Descrição atualizada: '$object_desc' -> '$descricao'"
+          }
+        }
+        
+        # Exemplo 3: Adicionar arranjo a uma pasta específica
+        catch {
+          set folderPath "/Arranjos/Empresa_${empresa}"
+          set FolderStatus [::ITK::FL_find $folderPath]
+          
+          if {[::ITK::isITK_ok $FolderStatus]} {
+            set folderTag [lindex $FolderStatus 1]
+            set AddStatus [::ITK::FL_insert $folderTag $Tag -1]
+            if {[::ITK::isITK_ok $AddStatus]} {
+              puts "    ✓ Arranjo adicionado à pasta $folderPath"
+            }
+          } else {
+            # Tentar criar a pasta se não existir
+            set CreateFolderStatus [::ITK::FL_create_folder $folderPath]
+            if {[::ITK::isITK_ok $CreateFolderStatus]} {
+              set folderTag [lindex $CreateFolderStatus 1]
+              ::ITK::FL_insert $folderTag $Tag -1
+              puts "    ✓ Pasta criada e arranjo adicionado: $folderPath"
+            }
+          }
+        }
+        
+        # Exemplo 4: Criar relação com roteiros (se aplicável)
+        # Buscar roteiros que usam este arranjo
+        # set RotQuery [::ITK::executeQuery "Roteiros_Por_Arranjo" "Arranjo ID" $arranjo]
+        # foreach RotTag [lindex $RotQuery 1] {
+        #   set RelStatus [::ITK::GRM_create_relation $Tag $RotTag "u4_arranjo_roteiro"]
+        #   if {[::ITK::isITK_ok $RelStatus]} {
+        #     puts "    ✓ Roteiro vinculado ao arranjo"
+        #   }
+        # }
+        
+        # Exemplo 5: Criar estrutura BOM para arranjo (equipamentos, recursos, etc.)
+        # Se o arranjo tiver componentes/recursos
+        # set CreateBOMStatus [::ITK::BOM_create_window $Tag $revTag]
+        # ... adicionar componentes
+        
+        puts "    ✓ Arranjo processado com sucesso"
+      }
+      
+    } else {
+      # Erro na query
+      set ErrorNumber [lindex $QueryResult 1]
+      puts "ERROR: Falha ao executar query - Error: $ErrorNumber"
+      return 1
+    }
+    
+  } else {
+    puts "ERROR: Não foi possível conectar ao Teamcenter"
+    return 1
+  }
+  
+  return 0
+}
+
+#==================================================
+# MAIN EXECUTION
+#==================================================
+
+puts "======================================================================"
+puts "INÍCIO DO JOB - PROCESSAR ARRANJOS DA API"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Configurações da API
+set apiUrl "http://192.168.11.145:8299/rest/rest/restlogix/here/v1/arranjo?Empresa=02"
+set apiUsername "seu_usuario"  ;# AJUSTE AQUI
+set apiPassword "sua_senha"     ;# AJUSTE AQUI
+
+# Conectar ao Teamcenter
+puts "\nConectando ao Teamcenter..."
+set Connection [::ITK::connect2TcDB]
+
+if {$Connection != 0} {
+  puts "ERROR: Falha ao conectar ao Teamcenter"
+  exit 1
+}
+
+puts "Conexão estabelecida com sucesso"
+
+# Configurar bypass de permissões
+set bypass [::ITK::ADMIN_set_bypass TRUE]
+puts "Bypass habilitado: $bypass"
+
+# Fazer chamada à API
+puts "\n======================================================================"
+puts "CHAMANDO API REST - ARRANJOS"
+puts "======================================================================"
+
+set jsonResponse [CallRestAPI $apiUrl $apiUsername $apiPassword]
+
+if {$jsonResponse eq ""} {
+  puts "ERROR: Não foi possível obter resposta da API"
+  exit 1
+}
+
+puts "\nResposta JSON recebida:"
+puts "======================================================================"
+puts $jsonResponse
+puts "======================================================================"
+
+# Parse do JSON
+puts "\nFazendo parse do JSON..."
+set arranjosList [ParseJSON $jsonResponse]
+set numArranjos [llength $arranjosList]
+
+puts "Total de arranjos encontrados: $numArranjos"
+
+# Estatísticas
+set stats [dict create criados 0 atualizados 0 erros 0]
+
+# Processar cada arranjo
+if {$numArranjos > 0} {
+  puts "\n======================================================================"
+  puts "PROCESSANDO ARRANJOS"
+  puts "======================================================================"
+  
+  set contador 0
+  foreach arranjoDict $arranjosList {
+    incr contador
+    
+    puts "\n--- Processando arranjo $contador de $numArranjos ---"
+    
+    # Extrair dados do arranjo
+    set empresa ""
+    set arranjo ""
+    set descricao ""
+    
+    if {[catch {
+      set empresa [dict get $arranjoDict Empresa]
+      set arranjo [dict get $arranjoDict Arranjo]
+      set descricao [dict get $arranjoDict Descricao]
+    } error]} {
+      puts "WARNING: Erro ao extrair dados do arranjo $contador - $error"
+      dict incr stats erros
+      continue
+    }
+    
+    # Validação básica
+    if {$arranjo eq "" || $arranjo eq "999"} {
+      puts "WARNING: Arranjo com código inválido ($arranjo) - pulando"
+      dict incr stats erros
+      continue
+    }
+    
+    # Processar arranjo no Teamcenter
+    set result [ProcessarArranjo $empresa $arranjo $descricao]
+    
+    if {$result == 0} {
+      dict incr stats atualizados
+    } else {
+      dict incr stats erros
+    }
+  }
+  
+  puts "\n======================================================================"
+  puts "PROCESSAMENTO CONCLUÍDO"
+  puts "======================================================================"
+  puts "Total de arranjos processados: $contador"
+  puts "Arranjos criados/atualizados: [dict get $stats atualizados]"
+  puts "Erros: [dict get $stats erros]"
+  puts "======================================================================"
+  
+} else {
+  puts "WARNING: Nenhum arranjo encontrado no retorno da API"
+}
+
+puts "\n======================================================================"
+puts "FIM DO JOB - ARRANJOS"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Finalizar conexão
+# ::ITK::disconnect

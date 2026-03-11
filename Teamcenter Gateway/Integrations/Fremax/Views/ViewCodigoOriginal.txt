@@ -1,0 +1,10 @@
+CREATE VIEW [dbo].[ViewCodigoOriginal]
+AS
+SELECT        CAST(CodFremax AS VARCHAR(6)) + 'C' AS Produto, dbo.fnPivotOEM2(CodFremax) AS CodigoOriginal
+FROM            dbo.tbPeca
+WHERE        (CodFremax BETWEEN '800000' AND '939999') AND (Desenvolvida IN (1, 6))
+
+union all
+SELECT       '000000000000' + CAST(CodFremax AS VARCHAR(6))  AS Produto, dbo.fnPivotOEM2(CodFremax) AS CodigoOriginal
+FROM            dbo.tbPeca
+WHERE        (CodFremax BETWEEN '800000' AND '939999') AND (Desenvolvida IN (1, 6))

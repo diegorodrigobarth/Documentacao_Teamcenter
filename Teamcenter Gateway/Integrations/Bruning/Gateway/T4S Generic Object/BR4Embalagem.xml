@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="Bruning Tecnometal (T4S)">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_EmbalagemFieldMapping2BR4EmbalagemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_EmbalagemFieldMapping2BR4EmbalagemRevision</preference_description>
+      <context name="Teamcenter">
+        <value>br4_gatewaycodigo</value>
+        <value>br4_gatewaydescricao</value>
+        <value>br4_gatewaymensagem</value>
+      </context>
+    </preference>
+    <preference name="T4S_EmbalagemMapping2BR4EmbalagemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_EmbalagemMapping2BR4EmbalagemRevision</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:BR4EmbalagemRevisionMaster</value>
+        <value>items_tag:BR4Embalagem</value>
+        <value>items_tag:BR4Embalagem:IMAN_master_form:BR4EmbalagemMaster</value>
+        <value>BR4EmbalagemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_EmbalagemMapping4BR4EmbalagemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_EmbalagemMapping4BR4EmbalagemRevision</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Embalagem</value>
+        <value>items_tag:BR4Embalagem:IMAN_master_form:BR4EmbalagemMaster</value>
+        <value>items_tag:BR4Embalagem:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BR4EmbalagemRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EmbalagemTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_EmbalagemTypeList</preference_description>
+      <context name="Teamcenter">
+        <value>BR4EmbalagemRevision</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

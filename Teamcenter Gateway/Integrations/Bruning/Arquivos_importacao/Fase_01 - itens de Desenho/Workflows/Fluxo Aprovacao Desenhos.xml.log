@@ -1,0 +1,49 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  BRUN_33286
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\tcserver.exe4ee051d0.syslog
+LOG-FileName is:  Fluxo Aprovacao Desenhos.xml.log
+XML-FileName is:  Fluxo Aprovacao Desenhos.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [g8KAAMAoZNTWKD] of type [EPMTaskTemplate]: Property "fnd0Instructions" on object "EPMTaskTemplate Fluxo Aprovacao Desenhos" does not have translation in "pt_BR".
++++ Object [wAMAAMAoZNTWKD] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Realizar ajustes no Desenho" does not have a master value.
++++ Object [wMDAAMAoZNTWKD] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Aprovar Desenho" does not have a master value.
++++ Object [wMDAAMAoZNTWKD] of type [EPMReviewTaskTemplate]: Property "fnd0Instructions" on object "EPMReviewTaskTemplate Aprovar Desenho" does not have translation in "pt_BR".
++++ Object [wUFAAMAoZNTWKD] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [ScPAAITHZNTWKD] of type [Role]: Property "role_name" on object "Role Aprovadores" does not have translation in "pt_BR".
++++ Object [wYKAAMAoZNTWKD] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [wIAAAMAoZNTWKD] of type [EPMAddStatusTaskTemplate]: The property "fnd0Instructions" of object "EPMAddStatusTaskTemplate LIBERADO" does not have a master value.
++++ Object [wQEAAMAoZNTWKD] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Gera PDF" does not have a master value.
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 11 
+ TCObject:: EPMAddStatusTaskTemplate                           Count:: 1 
+ TCObject:: EPMBRHandler                                       Count:: 1 
+ TCObject:: EPMBusinessRule                                    Count:: 1 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 1 
+ TCObject:: EPMHandler                                         Count:: 11 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 1 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 1 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 1 
+ TCObject:: EPMSignoffProfile                                  Count:: 1 
+ TCObject:: EPMTaskTemplate                                    Count:: 2 
+ TCObject:: Role                                               Count:: 1 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: Role                                               Count:: 1 
+ Element:: WorkflowAction                                     Count:: 11 
+ Element:: WorkflowBusinessRule                               Count:: 1 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 1 
+ Element:: WorkflowHandler                                    Count:: 11 
+ Element:: WorkflowSignoffProfile                             Count:: 1 
+ Element:: WorkflowTemplate                                   Count:: 7 
+///// Teamcenter Export Summary END: /////
+
+

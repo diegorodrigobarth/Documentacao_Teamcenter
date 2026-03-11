@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(where python3:*)",
+      "Bash(where python:*)",
+      "Bash(where py:*)",
+      "Bash(ls /c/Python*)",
+      "Read(//c/Users/Cliente/AppData/Local/Programs/**)",
+      "Bash(py --version)",
+      "Bash(py -c \":*)",
+      "Read(//c//**)",
+      "Bash(cmd.exe /c \"python --version\")",
+      "Bash(cmd.exe /c \"python --version && python -c \"\"from pypdf import PdfReader; reader = PdfReader\\(''F:/Claude/eQube-BI_TcRA_Training_Complete.pdf''\\); print\\(''Pages:'', len\\(reader.pages\\)\\); [print\\(f''PAGE {i+1}:'', reader.pages[i].extract_text\\(\\)[:800]\\) for i in range\\(3\\)]\"\"\")",
+      "Bash(cmd.exe /c \"where python\")",
+      "Bash(/c/Python313/python.exe --version)",
+      "Bash(\"/c/Users/Cliente/AppData/Local/Microsoft/WindowsApps/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe/python.exe\" --version)",
+      "Bash(find /c /d /e /f 2)",
+      "Bash(/dev/null -name python*.exe -not -path */WindowsApps/*)",
+      "Bash(find /c/Users/Cliente/AppData/Roaming/Claude -name python*.exe)",
+      "Bash(find /c/Users/Cliente/AppData/Roaming/Claude -name python3*)",
+      "Bash(cmd.exe /c \"echo %PATH%\")",
+      "Bash(find /c/Users/Cliente/AppData/Roaming/Claude/claude-code/2.1.72 -name python*)",
+      "Bash(powershell.exe -Command \"Get-Command python -ErrorAction SilentlyContinue | Select-Object Source; Get-Command python3 -ErrorAction SilentlyContinue | Select-Object Source\")",
+      "Bash(powershell -Command \"python --version\")",
+      "Bash(pwsh -Command \"python --version\")",
+      "Bash(dotnet --version)",
+      "Bash(java -version)",
+      "Bash(pdftotext \"F:/Claude/eQube-BI_TcRA_Training_Complete.pdf\" -)",
+      "Bash(pdftotext \"F:\\\\Claude\\\\eQube-BI_TcRA_Training_Complete.pdf\" -)",
+      "Bash(cd /tmp)",
+      "Bash(unzip -o \"/f/Claude/Teamcenter Report and Analitycs/TcRA14.3.1_OOTB_Reports.zip\" -d TcRA_Reports)",
+      "Read(//tmp/TcRA_extract/OpenTasks/**)"
+    ]
+  }
+}

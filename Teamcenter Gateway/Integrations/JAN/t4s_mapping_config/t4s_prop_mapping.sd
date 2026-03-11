@@ -1,0 +1,3693 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         Mapping file for T4S based data view 
+# 
+#
+# \file           t4s_prop_mapping_template.sd
+#
+
+namespace eval ::T4S::PROP::CUSTOM::MAPPING {
+  namespace export GetSAPData_MaterialMaster
+  namespace export GetSAPData_BillOfMaterial
+  namespace export GetSAPData_DocumentInfoRecord
+  namespace export GetSAPData_ChangeMaster
+  namespace export GetSAPData_EquipmentMaster
+  namespace export GetSAPData_FunctionalLocation
+  namespace export GetSAPData_Plant
+  namespace export GetSAPData_Workcenter
+  namespace export GetSAPData_QueryResultObject
+  namespace export GetSAPData_GenericBom
+  namespace export GetSAPData_Vendor
+  namespace export GetSAPData_BusinessPartner
+  namespace export MMPurchOrderPage
+
+  namespace import ::T4X::PROP::MAPPING::*
+  
+  variable currentSessionId
+  
+  proc formatDate {sapdate} {
+    
+    set Year [string range $sapdate 0 3]
+    set Month [string range $sapdate 4 5]
+    set Day [string range $sapdate 6 7]
+    
+    return "${Day}.${Month}.${Year}"
+  }
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::PROP::CUSTOM::MAPPING::asBoolean
+  ##
+  #
+  # \brief         Interpret the letter X as true
+  #
+  # \param         string string that may or may not contain the letter X
+  #
+  # \return        true if the string contains the letter X; false otherwise
+  #
+  # \author        D.H. 2016-10-25
+  #
+  proc asBoolean {string} {
+    switch $string {
+      X {
+        return true
+      }
+      default {
+        return false
+      }
+    }
+  }
+
+  proc availableItemsColor {availItems style} {
+    
+    if {$availItems < 100 && $availItems > 50} {
+      dict set style -foregroundColor "255-215-0"
+    } elseif  {$availItems < 50} {
+      dict set style -foregroundColor "139-0-0"
+    } else {
+      dict set style -foregroundColor "34-139-24"
+    }
+    
+    return $style
+  }
+
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         styleChooser
+  # \brief          Creates a chooser with defined styles 
+  #
+  # \author         dk, 20130226
+  # \return         doc -> valid chooser xml
+  #            
+  #
+  proc styleChooser {} {
+    
+    #set lStyles [list "T4S" "SAP" "TC" ]
+    
+    #begin -doc doc column -width 200
+    #  create -doc doc chooser -name "Style Chooser" -itemNames $lStyles -parameter styles -submitOn  DEFAULT_EVENT 
+    #end -doc doc column 
+    
+    #return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         setStyle
+  # \brief          defines style options for the dataview for all styles available in the style chooser
+  #
+  # \author         dk, 20130226
+  # \return    
+  #            
+  #
+  proc setStyle {style} {
+    
+    if {$style == "SAP"} {
+      #
+      # Some Style Definitions
+      #
+      set ::page_style            [list  -backgroundColor "223-235-245" -tabBackgroundColor "140-177-218"]
+      
+      set ::section_style            [list -expanded true -backgroundColor "223-229-244" -tabBackgroundColor "140-177-218"]
+      
+      set ::column_style            [list -backgroundColor "223-229-244"]
+      #
+      # standard label style used for text widgets defined as labels
+      set ::label_style            [list -font "Tahoma--11"  -foregroundColor "0-0-0" -backgroundColor "223-229-244" -spacing 5]
+      #
+      # Different notation for property, chooser or checkbox widget labels when using -name for label creation
+      set ::check_chooser_label_style     [list -nameFont "Tahoma--11"  -nameForegroundColor "0-0-0"]
+      #
+      # standard style for all text widgets containing values 
+      set ::value_style             [list -font "Tahoma--11" -foregroundColor "0-0-0" -backgroundColor "223-235-245" -border 1]
+      
+      set ::col1_value_style           [list {*}$::value_style -width 30 -height 5]
+      set ::col2_value_style           [list {*}$::value_style -width 300 -height 5]
+      #
+      # standard style for all text widgets defined as column headers
+      set ::col_header_style          $::label_style
+      #
+      # standard style for all text widgets defined as a header 
+      set ::header_style            [list -font "Tahoma-bold-11" -foregroundColor "0-0-0" -backgroundColor "223-229-244"]
+      #
+      # standard style for all text widgets showing an error message
+      set ::err_msg_style            [list -font "Tahoma-bold-11"  -foregroundColor "139-0-0"]
+      #
+      # standard style for all separators
+      #set ::separator_style           [list -foregroundColor "0-35-149"]
+      set ::separator_style           [list -foregroundColor "102-102-102"] 
+      #
+      # standard style for properties
+      set ::prop_style             [list -nameFont "Tahoma--11"  -nameForegroundColor "0-0-0"  -font "Tahoma--11" -foregroundColor "0-0-0" -backgroundColor "223-235-245" -width 200 -border 0]
+    } elseif {$style == "TC"} {
+      #
+      # Some Style Definitions
+      #
+      set ::page_style            [list -backgroundColor "255-255-255" -tabBackgroundColor1 "219-219-219" -tabBackgroundColor2 "255-255-255"]
+      
+      set ::section_style            [list -expanded true -backgroundColor "255-255-255"]
+      
+      set ::column_style            [list -backgroundColor "255-255-255"]
+      #
+      # standard label style used for text widgets defined as labels
+      set ::label_style            [list -font "arial--8"]
+      #
+      # Different notation for property, chooser or checkbox widget labels when using -name for label creation
+      set ::check_chooser_label_style     [list -nameFont "arial--8"]
+      #
+      # standard style for all text widgets containing values 
+      set ::value_style             [list -font "arial--8"]
+      
+      set ::col1_value_style           $::value_style
+      set ::col2_value_style           $::value_style
+      #
+      # standard style for all text widgets defined as column headers
+      set ::col_header_style          [list -nameFont "arial--8"]
+      #
+      # standard style for all text widgets defined as a header 
+      set ::header_style            [list -font "arial-bold-9"]
+      #
+      # standard style for all text widgets showing an error message
+      set ::err_msg_style            [list -font "arial-bold-10"  -foregroundColor "139-0-0"]
+      #
+      # standard style for all separators
+      #set ::separator_style           [list -foregroundColor "0-35-149"]
+      set ::separator_style           [list -foregroundColor "102-102-102"] 
+      #
+      # standard style for properties
+      set ::prop_style             [list -nameFont "arial--8"   -font "arial--8" -border false]
+        
+    } else {
+      #
+      # Some Style Definitions
+      #
+      set ::page_style             [list -backgroundColor "255-255-255" -tabBackgroundColor1 "102-102-102" -tabBackgroundColor2 "255-255-255"]
+      
+      set ::section_style            [list -expanded true]
+      
+      set ::column_style            {}
+      #
+      # standard label style used for text widgets defined as labels
+      set ::label_style            [list -font "calibri-bold-10"  -foregroundColor "0-35-149"]
+      #
+      # Different notation for property, chooser or checkbox widget labels when using -name for label creation
+      set ::check_chooser_label_style     [list -nameFont "calibri-bold-10"  -nameForegroundColor "0-35-149"]
+      #
+      # standard style for all text widgets containing values 
+      set ::value_style             [list -font "calibri-bold-10" -foregroundColor "102-102-102"]
+      set ::col1_value_style           $::value_style
+      set ::col2_value_style           $::value_style
+      #
+      # standard style for all text widgets defined as column headers
+      set ::col_header_style          [list -font "calibri-bold-10"  -foregroundColor "0-35-149"]
+      #
+      # standard style for all text widgets defined as a header 
+      set ::header_style            [list -font "calibri-bold-10" -foregroundColor "0-35-149"]
+      #
+      # standard style for all text widgets showing an error message
+      set ::err_msg_style            [list -font "calibri-bold-10"  -foregroundColor "139-0-0"]
+      #
+      # standard style for all separators
+      #set ::separator_style           [list -foregroundColor "0-35-149"]
+      set ::separator_style           [list -foregroundColor "102-102-102"] 
+      #
+      # standard style for properties
+      set ::prop_style             [list -nameFont "calibri-bold-10"  -nameForegroundColor "0-35-149"  -font "calibri-bold-10" -foregroundColor "102-102-102" -border false]
+      # name above style for properties
+      set ::prop_name_above_style       [list -nameFont "calibri-bold-10"  -nameForegroundColor "0-0-0"  -font "calibri-bold-10" -foregroundColor "102-102-102" -border 0 -namePosition ABOVE]
+      #
+    }
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         getMaterialPO
+  # \brief       calls the function ::TPSAP::PURCHASE::ORDER::callBAPI_PO_GETITEMS
+  #          to retrieve all purchase orders for a given material
+  #          requires sourcing the optional BAPI_PO_GETITEMS.sd file
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  proc getMaterialPO {MaterialMaster PurchaseOrderNo} {
+    #
+    # BAPI_PO_GETITEMS PARAMETER
+    #
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:ACCTASSCAT) "" ; # Account Assignment Category
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:CREATED_BY) "" ; # Creator
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:DELETED_ITEMS) " " ; # Including Deleted Items
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:DOC_DATE) "" ; # As of PO Date
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:DOC_TYPE) "" ; # Order Type
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:ITEMS_OPEN_FOR_RECEIPT) " " ; # Items with Still-Open Goods Receipt Only
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:ITEM_CAT) "" ; # Item Category
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:MATERIAL) [::TPSAP::MM::getInternalMaterialNumber $MaterialMaster] ; # Material
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:MAT_GRP) "" ; # Material Group
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:PLANT) "" ; # Plant
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:PREQ_NAME) " " ; # Creator
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:PURCHASEORDER) $PurchaseOrderNo ; # Purchase Order Number
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:PURCH_ORG) "" ; # Purchasing Organization
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:PUR_GROUP) "" ; # Purchasing Group
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:PUR_MAT) " " ; # Material Number
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:SHORT_TEXT) "" ; # Short Text
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:SUPPL_PLANT) "" ; # Supplying Plant
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:TRACKINGNO) "" ; # Requirement Tracking Number
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:VENDOR) "" ; # Vendor
+    set ::SAPDat(BAPI_PO_GETITEMS:PARAMETER:WITH_PO_HEADERS) "X" ; # Also Provide Header Data
+    #
+    set rc [::TPSAP::PURCHASE::ORDER::callBAPI_PO_GETITEMS ]
+    #
+    #puts "::TPSAP::PURCHASE::ORDER::getMaterialPO finished with >$rc<"
+    return $rc
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         getMaterialPDO
+  # \brief       Calls the function ::TPSAP::PRODORDER::callBAPI_PRODORD_GET_LIST
+  #          to retrieve all production orders for a material in a given plant  
+  #          requires sourcing the optional BAPI_PRODORD_GET_LIST.sd file
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  proc getMaterialPDO {MaterialMaster PlanPlant ProdPlant} {
+    set Index 1
+    if {[string length $MaterialMaster] > 0} {
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:MATERIAL_RANGE:SIGN:$Index) "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:MATERIAL_RANGE:OPTION:$Index) "EQ" ; # Selection operator OPTION for range tables
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:MATERIAL_RANGE:LOW:$Index) [::TPSAP::MM::getInternalMaterialNumber $MaterialMaster] ; # Material Number
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:MATERIAL_RANGE:HIGH:$Index) "" ; # Material Number
+    }
+    #
+    if {[string length $PlanPlant] > 0} {
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:PLANPLANT_RANGE:SIGN:$Index) "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:PLANPLANT_RANGE:OPTION:$Index) "EQ" ; # Selection operator OPTION for range tables
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:PLANPLANT_RANGE:LOW:$Index) $PlanPlant ; # Plant
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:PLANPLANT_RANGE:HIGH:$Index) "" ; # Plant
+    }
+    #
+    if {[string length $ProdPlant] > 0} {
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:PRODPLANT_RANGE:SIGN:$Index) "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:PRODPLANT_RANGE:OPTION:$Index) "EQ" ; # Selection operator OPTION for range tables
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:PRODPLANT_RANGE:LOW:$Index) $ProdPlant ; # Plant
+      set ::SAPDat(BAPI_PRODORD_GET_LIST:PRODPLANT_RANGE:HIGH:$Index) "" ; # Plant
+    }
+
+    set rc [::TPSAP::PRODORDER::callBAPI_PRODORD_GET_LIST ]
+    #puts "::TPSAP::PRODORDER::callBAPI_PRODORD_GET_LIST  with >$rc<"
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:      getDocumentLinks4Object
+  # \brief       Calls the function ::TPSAP::DIR::callBAPI_DOCUMENT_GETOBJECTDOCS
+  #              to retrieve all document links for a objects
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  proc getDocumentLinks4Object {ObjectType ObjectKey } {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN  "+++getDocumentLinks4Object Start $ObjectType $ObjectKey ++++++++"
+
+    set ::SAPDat(GetObjectLinks:PARAMETER:CURRENTVERSIONSONLY) "X" ; # Document Management Flag
+    set ::SAPDat(GetObjectLinks:PARAMETER:DATE) [clock format [clock seconds] -format "%Y%m%d"]; # Valid-From Date
+    set ::SAPDat(GetObjectLinks:PARAMETER:OBJECTKEY)  $ObjectKey ; # Object Key
+    set ::SAPDat(GetObjectLinks:PARAMETER:OBJECTTYPE) $ObjectType ; # Object Category
+  
+    set rc [::TPSAP::DIR::callBAPI_DOCUMENT_GETOBJECTDOCS ]
+    return $rc
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         getMMData
+  # \brief      Calls all necessary function to retrieve material master data
+  #         and creates a special array ::SingleMMMat including all values 
+  #         from the function ::TPSAP::MM::getAllMaterialMasterInfosReadSingle
+  #                
+  #         This is necessary as the funtion ::TPSAP::MM::getAllMaterialMasterInfosReadSingle
+  #         overwrites the ::MMResultDat result of the function ::TPSAP::MM::getAllMaterialMasterInfos
+  #        
+  #         The function ::TPSAP::MM::getAllMaterialMasterInfosReadSingle is needed  to determine the
+  #         correct Material Stock information
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  proc getMMData {MaterialNumber Plant Val_Area} {
+    
+    set Storage_Loc   "D016"
+    set Storage_Type   ""
+    set Whse_Number   ""
+    set Val_Type     ""
+    set SalesOrg    ""
+    set Distr_Channel ""
+  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN  "+++ MaterialData with MATERIAL_READ_ALL_SINGLE Start ++++++++"
+      
+    set InternalMaterialNumber [::TPSAP::MM::getInternalMaterialNumber $MaterialNumber]
+      
+    set ::SAPDat(READSINGLE:SCHLUESSEL:MATNR) $MaterialNumber
+    set ::SAPDat(READSINGLE:SCHLUESSEL:WERKS) $Plant
+    
+    set ::SAPDat(READSINGLE:SCHLUESSEL:LGORT) $Storage_Loc
+    set ::SAPDat(READSINGLE:SCHLUESSEL:LGTYP) $Storage_Type
+    set ::SAPDat(READSINGLE:SCHLUESSEL:LGNUM) $Whse_Number
+    set ::SAPDat(READSINGLE:SCHLUESSEL:BWKEY) $Val_Area
+    set ::SAPDat(READSINGLE:SCHLUESSEL:BWTAR) $Val_Type
+    set ::SAPDat(READSINGLE:SCHLUESSEL:VKORG) $SalesOrg
+    set ::SAPDat(READSINGLE:SCHLUESSEL:VTWEG) $Distr_Channel
+    
+
+    set Status [::TPSAP::MM::getAllMaterialMasterInfosReadSingle ]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN  "+++ MaterialData with MATERIAL_READ_ALL_SINGLE Ends with $Status ++++++++"
+      
+   
+    
+    foreach in [lsort [array names ::SapMatDat]] {
+      set  ::SingleMMDat($in) $::SapMatDat($in)
+    }
+      
+    #set ::SAPDat(REVLEVEL:PARAMETER:EMATNR) [::TPSAP::MM::getInternalMaterialNumber $MaterialNumber]
+    set Status [::TPSAP::MM::getAllMaterialMasterInfos $MaterialNumber $Plant "" $Val_Area ""]
+      
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "getAllMaterialMasterInfos $MaterialNumber $Plant '' $Val_Area '' finished with $Status"
+      
+    if {$Status != "OK"} {
+      return $Status
+      
+    }
+    
+    getDocumentLinks4Object MARA $InternalMaterialNumber
+      
+    set BAPI "BAPI_BUS1077_GETLIST"
+    
+    set ::SAPDat(SUBLIST:PARAMETERS:MATERIAL)       $MaterialNumber ; # Material
+    
+    dict set Arguments Commit false
+    dict set Arguments CaloInit false
+    dict set Arguments blnDebugFlag false
+    dict set Arguments strDebugLogfile [rcwd]/tmp/SUBLIST.log
+    dict set Arguments UseSapGui false
+    dict set Arguments SapCall $BAPI
+    dict set Arguments ArrayName ::SAPDat
+    dict set Arguments ArrayPattern SUBLIST
+    dict set Arguments ResultArray ::SubList
+    dict set Arguments CloseConnection true
+      
+    set StatusInfo [::TPSAP::JCO::performJCoCall $Arguments]
+    
+    set rc [dict get $StatusInfo Status]
+    set Status $rc 
+    
+    #set o [open c:/temp/sublist.out w+]
+    
+    # foreach in [lsort [array names ::SubList]] {
+        # puts $o  "::SubList($in) == $::SubList($in)"
+      # }
+      # close $o
+    
+    
+    
+    if {$Status == "OK"} {
+    
+      set substance $::SubList(SUBSTANCELIST:SUBSTANCE:1)
+      set BAPI "BAPI_BUS1077_GETDETAIL"
+    
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_HEADER)         "X"  ; # Read specification header data
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_HEADER_USAGE)       "X"  ; # Read restrictions for specification header
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_PROPERTIES)       ""  ; # Read value assignments
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_PROP_DATA)       ""  ; # Read Assigned Values
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_PROP_DETAILS)       ""  ; # Read additional information on value assignment
+      set ::SAPDat(SUBSTANCE:PARAMETER:CHANGE_NUMBER)       "" ; # Change Number
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_APPLSCP)         "" ; # Read Scopes of Application
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_DANG_GOOD_DATA)     "" ; # Read Detail Data of UN-Listed Substances
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_IDENT)         "X" ; # Read identifiers
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_IDENT_LONGTEXT)     "" ; # Read long texts for identifiers
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_IDENT_USAGE)       "" ; # Read usages for identifiers
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_KEY_DATE_SWITCH_ONLY)   "" ; # Indicator: Change key date and change number only
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_MATJOIN)         "" ; # Read material assignments
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_PROP_FTEXT_LONGTEXT)   "" ; # Read long texts for user-defined texts
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_READ_ALL_CHARACT)     "" ; # Read all characteristics (incl. empty ones)
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_READ_WITHOUT_REF)     "" ; # Read Specifications Without References
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_REFSUBS)         "" ; # Read reference specifications
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_RETURN_WHOLE_INTERVAL) "" ; # Indicator: Read the entire time interval
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_SHOW_LOCAL_INH_REC)   "" ; # Also Read Passed-On Data
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_SKIP_PROP_CARR)     "" ; # Also Read Passed-On Data
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_SKIP_PROP_PACK)     "" ; # Also Read Passed-On Data
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_SKIP_PROP_SPROV)    "" ; # Also Read Passed-On Data
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_SORT_PROP_DATA)    "" ; # Sort value assignment data
+      set ::SAPDat(SUBSTANCE:PARAMETER:FLG_TPLREL)         "" ; # Read Inheritance Relationships
+      set ::SAPDat(SUBSTANCE:PARAMETER:KEY_DATE)           "SY-DATUM" ; # Validity date for specification key
+      set ::SAPDat(SUBSTANCE:PARAMETER:SCENARIO)           "" ; # Read specification data "to be changed" or "to be displayed"
+      set ::SAPDat(SUBSTANCE:PARAMETER:VALFR)           "" ; # Lower Time Interval Limit
+      set ::SAPDat(SUBSTANCE:PARAMETER:VALTO)           "" ; # Upper Time Interval Limit
+      
+  
+      
+      set ::SAPDat(SUBSTANCE:SUB_HEADER:SUBSTANCE:1)       $substance
+      
+    
+      dict set Arguments Commit false
+      dict set Arguments CaloInit false
+      dict set Arguments blnDebugFlag false
+      dict set Arguments strDebugLogfile [rcwd]/tmp/SUBSTANCE.log
+      dict set Arguments UseSapGui false
+      dict set Arguments SapCall $BAPI
+      dict set Arguments ArrayName ::SAPDat
+      dict set Arguments ArrayPattern SUBSTANCE
+      dict set Arguments ResultArray ::Substance
+      dict set Arguments CloseConnection true
+        
+      set StatusInfo [::TPSAP::JCO::performJCoCall $Arguments]
+      
+      set rc [dict get $StatusInfo Status]
+      set Status $rc 
+      
+      
+      # set f [open c:/temp/substance.out w+]
+      
+      # foreach in [lsort [array names ::Substance]] {
+        # puts $f  "::Substance($in) == $::Substance($in)"
+      # }
+      # close $f
+    } else {
+      set Status "OK"
+    }
+    return $Status
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         getPlantData
+  # \brief      Calls all necessary function to retrieve plant data
+  #         and creates an array ::Plant including all values 
+  #         from the function /TESISPLM/T4S_READ_PLANTS
+  #                   
+  #         Calls 2002_WORKCENTER_GETINFO to retrieve all workcenters for
+  #         the given plant and creates an array ::WorkCtrResultDat
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  proc getPlantData {Plant} {
+  
+    set ::SAPDat(T4S_READ_PLANTS:PARAMETER:I_WERKS)       $Plant ; # Plant
+    
+    dict set Arguments Commit false
+    dict set Arguments CaloInit false
+    dict set Arguments blnDebugFlag false
+    dict set Arguments strDebugLogfile [rcwd]/tmp/T4S_READ_PLANTS.log
+    dict set Arguments UseSapGui false
+    dict set Arguments SapCall /TESISPLM/T4S_READ_PLANTS
+    dict set Arguments ArrayName ::SAPDat
+    dict set Arguments ArrayPattern T4S_READ_PLANTS
+    dict set Arguments ResultArray ::Plant
+    dict set Arguments CloseConnection true
+    #
+    # start requested rfc function BAPI_PO_GETITEMS
+    #
+    set StatusInfo [::TPSAP::JCO::performJCoCall $Arguments]
+    
+    set rc [dict get $StatusInfo Status]
+      
+    set ::SAPDat(WORKCENTER_GETINFO:PARAMETER:I_COSTCENTER)       "" ; # 
+    set ::SAPDat(WORKCENTER_GETINFO:PARAMETER:I_DOWN_LOAD_ACT_TYPE)   " " ; # 
+    set ::SAPDat(WORKCENTER_GETINFO:PARAMETER:I_DOWN_LOAD_PERIOD)     "X" ; # 
+    set ::SAPDat(WORKCENTER_GETINFO:PARAMETER:I_DOWN_LOAD_RATES)     "X" ; # 
+    set ::SAPDat(WORKCENTER_GETINFO:PARAMETER:I_FISCYEAR_FROM)       "" ; # 
+    set ::SAPDat(WORKCENTER_GETINFO:PARAMETER:I_FISCYEAR_TO)       "" ; # 
+    set ::SAPDat(WORKCENTER_GETINFO:PARAMETER:I_VALID_ON)         [clock format [clock seconds] -format "%Y%m%d"] ; # Date in format YYYYMMDD
+    #
+    set Index 1
+    set ::SAPDat(WORKCENTER_GETINFO:I_PLANT_WORK_CENTRE:WERKS:$Index) $Plant ; # Plant
+    set ::SAPDat(WORKCENTER_GETINFO:I_PLANT_WORK_CENTRE:ARBPL:$Index) "" ; # Work center
+    #
+    set StatusInfo [::TPSAP::WORKCENTER::call2002_WORKCENTER_GETINFO]
+    #
+    set rc [dict get $StatusInfo Status]
+  
+    return $rc  
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         getWCData
+  # \brief      Calls all necessary function to retrieve workcenter data
+  #         and creates an array ::WC including all values 
+  #         from the function CBP_EXC_WC_CAPACITY_REQUEST
+  #                   
+  #         Calls CBP_EXC_WC_CAPACITY_REQUEST to retrieve all workcenter information for
+  #         the given workcenter and plant and creates an array ::WC
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  proc getWCData {Workcenter Plant Parameters} {
+    #set wc 00001320
+    set ::SAPDat(CAPACITY:PARAMETER:CAPACITY_CAT) "" ; # 
+    set ::SAPDat(CAPACITY:PARAMETER:END_DATE) "" ; # 
+    set ::SAPDat(CAPACITY:PARAMETER:PLANT) $Plant ; # 
+    set ::SAPDat(CAPACITY:PARAMETER:START_DATE) "" ; # 
+    set ::SAPDat(CAPACITY:PARAMETER:VERSION) "" ; # 
+    set ::SAPDat(CAPACITY:PARAMETER:WORK_CENTER) $Workcenter ; # 
+    
+    dict set Arguments Commit false
+    dict set Arguments CaloInit false
+    dict set Arguments blnDebugFlag false
+    dict set Arguments strDebugLogfile [rcwd]/tmp/JCo_CBP_EXC_WC_CAPACITY_REQUEST.log
+    dict set Arguments UseSapGui false
+    dict set Arguments SapCall CBP_EXC_WC_CAPACITY_REQUEST
+    dict set Arguments ArrayName ::SAPDat
+    dict set Arguments ArrayPattern CAPACITY
+    dict set Arguments ResultArray ::WC
+    dict set Arguments CloseConnection true
+    #
+    # start requested rfc function CBP_EXC_WC_CAPACITY_REQUEST
+    #
+    set StatusInfo [::TPSAP::JCO::performJCoCall $Arguments]
+    
+    set rc [dict get $StatusInfo Status]
+    
+    set f [open [rcwd]/tmp/out_LPO_WORKCENTER_GETDETAIL.log w]
+    
+    if {$rc == "OK"} {
+      puts $f "Array out"
+      foreach in [lsort [array names ::WC]] {
+        puts $f  "::WC($in) $::WC($in)"
+      }
+    }
+    
+    set ::SAPDat(LPO_WORKCENTER_GETDETAIL:IT_WC_LIST:PLANT:1)       $Plant ; # Plant
+    set ::SAPDat(LPO_WORKCENTER_GETDETAIL:IT_WC_LIST:WORK_CENTER:1)   $Workcenter ; # Plant
+    
+    dict set Arguments Commit false
+    dict set Arguments CaloInit false
+    dict set Arguments blnDebugFlag false
+    dict set Arguments strDebugLogfile  c:/temp/LPO_WORKCENTER_GETDETAIL.log
+    dict set Arguments UseSapGui false
+    dict set Arguments SapCall LPO_WORKCENTER_GETDETAIL
+    dict set Arguments ArrayName ::SAPDat
+    dict set Arguments ArrayPattern LPO_WORKCENTER_GETDETAIL
+    dict set Arguments ResultArray ::WC_Kapa
+    dict set Arguments CloseConnection true
+    #
+    # start requested rfc function BAPI_PO_GETITEMS
+    #
+    set StatusInfo [::TPSAP::JCO::performJCoCall $Arguments]
+    set rc [dict get $StatusInfo Status]
+    
+    foreach in [lsort [array names ::WC_Kapa]] {
+      puts $f  "::WC_Kapa($in) $::WC_Kapa($in)"
+    }
+    
+    set ::SAPDat(T4S_ARBPL_HEADER_GET:PARAMETER:I_WERKS)       $Plant ; # Plant
+    set ::SAPDat(T4S_ARBPL_HEADER_GET:PARAMETER:I_ARBPL)       $Workcenter ; # Plant
+    
+    dict set Arguments Commit false
+    dict set Arguments CaloInit false
+    dict set Arguments blnDebugFlag false
+    dict set Arguments strDebugLogfile  c:/temp/LPO_WORKCENTER_GETDETAIL.log
+    dict set Arguments UseSapGui false
+    dict set Arguments SapCall /TESISPLM/T4S_ARBPL_HEADER_GET
+    dict set Arguments ArrayName ::SAPDat
+    dict set Arguments ArrayPattern T4S_ARBPL_HEADER_GET
+    dict set Arguments ResultArray ::WC_Header
+    dict set Arguments CloseConnection true
+    #
+    # start requested rfc function BAPI_PO_GETITEMS
+    #
+    set StatusInfo [::TPSAP::JCO::performJCoCall $Arguments]
+    set rc [dict get $StatusInfo Status]
+    puts $f $rc
+    foreach in [lsort [array names ::WC_Header]] {
+      puts $f  "::WC_Header($in) $::WC_Header($in)"
+    }
+    
+    close $f
+    return $rc
+  }
+  
+  # --------------------------------------------------
+  ##
+  # Method:         getObjectManagementTypesList
+  # \brief          Get the list of object management type Id's with the corresponding short description
+  #                 
+  # \author         js, 20130315
+  #
+  # \param          arrayName 
+  #
+  #
+  # \return         OK and TCL array arrayName or NOT_FOUND
+  #
+  #
+  proc getObjectManagementTypeNameList {arrayName} {
+
+    upvar $arrayName ArrayName    
+    # Set parameters
+    set rc [::TPSAP::ECM::getObjectManagementTypesList]
+    if {$rc eq "OK"} {
+      foreach Element [::T4X::CORE::sortIndexedInterfaceTable [array names ::ECMResultDat ObjectManagementType:AETYP:*]] {
+        set Index [lindex [split $Element ":"] end]
+        set ArrayName($::ECMResultDat($Element)) $::ECMResultDat(ObjectManagementType:ATTXT:$Index)
+      }
+    }
+    return $rc
+  }
+  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:        SAPDat2TCDat
+  # \brief      Date formatter helper proc
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  proc SAPDat2TCDat {date} {
+    set year [string range $date 0 3]
+    set month [string range $date 4 5]
+    set day [string range $date 6 7]
+    return "${day}.${month}.${year}"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:        MMBasicdataPage
+  # \brief      creates the basic data page and all contained widgets
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  proc MMBasicdataPage {MaterialNumber Parameters} {
+
+    #
+    # "Basic Data" page
+    #
+    begin -doc doc page -title "Basic Data" {*}$::page_style
+  
+      begin -doc doc section -title "General Data" {*}$::section_style
+    
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Material Number" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:MATERIAL] {*}$::prop_style
+          create -doc doc property -name "Base Unit of Measure" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:BASE_UOM] {*}$::prop_style
+          create -doc doc property -name "Dimension" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:SIZE_DIM] {*}$::prop_style
+          create -doc doc property -name "Net Weight" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:NET_WEIGHT] {*}$::prop_style
+          create -doc doc checkbox -name "CAD Indicator" -value [asBoolean [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:CAD_ID]] {*}$::prop_style
+        end -doc doc column
+
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Material Type" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:MATL_TYPE] {*}$::prop_style
+          create -doc doc property -name "Industry Sector" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:IND_SECTOR] {*}$::prop_style
+          create -doc doc property -name "Basic Material" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:BASIC_MATL] {*}$::prop_style
+          create -doc doc property -name "Unit of Weight" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:UNIT_OF_WT] {*}$::prop_style
+          create -doc doc property -name "Tc Language" -value $::TcData(CurrentLocale:java) {*}$::prop_style
+        end -doc doc column
+
+        create -doc doc separator {*}$::separator_style
+        
+        #
+        # Material Rev Levels
+        #
+        
+        #
+        # read material revision table 
+        #
+        #set rc [::TPSAP::ECM::RevisionLevelTableExport]
+        
+        set rc "ERROR"
+        
+        #
+        # If Material has Revisions -> create widgets for it
+        #
+        if {[lindex $rc 0] == "OK"} {
+          #
+          # Example for a column based table with fixed width and non resizable
+          # columns and text widgets as column headers
+          # 
+          # -----------------------------------------------------------------------------------------------------
+          # |     ChangeNo       |     Change Text      |     Valid From     |   Doc Version    |   Rev Level   | 
+          # -----------------------------------------------------------------------------------------------------
+          # Data has to be aggregated per column!
+          #
+          # Header
+          #
+          create -doc doc text -value "Material Revisions:" {*}$::header_style
+          
+          # Table Column 1
+          begin -doc doc column -width 100
+            # Column Label
+            create -doc doc text -value "ChangeNo" {*}$::label_style
+            foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::sap_result_array WA:AENNR:*]] {
+              set LineList   [split $Line :]
+              set LineIndex  [lindex $LineList end]
+              create -doc doc text -value $::sap_result_array(WA:AENNR:$LineIndex) {*}$::value_style
+            }
+          end -doc doc column
+          
+          # Column 2
+          begin -doc doc column -width 300
+            # Column Label
+            create -doc doc text -value "Change Text" {*}$::label_style
+            foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::sap_result_array WA:AENNR:*]] {
+              set LineList   [split $Line :]
+              set LineIndex  [lindex $LineList end]
+              create -doc doc text -value $::sap_result_array(WA:AETXT:$LineIndex) {*}$::value_style
+            }
+          end -doc doc column
+          
+          # Column 3
+          begin -doc doc column -width 100
+            # Column Label
+            create -doc doc text -value "Valid From" {*}$::label_style
+            foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::sap_result_array WA:AENNR:*]] {
+              set LineList   [split $Line :]
+              set LineIndex  [lindex $LineList end]
+              create -doc doc text -value [SAPDat2TCDat $::sap_result_array(WA:DATUV:$LineIndex)] {*}$::value_style
+            }
+          end -doc doc column
+          
+          # Column 4
+          begin -doc doc column -width 100
+            # Column Label
+            create -doc doc text -value "Doc Version" {*}$::label_style
+            foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::sap_result_array WA:AENNR:*]] {
+              set LineList   [split $Line :]
+              set LineIndex  [lindex $LineList end] 
+              create -doc doc text -value $::sap_result_array(WA:DOKVR:$LineIndex) {*}$::value_style
+            }
+          end -doc doc column
+          
+          # Column 5
+          begin -doc doc column -width 150
+            # Column Label
+            create -doc doc text -value "Revision Level" {*}$::label_style
+            foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::sap_result_array WA:AENNR:*]] {
+              set LineList   [split $Line :]
+              set LineIndex  [lindex $LineList end]
+              create -doc doc text -value $::sap_result_array(WA:REVLV:$LineIndex) {*}$::value_style
+            }
+          end -doc doc column
+          
+          create -doc doc separator {*}$::separator_style
+        }
+      #end of expandable  section General data
+      end -doc doc section
+      
+      #
+      # create a another expandable section for the material short description
+      # this is a good example to show our dataview unicode support when using the material P-100
+      #
+      begin -doc doc section -title "Material Short Descriptions" {*}$::section_style
+        #
+        # get all material languages and short descriptions
+        #
+        set lLang {}
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::MMResultDat MATERIALDESCRIPTION:LANGU_ISO:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          lappend lLang [string trim $::MMResultDat(MATERIALDESCRIPTION:LANGU_ISO:$LineIndex)]
+          set paramArray([string trim $::MMResultDat(MATERIALDESCRIPTION:LANGU_ISO:$LineIndex)]) [string trim $::MMResultDat(MATERIALDESCRIPTION:MATL_DESC:$LineIndex)]
+        }
+        #
+        # create a two column layout with column headers containing the language and the short descriptions 
+        # all style options are centrally defined 
+        # ----------------------------------------------
+        # |    Langauge    |     Short Description      |
+        # ----------------------------------------------
+        #
+        # Language Code Column
+        #
+        begin -doc doc column -resizable true -weight 25
+          #
+          #  Create column header as text widget
+          #
+          create -doc doc text -value "Language" {*}$::col_header_style
+          foreach lang $lLang {
+            create -doc doc text -value $lang {*}$::col1_value_style
+          }
+        end -doc doc column
+        #
+        # Short Description
+        #
+        begin -doc doc column -resizable true 
+          #
+          #  Create column header as text widget
+          #
+          create -doc doc text -value "Short Description" {*}$::col_header_style
+          foreach lang $lLang {
+            create -doc doc text -value $paramArray($lang) {*}$::col2_value_style
+          }  
+        end -doc doc column
+      #
+      # End of Material Short Description section
+      #
+      end -doc doc section
+    #
+    # End of Basic Data Page
+    #
+    end -doc doc page
+      
+    return $doc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:        MMPlantPage
+  # \brief      creates the plant data page and all contained widgets
+  #
+  # \author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #            
+  #
+  # 
+  ##
+  proc MMPlantPage {MaterialNumber Plant Parameters} {
+    #
+    # "Plant data" page
+    #
+    begin -doc doc page -title "Plant data" {*}$::page_style
+  
+      #
+      # Get all available plants for the material to fill the chooser widget
+      #
+      set status [::TPSAP::MM::getPlantsOfMaterial $MaterialNumber]
+      #
+      # if status is OK create a list of plants for the plant chooser widget
+      #
+      if {$status == "OK"} {
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::MMResultDat PLANTS:WERKS:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          lappend lPlants [string trim $::MMResultDat(PLANTS:WERKS:$LineIndex)]
+        }
+      } else {
+        
+        #Material is not plant specific
+        
+        set lPlants "0101"
+		
+      }
+      
+      
+      #
+      # Text label to support usability 
+      #
+      create -doc doc text -value "Use Plant Chooser to perform a plant specific refresh of the data view" {*}$::header_style
+
+      create -doc doc separator {*}$::separator_style
+      #
+      # create a chooser with a label
+      #
+      create -doc doc chooser -name "Plant" -itemNames $lPlants -parameter plant -submitOn DEFAULT_EVENT -value $Plant {*}$::prop_style
+    
+      #
+      # create expandable section for the plant and stock data
+      #
+      begin -doc doc section -title "Plant and Stock Data" {*}$::section_style
+        begin -doc doc column -resizable true {*}$::column_style
+          create -doc doc property -name "Plant" -value $Plant {*}$::prop_style
+          create -doc doc property -name "Maximum Stock Value" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber PLANTDATA:MAX_STOCKS] {*}$::prop_style
+          create -doc doc property -name "Negative Stock" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber PLANTDATA:NEG_STOCKS] {*}$::prop_style
+          create -doc doc property -name "Minimum Lot Size" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber PLANTDATA:MINLOTSIZE] {*}$::prop_style
+        end -doc doc column
+
+        #set availItems [string trim $::SingleMMDat($MaterialNumber:MBEW:LBKUM)]
+        #set availItems [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber MbewData:VAL_AREA]
+
+        #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "availItems : $availItems, MaterialNumber: $MaterialNumber, Plants :$lPlants "
+		
+        begin -doc doc column -resizable true {*}$::column_style
+          # Empty property as a placeholder
+          create -doc doc property -value "" {*}$::prop_style
+          # Example for conditional coloring
+          #create -doc doc property -name "Available Items" -value $availItems {*}[availableItemsColor $availItems $::prop_style]
+          create -doc doc property -name "Lot Size" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber PLANTDATA:LOT_SIZE] {*}$::prop_style
+          create -doc doc property -name "Maximum Lot Size" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber PLANTDATA:MAXLOTSIZE] {*}$::prop_style
+        end -doc doc column
+      end -doc doc section
+      
+      #
+      # Create expandable Accounting Data section
+      #
+      begin -doc doc section -title "Accounting Data" {*}$::section_style
+        #
+        # Get and format the standard and moving price from SAP
+        #
+        set StDPrice [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:STD_PRICE]
+        set stdlength [string length $StDPrice]
+        set std_price [string range $StDPrice 0 [expr {$stdlength - 3}]]
+        set MvPrice [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:MOVING_PR]
+        set mvlength [string length $MvPrice]
+        set mv_price [string range $MvPrice 0 [expr {$mvlength - 3}]]
+    
+        begin -doc doc column -resizable true {*}$::column_style
+          create -doc doc property -name "Valuation Class" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:VAL_CLASS] {*}$::prop_style
+          create -doc doc property -name "Standard Price" -value $std_price {*}$::prop_style
+          create -doc doc property -name "Moving Price" -value $mv_price {*}$::prop_style
+          create -doc doc property -name "Tax Price 1" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:TAXPRICE_1] {*}$::prop_style
+          create -doc doc property -name "Commercial Price 1" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:COMMPRICE1] {*}$::prop_style
+        end -doc doc column
+
+        begin -doc doc column -resizable true {*}$::column_style
+          create -doc doc property -name "Tax Price 2" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:TAXPRICE_2] {*}$::prop_style
+          create -doc doc property -name "Commercial Price 2" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:COMMPRICE2] {*}$::prop_style
+          create -doc doc property -name "Tax Price 3" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:TAXPRICE_3] {*}$::prop_style
+          create -doc doc property -name "Commercial Price 3" -value [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber VALUATIONDATA:COMMPRICE3] {*}$::prop_style
+        end -doc doc column
+      # end of accounting data section
+      end -doc doc section
+    # end of plant specific page    
+    end -doc doc page
+    return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:        MMProdOrderPage
+  # \brief      creates the production order page and all contained widgets
+  #
+  # \author         dk, 20130226
+  # \return     doc -> valid data view xml
+  #            
+  #
+  proc MMProdOrderPage {MaterialNumber Plant Parameters} {
+      
+    #
+    # Get Material procurement type
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "getMaterialPDO $MaterialNumber $Plant $Parameters"
+    #
+    set ProcType  [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber PLANTDATA:PROC_TYPE]
+      
+    if {$ProcType == "F"} {
+      # No Production Order expected for procurement type F!
+      begin -doc doc page -title "Production Orders" {*}$::page_style
+        create -doc doc text -value "Material $MaterialNumber has procurement type $ProcType -> No production order available!" {*}$::err_msg_style
+      end -doc doc page
+      return $doc
+    } 
+    #
+    # get existing Production order for the material plant combination
+    #
+    set StatusDict [getMaterialPDO $MaterialNumber $Plant ""]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "getMaterialPDO returns Status >[dict get $StatusDict Status]<"
+    
+    #
+    # Material has Production Orders 
+    #    
+    if { [dict get $StatusDict Status] eq "OK" } {
+      begin -doc doc page -title "Production Orders" {*}$::page_style
+      
+        create -doc doc property -name "Procurement Type" -value $ProcType {*}$::prop_style
+
+        create  -doc doc separator {*}$::separator_style
+        
+        begin -doc doc table -id "PDO" -name "Production Orders"
+      
+          create -doc doc tableColumn -id PDO_NO -name "Production Order No." 
+          create -doc doc tableColumn -id ROUTING -name "Routing" 
+          create -doc doc tableColumn -id PDO_STATUS -name "Status" 
+          create -doc doc tableColumn -id TGTQTY -name "Target Qty." 
+          create -doc doc tableColumn -id UOM -name "Unit Of Measure" 
+          create -doc doc tableColumn -id PLAN_PLANT -name "Planning Plant" 
+          create -doc doc tableColumn -id PROD_PLANT -name "Production Plant" 
+          create -doc doc tableColumn -id FINISH_DATE -name "Finish Date"
+        
+          foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::ProdOrdListResult ORDER_HEADER:ORDER_NUMBER:*]] {
+
+            set index [lindex [split $idx :] 2]
+            
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "idx $idx"
+            
+            begin -doc doc tableRow
+            
+              create -doc doc tableItem -id pdo_no -value $::ProdOrdListResult(ORDER_HEADER:ORDER_NUMBER:$index)
+              create -doc doc tableItem -id routing -value $::ProdOrdListResult(ORDER_HEADER:ROUTING_NO:$index)
+              create -doc doc tableItem -id pdo_status -value $::ProdOrdListResult(ORDER_HEADER:SYSTEM_STATUS:$index)
+              create -doc doc tableItem -id qty -value $::ProdOrdListResult(ORDER_HEADER:TARGET_QUANTITY:$index)
+              create -doc doc tableItem -id uom -value $::ProdOrdListResult(ORDER_HEADER:UNIT_ISO:$index)
+              create -doc doc tableItem -id plan_plant -value $::ProdOrdListResult(ORDER_HEADER:PLAN_PLANT:$index)
+              create -doc doc tableItem -id prod_plant -value $::ProdOrdListResult(ORDER_HEADER:PRODUCTION_PLANT:$index)
+              create -doc doc tableItem -id finish -value $::ProdOrdListResult(ORDER_HEADER:PRODUCTION_FINISH_DATE:$index)
+            
+            end -doc doc tableRow
+          }
+      
+        end -doc doc table
+
+      #end of production order page  
+      end -doc doc page
+       
+    } else {
+       begin -doc doc page -title "Production Orders" {*}$::page_style
+         create -doc doc text -value "ERROR: get Material Production Orders returned Status >[dict get $StatusDict Status]<" {*}$::err_msg_style
+       end -doc doc page
+    }
+    return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         MMPurchOrderPage
+  # @brief 
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  proc MMPurchOrderPage {MaterialNumber Parameters} {
+  
+    #
+    # Get Procurement Type
+    #    
+    set ProcType  [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber PLANTDATA:PROC_TYPE]
+      
+    if {$ProcType == "E"} {
+      # No Purchase Order expected for Procurement type E!
+      begin -doc doc page -title "Purchase Orders" {*}$::page_style
+        create -doc doc text -value "Material $MaterialNumber has procurement type $ProcType -> No purchase order available!" {*}$::err_msg_style
+      end -doc doc page
+      return $doc
+    } 
+    #
+    # Get available purchase orders for the MaterialMaster
+    #
+    set PONo ""
+    set StatusDict [getMaterialPO $MaterialNumber $PONo]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "getMaterialPO returns Status >[dict get $StatusDict Status]<"
+    #
+    if { [dict get $StatusDict Status] eq "OK" } {
+      begin -doc doc page -title "Purchase Orders" {*}$::page_style
+      
+        create -doc doc property -name "Procurement Type" -value $ProcType {*}$::prop_style
+
+        create  -doc doc separator {*}$::separator_style
+      
+        begin -doc doc table -id "PO" -name "Purchase Orders"
+      
+          create -doc doc tableColumn -id PO_NO -name "Purchase No." 
+          create -doc doc tableColumn -id DOC_TYPE -name "Purchase Type" 
+          create -doc doc tableColumn -id VENDOR -name "Vendor" 
+          create -doc doc tableColumn -id PGROUP -name "Purchasing Group" 
+          create -doc doc tableColumn -id DATE_CREATED -name "Created on" 
+          create -doc doc tableColumn -id SALESREP -name "Sales Person" 
+          create -doc doc tableColumn -id NETPRICE -name "Net Price"
+      
+          foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::PurOrderListResult PO_HEADERS:PO_NUMBER:*]] {
+
+            set index [lindex [split $idx :] 2]
+            
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "idx $idx"
+            
+            begin -doc doc tableRow
+            
+              create -doc doc tableItem -id po_no -value $::PurOrderListResult(PO_HEADERS:PO_NUMBER:$index)
+              create -doc doc tableItem -id type -value $::PurOrderListResult(PO_HEADERS:DOC_TYPE:$index)
+              create -doc doc tableItem -id vendor -value $::PurOrderListResult(PO_HEADERS:VENDOR:$index)
+              create -doc doc tableItem -id pgroup -value $::PurOrderListResult(PO_HEADERS:PURCH_ORG:$index)
+              create -doc doc tableItem -id created -value $::PurOrderListResult(PO_HEADERS:DOC_DATE:$index)
+              create -doc doc tableItem -id salesrep -value $::PurOrderListResult(PO_HEADERS:SALES_PERS:$index)
+              create -doc doc tableItem -id netprice -value $::PurOrderListResult(PO_ITEMS:NET_PRICE:$index)
+            
+            end -doc doc tableRow
+          }
+      
+        end -doc doc table
+
+      end -doc doc page
+    } else {
+      #
+      # Show error message 
+      #
+      if {$::PurOrderListResult(RETURN:MESSAGE:1) == "No purchase orders satisfying selection criteria"} {
+        begin -doc doc page -title "Purchase Orders" {*}$::page_style
+          create -doc doc text -value "No purchase order available for Material: > $MaterialNumber <" {*}$::err_msg_style
+        end -doc doc page
+      
+      } else {
+        begin -doc doc page -title "Purchase Orders" {*}$::page_style
+          create -doc doc text -value "ERROR: get Material Purchase Orders returned Status >[dict get $StatusDict Status]<" {*}$::err_msg_style
+        end -doc doc page
+      }
+    }
+    return $doc
+      
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ObjectLinkPage
+  # @brief 
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  
+   proc ObjectLinkPage {Parameters} {
+    variable currentSessionId
+      #
+      # "Object Links" page
+      #
+      begin -doc doc page -title "Object Links" {*}$::page_style
+        #
+        # create a another expandable section for the object link list
+        # this is a good example to show our dataview unicode support when using the material P-100
+        #
+        begin -doc doc section -title "Object Links" {*}$::section_style
+          #
+          set lLang {}
+          foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::ObjectLinkResultDat DOCUMENTLIST:DOCUMENTNUMBER:*]] {
+            set LineList   [split $Line :]
+            set LineIndex  [lindex $LineList end]
+            set DocumentKey "$::ObjectLinkResultDat(DOCUMENTLIST:DOCUMENTTYPE:$LineIndex)/$::ObjectLinkResultDat(DOCUMENTLIST:DOCUMENTNUMBER:$LineIndex)/$::ObjectLinkResultDat(DOCUMENTLIST:DOCUMENTPART:$LineIndex)/$::ObjectLinkResultDat(DOCUMENTLIST:DOCUMENTVERSION:$LineIndex)"
+            lappend lDirKeys [string trim $DocumentKey]
+            set ::StatusInfo(MAppingStatus) "OK"
+            set ::StatusInfo(TransferStatus) "OK"
+            set ::StatusInfo(ReverseMappingStatus) "OK"
+            set ::SAPDat(Document:DrawData:DOCUMENTNUMBER) $::ObjectLinkResultDat(DOCUMENTLIST:DOCUMENTNUMBER:$LineIndex)
+            set ::SAPDat(Document:DrawData:DOCUMENTTYPE) $::ObjectLinkResultDat(DOCUMENTLIST:DOCUMENTTYPE:$LineIndex)
+            set ::SAPDat(Document:DrawData:DOCUMENTPART) $::ObjectLinkResultDat(DOCUMENTLIST:DOCUMENTPART:$LineIndex)
+            set ::SAPDat(Document:DrawData:DOCUMENTVERSION) $::ObjectLinkResultDat(DOCUMENTLIST:DOCUMENTVERSION:$LineIndex)
+            set ::TcData(Portal:Action) "DISPLAY"
+            set ::TcData(TcClientType) $::TcData(TcClientType)
+            set ::TcData(ItemInfo:ObjectTagString) "NULLTAG"
+            set LinkArray($DocumentKey) [::T4S::build4TierUrl $DocumentKey ::T4S::DIR::start4TierSAPgui]
+          }
+          #
+          # ObjecLink Code Column
+          #
+          begin -doc doc column -resizable true -weight 25
+            #
+            #  Create column header as text widget
+            #
+            create -doc doc text -value "Linked Documents" {*}$::col_header_style
+            foreach DirKey $lDirKeys {
+              begin -doc doc hyperlink -value $DirKey {*}$::col1_value_style
+                create -doc doc openUrl -url $LinkArray($DirKey)
+              end -doc doc hyperlink
+            }
+          end -doc doc column
+        #
+        # End of Object Link section
+        #
+        end -doc doc section
+      #
+      # End of Object Links Page
+      #
+      end -doc doc page
+      
+      return $doc
+    }
+	
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         MMSalesOrderPage
+  # @brief 
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  
+  proc MMSalesOrderPage {MaterialNumber Parameters} {
+	  set rc "OK"
+	
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "get Sales Order returns Status > $rc <"
+	
+	
+    # select Sales Order data 
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "ZCDSVBAKVBAP"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "MATNR = '$MaterialNumber'"
+    #set ::SAPDat(ReadTable:OPTIONS:TEXT:2) "and (AUART = 'ZVMI'"
+    #set ::SAPDat(ReadTable:OPTIONS:TEXT:3) "or AUART = 'ZETO')"
+    #Sales Doc
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "VBELN"
+    # Sales Type
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "AUART"
+    # Order qty
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:3) "KWMENG"
+    # Customer
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:4) "KUNNR"
+    # Customer Purchase Order
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:5) "BSTNK"
+    # Created on
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:6) "ERDAT"
+    # Created By
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:7) "ERNAM"
+    # Net Price
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:8) "NETPR"
+    # Status of the search
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    set Nrecords [llength [array names ::MiscResultDat DATA:WA:*]]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "the Number of registers is > $Nrecords <"
+	
+	
+    if { $rc eq "OK" } {
+      begin -doc doc page -title "Sales Orders" {*}$::page_style
+      
+        create  -doc doc separator {*}$::separator_style
+      
+        begin -doc doc table -id "SO" -name "Sales Orders"
+      
+          create -doc doc tableColumn -id PO_NO -name "Sales Doc" 
+          create -doc doc tableColumn -id DOC_TYPE -name "Sales Type" 
+          create -doc doc tableColumn -id VENDOR -name "Order qty" 
+          create -doc doc tableColumn -id PGROUP -name "Customer" 
+		      create -doc doc tableColumn -id PREF -name "Customer Ref." 
+          create -doc doc tableColumn -id DATE_CREATED -name "Created on" 
+          create -doc doc tableColumn -id SALESREP -name "Created By" 
+          create -doc doc tableColumn -id NETPRICE -name "Net Price"
+		  
+		  	set row 1
+			foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+			set Index [lindex [split $elem :] end]
+			
+
+				if {$row <= $Nrecords} {
+				
+				tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "the Number of registers is > $Nrecords < and the Index is > $Index <"
+	
+				set retornoSAP [split $::MiscResultDat($elem) "|"]
+			  
+				set docno        [string trim [lindex $retornoSAP 0]]
+				set type         [string trim [lindex $retornoSAP 1]]
+				set qty          [string trim [lindex $retornoSAP 2]]	
+				set customer     [string trim [lindex $retornoSAP 3]]
+				set customeref   [string trim [lindex $retornoSAP 4]]
+				set createdon    [string trim [lindex $retornoSAP 5]]
+				set createdby    [string trim [lindex $retornoSAP 6]]
+				set price        [string trim [lindex $retornoSAP 7]]
+				
+				tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "|$docno|$type|$qty|$customer|$customeref|$createdon|$createdby|$price| "
+           
+            begin -doc doc tableRow
+            
+              create -doc doc tableItem -id po_no    -value $docno
+              create -doc doc tableItem -id type     -value $type
+              create -doc doc tableItem -id vendor   -value $qty
+              create -doc doc tableItem -id pgroup   -value $customer
+			        create -doc doc tableItem -id pref     -value $customeref
+              create -doc doc tableItem -id created  -value $createdon
+              create -doc doc tableItem -id salesrep -value $createdby 
+              create -doc doc tableItem -id netprice -value $price
+            
+            end -doc doc tableRow
+			}
+			incr row
+          }
+      
+        end -doc doc table
+
+      end -doc doc page
+    } else {
+      #
+      # Show error message 
+      #
+        begin -doc doc page -title "Sales Orders" {*}$::page_style
+          create -doc doc text -value "No sales order available for Material: > $MaterialNumber <" {*}$::err_msg_style
+        end -doc doc page
+    }
+    return $doc      
+  }
+
+    # ---------------------------------------------------------------------
+  ##
+  # Method:         MMStockPage
+  # @brief 
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  
+  proc MMStockPage {MaterialNumber Plant Parameters} {
+	  set rc "OK"
+	
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "get Stock returns Status > $rc <"
+    #
+    set formatted_number [string range "000000000000000000$MaterialNumber" end-17 end]
+    #	
+    # select Sales Order data 
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "MARD"
+    #
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    #
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "MATNR = '$formatted_number'"
+    # Material
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "MATNR"
+    # Plant
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "WERKS"
+    # Stor. Loc.
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:3) "LGORT"
+    # Unrestricted
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:4) "LABST"
+    # Stock in tfr
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:5) "UMLME"
+    # Quality Insp.
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:6) "INSME"
+    # Restricted-Use
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:7) "EINME"
+    # Blocked
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:8) "SPEME"
+    # Returns
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:9) "RETME"
+    # Unrestr.-use
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:10) "VMLAB"
+    # In transfer
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:11) "VMUML"
+    # In qual. insp.
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:12) "VMINS"
+    # Restr.-use PP
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:13) "VMEIN"
+    # Blocked
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:14) "VMSPE"
+    # Status of the search
+    set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    set Nrecords [llength [array names ::MiscResultDat DATA:WA:*]]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "the Number of registers is > $Nrecords <"
+	
+	
+    if { $rc eq "OK" } {
+      begin -doc doc page -title "Stock" {*}$::page_style
+      
+        create  -doc doc separator {*}$::separator_style
+      
+        begin -doc doc table -id "SO" -name "Stock by Plant and Storage Locations"
+      
+          create -doc doc tableColumn -id SMATERIAL -name "Material" 
+          create -doc doc tableColumn -id SPLANT -name "Plant" 
+          create -doc doc tableColumn -id SSTORAGE -name "Stor. Loc." 
+          create -doc doc tableColumn -id SUNRESTRICTED -name "Unrestricted" 
+          create -doc doc tableColumn -id STFR -name "Stock in tfr" 
+		      create -doc doc tableColumn -id SQUALITY -name "Quality Insp." 
+          create -doc doc tableColumn -id SRESTRICTEDUSE -name "Restricted Use" 
+          create -doc doc tableColumn -id SBLOCKED -name "Blocked" 
+          create -doc doc tableColumn -id SRETURNS -name "Returns"
+          create -doc doc tableColumn -id SUNRESTRICTEDUSE -name "Unrestricted Use" 
+		      create -doc doc tableColumn -id SINTRANSFER -name "In transfer" 
+          create -doc doc tableColumn -id SINQUALITYINSP -name "In qual. insp." 
+          create -doc doc tableColumn -id SRESTRIUSEPP -name "Restricted Use PP" 
+          create -doc doc tableColumn -id SBLOCKED -name "Blocked"
+		  
+		  	set row 1
+			foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+			set Index [lindex [split $elem :] end]
+			
+
+				if {$row <= $Nrecords} {
+				
+				tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "the Number of registers is > $Nrecords < and the Index is > $Index <"
+	
+				set retornoSAP [split $::MiscResultDat($elem) "|"]
+			  
+				set SMATERIAL        [string trim [lindex $retornoSAP 0]]
+        set SPLANT           [string trim [lindex $retornoSAP 1]]
+				set SSTORAGE         [string trim [lindex $retornoSAP 2]]
+				set SUNRESTRICTED    [string trim [lindex $retornoSAP 3]]	
+				set STFR             [string trim [lindex $retornoSAP 4]]
+				set SQUALITY         [string trim [lindex $retornoSAP 5]]
+				set SRESTRICTEDUSE   [string trim [lindex $retornoSAP 6]]
+				set SBLOCKED         [string trim [lindex $retornoSAP 7]]
+				set SRETURNS         [string trim [lindex $retornoSAP 8]]
+        set SUNRESTRICTEDUSE [string trim [lindex $retornoSAP 9]]
+				set SINTRANSFER      [string trim [lindex $retornoSAP 10]]
+				set SINQUALITYINSP   [string trim [lindex $retornoSAP 11]]
+				set SRESTRIUSEPP     [string trim [lindex $retornoSAP 12]]
+				set SBLOCKED         [string trim [lindex $retornoSAP 13]]
+				
+           
+            begin -doc doc tableRow
+            
+              create -doc doc tableItem -id SMATERIAL        -value $SMATERIAL
+              create -doc doc tableItem -id SPLANT           -value $SPLANT
+              create -doc doc tableItem -id SSTORAGE         -value $SSTORAGE
+              create -doc doc tableItem -id SUNRESTRICTED    -value $SUNRESTRICTED
+              create -doc doc tableItem -id STFR             -value $STFR
+			        create -doc doc tableItem -id SQUALITY         -value $SQUALITY
+              create -doc doc tableItem -id SRESTRICTEDUSE   -value $SRESTRICTEDUSE
+              create -doc doc tableItem -id SBLOCKED         -value $SBLOCKED 
+              create -doc doc tableItem -id SRETURNS         -value $SRETURNS
+              create -doc doc tableItem -id SUNRESTRICTEDUSE -value $SUNRESTRICTEDUSE
+			        create -doc doc tableItem -id SINTRANSFER      -value $SINTRANSFER
+              create -doc doc tableItem -id SRESTRICTEDUSE   -value $SRESTRICTEDUSE
+              create -doc doc tableItem -id SINQUALITYINSP   -value $SINQUALITYINSP 
+              create -doc doc tableItem -id SRESTRIUSEPP     -value $SRESTRIUSEPP
+              create -doc doc tableItem -id SBLOCKED         -value $SBLOCKED
+            
+            end -doc doc tableRow
+			}
+			incr row
+          }
+      
+        end -doc doc table
+
+      end -doc doc page
+    } else {
+      #
+      # Show error message 
+      #
+        begin -doc doc page -title "Stock" {*}$::page_style
+          create -doc doc text -value "No Stock available for Material: > $MaterialNumber <" {*}$::err_msg_style
+        end -doc doc page
+    }
+    return $doc      
+  }
+  
+  proc MMDGClassSubPage {} {
+  
+    #
+    # "Classification" page
+    #
+    begin -doc doc page -title "Classification" {*}$::page_style
+    
+      # Header Table Column 1
+      begin -doc doc column -width 150
+        create -doc doc text -value "Regulation" {*}$::label_style
+      end -doc doc column
+          
+      # Header Table Column 2
+      begin -doc doc column -width 100
+        create -doc doc text -value "Valid From" {*}$::label_style
+      end -doc doc column
+      
+      # Header Table Column 3
+      begin -doc doc column -width 100
+        create -doc doc text -value "Valid To" {*}$::label_style
+      end -doc doc column  
+      
+      # Header Table Column 4
+      begin -doc doc column -width 30
+        create -doc doc text -value "Ty." {*}$::label_style -tooltip "Identification Number Type UN = List of UN numbers | ID = List of ID numbers | NA = List of NA numbers"
+      end -doc doc column
+      
+      # Header Table Column 5
+      begin -doc doc column -width 50
+        create -doc doc text -value "ID No." {*}$::label_style -tooltip "Identification Number"
+      end -doc doc column
+      
+      # Header Table Column 6
+      begin -doc doc column -width 150
+        create -doc doc text -value "DG Desc." {*}$::label_style -tooltip "Dangerous Goods Description"
+      end -doc doc column
+      
+      # Header Table Column 7
+      begin -doc doc column -width 50
+        create -doc doc text -value "Class" {*}$::label_style -tooltip "Dangerous Goods Class 3 = Flammable Liquid | 6.1 = Toxic substances"
+      end -doc doc column
+      
+      
+      create -doc doc separator {*}$::separator_style
+      
+      # Column 1
+      begin -doc doc column -width 150
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:REGULATION:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 2
+      begin -doc doc column -width 100
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          set v_from [formatDate $::DangerGoods(DANGEROUSGOODDATA:VALID_FROM:$LineIndex)]
+          create -doc doc text -value $v_from {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 3
+      begin -doc doc column -width 100 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          set v_to [formatDate $::DangerGoods(DANGEROUSGOODDATA:VALID_TO:$LineIndex)]
+          create -doc doc text -value $v_to {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 4
+      begin -doc doc column -width 30 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:CATEGORY:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+    
+      # Column 5
+      begin -doc doc column -width 50 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:UN_NO:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 6
+      begin -doc doc column -width 150 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:PROP_SHIP_NAME:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 7
+      begin -doc doc column -width 50 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:CLASS:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+    
+    end -doc doc page
+  
+    return $doc
+  }
+  
+  proc MMDGRatingSubPage {} {
+  
+    #
+    # "Substance Rating" page
+    #
+    begin -doc doc page -title "Substance Rating" {*}$::page_style
+      # Header Table Column 1
+      begin -doc doc column -width 150
+        create -doc doc text -value "Regulation" {*}$::label_style
+      end -doc doc column
+          
+      # Header Table Column 2
+      begin -doc doc column -width 150
+        create -doc doc text -value "Description" {*}$::label_style
+      end -doc doc column
+      
+      # Header Table Column 3
+      begin -doc doc column -width 100
+        create -doc doc text -value "Valid From" {*}$::label_style
+      end -doc doc column
+      
+      # Header Table Column 4
+      begin -doc doc column -width 100
+        create -doc doc text -value "Valid To" {*}$::label_style
+      end -doc doc column  
+      
+      # Header Table Column 5
+      begin -doc doc column -width 30
+        create -doc doc text -value "Ty." {*}$::label_style -tooltip "Identification Number Type UN = List of UN numbers | ID = List of ID numbers | NA = List of NA numbers"
+      end -doc doc column
+      
+      # Header Table Column 6
+      begin -doc doc column -width 50
+        create -doc doc text -value "ID No." {*}$::label_style -tooltip "Identification Number"
+      end -doc doc column
+      
+      # Header Table Column 7
+      begin -doc doc column -width 150
+        create -doc doc text -value "DG Desc." {*}$::label_style -tooltip "Dangerous Goods Description"
+      end -doc doc column
+      
+      # Header Table Column 8
+      begin -doc doc column -width 50
+        create -doc doc text -value "Class" {*}$::label_style -tooltip "Dangerous Goods Class 3 = Flammable Liquid | 6.1 = Toxic substances"
+      end -doc doc column
+      
+      
+      create -doc doc separator {*}$::separator_style
+      
+      # Table Column 1
+      begin -doc doc column -width 150
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:REGULATION:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 2
+      begin -doc doc column -width 150 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:PROP_SHIP_NAME:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+    
+      # Column 3
+      begin -doc doc column -width 100
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          set v_from [formatDate $::DangerGoods(DANGEROUSGOODDATA:VALID_FROM:$LineIndex)]
+          create -doc doc text -value $v_from {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 4
+      begin -doc doc column -width 100 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          set v_to [formatDate $::DangerGoods(DANGEROUSGOODDATA:VALID_TO:$LineIndex)]
+          create -doc doc text -value $v_to {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 5
+      begin -doc doc column -width 30 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:CATEGORY:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+    
+      # Column 6
+      begin -doc doc column -width 50 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:UN_NO:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 7
+      begin -doc doc column -width 150 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:PROP_SHIP_NAME:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+      
+      # Column 8
+      begin -doc doc column -width 50 {*}$::column_style
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DangerGoods DANGEROUSGOODDATA:REGULATION:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          create -doc doc text -value $::DangerGoods(DANGEROUSGOODDATA:CLASS:$LineIndex) {*}$::value_style
+        }
+      end -doc doc column
+  
+    end -doc doc page
+  
+  }
+  
+  
+  proc MMSubstancePage {} {
+    foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::SubList SUBSTANCELIST:SUBSTANCE:*]] {
+      set LineList   [split $Line :]
+      set LineIndex  [lindex $LineList end]
+      lappend lSubSpecs $::SubList(SUBSTANCELIST:SUBSTANCE:$LineIndex)
+    }
+  
+    begin -doc doc page -title "Substances" {*}$::page_style
+    
+      begin -doc doc page -title "Specification Header" {*}$::page_style
+
+        begin -doc doc column -resizable true
+          #
+          # create text widgets as labels, $::label_style contains a list of centrally defined style options
+          #
+          create -doc doc property -name "Specification" -value $::Substance(SUB_HEADER:SUBSTANCE:1) {*}$::prop_style
+          create -doc doc property -name "Specification Type" -value $::Substance(SUB_HEADER:SUBCATEGRY:1) {*}$::prop_style
+          create -doc doc property -name "Substance nature" -value $::Substance(SUB_HEADER:SUBCHARACT:1) {*}$::prop_style
+        end -doc doc column
+    
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Authorization Group" -value $::Substance(SUB_HEADER:SUBAUTHGRP:1) {*}$::prop_style
+          create -doc doc property -name "Note" -value $::Substance(SUB_HEADER:NOTE:1) {*}$::prop_style
+        end -doc doc column
+    
+        create -doc doc text -value "Administration Data"
+    
+        create -doc doc separator {*}$::separator_style
+    
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Created By" -value $::Substance(SUB_HEADER:CREATED_BY:1) {*}$::prop_style
+          create -doc doc property -name "Created On" -value [formatDate $::Substance(SUB_HEADER:CREATED_ON:1)] {*}$::prop_style
+          create -doc doc property -name "Last changed By" -value $::Substance(SUB_HEADER:CHANGD_BY:1) {*}$::prop_style
+          create -doc doc property -name "Changed On" -value [formatDate $::Substance(SUB_HEADER:CHANGD_ON:1)] {*}$::prop_style
+        end -doc doc column
+    
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Change number" -value ::Substance(SUB_HEADER:CHANG_NO:1) {*}$::prop_style
+          create -doc doc property -name "Valid from" -value [formatDate $::Substance(SUB_HEADER:VALID_FROM:1)] {*}$::prop_style
+          create -doc doc property -name "Valid to" -value [formatDate $::Substance(SUB_HEADER:VALID_TO:1)] {*}$::prop_style
+        end -doc doc column
+          
+      end -doc doc page
+    
+      begin -doc doc page -title "Restrictions" {*}$::page_style
+        # Header Table Column 1
+        begin -doc doc column -width 75
+          create -doc doc text -value "Rating" {*}$::label_style
+        end -doc doc column
+            
+        # Header Table Column 2
+        begin -doc doc column -width 100
+          create -doc doc text -value "Validity Area" {*}$::label_style
+        end -doc doc column
+        
+        # Header Table Column 3
+        begin -doc doc column -width 75
+          create -doc doc text -value "Excluding" {*}$::label_style
+        end -doc doc column
+        
+        create -doc doc separator {*}$::separator_style
+      
+        # Table Column 1
+        begin -doc doc column -width 75
+          foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::Substance PROP_USAGE:VAL_AREA:1]] {
+            set LineList   [split $Line :]
+            set LineIndex  [lindex $LineList end]
+            create -doc doc text -value $::Substance(PROP_USAGE:RATING:$LineIndex) {*}$::value_style
+          }
+        end -doc doc column
+        
+        # Column 2
+        begin -doc doc column -width 100 {*}$::column_style
+          foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::Substance PROP_USAGE:VAL_AREA:1]] {
+            set LineList   [split $Line :]
+            set LineIndex  [lindex $LineList end]
+            create -doc doc text -value $::Substance(PROP_USAGE:VAL_AREA:$LineIndex) {*}$::value_style
+          }
+        end -doc doc column
+    
+        # Column 3
+        begin -doc doc column -width 75
+          foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::Substance PROP_USAGE:VAL_AREA:1]] {
+            set LineList   [split $Line :]
+            set LineIndex  [lindex $LineList end]
+            create -doc doc checkbox -value $::Substance(PROP_USAGE:EXCL_IND:$LineIndex)
+          }
+        end -doc doc column
+        
+      end -doc doc page
+      
+      begin -doc doc page -title "Identifiers" {*}$::page_style
+    
+        begin -doc doc table -id "ID"
+    
+          create -doc doc tableColumn -id IDCat -name "ID Categ." 
+          create -doc doc tableColumn -id IDType -name "ID Type" 
+          create -doc doc tableColumn -id L -name "L" 
+          create -doc doc tableColumn -id Sort -name "Sort Seq." 
+          create -doc doc tableColumn -id Identifier -name "Identifier"
+
+          foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::Substance IDENT_HEADER:ID_TYPE:*]] {
+
+            set index [lindex [split $idx :] end]
+            
+            begin -doc doc tableRow
+            
+              create -doc doc tableItem -id idcat -value $::Substance(IDENT_HEADER:ID_TYPE:$index)
+              create -doc doc tableItem -id type -value $::Substance(IDENT_HEADER:ID_CATEGRY:$index)
+              create -doc doc tableItem -id l -value $::Substance(IDENT_HEADER:LANGU:$index)
+              create -doc doc tableItem -id sort -value $::Substance(IDENT_HEADER:SEQUENCE:$index)
+              create -doc doc tableItem -id Ident -value $::Substance(IDENT_HEADER:IDENTIFIER:$index)
+            
+            end -doc doc tableRow
+          }
+    
+        end -doc doc table
+        
+      end -doc doc page
+    
+    end -doc doc page
+    return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         MMDataview
+  # @brief 
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  # 
+  ##
+  proc MMDataview {MaterialNumber Plant Parameters} {
+    
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style
+      
+    #
+    # create Basic Data Page
+    #
+    set doc     [MMBasicdataPage $MaterialNumber $Parameters]
+    #
+    # create Dangerous Goods Data Page
+    #
+    if {[info exists ::SubList(SUBSTANCELIST:SUBSTANCE:1)]} {
+      append doc [MMSubstancePage]
+    }
+    
+    #
+    # create Plant Data Page
+    #
+    append doc     [MMPlantPage $MaterialNumber $Plant $Parameters]
+    
+    #
+    # An example to hide pages based on the TC Group
+    #
+    if {[binary format H* $::TcData(GroupName)] == "dba"} {
+      #
+      # create Production Order Page
+      #
+      append doc     [MMProdOrderPage $MaterialNumber $Plant $Parameters]
+      #
+      # create Purchase Order Page
+      #
+      append doc     [MMPurchOrderPage $MaterialNumber $Parameters]
+	    #
+      # create Sales Order Page
+      #
+      #append doc     [MMSalesOrderPage $MaterialNumber $Parameters]
+      #
+      # Create Stock Page
+      #
+      append doc     [MMStockPage $MaterialNumber $Plant $Parameters]
+      #
+    }
+    #
+    # create ObjectLink Page
+    #
+    if {[llength [array names ::ObjectLinkResultDat DOCUMENTLIST:DOCUMENTNUMBER:*]] > 0} {
+      append doc     [ObjectLinkPage $Parameters]
+    }
+    #
+    # style chooser
+    #
+    append doc [styleChooser]
+    return $doc  
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         BOMDataView
+  # @brief 
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  # 
+  #
+  proc BOMDataView {MaterialNumber Plant BomUsage ChangeNo Parameters BomReadStatusDict} {
+    #
+    # style chooser
+    #
+    set doc [styleChooser]
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style 
+    #create a page for the BOM Header
+    begin -doc doc section -title "Choosers" {*}$::section_style
+          
+      set lPlants {}
+      lappend lPlants {}
+      #
+      # Get available Plants for the Material
+      # Fill the Plant Chooser with available plants 
+      #
+      set status [::TPSAP::MM::getPlantsOfMaterial $MaterialNumber]
+      
+      foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::MMResultDat PLANTS:WERKS:*]] {
+        set LineList   [split $Line :]
+        set LineIndex  [lindex $LineList end]
+        lappend lPlants [string trim $::MMResultDat(PLANTS:WERKS:$LineIndex)]
+      }
+              #
+      begin -doc doc column -width 200 {*}$::column_style
+        create -doc doc chooser -name "Plant Chooser" -itemNames $lPlants -parameter plant -submitOn DEFAULT_EVENT -value $Plant 
+      end -doc doc column 
+      
+      #
+      # Create a BOMUsage Chooser with fixed values 1 and 2
+      #
+      begin -doc doc column -width 200 {*}$::column_style
+        create -doc doc chooser -name "BOM Usage Chooser" -itemNames [list 1 2] -parameter usage -submitOn DEFAULT_EVENT -value $BomUsage
+      end -doc doc column 
+      
+      #
+      # Get valid Change numbers from SAP
+      #
+      set IntMatNr [::TPSAP::MM::getInternalMaterialNumber $MaterialNumber]
+      #
+      # Calculate the material number length based on the SAP target system (R3 (18) or S4 (40))
+      #
+      set intMatNrLength [::TPSAP::S4::getMatNrLength4TargetSystem]
+      #
+      set strObjKey [format "%-${intMatNrLength}s%-4s%-1s" $IntMatNr $Plant $BomUsage]
+
+      #create -doc doc text -value "strObjKey $strObjKey"
+      
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "########## strObjKey->$strObjKey"
+      set status [::TPSAP::ECM::getChangeMaster4Object $strObjKey]
+      
+      #create -doc doc text -value "getChangeMaster4Object returns Status $status"
+      lappend lECM "No ECM"
+      foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::sap_result_array E_ECMS:AENNR:*]] {
+        set LineList   [split $Line :]
+        set LineIndex  [lindex $LineList end]
+        #create -doc doc text -value "::sap_result_array($Line) -> $::sap_result_array($Line)"
+        lappend lECM [string trim $::sap_result_array(E_ECMS:AENNR:$LineIndex)]
+      }
+      #
+      # Create a ECM Chooser
+      #
+      begin -doc doc column -width 200 {*}$::column_style
+        create -doc doc chooser -name "ECM Chooser" -itemNames $lECM  -parameter change -submitOn DEFAULT_EVENT -value $ChangeNo 
+      end -doc doc column 
+      
+      #create -doc doc separator {*}$::separator_style
+    end -doc doc  section
+    begin -doc doc section -title "BOM Header" {*}$::section_style
+      #
+      # Show error, but keep the choosers to define a value!
+      # Check the status of the BOM Read function 
+      #
+      set showErrorFlag false
+      #
+      if {![dict exists $BomReadStatusDict Status] || ![dict exists $BomReadStatusDict BomExists]} {
+        set showErrorFlag true
+      } elseif {[dict get $BomReadStatusDict Status] ne "OK" || [dict get $BomReadStatusDict BomExists] ne "BOM_FOUND"} {
+        set showErrorFlag true
+      }
+      #
+      if {$showErrorFlag} {
+        #
+        # No valid BOM found for the given Plant and Usage -> show message and exit function
+        #
+        create -doc doc text -value "BOM Not found for Material $MaterialNumber with Usage $BomUsage in Plant $Plant!" {*}$::err_msg_style
+        end -doc doc section
+        #end -doc doc page
+        return $doc
+      }
+    
+      begin -doc doc column -resizable true {*}$::column_style
+        create -doc doc property -name "Material" -value $MaterialNumber {*}$::prop_style
+        create -doc doc property -name "Plant" -value $Plant {*}$::prop_style
+        create -doc doc property -name "BOM Usage" -value $BomUsage {*}$::prop_style
+        create -doc doc property -name "Base Unit of Measure" -value $::BOMResultDat(T_STKO:BASE_UNIT:1) {*}$::prop_style
+      end -doc doc column
+      
+      begin -doc doc column -resizable true {*}$::column_style
+        create -doc doc property -name "Created by" -value $::BOMResultDat(T_STKO:CREATED_BY:1) {*}$::prop_style
+        create -doc doc property -name "Change No" -value $ChangeNo {*}$::prop_style
+        create -doc doc property -name "Valid from" -value $::BOMResultDat(T_STKO:VALID_FROM:1) {*}$::prop_style
+        create -doc doc property -name "Valid to" -value $::BOMResultDat(T_STKO:VALID_TO:1) {*}$::prop_style  
+      end -doc doc column
+      
+      create -doc doc separator {*}$::separator_style
+      
+      begin -doc doc column -resizable true {*}$::column_style
+        create -doc doc property -name "BOM Group" -value $::BOMResultDat(T_STKO:BOM_GROUP:1) {*}$::prop_style
+        create -doc doc property -name "BOM No." -value $::BOMResultDat(T_STKO:BOM_NO:1) {*}$::prop_style
+      end -doc doc column
+    
+      begin -doc doc column -resizable true {*}$::column_style
+        create -doc doc property -name "BOM Status" -value $::BOMResultDat(T_STKO:BOM_STATUS:1) {*}$::prop_style
+        create -doc doc property -name "BOM Text" -value $::BOMResultDat(T_STKO:BOM_TEXT:1) {*}$::prop_style
+      end -doc doc column
+    end -doc doc section
+    
+    #
+    # create page for the SAP BOM Positions
+    #
+    begin -doc doc section -title "SAP BOM Positions" {*}$::section_style
+    
+      begin -doc doc table -id "T_STPO" -name "SAP BOM Positions"
+    
+        create -doc doc tableColumn -id ITEM_NO -name "Position"
+        create -doc doc tableColumn -id ITEM_CATEG -name "Type"
+        create -doc doc tableColumn -id COMPONENT -name "Component"
+        create -doc doc tableColumn -id COMP_QTY -name "Quantity"
+        create -doc doc tableColumn -id COMP_UNIT -name "UoM"
+        create -doc doc tableColumn -id CAD_IND -name "CAD ind"
+        create -doc doc tableColumn -id VALID_FROM -name "Valid from"
+        create -doc doc tableColumn -id VALID_TO -name "Valid to"
+
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::BOMResultDat T_STPO:COMPONENT:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+  
+          begin -doc doc tableRow
+  
+            create -doc doc tableItem -id item_no -value [string trim $::BOMResultDat(T_STPO:ITEM_NO:$LineIndex)]
+            create -doc doc tableItem -id category -value [string trim $::BOMResultDat(T_STPO:ITEM_CATEG:$LineIndex)]
+            create -doc doc tableItem -id component -value [string trim $::BOMResultDat(T_STPO:COMPONENT:$LineIndex)]
+            create -doc doc tableItem -id quantity -value [string trim $::BOMResultDat(T_STPO:COMP_QTY:$LineIndex)]
+            create -doc doc tableItem -id uom -value [string trim $::BOMResultDat(T_STPO:COMP_UNIT:$LineIndex)]
+            create -doc doc tableItem -id cad_ind -value [string trim $::BOMResultDat(T_STPO:CAD_IND:$LineIndex)]
+            create -doc doc tableItem -id valid_from -value [string trim $::BOMResultDat(T_STPO:VALID_FROM:$LineIndex)]
+            create -doc doc tableItem -id valid_to -value [string trim $::BOMResultDat(T_STPO:VALID_TO:$LineIndex)]
+          
+          end -doc doc tableRow
+        }
+    
+      end -doc doc table
+    
+    end -doc doc section
+    
+    #
+    # create page for the TC BOM Positions
+    #
+    begin -doc doc section -title "TC BOM Positions" {*}$::section_style
+
+      begin -doc doc table -id "X_BOM_COMPONENT_TBL" -name "TC BOM Positions"
+    
+        create -doc doc tableColumn -id bl_sequence_no -name "Item Seq" 
+        create -doc doc tableColumn -id item_id_rev_id -name "Component" 
+        create -doc doc tableColumn -id bl_quantity -name "Quantity"
+
+        foreach BomElement [lsort -dictionary [array names ::TcData *:ItemInfo:ImanPosition]] {
+          set PositionIndex [lindex [split $BomElement :] 0]
+          #
+          if {$::TcData($PositionIndex:ItemInfo:ImanPosition) ne "Header" && [llength [split $BomElement :]] == 3} {
+            #
+            set bl_ItemRevisionType $::TcData($PositionIndex:ItemInfo:TypeName)
+            regsub -all "Revision" $bl_ItemRevisionType {} bl_ItemType
+            set bl_ItemType [string trim $bl_ItemType]
+            #
+            set bl_Item    "$bl_ItemRevisionType:items_tag:$bl_ItemType"
+            set bl_ItemRev "$bl_ItemRevisionType"
+            set quantity   [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_quantity"]
+            if { $quantity eq "" } { set quantity "1"}
+
+            begin -doc doc tableRow
+            
+              create -doc doc tableItem -id item_no -value [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_sequence_no"]
+              create -doc doc tableItem -id component -value [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $bl_Item "item_id"]/[::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $bl_ItemRev "item_revision_id"]
+              create -doc doc tableItem -id quantity -value $quantity
+
+            end -doc doc tableRow
+          }
+        }
+    
+      end -doc doc table
+    
+    end -doc doc section
+  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "BOMDataView finished with >$doc<"
+    return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ECMDataView
+  # @brief 
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  # 
+  #
+
+  proc ECMDataView {ChangeNumber Parameters} {  
+   
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style 
+    
+    begin -doc doc page -title "Engineering Change Master" {*}$::page_style
+    
+      begin -doc doc section -title "General Data" {*}$::section_style
+        begin -doc doc column -resizable true {*}$::column_style
+          create -doc doc property -name "Change Number" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ChangeNumber CHANGE_NO] {*}$::prop_style
+          create -doc doc property -name "Valid From" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ChangeNumber VALID_FROM] {*}$::prop_style
+          create -doc doc property -name "Created by" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ChangeNumber CREATED_BY] {*}$::prop_style
+          create -doc doc property -name "Status" -value [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ChangeNumber STATUS] {*}$::prop_style
+        end -doc doc column
+    
+      # end of general data section
+      end -doc doc section
+    
+      #
+      # Create the Object Management Record List section
+      #
+      begin -doc doc section -title "Object Management Record List" {*}$::section_style
+        set objType(02)  "Material BOM"
+        set objType(12)  "Routing"
+        set objType(31)  "Document Info Record"
+        set objType(41)  "Material Master"
+        
+        getObjectManagementTypeNameList objType
+        #                            
+        # create a four column table style layout
+        # ObjectManagementRecord:OBJMGREC
+        # ---------------------------------------------------------------------------------
+        # |     Object Type      |     Number  |   Change Officer  |   Last Change Date    |
+        # ---------------------------------------------------------------------------------
+        
+        begin -doc doc column -resizable true {*}$::column_style
+          create -doc doc text -value "Object Type" {*}$::col_header_style
+          foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::ECMResultDat ObjectManagementRecord:OBJMGREC:AETYP:*]] {
+            set index [lindex [split $idx :] end]
+            create -doc doc text -value $objType($::ECMResultDat(ObjectManagementRecord:OBJMGREC:AETYP:$index)) {*}$::value_style
+          }
+        end -doc doc column
+        
+        #begin -doc doc column -resizable true {*}$::column_style
+        #  create -doc doc text -value "Int. Object Number" {*}$::col_header_style
+        #  foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::ECMResultDat ObjectManagementRecord:OBJMGREC:OBJKT:*]] {
+        #    set index [lindex [split $idx :] end]
+        #    create -doc doc text -value $::ECMResultDat(ObjectManagementRecord:OBJMGREC:OBJKT:$index) {*}$::value_style
+        #  }
+        #end -doc doc column
+        begin -doc doc column -resizable true {*}$::column_style
+          create -doc doc text -value "Object" {*}$::col_header_style
+          foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::ECMResultDat ObjectManagementRecord:OBJMGREC:USOBJ:*]] {
+            set index [lindex [split $idx :] end]
+            set ObjectType $::ECMResultDat(ObjectManagementRecord:OBJMGREC:AETYP:$index)
+            if {$ObjectType == "02"} {  #Material BOM
+              # ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:1) = 00000000000002377810001
+              set UsObj $::ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:$index) 
+              #
+              # Calculate offsets for material namber, plant and usage based on the SAP target system (R3 (18) or S4 (40))
+              #
+              set intMatNrStart 0
+              set intMatNrEnd [expr {[::TPSAP::S4::getMatNrLength4TargetSystem] - 1}]
+              set intPlantStart [expr {$intMatNrEnd + 1}]
+              set intPlantEnd [expr {$intPlantStart + 3}]
+              set intUsageStart [expr {$intPlantEnd + 1}]
+              set intUsageEnd $intUsageStart
+              #
+              set MatNr [string trimleft [string range $UsObj $intMatNrStart $intMatNrEnd] "0"]
+              set Plant [string range $UsObj $intPlantStart $intPlantEnd]
+              set Usage [string range $UsObj $intUsageStart $intUsageEnd]
+              #
+              set Object $MatNr-$Plant-$Usage
+              #
+            } elseif {$ObjectType == "31"} { #Document Info Record
+               #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "##############################"
+               # ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:1) = DRWPP-FHMD                  00100
+               set UsObj $::ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:$index) 
+               set DocType [string range $UsObj 0 2]
+               #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "DocType = $DocType"
+               set UsObj [string replace $UsObj 0 2 ""]
+               #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "UsObj = $UsObj"
+               set lDoc [split $UsObj]
+               #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "lDoc = $lDoc"
+               set DocNo [lindex [split $UsObj] 0]
+               set DocPartVersion [lindex [split $UsObj] end]
+               set DocPart [string range $DocPartVersion 0 2]
+               set DocVersion [string range $DocPartVersion end end]
+               set Object $DocNo/$DocType/$DocPart/$DocVersion
+            
+            } elseif {$ObjectType == "41"} { #Material Master
+              # ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:1) = P-100
+              set Object $::ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:$index) 
+            } elseif {$ObjectType == "5"} { # FuncLoc BOM
+              #
+              # As the FuncLoc BOM header is returned in the internal format,
+              # we convert it to the external number.
+              #
+              set UsObj [string trim [string range $::ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:$index) 0 29]]
+              set Object [::TPSAP::FUNCLOC::getExternalNumber $UsObj]
+              #
+              # Now have the FuncLoc number and we need to add the plant and the BOM usage again
+              #
+              append Object "     [string range $::ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:$index) 30 end]"
+              #
+            } else {
+              set Object $::ECMResultDat(ObjectManagementRecord:OBJMGREC:USOBJ:$index)
+            }
+            create -doc doc text -value $Object {*}$::value_style
+          }
+        end -doc doc column
+    
+        begin -doc doc column -resizable true {*}$::column_style
+          create -doc doc text -value "Change Officer" {*}$::col_header_style
+          foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::ECMResultDat ObjectManagementRecord:OBJMGREC:ANNAM:*]] {
+            set index [lindex [split $idx :] end]
+            create -doc doc text -value $::ECMResultDat(ObjectManagementRecord:OBJMGREC:ANNAM:$index) {*}$::value_style
+          }
+        end -doc doc column
+    
+        begin -doc doc column -resizable true {*}$::column_style
+          create -doc doc text -value "Last Change Date" {*}$::col_header_style
+          foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::ECMResultDat ObjectManagementRecord:OBJMGREC:OBJDT:*]] {
+            set index [lindex [split $idx :] end]
+            create -doc doc text -value $::ECMResultDat(ObjectManagementRecord:OBJMGREC:OBJDT:$index) {*}$::value_style
+          }
+        end -doc doc column
+      # end of general data section
+      end -doc doc section
+    end -doc doc page
+    
+    #
+    # style chooser
+    #
+    append doc [styleChooser]
+    return $doc
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         EQUIDataView
+  # @brief       Defines the rendering of the EQUIMENT Data view
+  #
+  # @author         dk, 20130226
+  # \return
+  #
+  #
+  # 
+  #
+  proc EQUIDataView {Parameters} {
+    
+    #
+    # "General Data" page
+    #
+    begin -doc doc page -title "General Data" {*}$::page_style
+    
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Equipment Master" -value $::EquiResult(EQUIPMENT) {*}$::prop_style
+        create -doc doc property -name "Work Center" -value $::EquiResult(WORK_CTR) {*}$::prop_style
+        #create  -doc doc separator {*}$::separator_style
+        create -doc doc property -name "Maintance Plant" -value $::EquiResult(MAINTPLANT) {*}$::prop_style
+        create -doc doc property -name "Serial No" -value $::EquiResult(SERIALNO) {*}$::prop_style
+        #create  -doc doc separator {*}$::separator_style
+        create -doc doc property -name "Weight" -value [string trim $::EquiResult(OBJ_WEIGHT)] {*}$::prop_style
+      end -doc doc column
+      
+      # second column
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Description" -value $::EquiResult(DESCRIPT) {*}$::prop_style
+        create -doc doc property -name "Cost Center" -value $::EquiResult(COSTCENTER) {*}$::prop_style
+        #create  -doc doc separator {*}$::separator_style
+        create -doc doc property -name "Material" -value $::EquiResult(MATERIAL) {*}$::prop_style
+        create -doc doc property -name "Company Code" -value $::EquiResult(COMP_CODE) {*}$::prop_style
+        #create  -doc doc separator {*}$::separator_style
+        create -doc doc property -name "Unit of Weight" -value $::EquiResult(UNIT_OF_WT) {*}$::prop_style
+      end -doc doc column
+    
+    # end of General data page
+    end -doc doc page
+    
+    #
+    # style chooser
+    #
+    append doc [styleChooser]
+    
+    return $doc
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         FUNCLOCDataview
+  # @brief       Defines the rendering for the Functional Location data view
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  # 
+  #
+  proc FUNCLOCDataView {FunctionalLocation Parameters} {
+     
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style
+    #
+    # XML Header with Status OK
+    #
+    begin -doc doc section -title "General Data" {*}$::section_style
+    
+      create -doc doc property -name "Functional Location" -value $FunctionalLocation {*}$::prop_style
+      create -doc doc property -name "Description" -value $::FuncLocResult(DATA_GENERAL_EXP:DESCRIPT) {*}$::prop_style
+      create -doc doc property -name "Creation Date" -value $::FuncLocResult(DATA_GENERAL_EXP:READ_CRDAT) {*}$::prop_style
+      create -doc doc property -name "Structure Indicator" -value $::FuncLocResult(DATA_SPECIFIC_EXP:STRIND) {*}$::prop_style
+      create -doc doc property -name "Functional Location Category" -value $::FuncLocResult(DATA_SPECIFIC_EXP:CATEGORY) {*}$::prop_style
+  
+    end -doc doc section
+    #
+    # style chooser
+    #
+    append doc [styleChooser]
+    return $doc
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         PlantDataView
+  # @brief       Defines the rendering options for the Plant data view
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  #
+  #
+  proc PlantDataView {Plant Parameters} {
+  
+    begin -doc doc page -title "Plant $Plant" {*}$::page_style
+      begin -doc doc section -title "General Data" {*}$::section_style
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Plant" -value $Plant {*}$::prop_style
+          create -doc doc property -name "Street" -value $::Plant(E_WERKS:STRAS:1) {*}$::prop_style
+          create -doc doc property -name "City" -value $::Plant(E_WERKS:ORT01:1) {*}$::prop_style
+        end -doc doc column
+        
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Name" -value $::Plant(E_WERKS:NAME1:1) {*}$::prop_style
+          create -doc doc property -name "Zip Code" -value $::Plant(E_WERKS:PSTLZ:1) {*}$::prop_style
+        end -doc doc column
+      end -doc doc section
+    
+      begin -doc doc section -title "Workcenters" {*}$::section_style
+      
+        begin -doc doc table -id "WRKCTR"
+    
+          create -doc doc tableColumn -id WORKCTR -name "Workcenter No."
+          create -doc doc tableColumn -id TEXT -name "Description"
+          create -doc doc tableColumn -id COSTCTR -name "Cost Center"
+        
+          foreach idx [::T4X::CORE::sortIndexedInterfaceTable [array names ::WorkCtrResultDat E_WORK_CENTRE:ARBPL:*]] {
+
+            set index [lindex [split $idx :] end]
+            
+            begin -doc doc tableRow
+            
+              create -doc doc tableItem -id wrkctr -value $::WorkCtrResultDat(E_WORK_CENTRE:ARBPL:$index)
+              create -doc doc tableItem -id desc -value $::WorkCtrResultDat(E_WORK_CENTRE:ARBPL_TEXT:$index)
+              create -doc doc tableItem -id costctr -value $::WorkCtrResultDat(E_WORK_CENTRE:KOSTL:$index)
+            
+            end -doc doc tableRow
+          }
+    
+        end -doc doc table
+      
+      end -doc doc section
+      
+      #
+      # style chooser
+      #
+      append doc [styleChooser]
+    
+    end -doc doc page
+    return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         WCDataView
+  # @brief       Defines the rendering options for the WorkCenter data view
+  #
+  # @author         dk, 20130226
+  # \return    doc -> valid data view xml
+  #        
+  #
+  #
+  #
+  proc WCDataView {Plant Workcenter Parameters} {
+  
+    begin -doc doc section -title "General Data" {*}$::section_style
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Plant" -value $Plant {*}$::prop_style
+        create -doc doc property -name "Workcenter" -value $Workcenter {*}$::prop_style
+        create -doc doc property -name "Workcenter Cat." -value $::WC_Header(E_WORKCENTER:VERWE:1) {*}$::prop_style
+      end -doc doc column
+      
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Person responsible" -value $::WC_Header(E_WORKCENTER:VERAN:1) {*}$::prop_style
+        create -doc doc property -name "Location" -value $::WC_Header(E_WORKCENTER:STAND:1) {*}$::prop_style
+        create -doc doc property -name "Usage" -value $::WC_Header(E_WORKCENTER:PLANV:1) {*}$::prop_style
+      end -doc doc column
+    end -doc doc section
+    
+    begin -doc doc section -title "Standard Value Maintenance" {*}$::section_style
+      create -doc doc property -name "Standard value key" -value $::WC_Header(E_WORKCENTER:VGWTS:1) {*}$::prop_style
+    end -doc doc section
+
+    begin -doc doc section -title "Operation Default Values" {*}$::section_style
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Control Key" -value $::WC_Header(E_WORKCENTER:STEUS:1) {*}$::prop_style
+        create -doc doc property -name "Standard Text Key" -value $::WC_Header(E_WORKCENTER:KTSCH:1) {*}$::prop_style
+        create -doc doc property -name "Suitability" -value $::WC_Header(E_WORKCENTER:QUALF:1) {*}$::prop_style
+        create -doc doc property -name "Setup Type Key" -value $::WC_Header(E_WORKCENTER:RASCH:1) {*}$::prop_style
+      end -doc doc column
+      
+      begin -doc doc column -resizable true
+        create -doc doc property -name "Wage Type" -value $::WC_Header(E_WORKCENTER:LOART:1) {*}$::prop_style
+        create -doc doc property -name "Wage Group" -value $::WC_Header(E_WORKCENTER:LOGRP:1) {*}$::prop_style
+        create -doc doc property -name "No. of Time Tickets" -value $::WC_Header(E_WORKCENTER:LOANZ:1) {*}$::prop_style
+        create -doc doc property -name "No. confirm. slips" -value $::WC_Header(E_WORKCENTER:RSANZ:1) {*}$::prop_style
+      end -doc doc column
+    end -doc doc section
+  
+    #
+    # style chooser
+    #
+    append doc [styleChooser]
+    
+    return $doc
+  }
+  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_MaterialMaster
+  # @brief 
+  #
+  # @author         kh, 20090223
+  # \return
+  #
+  #
+  #
+  #
+  proc GetSAPData_MaterialMaster { SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+  
+    variable currentSessionId
+    set currentSessionId $SessionId
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "GetSAPData_MaterialMaster starts at [clock format [clock seconds] -format "%Y-%m-%d %T" ]"
+  
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    # get necessary TC object data
+    #
+	set MaterialNumber [::T4X::TC::MAPPING::FieldMapping $Item "item_id"]
+    #
+    # check if Paramters contains a chosen plant
+    # if not use the default plant from mapping_config.sd
+    #
+    if {[dict exists $Parameters plant]} {
+      set Plant [dict get $Parameters plant]
+    } else {
+      set Plant  "0101"
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "get dict Parameters:  $Parameters"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "get Plant:  $Plant"
+    #set val_area 1000
+    #
+    # Get SAP Material Master Data
+    #
+    set Status [getMMData $MaterialNumber $Plant $Plant ]
+    #
+    # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+    #
+    if { $Status ne "OK" } {
+      #
+      # Example how an error could be shown in the GUI
+      #
+      if {[string length [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber RETURN:MESSAGE:1]] > 0} {
+        set doc [createMainEntry $ObjectType "ERROR" [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber RETURN:MESSAGE:1]]
+      } elseif {[info exists ::MMResultDat(RETURN:MESSAGE:1)]} {
+        set doc [createMainEntry $ObjectType "ERROR" $::MMResultDat(RETURN:MESSAGE:1)]
+      } else {
+        set doc [createMainEntry $ObjectType "ERROR" "getMMData for Material >$MaterialNumber< finished with >$Status<"]
+      }
+      append doc [createMainEndEntry]
+    } else {
+      set doc [createMainEntry $ObjectType "OK" ""]
+      append doc [MMDataview $MaterialNumber $Plant $Parameters]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "MMDataview $MaterialNumber $Plant $Parameters"
+      append doc [createMainEndEntry]
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "GetSAPData_MaterialMaster ends [clock format [clock seconds] -format "%Y-%m-%d %T" ]"
+    return $doc
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_DocumentInfoRecord
+  # @brief 
+  #
+  # @author         kh, 20090527
+  # \return
+  #
+  #
+  #
+  #
+  proc GetSAPData_DocumentInfoRecord { SessionId ObjectTypeName ObjectClassName ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ObjectTypeName $ObjectClassName $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    set doc "ERROR"
+    #
+    # get necessary TC object data
+    #
+    if {$ObjectClassName eq "Dataset"} {
+      set T4S_DatasetExtensionForm     "$ObjectTypeName:ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm"
+      set Item                         "$ObjectTypeName:IMAN_specification:$ItemRevisionType:items_tag:$ItemType"
+      set ItemID                       [::T4X::TC::MAPPING::FieldMapping $Item item_id]
+      set DocumentNumber               [::T4X::TC::MAPPING::FieldMapping $T4S_DatasetExtensionForm "SAP_DirNo"]
+      set DocumentType                 [::T4X::TC::MAPPING::FieldMapping $T4S_DatasetExtensionForm "SAP_DirType"]
+      set DocumentPart                 [::T4X::TC::MAPPING::FieldMapping $T4S_DatasetExtensionForm "SAP_DirPart"]
+      set DocumentVersion              [::T4X::TC::MAPPING::FieldMapping $T4S_DatasetExtensionForm "SAP_DirVersion"]
+    } else {
+      set Item                         "$ItemRevisionType:items_tag:$ItemType"
+      set ItemID                       [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType br4Gateway_1]
+      set T4S_DatasetExtensionForm     "$ItemRevisionType:IMAN_specification:T4S_DatasetExtensionForm"
+      set DocumentNumber               [::T4X::TC::MAPPING::FieldMapping $T4S_DatasetExtensionForm "SAP_DirNo"]
+      set DocumentType                 [::T4X::TC::MAPPING::FieldMapping $T4S_DatasetExtensionForm "SAP_DirType"]
+      set DocumentPart                 [::T4X::TC::MAPPING::FieldMapping $T4S_DatasetExtensionForm "SAP_DirPart"]
+      set DocumentVersion              [::T4X::TC::MAPPING::FieldMapping $T4S_DatasetExtensionForm "SAP_DirVersion"]
+    }
+    #
+    # In order not having to add all the DIR key data explicitly, use the same functionality as the standard DIR mapping does:
+    ::TPSAP::DIR::initSAPDocumentStructure TEST
+    set ::SAPDat(Document:DrawData:DOCUMENTNUMBER)         $DocumentNumber
+    set ::SAPDat(Document:DrawData:DOCUMENTTYPE)           $DocumentType
+    set ::SAPDat(Document:DrawData:DOCUMENTPART)           $DocumentPart
+    set ::SAPDat(Document:DrawData:DOCUMENTVERSION)        $DocumentVersion
+    # Check the document key fields and add needed defaults:
+    ::T4S::DIR::MAPPING::checkSAPDocumentKey               $ObjectTypeName
+    #
+    set DocumentNumber       $::SAPDat(Document:DrawData:DOCUMENTNUMBER)
+    set DocumentType         $::SAPDat(Document:DrawData:DOCUMENTTYPE)
+    set DocumentPart         $::SAPDat(Document:DrawData:DOCUMENTPART)
+    set DocumentVersion      $::SAPDat(Document:DrawData:DOCUMENTVERSION)
+    set DocumentKey          "${DocumentNumber}_${DocumentType}_${DocumentPart}_[string trim ${DocumentVersion}]"
+    #
+    # Get SAP Document Info Record Data
+    set Status [::TPSAP::DIR::getDocumentInfoRecordInfo $DocumentNumber $DocumentType $DocumentPart $DocumentVersion]
+    #
+    # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+    #
+    if { $Status ne "OK" } {
+      #
+      # Example how an error could be shown in the GUI
+      #
+      if {[info exists ::DIRResultDat(RETURN:MESSAGE)]} {
+        set doc [createMainEntry $ObjectType "ERROR" $::DIRResultDat(RETURN:MESSAGE)]
+      } else {
+        set doc [createMainEntry $ObjectType "ERROR" "getDocumentInfoRecordInfo for Document $DocumentKey finished with >$Status<"]
+      }
+    } else {
+      set doc [createMainEntry $ObjectType "OK" ""]
+      begin -doc doc section -id "DOCUMENTDATA" -title "General Data" {*}$::section_style
+        begin -doc doc column -resizable true
+          create -doc doc property -id "DOCUMENTNUMBER" -name "Document" -value [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDATA:DOCUMENTNUMBER] -namePosition ABOVE -fillWidth true
+          create -doc doc property -id "DOCUMENTTYPE" -name "Type" -value [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDATA:DOCUMENTTYPE] -namePosition ABOVE -fillWidth true
+        end -doc doc column
+      
+        begin -doc doc column -resizable true
+          create -doc doc property -id "DOCUMENTPART" -name "Part" -value [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDATA:DOCUMENTPART] -namePosition ABOVE -fillWidth true
+          create -doc doc property -id "DOCUMENTVERSION" -name "Version" -value [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDATA:DOCUMENTVERSION] -namePosition ABOVE -fillWidth true
+        end -doc doc column
+      end -doc doc section
+      
+      # -- Create an expandable section Document Descriptions
+      begin -doc doc section -id "DOCUMENTDATA" -title "Document Descriptions" {*}$::section_style
+        
+        # Get all document languages and descriptions
+        foreach Line [::T4X::CORE::sortIndexedInterfaceTable [array names ::DIRResultDat DOCUMENTDESCRIPTIONS:LANGUAGE_ISO:*]] {
+          set LineList   [split $Line :]
+          set LineIndex  [lindex $LineList end]
+          lappend lLang [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDESCRIPTIONS:LANGUAGE_ISO:$LineIndex]
+          set paramArray([::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDESCRIPTIONS:LANGUAGE_ISO:$LineIndex]) [::T4S::TC::MAPPING::SAPFieldMapping DocumentInfoRecord $DocumentKey DOCUMENTDESCRIPTIONS:DESCRIPTION:$LineIndex]
+        }
+        
+        # --- Create a two column layout with column headers containing the language and the descriptions 
+        # -----------------------------------------
+        # |    Language    |     Description      |
+        # -----------------------------------------
+        
+        # ---- first column containing Language Code
+        begin -doc doc column -resizable true
+
+          # ----- create column header as text widget
+          create -doc doc text -value "Language" {*}$::col_header_style
+          # ----- create text widgets for language codes
+          foreach lang $lLang {
+            create -doc doc text -value $lang {*}$::col1_value_style
+          }
+        end -doc doc column
+       
+        # ---- second column containing Short Description
+        begin -doc doc column -resizable true 
+
+          # ----- create column header as text widget
+          create -doc doc text -value "Description" {*}$::col_header_style
+          # ----- create text widgets for short decsription
+          foreach lang $lLang {
+            create -doc doc text -value $paramArray($lang) {*}$::col2_value_style
+          }	
+        end -doc doc column
+
+      # -- End of expandable section Document Descriptions
+      end -doc doc section
+      
+    }
+    #
+    append doc [createMainEndEntry]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    return $doc
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_BillOfMaterial
+  # \brief 
+  #
+  # \author         kh, 20090527
+  # \return
+  #
+  #
+  proc GetSAPData_BillOfMaterial { SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemID               [::T4X::TC::MAPPING::IndexedFieldMapping "0" $Item "item_id"]
+    #
+    # get necessary TC object data
+    #
+    set MaterialNumber [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRevMaster "SAPMatNo"]
+    
+  
+    #
+    # check if Paramters contains a chosen plant
+    # if not use the default plant from mapping_config.sd
+    #
+    if {[dict exists $Parameters plant]} {
+      set Plant [dict get $Parameters plant]
+    } else {
+      set Plant          "0101"
+    }
+    #
+    # check if Paramters contains a chosen BomUsage
+    # if not use the default BomUsgae from mapping_config.sd
+    #
+    if {[dict exists $Parameters usage]} {
+      set BomUsage [dict get $Parameters usage]
+    } else {
+      set BomUsage       $::T4S_Defaults(BomUsage)
+    }
+    if {[dict exists $Parameters change]} {
+      set ChangeNo [dict get $Parameters change]
+    } else {
+      set ChangeNo ""
+    }
+  
+    if {$ChangeNo == "No ECM"} {set ChangeNo ""}
+    #
+    # set BOM alternative
+    #
+    set Alternative    $::T4S_Defaults(BomAlternative) ;# "01"
+  
+    #
+    # Some output to the session log file
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "MaterialNumber = $MaterialNumber"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Plant = $Plant"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "BomUsage = $BomUsage"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Alternative = $Alternative"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "ChangeNo = $ChangeNo"
+    #
+    ::TPSAP::BOM::BAPI::initSAPBomHeaderStructure TEST
+    set ::SAPDat(BillOfMaterial:Parameter:MATERIAL)        $MaterialNumber
+    set ::SAPDat(BillOfMaterial:Parameter:PLANT)           $Plant
+    set ::SAPDat(BillOfMaterial:Parameter:BOM_USAGE)       $BomUsage
+    set ::SAPDat(BillOfMaterial:Parameter:VALID_FROM)      ""
+    set ::SAPDat(BillOfMaterial:Parameter:VALID_TO)        ""
+    set ::SAPDat(BillOfMaterial:Parameter:CHANGE_NO)       $ChangeNo
+    set ::SAPDat(BillOfMaterial:Parameter:REVISION_LEVEL)  ""
+    set ::SAPDat(BillOfMaterial:Parameter:ALTERNATIVE)     $Alternative
+    set ::SAPDat(BillOfMaterial:Parameter:BOM_ACTION)      ""
+    set ::SAPDat(BillOfMaterial:Parameter:BOM_APPLICATION) ""
+    #
+    # Get SAP BillOfMaterial Data
+    #
+    set BomReadStatusDict [::TPSAP::BOM::BAPI::readBillOfMaterial2]
+    #
+    # Create the BOM Data View
+    #
+    set doc     [createMainEntry $ObjectType "OK" ""]
+    append doc  [BOMDataView $MaterialNumber $Plant $BomUsage $ChangeNo $Parameters $BomReadStatusDict]
+    append doc  [createMainEndEntry]
+   
+    return $doc
+  }  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_ChangeMaster
+  # \brief 
+  #
+  # \author         kh, 20090527
+  # \return
+  #
+  #
+  proc GetSAPData_ChangeMaster { SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    # get necessary TC object data
+    #
+    if {$ItemType == "EngChange"} {
+      set ChangeNumber   [::T4X::TC::MAPPING::FieldMapping $ItemMaster "tp4SAPChangeNo"]  
+    } else {
+      set ChangeNumber     [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SAPChangeNo"]
+    }
+    #
+    # Get SAP ChangeMaster Data including Object Management Records
+    #
+    set ::T4S_Defaults(ECM:getChangeMasterObjMgRecList:useInternalNumber) "TRUE"
+    set Status [::TPSAP::ECM::getChangeMasterInfo $ChangeNumber true false]
+    #
+    # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+    #
+    if { $Status ne "OK" } {
+      #
+      # try to get SAP error message
+      #
+      set ErrorMessageFound false
+      foreach ErrorInfo [array names ::ECMResultDat MESSAGES:MSG_TYPE:*] {
+        if {$::ECMResultDat($ErrorInfo) eq "E" || $::ECMResultDat($ErrorInfo) eq "A"} {
+          set Index [lindex [split $ErrorInfo :] end]
+          set doc [createMainEntry $ObjectType "ERROR" $:::ECMResultDat(MESSAGES:MSG_TXT:$Index)]
+          set ErrorMessageFound true
+          break
+        }
+      }
+      #
+      # 
+      #
+      if {$ErrorMessageFound == false} {
+        set doc [createMainEntry $ObjectType "ERROR" "getChangeMasterInfo for ChangeNumber >$ChangeNumber< finished with >$Status<"]
+      }
+      append doc [createMainEndEntry]
+
+    } else {
+      #
+      # Create the ECM Data View
+      #
+      set doc [createMainEntry $ObjectType "OK" ""]
+      append doc [ECMDataView $ChangeNumber $Parameters]
+      append doc [createMainEndEntry]
+    }
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    return $doc
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_EquipmentMaster
+  # @brief 
+  #
+  # @author         kh, 20090527
+  # \return
+  #
+  #
+  proc GetSAPData_EquipmentMaster { SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    # get necessary TC object data
+    #
+    set Equipment       [::T4X::TC::MAPPING::FieldMapping $ItemRev "br4Gateway_1"]
+	set EquipmentMaster [string replace $Equipment 3 3 ""]
+    #
+    # Get SAP EquipmentMaster Data
+    #
+    set ::SAPDat(EQUI:PARAMETER:EQUIPMENT) $EquipmentMaster
+    set Status [::TPSAP::EQUI::Equi_getDetail]
+    #
+    # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+    #
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style
+  
+    
+  
+    if { [lindex $Status 0] ne "OK" } {
+      #
+      # Example how an error could be shown in the GUI
+      #
+      set doc [createMainEntry $ObjectType "ERROR" "getEquipmentMasterInfo for EquipmentMaster >$EquipmentMaster< finished with '[tpco_formatHEX16 [lindex $Status 2]]'"]
+      #
+    } else {
+      #
+      # XML Header with Status OK
+      #
+      set doc [createMainEntry $ObjectType "OK" ""]
+      append doc [EQUIDataView $Parameters]
+      #append doc [::T4X::PROP::MAPPING::DEMO::createDemoPage $Parameters ::EquiResult]
+      #
+    }
+    #
+    append doc [createMainEndEntry]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+  
+    return $doc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_FunctionalLocation
+  # @brief 
+  #
+  # @author         kh, 20090527
+  # \return
+  #
+  #
+  proc GetSAPData_FunctionalLocation { SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    # get necessary TC object data
+    #
+    set FunctionalLocation     [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SAP2FuncNo"]
+    #
+    # Get SAP FunctionalLocation Data
+    #
+    set ::SAPDat(FUNCLOC:PARAMETER:FUNCLOC) $FunctionalLocation
+    set Status [::TPSAP::FUNCLOC::FuncLoc_getDetail]
+    #
+    # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+    #
+    if { [lindex $Status 0] ne "OK" } {
+      #
+      # Example how an error could be shown in the GUI
+      #
+      set doc [createMainEntry $ObjectType "ERROR" "getFunctionalLocationInfo for FunctionalLocation >$FunctionalLocation< finished with '[tpco_formatHEX16 [lindex $Status 2]]'"]
+      #
+    } else {
+      #
+      # XML Header with Status OK
+      #
+      set doc [createMainEntry $ObjectType "OK" ""]
+      append doc [FUNCLOCDataView $FunctionalLocation $Parameters]
+      #
+    }
+    append doc [createMainEndEntry]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    return $doc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_Vendor
+  # @brief 
+  #
+  # @author         kh, 20091124
+  # \return
+  #
+  #
+  proc GetSAPData_Vendor { SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType item_revision_id]"  ;# Any separator
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style
+    #
+    # get necessary TC object data, in this case we use the same VendorNo syntax as during the transfer function mapping
+    #
+    set VendorNo [::T4X::TC::MAPPING::FieldMapping $Item fnd0OriginalLocationCode]
+    #set CompanyCode          "0001"
+    set CompanyCode          ""; # since we are not using any company data we set the default value to blank
+                        #                            # otherwise there is a need to get the correct company code to fetch the information
+    #
+    # Get SAP Vendor Data
+    #
+    set Status [::TPSAP::VENDOR::getDetail $VendorNo $CompanyCode]
+    #
+    # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+    #
+    if { [lindex $Status 0] ne "OK" } {
+      #
+      # Example how an error could be shown in the GUI
+      #
+      set doc [createMainEntry $ObjectType "ERROR" "[tpco_formatHEX16 [lindex $Status 1]]"]
+      append doc [createMainEndEntry]
+    } else {
+      set doc [createMainEntry $ObjectType "OK" ""]
+      begin -doc doc page -title "General Data" {*}$::page_style
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Vendor Number" -value $::VendorResultDat(GENERALDETAIL:VENDOR) {*}$::prop_style
+          create -doc doc property -name "Name" -value $::VendorResultDat(GENERALDETAIL:NAME) {*}$::prop_style
+          create -doc doc property -name "Street" -value $::VendorResultDat(GENERALDETAIL:STREET) {*}$::prop_style
+          create -doc doc property -name "Postal Code" -value $::VendorResultDat(GENERALDETAIL:POSTL_CODE) {*}$::prop_style
+          create -doc doc property -name "City" -value $::VendorResultDat(GENERALDETAIL:CITY) {*}$::prop_style
+          create -doc doc property -name "Country" -value $::VendorResultDat(GENERALDETAIL:COUNTRY) {*}$::prop_style
+          create -doc doc property -name "Telephone" -value $::VendorResultDat(GENERALDETAIL:TELEPHONE) {*}$::prop_style
+        end -doc doc column
+      
+      # end of General data page
+      end -doc doc page
+      append doc [createMainEndEntry]
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    return $doc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_BusinessPartner
+  # @brief 
+  #
+  # @author         kh, 20091124
+  # \return
+  #
+  #
+  proc GetSAPData_BusinessPartner { SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType item_revision_id]"  ;# Any separator
+    #
+    # get style option
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+    } else {
+      set style "default"
+    }
+    setStyle $style
+    #
+    # Read the SapBusinessPartnerId from the Teamcenter object
+    #
+    set SapBusinessPartnerId ""
+    #
+    set ItemRevObjectDesc    [::T4X::TC::MAPPING::FieldMapping $ItemRev "object_desc"]
+    set lstObjectDescription [split $ItemRevObjectDesc "\n"]
+    #
+    if { [llength $lstObjectDescription] > 0 } {
+      #
+      # The attribute object_desc contains the SAP business partner ID if it already exists in SAP.
+      # Check reverse mapping procedure SAP_BusinessPartner2TC_Object for more information...
+      #
+      set tmpSapBusinessPartnerId [lindex $lstObjectDescription 0]
+      #
+      # If this string starts with 'SAP Business Partner ID: ', we have
+      # found a valid and already existing SAP Businuess Partner ID...
+      #
+      if { [string first "SAP Business Partner ID: " $tmpSapBusinessPartnerId] == 0} {
+        regsub -all "SAP Business Partner ID: " $tmpSapBusinessPartnerId "" SapBusinessPartnerId
+      }
+    }
+    #
+    # Get SAP BusinessPartner Data
+    #
+    # Retrieve SAP Business Partner information. Result is stored in tcl array ::BusinessPartnerResultDat.
+    set Status1 [::TPSAP::BUSINESS_PARTNER::getBusinessPartnerInfo $SapBusinessPartnerId]
+    # Retrieve SAP Business Partner address information. Result is stored in tcl array ::BusinessPartnerAddressResultDat.
+    set Status2 [::TPSAP::BUSINESS_PARTNER::getBusinessPartnerAddressInfo $SapBusinessPartnerId]
+    #
+    # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+    #
+    if { [lindex $Status1 0] ne "OK" || [lindex $Status2 0] ne "OK" } {
+      #
+      # Example how an error could be shown in the GUI
+      #
+      set doc [createMainEntry $ObjectType "ERROR" "BusinessPartner: [tpco_formatHEX16 [lindex $Status1 1]] - Address: [tpco_formatHEX16 [lindex $Status2 1]]"]
+      append doc [createMainEndEntry]
+    } else {
+      set doc [createMainEntry $ObjectType "OK" ""]
+      begin -doc doc page -title "General Data" {*}$::page_style
+        begin -doc doc column -resizable true
+          #
+          # Get the Business Partner name depending on the partner type "1 = Person, 2 = Organization"
+          #
+          set strBusinessPartnerName $::BusinessPartnerResultDat(CENTRALDATAPERSON:FULLNAME)
+          #
+          if { $strBusinessPartnerName eq "" } {
+            set strBusinessPartnerName $::BusinessPartnerResultDat(CENTRALDATAORGANIZATION:NAME1)
+          }
+          #
+          create -doc doc property -name "Full Name" -value $strBusinessPartnerName       {*}$::prop_style
+          create -doc doc property -name "Street" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:STREET)     {*}$::prop_style
+          create -doc doc property -name "House Number" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:HOUSE_NO)     {*}$::prop_style
+          create -doc doc property -name "City" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:CITY)       {*}$::prop_style
+          create -doc doc property -name "Postal code" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:POSTL_COD1) {*}$::prop_style
+          create -doc doc property -name "Country" -value $::BusinessPartnerAddressResultDat(ADDRESSDATA:COUNTRY)    {*}$::prop_style
+
+        end -doc doc column
+      
+      # end of General data page
+      end -doc doc page
+      append doc [createMainEndEntry]
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_Plant
+  # @brief 
+  #
+  # @author         dk, 20130311
+  # \return
+  #
+  #
+  proc GetSAPData_Plant {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemType"
+    set ItemMaster           "$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    # get necessary TC object data
+    #
+    set Plant             [string toupper [::T4X::TC::MAPPING::FieldMapping $Item "object_name"]]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "$FunctionName has Plant == >$Plant<"
+    set rc [getPlantData $Plant]
+  
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style
+  
+  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "#####################################################"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "rc = $rc"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "#####################################################"
+  
+    if {$rc ne "OK"} {
+      set doc [createMainEntry $ObjectType "ERROR" "GetSAPData_Plant for Plant >$Plant< finished with >$rc<"]
+    } else {
+      set doc [createMainEntry $ObjectType "OK" ""]
+      append doc  [PlantDataView $Plant $Parameters]
+    }
+    append doc [createMainEndEntry]
+    return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_Workcenter
+  # @brief 
+  #
+  # @author         dk, 20130311
+  # \return
+  #
+  #
+  proc GetSAPData_Workcenter {SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+   set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+  
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style
+  
+    #
+    # get necessary TC object data
+    #
+    set Workcenter [string toupper [::T4X::TC::MAPPING::FieldMapping $ItemRev "object_name"]]
+    set Plant "1000"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "$FunctionName has Plant == >$Plant< and Workcenter == >$Workcenter<"
+    set rc [getWCData $Workcenter $Plant $Parameters]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "getWCData has finished with status $rc"
+    
+    if {$rc ne "OK"} {
+      set doc [createMainEntry $ObjectType "ERROR" "GetSAPData_Workcenter for Workcenter >$Workcenter< and Plant >$Plant< finished with >$rc<"]
+    } else {
+      set doc [createMainEntry $ObjectType "OK" ""]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "calling WCDataView"
+      append doc [WCDataView $Plant $Workcenter $Parameters]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARNING "called WCDataView"
+    }  
+    append doc [createMainEndEntry]
+    return $doc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         GenericBOMDataView
+  # \brief  
+  #
+  # \author         js, 20140305
+  # \param          Parameters 
+  # \param          args 
+  #
+  # \return    doc -> valid data view xml
+  #        
+  #
+  proc GenericBOMDataView {Parameters args} {
+    #
+    # style chooser
+    #
+    set doc [styleChooser]
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+      
+    } else {
+      set style "default" 
+    }
+    setStyle $style 
+    
+    #
+    # sample generic BOM Positions, based on Tc Data
+    #
+    begin -doc doc section -title "BOM Positions" {*}$::section_style
+
+      begin -doc doc table -id "POS" -name "BOM Positions"
+    
+        create -doc doc tableColumn -id ITEM_NO -name "Position"
+        create -doc doc tableColumn -id COMPONENT -name "Component"
+        create -doc doc tableColumn -id COMP_QTY -name "Quantity"
+
+        foreach BomElement [lsort -dictionary [array names ::TcData *:ItemInfo:ImanPosition]] {
+
+          set PositionIndex [lindex [split $BomElement :] 0]
+
+          if {$::TcData($PositionIndex:ItemInfo:ImanPosition) ne "Header" && [llength [split $BomElement :]] == 3} {
+            
+            set quantity   [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "BOMLine" "bl_quantity"]
+            if {[string length $quantity] == 0} {
+              set quantity 1
+            }
+            
+            begin -doc doc tableRow
+            
+              create -doc doc tableItem -id item_no -value [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "BOMLine" "bl_sequence_no"]
+              create -doc doc tableItem -id component -value [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "BOMLine" "bl_item_item_id"]
+              create -doc doc tableItem -id quantity -value $quantity
+            
+            end -doc doc tableRow
+          }
+        }
+    
+      end -doc doc table
+    
+    end -doc doc section
+  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "GenericBOMDataView finished with >$doc<"
+    return $doc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_GenericBom
+  # \brief 
+  #
+  # \param          SessionId
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  # \param          ObjectType 
+  # \param          TCUser 
+  # \param          TCLanguage 
+  # \param          ContainerId 
+  # \param          Parameters 
+  #
+  # \author         kh, 20090527
+  # \return
+  #
+  #
+  proc GetSAPData_GenericBom { SessionId ItemType ItemRevisionType ObjectType TCUser TCLanguage ContainerId Parameters } {
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $ItemType $ItemRevisionType $ObjectType $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemID               [::T4X::TC::MAPPING::IndexedFieldMapping "0" $Item "item_id"]
+    #
+    # get style option 
+    #
+    if {[dict exists $Parameters styles]} {
+      set style [dict get $Parameters styles]
+    } else {
+      set style "default" 
+    }
+    setStyle $style
+    #
+    # Create the Generic BOM Data View
+    #
+    set doc     [createMainEntry $ObjectType "OK" ""]
+    append doc  [GenericBOMDataView $Parameters]
+    append doc  [createMainEndEntry]
+    #   
+    return $doc
+  }  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         getProjectDefinitionInfo
+  # \brief          Calls all necessary function to retrieve project definition data
+  #                
+  #
+  # \author         JS, 20131120
+  # \return         doc -> valid data view xml
+  #            
+  #
+  proc getProjectDefinitionInfo {ProjectDefinition} {
+    set ::SAPDat(ProjectDefinition:PARAMETER:CURRENTEXTERNALPROJE) $ProjectDefinition    ; #  external representation of the project definition id
+    set ::SAPDat(ProjectDefinition:PARAMETER:CURRENTINTERNALPROJE) "" ; #  internal representation of the project definition id
+    ##
+    # read the Project Details
+    ##
+    return [::TPSAP::PROJECT::callBAPI_PROJECTDEF_GETDETAIL]
+
+    if {[dict get $StatusInfo Status] eq "OK"} {
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_DEFINITION) ; # Project Definition
+      dict set ProjectDefinitionData DESCRIPTION $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DESCRIPTION) ; # PS: Short description (1st text line)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:MASK_ID) ; # Selection mask for WBS element short IDs
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:RESPONSIBLE_NO) ; # Number of the responsible person (project manager)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:APPLICANT_NO) ; # Applicant number
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:COMP_CODE) ; # Company Code
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:BUS_AREA) ; # Business Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CONTROLLING_AREA) ; # Controlling Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROFIT_CTR) ; # Profit Center
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_CURRENCY) ; # WBS currency (project definition)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_CURRENCY_ISO) ; # ISO currency code
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:NETWORK_ASSIGNMENT) ; # Network assignment
+      dict set ProjectDefinitionData START $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:START) ; # Project planned start date
+      dict set ProjectDefinitionData FINISH $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FINISH) ; # Project planned finish date
+      dict set ProjectDefinitionData PLANT $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLANT) ; # Plant
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CALENDAR) ; # Factory calendar key
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_BASIC) ; # Planning method for project basic dates
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_FCST) ; # Planning method for project forecast dates
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TIME_UNIT) ; # Time unit in time scheduling
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TIME_UNIT_ISO) ; # ISO code for unit of measurement
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:NETWORK_PROFILE) ; # Network profile
+      dict set ProjectDefinitionData PROJECT_PROFILE $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_PROFILE) ; # Project Profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:BUDGET_PROFILE) ; # Budget Profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_STOCK) ; # Project stock
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:OBJECTCLASS) ; # Object Class
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:STATISTICAL) ; # Statistical WBS element
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TAXJURCODE) ; # Tax Jurisdiction
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:INT_PROFILE) ; # Interest Profile for Project/Order Interest Calculation
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:WBS_SCHED_PROFILE) ; # Profile for WBS scheduling
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CSH_BDGT_PROFILE) ; # Payment plan profile
+      dict set ProjectDefinitionData PLAN_PROFILE $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_PROFILE) ; # Planning profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JOINT_VENTURE) ; # Joint Venture
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:RECOVERY_IND) ; # Recovery Indicator
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:EQUITY_TYPE) ; # Equity type
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_OBJECT_TYPE) ; # Joint Venture Object Type
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_JIB_CLASS) ; # JIB/JIBE Class
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_JIB_SUB_CLASS_A) ; # JIB/JIBE Subclass A
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DELETION_FLAG) ; # Deletion Indicator
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:OBJECTCLASS_EXT) ; # Object class, language-dependent
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FUNC_AREA) ; # Functional Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FUNC_AREA_LONG) ; # Functional Area
+    }
+    
+  }
+  ##
+  #
+  ##
+  # \brief          Customer specific Mapping function for the project definition data view content
+  #
+  # \author         JS, 20131119
+  # \param          args        not yet used
+  # \return 
+  #
+  #
+  proc getProjectDefinitionView {args} {
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_DEFINITION) ; # Project Definition
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DESCRIPTION) ; # PS: Short description (1st text line)
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:MASK_ID) ; # Selection mask for WBS element short IDs
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:RESPONSIBLE_NO) ; # Number of the responsible person (project manager)
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:APPLICANT_NO) ; # Applicant number
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:COMP_CODE) ; # Company Code
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:BUS_AREA) ; # Business Area
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CONTROLLING_AREA) ; # Controlling Area
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROFIT_CTR) ; # Profit Center
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_CURRENCY) ; # WBS currency (project definition)
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_CURRENCY_ISO) ; # ISO currency code
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:NETWORK_ASSIGNMENT) ; # Network assignment
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:START) ; # Project planned start date
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FINISH) ; # Project planned finish date
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLANT) ; # Plant
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CALENDAR) ; # Factory calendar key
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_BASIC) ; # Planning method for project basic dates
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_FCST) ; # Planning method for project forecast dates
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TIME_UNIT) ; # Time unit in time scheduling
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TIME_UNIT_ISO) ; # ISO code for unit of measurement
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:NETWORK_PROFILE) ; # Network profile
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_PROFILE) ; # Project Profile
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:BUDGET_PROFILE) ; # Budget Profile
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_STOCK) ; # Project stock
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:OBJECTCLASS) ; # Object Class
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:STATISTICAL) ; # Statistical WBS element
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TAXJURCODE) ; # Tax Jurisdiction
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:INT_PROFILE) ; # Interest Profile for Project/Order Interest Calculation
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:WBS_SCHED_PROFILE) ; # Profile for WBS scheduling
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CSH_BDGT_PROFILE) ; # Payment plan profile
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_PROFILE) ; # Planning profile
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JOINT_VENTURE) ; # Joint Venture
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:RECOVERY_IND) ; # Recovery Indicator
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:EQUITY_TYPE) ; # Equity type
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_OBJECT_TYPE) ; # Joint Venture Object Type
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_JIB_CLASS) ; # JIB/JIBE Class
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_JIB_SUB_CLASS_A) ; # JIB/JIBE Subclass A
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DELETION_FLAG) ; # Deletion Indicator
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:OBJECTCLASS_EXT) ; # Object class, language-dependent
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FUNC_AREA) ; # Functional Area
+    # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FUNC_AREA_LONG) ; # Functional Area
+  
+    begin -doc doc page -title "Project Data" {*}$::page_style
+    
+      begin -doc doc section -title "General Data" {*}$::section_style
+        begin -doc doc column -resizable true
+          create -doc doc property -name "Project Definition" -value $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_DEFINITION) {*}$::prop_style
+          create -doc doc property -name "Short Description" -value $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DESCRIPTION) {*}$::prop_style
+          create -doc doc property -name "Project Planned Start Date" -value $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:START) {*}$::prop_style
+          create -doc doc property -name "Project Planned Finish Date" -value $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FINISH) {*}$::prop_style
+          create -doc doc property -name "Project Profile" -value $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_PROFILE) {*}$::prop_style
+          create -doc doc property -name "Plant" -value $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLANT) {*}$::prop_style
+          create -doc doc property -name "Profit Center" -value $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROFIT_CTR) {*}$::prop_style
+        end -doc doc column
+      end -doc doc section
+    end -doc doc page
+    return $doc
+  }    
+    
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROP::CUSTOM::MAPPING::GetSAPData_QueryResultObject
+  # @brief 
+  #
+  # @author         kh, 20090223
+  # \return
+  #
+  #
+  # 
+  ##
+  proc GetSAPData_QueryResultObject {SessionId QueryName ObjectKey TCUser TCLanguage ContainerId Parameters } {
+    variable currentSessionId
+    set currentSessionId $SessionId
+
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $SessionId $QueryName $ObjectKey $TCUser $TCLanguage $ContainerId $Parameters"
+    #
+    # set some defaults
+    #
+    set doc "ERROR"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Parameters == $Parameters"
+
+    set style  "default" 
+    set action "none" 
+    #
+    # get style, action option 
+    #
+    foreach {Parameter Value} $Parameters {
+      switch -exact -- $Parameter {
+        styles {set style $Value}
+        action {set action $Value}
+      }
+    }
+    setStyle $style
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "action == $action"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "QueryName == $QueryName"
+    if {$QueryName eq "T4S_DEMO_QUERY" || $QueryName eq "SAP Material Master___"} {
+      set ObjectType "MaterialMaster"
+      set MaterialNumber [lindex [split $ObjectKey :] 0]
+      if {[dict exists $Parameters plant]} {
+        set Plant [dict get $Parameters plant]
+      } else {
+        set Plant          "0101"
+      }
+      #
+      # Get SAP Material Master Data
+      #
+      set MaterialNumber [string trim $MaterialNumber]
+      set Status [::TPSAP::MM::getAllMaterialMasterInfos $MaterialNumber $Plant]
+    
+      #
+      # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+      #
+    
+    
+      if { $Status ne "OK" } {
+        #
+        # Example how an error could be shown in the GUI
+        #
+        set doc [createMainEntry $ObjectType "ERROR" "getAllMaterialMasterInfos for Material >$MaterialNumber< finished with >$Status<"]
+      } else {
+        set Status [getMMData $MaterialNumber $Plant $Plant ]
+        if { $Status ne "OK" } {
+          #
+          # Example how an error could be shown in the GUI
+          #
+          set doc [createMainEntry $ObjectType "ERROR" "getAllMaterialMasterInfos for Material >$MaterialNumber< finished with >$Status<"]
+        } else {
+          #
+          # XML Header with Status OK
+          #
+          set doc [createMainEntry $ObjectType "OK" ""]
+          append doc [MMDataview $MaterialNumber $Plant $Parameters]
+          #
+        }
+      }  
+      append doc [createMainEndEntry]
+    } elseif {$QueryName eq "T4S_TEST_QUERY"} {
+      #
+      # set some defaults
+      #
+      set ObjectType "EquipmentMaster"
+      set EquipmentMaster [lindex [split $ObjectKey :] 0]
+      #
+      # Get SAP EquipmentMaster Data
+      #
+      set ::SAPDat(EQUI:PARAMETER:EQUIPMENT) [string trim $EquipmentMaster]
+      set Status [::TPSAP::EQUI::Equi_getDetail]
+      #
+      # Prepare the XML-Result-Stream, if the SAP-Call was OK...
+      #
+      if { [lindex $Status 0] ne "OK" } {
+        #
+        # Example how an error could be shown in the GUI
+        #
+        set doc [createMainEntry $ObjectType "ERROR" "Equi_getDetail for EquipmentMaster >$::SAPDat(EQUI:PARAMETER:EQUIPMENT)< finished with >[tpco_formatHEX16 [lindex $Status 2]]<"]
+      } else {
+        set doc [createMainEntry $ObjectType "OK" ""]
+        begin -doc doc section -id "GENERALDATA" -title "General Data" {*}$::section_style
+          create -doc doc property -id "EQUIPMENT" -name "Equipment Master" -value $::EquiResult(EQUIPMENT) -namePosition ABOVE -fillWidth true
+          create -doc doc property -id "DESCRIPT" -name "Description" -value $::EquiResult(DESCRIPT) -namePosition ABOVE -fillWidth true -multiline true
+          create -doc doc property -id "WORK_CTR" -name "Work Center" -value $::EquiResult(WORK_CTR) -namePosition ABOVE -fillWidth true
+          create -doc doc property -id "COMP_CODE" -name "Company Code" -value $::EquiResult(COMP_CODE) -namePosition ABOVE -fillWidth true
+          create -doc doc property -id "EQUICATGRY" -name "Equipment Category" -value $::EquiResult(EQUICATGRY) -namePosition ABOVE -fillWidth true
+        end -doc doc section
+      }
+      #
+      append doc [createMainEndEntry]
+    } elseif {$QueryName eq "Find SAP Project Definition"} { 
+      set ObjectType "Project"
+      #
+      # Project Definition Dataview
+      #
+      set ProjectDefinition    [string trim [lindex [split $ObjectKey :] 0]]
+      set StatusDict [getProjectDefinitionInfo $ProjectDefinition]
+      if { [dict get $StatusDict Status] ne "OK" } {
+        #
+        # Example how an error could be shown in the GUI
+        #
+        set doc [createMainEntry $ObjectType "ERROR" "getProjectDefinitionInfo for Project >$ProjectDefinition< finished with >$Status<"]
+      } else {
+        #
+        # XML Header with Status OK
+        #
+        set doc [createMainEntry $ObjectType "OK" ""]
+        append doc [getProjectDefinitionView]
+        #
+        create -doc doc button -name "Import project to Teamcenter" -value "Import" -submitOn DEFAULT_EVENT -parameter action {*}$::value_style
+        append doc $doc
+      }
+      append doc [createMainEndEntry]
+      #
+      # Import the project if the Import button was activated
+      #
+      if { $action eq "Import" } {
+        #
+        # 
+        #
+        dict set ObjectKeyDict PROJECT_DEFINITION $ProjectDefinition
+        dict set ObjectKeyDict PROJECT_ITEM       "PI-$ProjectDefinition"
+        dict set ObjectKeyDict OBJECT_STRING      $ObjectKey
+        
+        #dict set AdditionalInfo SELECT_MODE QUERY "{Schedule for SAP Project Definition} SAP2ProjectID $ProjectId"
+        dict set AdditionalInfo SELECT_MODE NORMAL
+        set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_PROJECT $ObjectKeyDict "SAP2TC" NONE $AdditionalInfo]        
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName createBatchjob >$Status<"
+        after 1000
+        dict set ObjectKeyDict PROJECT_DEFINITION $ProjectDefinition
+        dict set ObjectKeyDict PROJECT_ITEM       "PI-$ProjectDefinition"
+        dict set ObjectKeyDict OBJECT_STRING      $ObjectKey
+        #dict set AdditionalInfo SELECT_MODE QUERY "{Schedule for SAP Project Definition} SAP2ProjectID $ProjectId"
+        dict set AdditionalInfo SELECT_MODE NORMAL
+        set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_PROJECT_ITEM_STRUCTURE $ObjectKeyDict "SAP2TC" NONE $AdditionalInfo]        
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName createBatchjob >$Status<"
+      }
+      } else {
+      set doc [createMainEntry $QueryName "ERROR" "Query ($QueryName) not supported"]
+      append doc [createMainEndEntry]
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$doc<"
+    return $doc
+  }  
+
+  # Initialize this namespace
+  proc Init {} {
+    setStyle default
+  }
+  Init
+}

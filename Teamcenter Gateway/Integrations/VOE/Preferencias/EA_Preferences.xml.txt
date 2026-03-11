@@ -1,0 +1,546 @@
+<?xml version="1.0" encoding="windows-1252"?>
+<preferences version="10.0">
+  <category name="EA Gateway">
+    <category_description>Preferences for the Teamcenter Gateway for Enterprise Applications (T4EA)</category_description>
+    <preference name="AWC_ItemRevision.showObjectLocation.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Registration of summary stylesheet for Item Revision for ShowObject Location.
+[WebDV] Changed to point to the XRT that includes the T4x Data View for Web.
+The default value is Awb0ItemRevSummaryForShowObjectLocation.</preference_description>
+      <context name="Teamcenter">
+        <value>WebDV_T4EA_Demo_XRT</value>
+      </context>
+    </preference>
+    <preference name="ERPTransferArea" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia para apontamento do local de export para PDF</preference_description>
+      <context name="Teamcenter">
+        <value>C://temp//Badabas</value>
+      </context>
+    </preference>
+    <preference name="T4EA.Actions.ShowCustomData.RequiresEaConnection" type="Logical" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Does the EA Data View require an explicit connection to be established?</preference_description>
+      <context name="Teamcenter">
+        <value>true</value>
+      </context>
+    </preference>
+    <preference name="T4EA.EaConnections" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This preference specifies which EA
+connections are available to the T4EA flavor of the T4x GUI.</preference_description>
+      <context name="Teamcenter">
+        <value>OFBiz1</value>
+        <value>DemoERP1</value>
+        <value>Oracle1</value>
+        <value>Oracle2</value>
+      </context>
+    </preference>
+    <preference name="T4EA.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Indicates all necessary transfer types for the GUI (EA Data View)</preference_description>
+      <context name="Teamcenter">
+        <value>Product</value>
+        <value>ProductDocument</value>
+        <value>ProductAssociation</value>
+        <value>ProductInformation</value>
+        <value>T4EA_Product</value>
+        <value>T4EA_ProductInformation</value>
+        <value>Article</value>
+        <value>Document</value>
+        <value>BillOfMaterial</value>
+        <value>FixedAsset</value>
+      </context>
+    </preference>
+    <preference name="T4EA.EaObjectTypes.ProductAssociation.TcObjectMappers.Selection" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>If the user selected a bom line in the PSE pretend he selected the according bom view revision (necessary for all BoM types and EA Data View)</preference_description>
+      <context name="Teamcenter">
+        <value>BomLineToBomViewRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA.PredefinedMenuItems" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This preference specifies which predefined menu items to enable in the Gateway menu.</preference_description>
+      <context name="Teamcenter">
+        <value>ShowCustomData</value>
+        <value>EaConnections</value>
+      </context>
+    </preference>
+    <preference name="T4EA.UI.GatewayMenu.Hide" type="Logical" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Hides the T4EA Gateway menu, if true</preference_description>
+      <context name="Teamcenter">
+        <value>false</value>
+      </context>
+    </preference>
+    <preference name="T4EA.UI.PromptEaConnectionData.Attributes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Fields of the T4EA Login dialog. Note that there a three predefined IDs:
+1) Identifier (Field that displays the ID of the connection.)
+2) User (Field to type in the user name)
+3) Password ()Field to type in the password. The characters typed in here are not echoed in clear text and the content will not appear in the log files.)
+The attributes will appear in the login dialog with default labels which are derived from the IDs.</preference_description>
+      <context name="Teamcenter">
+        <value>Identifier</value>
+        <value>User</value>
+        <value>Password</value>
+        <value>Language</value>
+      </context>
+    </preference>
+    <preference name="T4EA.UI.PromptEaConnectionData.Attributes.Language.Values" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This preference lists the possible items of a drop down menu in the T4EA log-in dialog.</preference_description>
+      <context name="Teamcenter">
+        <value>en</value>
+        <value>de</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ArticleMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>ItemRevision</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ArticleMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ArticleTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Article is the target transfer name for the Demo ERP Article transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BOM4RelationRelatedMappingObject4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_reference:ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BOM4RelationRelatedMappingObjectList4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_reference:ItemRevision</value>
+        <value>IMAN_master_form_rev:ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BOM4RelationTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>BillOfMaterial is the target transfer name for the Demo ERP BOM transfer based on TC relation based structure.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BillOfMaterialHeaderMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="User" envEnabled="false">
+      <preference_description>Allowed types for the header of the BOM</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BillOfMaterialIsBOM" type="Logical" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>[WebDV] Let T4x treat BillOfMaterial as a bill of material kind of target type.</preference_description>
+      <context name="Teamcenter">
+        <value>true</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BillOfMaterialLineMapping4BOMLine" type="String" array="true" disabled="false" protectionScope="User" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>BOMLine</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BillOfMaterialLineMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="User" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BillOfMaterialMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:ItemRevision:IMAN_master_form_rev:ItemRevision Master</value>
+        <value>structure_revisions:ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BillOfMaterialMapping4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BillOfMaterialOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists Occurrence Note Types to include in the BOM transfer</preference_description>
+      <context name="Teamcenter">
+        <value>bl_quantity</value>
+        <value>bl_sequence_no</value>
+        <value>bl_item_item_id</value>
+        <value>bl_ref_designator</value>
+        <value>bl_rev_view</value>
+        <value>bl_has_children</value>
+      </context>
+    </preference>
+    <preference name="T4EA_BillOfMaterialTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>BillOfMaterial is the target transfer name for the Demo ERP BOM transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4EA_DocumentMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+        <value>items_tag:Item</value>
+        <value>ItemRevision:#__getAllProperties__#:Properties</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>IMAN_manifestation:ItemRevision:IMAN_master_form_rev:ItemRevisionMaster</value>
+        <value>IMAN_manifestation:ItemRevision</value>
+        <value>IMAN_manifestation:PDF:object_name</value>
+        <value>IMAN_manifestation:PDF:#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4EA_DocumentMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists Occurrence Note Types to include in the Document transfer</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>ItemRevision:#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:IMAN_master_form:ItemMaster</value>
+        <value>IMAN_master_form:ItemRevisionMaster</value>
+        <value>IMAN_manifestation:PDF:#__getAllProperties__#:Properties</value>
+        <value>IMAN_manifestation:PDF:ref_list/PDF_Reference:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4EA_DocumentTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Document is the target transfer name for the Demo ERP file transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ExportDWGMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+        <value>items_tag:Item</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>IMAN_manifestation:VAE4_DWG:#__getAllProperties__#:Properties</value>
+        <value>IMAN_manifestation:ItemRevision</value>
+        <value>IMAN_manifestation:ItemRevision:IMAN_master_form_rev:ItemRevisionMaster</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ExportDWGMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists Occurrence Note Types to include in the Document transfer</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>IMAN_manifestation:VAE4_DWG:ref_list/VAE4_DWG:ImanFile</value>
+        <value>IMAN_manifestation:VAE4_DWG:#__getAllProperties__#:Propertie</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_manifestation:ItemRevision:#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ExportDWGTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>ExportDWG is the target transfer name for the Demo ERP file transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ExportDocumentMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+        <value>items_tag:Item</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>IMAN_manifestation:PDF:#__getAllProperties__#:Properties</value>
+        <value>IMAN_manifestation:ItemRevision</value>
+        <value>IMAN_manifestation:ItemRevision:IMAN_master_form_rev:ItemRevisionMaster</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ExportDocumentMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists Occurrence Note Types to include in the Document transfer</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>IMAN_manifestation:PDF:ref_list/PDF_Reference:ImanFile</value>
+        <value>IMAN_manifestation:PDF:#__getAllProperties__#:Propertie</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_manifestation:ItemRevision:#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ExportDocumentTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>ExportDocument is the target transfer name for the Demo ERP file transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_FixedAssetMapping2EAX4FixedAssetRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:EAX4FixedAsset</value>
+        <value>EAX4FixedAssetRevision</value>
+        <value>IMAN_master_form_rev:EAX4FixedAssetRevisionMaster</value>
+      </context>
+    </preference>
+    <preference name="T4EA_FixedAssetMapping4EAX4FixedAssetRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping from Teamcenter to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:EAX4FixedAsset</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>items_tag:EAX4FixedAsset:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:EAX4FixedAssetRevisionMaster</value>
+      </context>
+    </preference>
+    <preference name="T4EA_FixedAssetTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Product is the target transfer name for the OFBiz fixed asset transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>EAX4FixedAssetRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ITEMFieldMapping2Item Master" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>vae4_retorno_integracao</preference_description>
+      <context name="Teamcenter">
+        <value>vae4_retorno_integracao</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ITEMFieldMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4EA_ItemFieldMapping2ItemRevision</preference_description>
+      <context name="Teamcenter">
+        <value>vae4_retorno_integracao</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master:vae4_retorno_integracao</value>
+        <value>object_desc</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ITEMMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4EA_ItemMapping2ItemRevision</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>items_tag:Item</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master</value>
+        <value>ItemRevision</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master:vae4_retorno_integracao</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ITEMMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4EA_ItemMapping4ItemRevision</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master:#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ITEMTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4EA_ItemTypeList</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductAssociationIsBOM" type="Logical" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>[WebDV] Let T4x treat ProductAssociation as a bill of material kind of target type.</preference_description>
+      <context name="Teamcenter">
+        <value>true</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductAssociationLineHeaderMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Allowed types for the header of the BOM</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductAssociationLineMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductAssociationMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:ItemRevision:IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductAssociationMapping4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductAssociationMaximumStructureScanLevel" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Max. structure scan level</preference_description>
+      <context name="Teamcenter">
+        <value>1</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductAssociationOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists Occurrence Note Types to include in the BOM transfer</preference_description>
+      <context name="Teamcenter">
+        <value>bl_quantity</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductAssociationTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>ProductAssociation is the target transfer name for the OFBiz product association transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductDocumentMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+        <value>items_tag:Item</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductDocumentMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists Occurrence Note Types to include in the Document transfer</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:IMAN_master_form:Item Master</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+        <value>IMAN_specification:PDF:ref_list/PDF_Reference:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductDocumentTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Document is the target transfer name for the Demo ERP file transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductInformationMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (to Teamcenter).</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>ItemRevision</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductInformationMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductInformationTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>ProductInformation is the target transfer name for the Oracle OE demo schema and the name of the corresponding table.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductMapping2ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the reverse mapping (from the ERP system to Teamcenter).
+It must include the revision itself, if you want to write attributes on the revision.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>ItemRevision</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductMapping4ItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lists the navigation paths for the mapping from Teamcenter to the ERP system.</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Item</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>items_tag:Item:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:ItemRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4EA_ProductTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Product is the target transfer name for the OFBiz product transfer.
+This preference lists all allowed types for this transfer.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4X_IDGEN_Function4EAX4FixedAsset" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>- T4X_IDGEN_USE_EXTERNAL_NUMBER uses the number generator of an external system
+- T4X_IDGEN_EXTERNAL_VERIFY_OF_NUMBER, validates the generated next Teamcenter Id against an external system</preference_description>
+      <context name="Teamcenter">
+        <value>T4X_IDGEN_USE_EXTERNAL_NUMBER</value>
+      </context>
+    </preference>
+    <preference name="T4X_IDGEN_TargetSystem4EAX4FixedAsset" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Defines which external system is used to define the new Teamcenter Id, valid values are T4S, T4O or T4EA</preference_description>
+      <context name="Teamcenter">
+        <value>T4EA</value>
+      </context>
+    </preference>
+    <preference name="T4X_IDGEN_TypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Defines a list of Item type that are using an external system to define a new Teamcenter Id</preference_description>
+      <context name="Teamcenter">
+        <value>EAX4FixedAsset</value>
+      </context>
+    </preference>
+    <preference name="T4X_IDGEN_max_loop" type="Integer" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>If the function T4X_IDGEN_EXTERNAL_VERIFY_OF_NUMBER is used, the T4X_IDGEN_max_loop
+preference defines how often the Teamcenter Gateway tries to get the next free Id.</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="Urlgenbom" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Urlgenbom</preference_description>
+      <context name="Teamcenter">
+        <value>http://2199asvae12:8280/api/esp/v1/Post-Estrutura</value>
+      </context>
+    </preference>
+    <preference name="Urlgenobj" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Urlgenobj</preference_description>
+      <context name="Teamcenter">
+        <value>http://2199asvae12:8280/api/esp/v1/Post-Item</value>
+      </context>
+    </preference>
+    <preference name="Urlgenobjdesenho" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Integração de Desenho com o TOTVs</preference_description>
+      <context name="Teamcenter">
+        <value>http://2199asvae12:8280/api/esp/v1/Post-Desenho</value>
+      </context>
+    </preference>
+    <preference name="Urlgenobjitemdesenho" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Integração Item de Desenho com o TOTVs</preference_description>
+      <context name="Teamcenter">
+        <value>http://2199asvae12:8280/api/esp/v1/Post-Desenho-Item</value>
+      </context>
+    </preference>
+    <preference name="Urlgenobjrevdesenho" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Integração de Revisão de Desenho com o TOTVs</preference_description>
+      <context name="Teamcenter">
+        <value>http://2199asvae12:8280/api/esp/v1/Post-Desenho-Revisao</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

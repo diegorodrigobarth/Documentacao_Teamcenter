@@ -1,0 +1,33 @@
+namespace eval ::CUSTOMNAME::TYPESELECTORSERVICE {
+	proc RealValue { value actualObject} {
+		::CUSTOMNAME::UTILITIES::Log DEBUG "---[lindex [info level 0] 0]---"
+		if { [::CUSTOMNAME::UTILITIES::StartsWith $value "\""] } {
+			return [string map {"\"" ""} $value]
+		}
+		set option 		[lindex [split $value "."] 0]
+		set operation 	[lindex [split $value "."] 1]
+		
+		::CUSTOMNAME::UTILITIES::Log DEBUG "->option=$option"
+		::CUSTOMNAME::UTILITIES::Log DEBUG "->operation=$operation"
+		
+		switch -exact $option {
+			{O} {
+
+				if { [dict exists $::CUSTOMNAME::atributtesRead $operation] } {
+					return [dict get $::CUSTOMNAME::atributtesRead $operation] 
+				}
+
+				set ItkStatus [::ITK::AOM_ask_values [dict get $actualObject "tag"] $operation]
+				if {[::ITK::isITK_ok $ItkStatus]} {
+					return [lindex $ItkStatus 1]
+				} else {
+					return ""
+				}
+			}
+			{PREF} {
+				return [::CUSTOMNAME::PREFERENCEREADATTRIBUTE::Execute [dict get $actualObject "tag"] $operation]
+			}
+		}
+		return ""
+	}
+}

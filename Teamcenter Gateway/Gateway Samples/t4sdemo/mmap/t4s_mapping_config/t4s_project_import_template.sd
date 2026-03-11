@@ -1,0 +1,137 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Project:       T4S
+# \file          t4s_project_import_template.sd
+# \brief         Customer specific name-space template for the project import batch jobs,
+#                used to combine the import of a ProjectSchedule and a ProjectItem and define a relation between both objects.
+#
+# @author        J.S., 20131121
+#
+#
+
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy "T4S_IMPORT_PROJECT"                                           \
+                                                               "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob"       \
+                                                               "::T4S::ZPTC::verifyZTableIdStatus"                         \
+                                                               "::T4S::PROJECT::CUSTOM::IMPORT::JOB::executeImportProjectJob2Tc" \
+                                                               "::T4S::ZPTC::Set_ZPTC_Status"                              \
+                                                                "NONE" "::T4S::PROJECT::CUSTOM::IMPORT::JOB::cleanUp" "T4S"]     
+if {$Status ne "OK"} {tpwrite -mtype DEBUG "::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy T4S_IMPORT_PROJECT - $Status"}
+
+namespace eval ::T4S::PROJECT::CUSTOM::IMPORT::JOB {
+  namespace export executeImportProjectJob2Tc
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT::CUSTOM::IMPORT::JOB::executeImportProjectJob2Tc
+  # \brief          meta batch job can combine other import jobs into one bigger job or
+  #                 can be used for a simple import job.
+  #     
+  # \author         JS., 20131121
+  #
+  # \param          ObjectKeyDict  dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          ZTabId         optional, default set to NONE
+  # \param          AdditionalInfo optional, default set to NONE
+  # \param          RunMode        optional, default set to BatchJob, set to any other value if procedure is executed directly
+  # \return 
+  #
+  #
+  proc executeImportProjectJob2Tc {ObjectKeyDict {ZTabId NONE} {AdditionalInfo NONE} {RunMode BatchJob}} {
+    set ::errorInfo  ""
+    set ::errorCode  ""
+    set Status       "OK"
+    #
+    set CurrentTransactionLogChannel [::T4X::CORE::getTransactionLogChannel]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT::CUSTOM::IMPORT::JOB::executeImportProjectJob2Tc->CurrentTransactionLogChannel $CurrentTransactionLogChannel"
+    set Status [::T4X::BATCHJOB::IMPORT::executeImportJob "T4S_IMPORT_PROJECT_SCHEDULE" $ObjectKeyDict SAP2TC $ZTabId $RunMode $AdditionalInfo]
+    if {$Status eq "OK"} {
+      set Status [::T4X::BATCHJOB::IMPORT::executeImportJob "T4S_IMPORT_PROJECT_ITEM" $ObjectKeyDict SAP2TC $ZTabId $RunMode $AdditionalInfo]
+      if {$Status eq "OK"} {
+        #
+        # restore meta batch job log channel
+        #
+        ::T4X::CORE::setTransactionLogChannel $CurrentTransactionLogChannel
+        #
+        set Status [::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject T4S_IMPORT_PROJECT_SCHEDULE $ObjectKeyDict $AdditionalInfo]
+        if {[lindex $Status 0] eq "FOUND" || [lindex $Status 0] eq "OK"} {
+          set ScheduleTag [lindex $Status 1]
+        }
+        #
+        set Status [::T4S::PROJECT_ITEM::CUSTOM::IMPORT::selectTC_ProjectObject T4S_IMPORT_PROJECT_SCHEDULE $ObjectKeyDict $AdditionalInfo]
+        if {[lindex $Status 0] eq "FOUND" || [lindex $Status 0] eq "OK"} {
+          set ItemStatus [::ITK::ITEM_ask_item_of_rev [lindex $Status 1]]
+          set ProjectItemTag [lindex $ItemStatus 1]
+        }
+        #
+        # create relation between Schedule and ProjectItem
+        #
+        set Relation "IMAN_reference"
+        set LinkFound false
+        #
+        set GRM_StatusList [::ITK::GRM_list_secondary_objects_only_by_name $ScheduleTag $Relation]
+        if {[llength $GRM_StatusList] == 2 && [lindex $GRM_StatusList 0] == 0} {
+          foreach LinkTag [lindex $GRM_StatusList 1] {
+            if {$ProjectItemTag == $LinkTag} {
+              set LinkFound true
+              break;
+            }
+          }
+        }
+        #
+        # Create Link, if the Link is missing
+        #
+        if {$LinkFound == false} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT::CUSTOM::IMPORT::JOB::executeImportProjectJob2Tc->try to create link $ScheduleTag $ProjectItemTag $Relation"
+          set GRM_StatusList [::ITK::GRM_create_relation_only_by_name $ScheduleTag $ProjectItemTag $Relation]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT::CUSTOM::IMPORT::JOB::executeImportProjectJob2Tc->GRM_StatusList=$GRM_StatusList"
+          #
+          # workaround to make sure that after a pipe-crash the import could continue
+          #
+          if {[lindex $GRM_StatusList 1] == "::" && [lindex $GRM_StatusList 4] == "crash"} {
+            set Connection [::ITK::connect2TcDB]
+            set GRM_StatusList 0
+          }
+          if {[lindex $GRM_StatusList 0] == 0} {
+            ::ITK::ITEM_save_rev $ProjectItemTag
+          } else {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT::CUSTOM::IMPORT::JOB::executeImportProjectJob2Tc->GRM_create_relation_only_by_name-> [binary format H* [lindex $GRM_StatusList 1]]"
+            set Status "ERROR"
+          } 
+        } else {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT::CUSTOM::IMPORT::JOB::executeImportProjectJob2Tc->link already exists $ScheduleTag $ScheduleTag $Relation"
+        }
+      }
+    }
+    ::T4X::CORE::setTransactionLogChannel $CurrentTransactionLogChannel
+    #
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT::CUSTOM::IMPORT::JOB::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          BatchJobStatus   end status of the import batch job  
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  proc cleanUp {Function ObjectKeyDict BatchJobStatus AdditionalInfo args} {
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT::CUSTOM::IMPORT::JOB::cleanUp Starts with $Function $ObjectKeyDict $BatchJobStatus $AdditionalInfo"
+    #
+    set Status "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT::CUSTOM::IMPORT::JOB::cleanUp Returns $Status"
+    #
+    return $Status
+  }
+}

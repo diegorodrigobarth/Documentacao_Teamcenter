@@ -1,0 +1,130 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+# \file          t4s_mapping_config.sd
+#
+# \brief         Central configuration file for all needed defaults of the T4S gateway used with Teamcenter Out Of The Box
+#
+# \details       The file contains some default settings and determines which other mapping files are active.
+#                \n The Name of the file t4s_mapping_config.sd is fixed and the file must be present in var/mmap directory. \n 
+#
+# ------------------------------------------------------------------------------------------------------
+
+set ::errorInfo ""
+tpwrite -mtype INTERN "t4s_mapping_config.sd :: START INIT"
+
+#***************************************************************************************************
+#   Here you can define all customer specific default values for the T4S gateway
+#***************************************************************************************************
+
+set ::T4X::TC::MAPPING::CtrlInfo(useTcCodePage) "cp1252"
+
+# Define SAP connection
+# Please make sure the needed connection parameters are available
+# with the <connectionID> specified here. <mode> is optional.
+#set State [::T4X::CONNECTION2EA::setCredentialsAlias4UseCase T4S <destination>@<client> <connectionID> <mode>]
+set State [::T4X::CONNECTION2EA::setCredentialsAlias4UseCase T4S S4Q@500 PLMRFC]
+set State [::T4X::CONNECTION2EA::selectActiveConnection2EA T4S "*" S4Q 500]
+
+# Define Teamcenter connection
+set State [::ITK::setCredentialsAlias Default@Teamcenter]
+
+
+# T4S default settings for Bruning:
+set ::T4S_Defaults(Plant)              "1101"
+set ::T4S_Defaults(Language)           "P"
+set ::T4S_Defaults(Companycode)        "1100"
+set ::T4S_Defaults(SalesOrg)           "1100"
+set ::T4S_Defaults(Distr_Channel)      "10"
+
+# T4S default settings for MM:
+set ::T4S_Defaults(Industry)           "M"
+set ::T4S_Defaults(SAPMaterialType)    "FERT"
+set ::T4S_Defaults(BaseUnit)           "PC"
+
+# T4S default settings for BOM:
+set ::T4S_Defaults(BomApplication)     "PP01"
+set ::T4S_Defaults(BomAlternative)     "1"
+set ::T4S_Defaults(BomAction)          "5"
+set ::T4S_Defaults(BomUsage)           "1"
+set ::T4S_Defaults(BomPositionType)    "L"
+
+# T4S default settings for DIR:
+set ::T4S_Defaults(DIRType)            "Z11"  ;# Techn. Documentation
+set ::T4S_Defaults(DIRPart)            "001"
+set ::T4S_Defaults(DIRVersion)         "00"
+
+# T4S default settings for Equipment:
+set ::T4S_Defaults(Equi_Category)      "M"    ;# Equipment category
+
+# T4S default settings for Functional Location:
+set ::T4S_Defaults(FuncLoc_Category)   "M"    ;# LOV: I, M, S
+set ::T4S_Defaults(FuncLoc_Struct_Ind) "A"    ;# Functional Location category
+
+# T4S default settings for Vendor:
+set ::T4S_Defaults(VendorCompanyCode)  "0001"
+set ::T4S_Defaults(VendorAccountGroup) "MNFR"
+set ::T4S_Defaults(VendorCountry)      "DE"
+
+
+#***************************************************************************************************
+#   Source the customer specific mapping functions and all other customer specific
+#   function modules of the configuration (all *.sd files in the var/mmap directory):
+#***************************************************************************************************
+
+source -relax t4s_bom_mapping.sd;     # Mapping file for T4S bill of material transfer
+source -relax t4s_dir_mapping.sd;     # Mapping file for T4S document info record transfer
+# #source -relax t4s_ecm_mapping.sd;     # Mapping file for T4S engineering change master transfer
+# #source -relax t4s_equi_mapping.sd;    # Mapping file for T4S equipment transfer
+# #source -relax t4s_funcloc_mapping.sd; # Mapping file for T4S functional location transfer
+# #source -relax t4s_mm_item_import.sd;  # Mapping file for T4S material master import
+# #source -relax t4s_vendor_mapping.sd;  # Mapping file for T4S vendor transfer
+source -relax t4s_prop_mapping.sd;    # Mapping file for SAP data view
+source -relax t4s_query_mapping.sd;   # Mapping file for SAP match code search
+source -relax t4s_connection_mapping.sd;
+source -relax t4s_lov_mapping.sd;
+source -relax t4s_lovtxt_mapping.sd;
+source -relax t4s_genobj_mapping.sd;
+source -relax t4s_genbom_mapping.sd;
+source -relax t4s_bruning_webservices.sd;
+source -relax t4s_mm_mapping.sd;      # Mapping file for T4S material master transfer
+source -relax t4s_mm_mapping_produto.sd;
+source -relax t4s_mm_mapping_ferramenta.sd;
+source -relax t4s_mm_mapping_prototipo.sd;
+source -relax t4s_mm_mapping_materiaprima.sd;
+source -relax t4s_mm_mapping_remessa.sd;
+source -relax t4s_mm_mapping_industrializacao.sd;
+source -relax t4s_mm_mapping_tintas.sd;
+source -relax t4s_mm_mapping_embalagem.sd;
+source -relax t4s_mm_mapping_embalagemintcomprada.sd;
+source -relax t4s_genobj_mapping_portal_ibid.sd;
+source -relax t4s_genobj_mapping_ordem_venda.sd;
+source -relax t4s_genobj_mapping_registro_info_sd.sd;
+source -relax t4s_genobj_mapping_registro_preco_sd.sd;
+
+#Dinamic LOV Mappings
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy "T4S_IMPORT_LOV_MOEDA" "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob" "NONE" "::T4S::LOV::CUSTOM::IMPORT::GetLovBR4Moeda" "NONE" "NONE" "NONE" "T4S"]
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy "T4S_IMPORT_LOV_MATERIAL" "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob" "NONE" "::T4S::LOV::CUSTOM::IMPORT::GetLovBR4Material" "NONE" "NONE" "NONE" "T4S"]
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy "T4S_IMPORT_LOV_GRPMERC" "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob" "NONE" "::T4S::LOV::CUSTOM::IMPORT::GetLovBR4GrpMercadorias" "NONE" "NONE" "NONE" "T4S"]
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy "T4S_IMPORT_LOV_DEPOSITOS" "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob" "NONE" "::T4S::LOV::CUSTOM::IMPORT::GetLovBR4Depositos" "NONE" "NONE" "NONE" "T4S"]
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy "T4S_IMPORT_LOV_CLIENTE" "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob" "NONE" "::T4S::LOV::CUSTOM::IMPORT::GetLovBR4Cliente" "NONE" "NONE" "NONE" "T4S"]
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy "T4S_IMPORT_LOV_FAMILIA" "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob" "NONE" "::T4S::LOV::CUSTOM::IMPORT::GetLovBR4Familiaprodutos" "NONE" "NONE" "NONE" "T4S"]
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportMetaCodeProxy "T4S_COTACAO_VENCIDA" "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob" "NONE" "bruning_cotacao_vencida" "NONE" "NONE" "NONE" "T4S"]
+#
+# Let's activate the language we want
+#
+set strLanguageCode "pt_BR" ; # default language (check /var/lang/T4S/ for more language codes)
+#
+if { [info exists ::env(TP_LANGUAGE_CODE)] } {
+  set strLanguageCode $::env(TP_LANGUAGE_CODE)
+}
+#
+::msgcat::mclocale $strLanguageCode
+
+
+tpwrite -mtype INTERN "t4s_mapping_config.sd :: STOP INIT"
+if {$::errorInfo ne ""} {tpwrite -mtype ERROR "t4s_mapping_config.sd :: ERROR -> $::errorInfo"}

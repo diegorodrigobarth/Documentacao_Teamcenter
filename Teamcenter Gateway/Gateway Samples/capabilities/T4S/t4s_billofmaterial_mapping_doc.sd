@@ -1,0 +1,210 @@
+######
+# Maintain Sub-Item Data
+######
+
+##
+# General example
+##
+# read the reference designator
+set bl_ref_designator [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine bl_ref_designator]]
+# example handling for the support of sub position transfers
+if {[string length $bl_ref_designator] > 0} {
+  set ::SAPDat(Bom:Position:UPSKZ:$BomLineIndex)       "X"
+  set ::SAPDat(Bom:Position:MENGE:$BomLineIndex)       $Quantity
+  set NewSubPositionIndex [llength [array names ::SAPDat Bom:SubPosition:POSID:*]]
+  if {![info exists BomPositionInfo(Position:NoOfSubItems:$BomLineIndex)] } {
+    set BomPositionInfo(Position:NoOfSubItems:$BomLineIndex) 0
+  }
+  incr  BomPositionInfo(Position:NoOfSubItems:$BomLineIndex)
+  incr  NewSubPositionIndex
+  ::TPSAP::BOM::setSAPBomSubPositionStructure $NewSubPositionIndex $Position $bl_ref_designator $Quantity $BomPositionInfo(Position:NoOfSubItems:$BomLineIndex) $bl_ref_designator
+}
+
+##
+# Example for unpacked Teamcenter BOM lines:
+##
+set bl_ref_designator [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine bl_ref_designator]]
+# If the bl_ref_designator value is defined, we try to find the corresponding BOM position in the list
+if {[string length $bl_ref_designator] > 0} {
+  set BomLineIndex 0
+  foreach BomLine [array names ::SAPDat Bom:Position:POSNR:*] {
+    if {$::SAPDat($BomLine) eq $Position} {
+      set BomLineIndex [lindex [split $BomLine :] end]
+      break
+    }
+  }
+  if {$BomLineIndex == 0} {
+   if {$::T4S::BOM::MAPPING::CtrlParam(AutoInitOfPositionData) ne "TRUE"} {
+      incr BomPositionInfo(BomLineIndex)
+      ::TPSAP::BOM::initPositionStructure $BomPositionInfo(BomLineIndex)
+      set BomLineIndex $BomPositionInfo(BomLineIndex)
+    } else {
+      set BomLineIndex $PositionIndex
+    }
+  }
+} else {
+  if {$::T4S::BOM::MAPPING::CtrlParam(AutoInitOfPositionData) != "TRUE"} {
+    incr BomPositionInfo(BomLineIndex)
+    ::TPSAP::BOM::initPositionStructure $BomPositionInfo(BomLineIndex)
+    set BomLineIndex $BomPositionInfo(BomLineIndex)
+  } else {
+    set BomLineIndex $PositionIndex
+  }
+}
+
+if {[string length $bl_ref_designator] > 0} {
+  set ::SAPDat(Bom:Position:UPSKZ:$BomLineIndex)       "X"
+  set ::SAPDat(Bom:Position:MENGE:$BomLineIndex)       $Quantity
+  set NewSubPositionIndex [llength [array names ::SAPDat Bom:SubPosition:POSID:*]]
+  if {![info exists BomPositionInfo(Position:NoOfSubItems:$BomLineIndex)] } {
+     set BomPositionInfo(Position:NoOfSubItems:$BomLineIndex) 0
+  }
+  incr  BomPositionInfo(Position:NoOfSubItems:$BomLineIndex)
+  incr  NewSubPositionIndex
+  ::TPSAP::BOM::setSAPBomSubPositionStructure $NewSubPositionIndex $Position $bl_ref_designator $Quantity $BomPositionInfo(Position:NoOfSubItems:$BomLineIndex) $bl_ref_designator
+}
+
+
+######
+# Maintain Item Object Dependency
+######
+# ---------------------------------------------------------------------
+##
+# Method:         ::T4S::BOM::CUSTOM::MAPPING::maintainBOMLineSelectionCondition
+# \brief          Customer specific BOM position mapping function template
+#                 to maintain BOM line selection condition.
+#
+# \param          TransactionId unique ID for the transfer transaction
+# \param          PositionIndex Tc BOMLine index
+# \param          ItemType 
+# \param          ItemRevisionType 
+#
+# \param          args not used
+#
+# \author         kh, 20161122
+# \return         NONE
+#
+#
+proc maintainBOMLineSelectionCondition { TransactionId PositionIndex BomLineIndex ItemType ItemRevisionType args } {
+  #
+  variable BomPositionInfo
+  variable BomHeaderInfo
+  #
+  set rc "OK"
+  set FunctionName "[lindex [info level 0] 0]"
+  #
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with PositionIndex >$PositionIndex<, BomLineIndex >$BomLineIndex<, ItemType >$ItemType< and ItemRevisionType >$ItemRevisionType<"
+  #
+  set TcVariantMode "PRODUCT CONFIGURATOR" ; # Possible values: CLASSIC, MODULAR or PRODUCT CONFIGURATOR. If empty, no SAP BOM line selection will be created.
+  #
+  set TcVariantConditionOccNote "bl_variant_condition"; # Possible values: bl_variant_condition or bl_formula
+  #
+  if { [string toupper $TcVariantMode] eq "PRODUCT CONFIGURATOR" } {
+    set TcVariantConditionOccNote "#__bl_expression_dict__#"
+  }
+  #
+  set TcConditionString [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine $TcVariantConditionOccNote]
+  #
+  set SAPDependencySourceString    ""     ;# selection condition string in SAP syntax
+  set SAPDependencyInternalName    ""     ; # unique name used for global SAP dependencies (can be empty - in case of a global dependency this is mandatory and is set automatically)
+  set SAPDependencyExternalName    ""     ; # unique name used for global SAP dependencies - this name is mandatory and must be unique in the SAP system for global dependencies
+  set SAPDependencyStatus          "1"    ; # 1 = released; 2 = in preperation; 3 = locked (this is typically the case when there is a syntax error in the source string)
+  set SAPDependencyGroup           ""     ; # can be defined in the variant configuration customizing in order to group similar dependencies
+  set SAPDependencySortOrder       "0000" ; # defines the processing order of multiple object dependencies - usually not relevant for type SelectionCondition
+  set SAPDependencyDescList        [list $SAPDependencyExternalName $SAPDependencyExternalName] ; # defines the description in case of a global SAP dependency (can be a TCL list for more than one description)
+  set SAPDependencyDescLangList    [list "E" "D"] ; # defines the language of the description in case of a global SAP dependency (can be a TCL list for more than one description - must be the same order as SAPDependencyDescList)
+  set SAPDependencyDescLangIsoList [list "EN" "DE"] ; # defines the language of the description in ISO format in case of a global SAP dependency (can be a TCL list for more than one description - must be the same order as SAPDependencyDescList)
+  set SAPDependencyChangeNumber    ""     ; # only relevant for global SAP dependencies
+  #
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - TcVariantMode             -> >$TcVariantMode<"
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - TcConditionString         -> >$TcConditionString<"
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - SAPDependencyExternalName -> >$SAPDependencyExternalName<"
+  #
+  if { $TcConditionString ne "" } {
+    #
+    switch -exact -- [string toupper $TcVariantMode] {
+      "CLASSIC" {
+        #
+        # Classic/Legacy Variant Expression
+        #
+        set SAPDependencySourceString [::T4S::BOM::MAPPING::convertTcClassicSelectionCondition2SAP $TcConditionString]
+      }
+      "MODULAR" {
+        #
+        # Modular Variant Expression
+        #
+        if {[info exists BomHeaderInfo(TopItemId)]} {
+          set SAPDependencySourceString [::T4S::BOM::MAPPING::convertTcVariantSelectionCondition2SAP $TcConditionString $BomHeaderInfo(TopItemId)]
+        }
+      }
+      "PRODUCT CONFIGURATOR" {
+        #
+        # Product Configurator Variant Formula Expression
+        #
+        set SAPDependencySourceString [::T4S::BOM::MAPPING::convertTcSelectionCondition2SAP_2 $TcConditionString]
+      }
+    }
+  }
+  #
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - SAPDependencySourceString -> >$SAPDependencySourceString<"
+  #
+  # Check for global dependencies if the external name is empty or exceeds the max name length - SAP only allows 30 characters and truncates without an error message.
+  # Another restriction: The global dependency name cannot be numeric...
+  #
+  if { [info exists ::SAPDat(Bom:CtrlParam:Preceding:UpdateGlobalDependencies)] && $::SAPDat(Bom:CtrlParam:Preceding:UpdateGlobalDependencies) eq "TRUE" } {
+    #
+    # In case of global dependencies, SAP needs both names (the internal and the external name)...
+    #
+    set SAPDependencyInternalName $SAPDependencyExternalName
+    #
+    if { [string length $SAPDependencyExternalName] == 0 || [string length $SAPDependencyExternalName] > 30 || [string is digit $SAPDependencyExternalName] == 1 } {
+      #
+      set strErrorMessage "SAP global dependency name >$SAPDependencyExternalName< is numeric, is empty or exceeds the maximum number of allowed characters (30)!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+    #
+    # Perform check for mandatory description
+    #
+    if { [llength $SAPDependencyDescList] == 0 || ([llength $SAPDependencyDescLangList] == 0 && [llength $SAPDependencyDescLangIsoList] == 0) } {
+      #
+      set strErrorMessage "Missing or invalid definition of the description for SAP global dependency >$SAPDependencyExternalName<!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+  }
+  #
+  # Store valid SAP dependency data in the internal data buffer...
+  #
+  if { $rc eq "OK" && $SAPDependencySourceString ne "" } {
+    #
+    ::TPSAP::BOM::setSelectionCondition $BomLineIndex $SAPDependencySourceString $SAPDependencyInternalName $SAPDependencyExternalName $SAPDependencyStatus $SAPDependencyGroup $SAPDependencySortOrder $SAPDependencyDescList $SAPDependencyDescLangList $SAPDependencyDescLangIsoList $SAPDependencyChangeNumber
+  }
+  #
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished >$rc<!"
+  #
+  return $rc
+}
+
+######
+######
+
+######
+######
+######
+######
+######
+######
+######
+######
+######
+######
+######

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+===============================================================================
+                Copyright (c) 2003-2005 UGS Corporation
+                   Unpublished - All Rights Reserved
+===============================================================================
+File description:
+
+            Filename:   sap_text_locale.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+
+ -->
+<textsrv filename="sap_text_locale.xml">
+
+<key id="T4S_MaterialMaster">SAP 材質主屬性表</key>
+<key id="T4S_DocumentInfoRecord">SAP 文件資訊記錄</key>
+<key id="T4S_DocumentStructure">SAP 文件結構</key>
+<key id="T4S_BillOfMaterial">SAP 物料清單</key>
+<key id="T4S_OrderBillOfMaterial">SAP 訂單物料清單</key>
+<key id="T4S_EquipmentBillOfMaterial">SAP 設備物料清單</key>
+<key id="T4S_ChangeMaster">SAP 變更主屬性表</key>
+<key id="T4S_EquipmentMaster">SAP 設備主屬性表</key>
+<key id="T4S_FunctionalLocation">SAP 功能位置</key>
+<key id="T4S_PurchaseInfoRecord">SAP 採購資訊記錄</key>
+<key id="T4S_Vendor">SAP 提供商</key>
+<key id="T4S_GenericObject">SAP 一般物件</key>
+<key id="T4S_GenericBOM">SAP 一般 BOM</key>
+<key id="T4S_MaterialBatch">SAP 材質批次處理</key>
+<key id="T4S_Routing">SAP 會簽</key>
+<key id="T4S_ReferenceOperationSet">SAP 參考作業集</key>
+<key id="T4S_InspectionPlan">SAP 檢查計劃</key>
+<key id="T4S_ProductionOrder">SAP 生產訂單</key>
+<key id="T4S_Scheduler">SAP 計劃程式</key>
+<key id="T4S_iPPENode">SAP iPPE 節點</key>
+<key id="T4S_VariantClass">SAP 變型類</key>
+<key id="T4S_VariantCharacteristic">SAP 變型特性</key>
+<key id="T4S_VariantValueRestriction">SAP 變型類值限制</key>
+<key id="T4S_WBS_BillOfMaterial">SAP 工作分解結構物料清單</key>
+<key id="T4S_FunctionalLocationBillOfMaterial">SAP 功能位置物料清單</key>
+<key id="T4S_Transferkey">T4S：SAP 資料傳遞關鍵字</key>
+<key id="T4S_ConnectedSystem">T4S：您已連線到 SAP 系統：</key>
+<key id="T4S_System">SAP</key>
+<key id="T4S_ApplicationName">Teamcenter Gateway for SAP Business Suite and S/4HANA</key>
+<key id="T4S4_ApplicationName">Teamcenter Gateway for SAP S/4HANA</key>
+
+<key id="T4ST_System">SAP</key>
+ 
+<key id="T4O_Item">Oracle EBS 項目</key>
+<key id="T4O_BillOfMaterial">Oracle EBS 物料清單</key>
+<key id="T4O_ChangeOrder">Oracle EBS 變更指令</key>
+<key id="T4O_GenericObject">Oracle EBS 一般物件</key>
+<key id="T4O_GenericBOM">Oracle EBS 一般 BOM</key>
+<key id="T4O_Transferkey">T4O：Oracle EBS 資料傳遞關鍵字</key>
+<key id="T4O_ConnectedSystem">T4O：您已連線到 Oracle EBS 系統：</key>
+<key id="T4O_System">Oracle EBS</key>
+<key id="T4O_ApplicationName">Teamcenter Gateway for Oracle EBS</key>
+
+<key id="T4O_invalid_login_credentials">T4O：EBS 使用者、密碼或責任錯誤！</key>
+<key id="T4O_no_active_system">T4O：沒有可用的使用中 EBS 系統！</key>
+<key id="T4O_no_access_string">T4O：沒有可用的 EBS 存取字串。請驗證您的 t4o_mapping_conf.sd！</key>
+<key id="T4O_no_EBS_login_data">T4O：未指定 EBS 登入資料！</key>
+<key id="T4O_invalid_responsibility">T4O：使用者沒有給定責任！</key>
+<key id="T4O_invalid_language">T4O：語言無效！</key>
+
+
+<key id="T4EA_GenericObject">EA 一般物件</key>
+<key id="T4EA_GenericBOM">EA 一般 BOM</key>
+<key id="T4EA_System">EA</key>
+<key id="T4EA_Transferkey">T4EA：資料傳遞關鍵字</key>
+<key id="T4EA_ConnectedSystem">T4EA：您已連線到 EA 系統：</key>
+<key id="T4EA_ApplicationName">Teamcenter Gateway for Enterprise Applications</key>
+
+<key id="T4X_UnknownRuleError">未知業務規則錯誤</key>
+<key id="T4X_UnknownServiceError">未知應用程式服務錯誤</key>
+<key id="T4X_GetTcDataModule">Teamcenter Gateway 資料擷取模組</key>
+
+<key id="T4X_RuleEntryIsNull">RuleEntryTag 無效</key>
+<key id="T4X_NoEffectivityFound">狀態未包含任何有效性</key>
+<key id="T4X_NoEffectivityUnitExists">有效性未包含單位</key>
+<key id="T4X_NoEffectivityEndItemExists">有效性未包含頂層項目</key>
+<key id="T4X_NoEffectivityDateExists">有效性未包含任何日期</key>
+<key id="T4X_CreateRelationFailure">建立關係失敗</key>
+<key id="T4X_CopyRuleFailure">複製版本規則失敗</key>
+<key id="T4X_RelationTypeNotFound">找不到關係類型</key>
+<key id="T4X_CredentialAliasNotFound">未找到憑據別名</key>
+
+
+</textsrv>

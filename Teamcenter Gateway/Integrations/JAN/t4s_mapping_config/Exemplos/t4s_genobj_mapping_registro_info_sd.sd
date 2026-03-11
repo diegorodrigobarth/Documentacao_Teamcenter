@@ -1,0 +1,349 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Generic Object Mapping
+#
+# \file          t4s_genobj_mapping_template.sd
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred
+#                and additional information about the current transaction.
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n
+#
+# \pre           For the "Generic Object" transfer the following preferences are used:
+#                \li \c T4S_<GenObj>TypeList : list of allowed Teamcenter object types
+#                \li \c T4S_<GenObj>Mapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_<GenObj>Mapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_<GenObj>FieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+#                <GenObj> stands for the specified workflow argument "-TargetTypeName" value used in the generic transfer handler
+#
+
+
+
+namespace eval ::T4S::GENOBJ::CUSTOM::REGISTROINFOSD {
+  namespace export TC_Object2SAP_Object
+  namespace export performSapTransfer
+  namespace export SAP_Object2TC_Object
+  namespace export getObjectInfo
+  namespace export callCustomerRuleHandler
+
+	
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+  
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+	set Item                 $ItemRevisionType:items_tag:$ItemType
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	set Index "1"
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object setando variaveis"
+	
+	set SAPTipoOrdemVenda 	"ZVMI"
+	set SAPIdCliente		[::T4X::TC::MAPPING::FieldMapping $ItemRev br4Pecareproduzida];
+	set SAPId				[::T4X::TC::MAPPING::FieldMapping $Item item_id];
+	set SAPPlanta			[::T4X::TC::MAPPING::FieldMapping $Item br4Planta];
+	set SAPDataCriacao      [clock format [clock seconds] -format "%Y%m%d"]
+	
+	# Method:         '
+	set ::SAPDat(MyData:YKNMT_TAB:MANDT:1) "500" ; # Mandante
+    set ::SAPDat(MyData:XKNMT_TAB:VKORG:1) "1100" ; # Organização de vendas
+    set ::SAPDat(MyData:XKNMT_TAB:VTWEG:1) "10" ; # Canal de distribuição
+    set ::SAPDat(MyData:XKNMT_TAB:KUNNR:1) $SAPPlanta; # Nº cliente
+    set ::SAPDat(MyData:XKNMT_TAB:MATNR:1) $SAPId ; # Nº do material
+    set ::SAPDat(MyData:XKNMT_TAB:ERDAT:1) $SAPDataCriacao    ; # Data de criação do registro
+    set ::SAPDat(MyData:XKNMT_TAB:KDMAT:1) $SAPIdCliente ; # Nº material usado pelo cliente
+	set ::SAPDat(MyData:XKNMT_TAB:LPRIO:1) "02" ; # Prioridade de remessa
+    set ::SAPDat(MyData:XKNMT_TAB:MEINS:1) "PC" ; # Unidade de medida básica
+	set ::SAPDat(MyData:XKNMT_TAB:UPDKZ:1) "I" ; # Código de atualização
+
+		
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object Returns"
+	
+    return "OK"
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set rc "OK"
+	
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    # Define some relation name strings
+    set ItemRevisionType     $::TcData(ItemInfo:TypeName)
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Iniciando mapping reverso"
+	
+		## Grava a mensagem de retorno da integracao no Teamcenter
+		set T4STransferStatus "T4S transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value br4Gateway_2: $T4STransferStatus ++++++++++"  
+		::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_2 $T4STransferStatus
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Returns"
+	
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ObjectKey
+  # \param          args not used
+  # \return         list of status and object key
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  #  #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+   # #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Chamando a procedure getObjectInfo para  $TargetTypeName"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer
+  # \brief          Customer specific function to call SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \return         StatusDict dict structure with the following element:
+  #                          - Status OK|ERROR
+  #                          - OBJECT_KEY object key of the resulting object in the external system
+  #                          - ErrorMessage last error message
+  #                          - NoOfMessages 0 or n (optional if more that one error messages needs to be returned)
+  #                          - LogMessageMessage(1 .. n) (optional if more that one error messages needs to be returned)
+  #                          - LogMessageSeverity(1 .. n) (optional if more that one error messages needs to be returned)
+  #
+  #
+  proc performSapTransfer { TransactionId TargetTypeName args } {
+	
+  ############################################################
+  ##
+  # Method:         callRV_CUSTOMER_MATERIAL_UPDATE
+  # \tpinternal
+  # \brief          Calls SAP function 'RV_CUSTOMER_MATERIAL_UPDATE'.
+  #
+  # @todo1: Please add the needed additional status handling to the generated code
+  # @todo1: and add additional entries to the 'SAPOutDataDict' dict!
+  #
+  # \author         fs, 20221003
+  #
+  # \return         dict structure with the following elements:
+  #                  - Status OK|ERROR|JCO_ERROR
+  #                  - JCoStatus OK|ERROR
+  #                  - ErrorMessage last error message
+  #                  - NoOfMessages number of messages
+  #                  - LogMessageMessage(1 .. n)
+  #                  - LogMessageSeverity(1 .. n)
+  #                  @todo2: add additional entries to the 'SAPOutDataDict', if needed
+  #
+   
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+    dict set SAPOutDataDict Status "OK"
+    dict set SAPOutDataDict OBJECT_KEY ""
+    dict set SAPOutDataDict ErrorMessage ""
+
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer executando a funcao do SAP."
+	
+    dict set SAPInDataDict SAPFunction      ZRV_CUSTOMER_MATERIAL_UPDATE
+    dict set SAPInDataDict SAPInDataArray   ::SAPDat
+    dict set SAPInDataDict SAPOutDataArray  ::sap_result_array
+    dict set SAPInDataDict Pattern          MyData
+    dict set SAPInDataDict Commit           true
+    dict set SAPInDataDict CaloInit         false
+    dict set SAPInDataDict UseSAPGui        false
+    dict set SAPInDataDict UseSAPCallback   false
+    dict set SAPInDataDict VerifyDataKeys   false
+    dict set SAPInDataDict VerifyDataValues false
+    dict set SAPInDataDict VerifyErrors     true
+    dict set SAPInDataDict CloseConnection  true
+
+	#tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Pattern: $MyData"
+
+    set SAPOutDataDict [::TPSAP::performSapCall $SAPInDataDict]
+
+	if { [dict get $SAPOutDataDict Status] eq "OK" } {
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer Registro Info Criado  "
+	}
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer returns $SAPOutDataDict "
+	
+    return $SAPOutDataDict
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief     Customer specific object RuleHandler function template
+  #
+  #
+  # \author         kh, 25.10.2005
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  #                 named "-user_rule". If the argument is not specified the value
+  #                 is "Default"
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+    return "OK"
+  }
+}
+
+      ###################
+      # todo3: based on the following export parameters or table result information you could define your requested resulting status
+      ###################
+      #
+      #
+      # TCATALOG_TAB->.
+      # ::sap_result_array(TCATALOG_TAB:TDOBJECT:$Index) ; # Textos: objeto de aplicação
+      # ::sap_result_array(TCATALOG_TAB:TDNAME:$Index) ; # Nome
+      # ::sap_result_array(TCATALOG_TAB:TDID:$Index) ; # ID de texto
+      # ::sap_result_array(TCATALOG_TAB:TDSPRAS:$Index) ; # Código de idioma
+      # ::sap_result_array(TCATALOG_TAB:FUNCTION:$Index) ; # Modificação efectuada ao texto
+      # ::sap_result_array(TCATALOG_TAB:KEEP:$Index) ; # Caractere
+      # ::sap_result_array(TCATALOG_TAB:RENAME:$Index) ; # Campo de seleção (Sim ou Não)
+      # ::sap_result_array(TCATALOG_TAB:ID:$Index) ; # SAPscript: ID para catálogo de textos
+      # ::sap_result_array(TCATALOG_TAB:COPYINDEX:$Index) ; # Nº de linhas de tabelas internas
+      # ::sap_result_array(TCATALOG_TAB:IS_REFTEXT:$Index) ; # Campo de seleção (Sim ou Não)
+      #
+      # XKNMT_TAB->.
+      # ::sap_result_array(XKNMT_TAB:MANDT:$Index) ; # Mandante
+      # ::sap_result_array(XKNMT_TAB:VKORG:$Index) ; # Organização de vendas
+      # ::sap_result_array(XKNMT_TAB:VTWEG:$Index) ; # Canal de distribuição
+      # ::sap_result_array(XKNMT_TAB:KUNNR:$Index) ; # Nº cliente
+      # ::sap_result_array(XKNMT_TAB:MATNR:$Index) ; # Nº do material
+      # ::sap_result_array(XKNMT_TAB:ERNAM:$Index) ; # Nome do responsável que adicionou o objeto
+      # ::sap_result_array(XKNMT_TAB:ERDAT:$Index) ; # Data de criação do registro
+      # ::sap_result_array(XKNMT_TAB:SORTL:$Index) ; # Campo de seleção
+      # ::sap_result_array(XKNMT_TAB:KDMAT:$Index) ; # Nº material usado pelo cliente
+      # ::sap_result_array(XKNMT_TAB:POSTX:$Index) ; # Denominação do material pelo cliente
+      # ::sap_result_array(XKNMT_TAB:LPRIO:$Index) ; # Prioridade de remessa
+      # ::sap_result_array(XKNMT_TAB:MINLF:$Index) ; # Qtd.mínima fornecimento no processamento da nota de remessa
+      # ::sap_result_array(XKNMT_TAB:MEINS:$Index) ; # Unidade de medida básica
+      # ::sap_result_array(XKNMT_TAB:CHSPL:$Index) ; # Partição do lote de produção permitida
+      # ::sap_result_array(XKNMT_TAB:KZTLF:$Index) ; # Remessa parcial a nível de item
+      # ::sap_result_array(XKNMT_TAB:ANTLF:$Index) ; # Número máximo de fornecimentos parciais permitidos por item
+      # ::sap_result_array(XKNMT_TAB:UNTTO:$Index) ; # Limite de tolerância para fornecimento incompleto
+      # ::sap_result_array(XKNMT_TAB:UEBTO:$Index) ; # Limite de tolerância para fornecimento excessivo
+      # ::sap_result_array(XKNMT_TAB:UEBTK:$Index) ; # Fornec.excess.não limit.permitido
+      # ::sap_result_array(XKNMT_TAB:WERKS:$Index) ; # Centro (próprio ou externo)
+      # ::sap_result_array(XKNMT_TAB:RDPRF:$Index) ; # Perfil de arredondamento
+      # ::sap_result_array(XKNMT_TAB:MEGRU:$Index) ; # Grupo unidade medida
+      # ::sap_result_array(XKNMT_TAB:J_1BTXSDC:$Index) ; # Código de imposto SD
+      # ::sap_result_array(XKNMT_TAB:VWPOS:$Index) ; # Utilização do item
+      # ::sap_result_array(XKNMT_TAB:UPDKZ:$Index) ; # Código de atualização
+      #
+      # YKNMT_TAB->Client.
+      # ::sap_result_array(YKNMT_TAB:MANDT:$Index) ; # Mandante
+      # ::sap_result_array(YKNMT_TAB:VKORG:$Index) ; # Organização de vendas
+      # ::sap_result_array(YKNMT_TAB:VTWEG:$Index) ; # Canal de distribuição
+      # ::sap_result_array(YKNMT_TAB:KUNNR:$Index) ; # Nº cliente
+      # ::sap_result_array(YKNMT_TAB:MATNR:$Index) ; # Nº do material
+      # ::sap_result_array(YKNMT_TAB:ERNAM:$Index) ; # Nome do responsável que adicionou o objeto
+      # ::sap_result_array(YKNMT_TAB:ERDAT:$Index) ; # Data de criação do registro
+      # ::sap_result_array(YKNMT_TAB:SORTL:$Index) ; # Campo de seleção
+      # ::sap_result_array(YKNMT_TAB:KDMAT:$Index) ; # Nº material usado pelo cliente
+      # ::sap_result_array(YKNMT_TAB:POSTX:$Index) ; # Denominação do material pelo cliente
+      # ::sap_result_array(YKNMT_TAB:LPRIO:$Index) ; # Prioridade de remessa
+      # ::sap_result_array(YKNMT_TAB:MINLF:$Index) ; # Qtd.mínima fornecimento no processamento da nota de remessa
+      # ::sap_result_array(YKNMT_TAB:MEINS:$Index) ; # Unidade de medida básica
+      # ::sap_result_array(YKNMT_TAB:CHSPL:$Index) ; # Partição do lote de produção permitida
+      # ::sap_result_array(YKNMT_TAB:KZTLF:$Index) ; # Remessa parcial a nível de item
+      # ::sap_result_array(YKNMT_TAB:ANTLF:$Index) ; # Número máximo de fornecimentos parciais permitidos por item
+      # ::sap_result_array(YKNMT_TAB:UNTTO:$Index) ; # Limite de tolerância para fornecimento incompleto
+      # ::sap_result_array(YKNMT_TAB:UEBTO:$Index) ; # Limite de tolerância para fornecimento excessivo
+      # ::sap_result_array(YKNMT_TAB:UEBTK:$Index) ; # Fornec.excess.não limit.permitido
+      # ::sap_result_array(YKNMT_TAB:WERKS:$Index) ; # Centro (próprio ou externo)
+      # ::sap_result_array(YKNMT_TAB:RDPRF:$Index) ; # Perfil de arredondamento
+      # ::sap_result_array(YKNMT_TAB:MEGRU:$Index) ; # Grupo unidade medida
+      # ::sap_result_array(YKNMT_TAB:J_1BTXSDC:$Index) ; # Código de imposto SD
+      # ::sap_result_array(YKNMT_TAB:VWPOS:$Index) ; # Utilização do item
+      # ::sap_result_array(YKNMT_TAB:UPDKZ:$Index) ; # Código de atualização
+      #
+      ###################
+      # end of todo3
+      ###################

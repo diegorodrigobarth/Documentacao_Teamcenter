@@ -1,0 +1,66 @@
+namespace eval ::CUSTOMNAME::UTILITIES {
+	proc StartsWith { value char } {
+		Log DEBUG "---[lindex [info level 0] 0]---"
+		if { [string index $value 0] eq "$char"} {
+			return true
+		}
+		return false
+	}
+	
+	proc StringContains { value variable } {
+		Log DEBUG "---[lindex [info level 0] 0]---"
+		if {[string first $variable $value] != -1} {
+			return true
+		}
+		return false
+	}
+	
+	proc locateItem_tag { item_id } {
+		Log DEBUG "---[lindex [info level 0] 0]---"
+		set ItkStatus  [::ITK::ITEM_find $item_id]
+		set tag [lindex [lindex $ItkStatus 1] 0]
+		set rev_tag ""
+		if { $tag ne ""} {
+			set ItkStatus  	[::ITK::ITEM_ask_latest_rev $tag]
+			set rev_tag		[lindex $ItkStatus 1]
+		}
+		return "$tag $rev_tag"
+	}
+
+	proc Log {mode text} {
+		tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ${mode} "${text}"
+		#puts "${text}"
+	}
+	
+	proc executeITK {func tag {args ""} } {
+		if {$args eq ""} {
+			set ItkStatus [::ITK::$func	$tag]
+		} else {
+			set ItkStatus [::ITK::$func	$tag {*}$args]
+		}
+		if {[::ITK::isITK_ok $ItkStatus]} {
+			tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype NOTE "\[$ItkStatus\]"
+			return $ItkStatus
+		} else { 
+			Log ERROR "XXXX - executeITK with args=$args"
+			Log ERROR "XXXX  Error code: [::ITK::getITKStatusNumber $ItkStatus]"
+			Log ERROR "XXXX  Error Message: [::ITK::getErrorMessage4Status $ItkStatus]"
+			return ""
+		}
+	}
+
+		
+		
+}
+
+
+
+
+
+
+
+
+
+
+
+

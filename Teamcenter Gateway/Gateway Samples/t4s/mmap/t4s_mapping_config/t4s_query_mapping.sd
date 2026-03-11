@@ -1,0 +1,272 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for T4S external query functions
+#
+# \details       The namespace contains the custom specific userexit to execute a Teamcenter user query via a SAP match code search function.
+#
+# \pre           For the external search the following preferences are used:
+#                \li \c TC_customization_libraries : list of custom specific libraries, e.g. libt4x_query
+#                \li \c T4X_SupportedUserQueries : list of supported external queries
+#                \li \c T4X_QUERY_TargetSystem4<QueryName> : application which should execute the query, e.g. T4S\n 
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::QUERY::CUSTOM::MAPPING {
+  namespace export executeQuery
+  namespace export importQueryRowViaBatch
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::QUERY::CUSTOM::MAPPING::executeQuery4MaterialMaster
+  ##
+  #
+  # \brief         Customer specific auxiliary function to search for material master in SAP
+  #
+  # \details       The procedure is called by \c executeQuery for query \c Find_MaterialMaster_in_SAP.\n
+  #                The procedure does a match code search in SAP. The two input fields are combined with OR.
+  #                The parameters are transferred via the global \c ::SAPDat array.\n
+  #                The query result is stored in global array \c ::StatusInfo.
+  #
+  # \param         SessionId Unique session ID for the users Teamcenter session
+  # \param         QueryName Query name to be executed
+  # \param         args Not used
+  #
+  # \return        OK
+  #
+  # ------------------------------------------------------------------------------------------------------
+
+  proc executeQuery4MaterialMaster {SessionId QueryName args} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $QueryName"
+
+    # Prepare ::SAPDat array with query information 
+    
+    # -- Define maximum number of result list 
+    set ::SAPDat(MaterialSelection:PARAMETER:MAX_ROWS)          100
+    
+    # -- MATNRSELECTION->Structure for Material Master BAPI Interface: Material No. Range
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "SAP Id"]
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "+++++++ search value for SAP Id = >[lindex $MyArgValueList 1]<"
+      set ::SAPDat(MaterialSelection:MATNRSELECTION:SIGN:1)       "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(MaterialSelection:MATNRSELECTION:OPTION:1)     "CP" ; # Selection operator OPTION for range tables
+      set ::SAPDat(MaterialSelection:MATNRSELECTION:MATNR_LOW:1)  [lindex $MyArgValueList 1]   ;# From material number
+      set ::SAPDat(MaterialSelection:MATNRSELECTION:MATNR_HIGH:1) "" ; # To material number
+    }
+
+    # -- MATERIALSHORTDESCSEL->Structure for Material Master BAPI Interface: Short Description Range
+    set MyArgValueList [::T4X::TC::MAPPING::getQueryArgumentValue "SAP Description"]
+    if {[lindex $MyArgValueList 0] eq "OK" && [string length [lindex $MyArgValueList 1]] > 0} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "+++++++ search value for SAP Description = >[lindex $MyArgValueList 1]<"
+      set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:SIGN:1)       "I" ; # Inclusion/exclusion criterion SIGN for range tables
+      set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:OPTION:1)     "CP" ; # Selection operator OPTION for range tables
+      set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:DESCR_LOW:1)  [lindex $MyArgValueList 1]; # Material description from
+      set ::SAPDat(MaterialSelection:MATERIALSHORTDESCSEL:DESCR_HIGH:1) "" ; # Material description to
+    }
+
+    # -- MANUFACTURERPARTNUMB->BAPI Structure for Material
+    set ::SAPDat(MaterialSelection:MANUFACTURERPARTNUMB:MANU_MAT:1) "" ; # Manufacturer part number
+    set ::SAPDat(MaterialSelection:MANUFACTURERPARTNUMB:MFR_NO:1)   "" ; # Manufacturer number
+
+    # -- PLANTSELECTION->Structure for BAPI interface mat.master: Range - plant
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:SIGN:1)       "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:OPTION:1)     "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:PLANT_LOW:1)  "" ; # From plant
+    set ::SAPDat(MaterialSelection:PLANTSELECTION:PLANT_HIGH:1) "" ; # To plant
+
+    # -- STORAGELOCATIONSELECT->Structure for BAPI interface mat. master: Range SLoc
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:SIGN:1)        "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:OPTION:1)      "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:STLOC_LOW:1)   "" ; # From storage location
+    set ::SAPDat(MaterialSelection:STORAGELOCATIONSELECT:STLOC_HIGH:1)  "" ; # To storage location
+
+    # -- SALESORGANISATIONSELECTION->Structure for Material Master BAPI Interface: SOrg. Range
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SIGN:1)          "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:OPTION:1)        "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SALESORG_LOW:1)  "" ; # Sales Organization From
+    set ::SAPDat(MaterialSelection:SALESORGANISATIONSELECTION:SALESORG_HIGH:1) "" ; # Sales Organization To
+
+    # -- DISTRIBUTIONCHANNELSELECTION->Structure for Material Master BAPI Interface: DChannel Range
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:SIGN:1)            "" ; # Inclusion/exclusion criterion SIGN for range tables
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:OPTION:1)          "" ; # Selection operator OPTION for range tables
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:DISTR_CHAN_LOW:1)  "" ; # Distribution Channel From
+    set ::SAPDat(MaterialSelection:DISTRIBUTIONCHANNELSELECTION:DISTR_CHAN_HIGH:1) "" ; # Distribution Channel To
+    
+    # Do the search
+    ::TPSAP::MM::getMaterialList $SessionId
+
+    # Copy the result to another array
+    array set localMMResultDat [array get ::MMResultDat]
+  
+    set QueryResult [array names localMMResultDat BAPIMATLST:MATERIAL:*]
+    set ::StatusInfo(Query:NumberOfRows) [llength $QueryResult]
+      
+    # Prepare ::StatusInfo array with query result
+    
+    # -- Define the columns with descriptions for the search result
+    set ::StatusInfo(Query:NumberOfColumns) "4"
+    set ::StatusInfo(Query:Column:0)        ""; # Index 0 columns has to stay empty, it contains internal search query info that shall not be shown
+    set ::StatusInfo(Query:Column:1)        "Material Object String"
+    set ::StatusInfo(Query:Column:2)        "Material Number"
+    set ::StatusInfo(Query:Column:3)        "Material Short Description"
+  
+    # -- Write the search result lines into the rows
+    #
+    set RowIndex 0
+    foreach RowInfo $QueryResult {
+      set Index [lindex [split $RowInfo :] end]
+  
+      # For each line at the index 0 we need to give the internal TC search query data which is needed for copy to clipboard functionality.
+      # The line is build with the buildRowQueryDataString procedure - input parametes are queryName, name of search field, value for search field - in this case the external SAP ID     
+      set ::StatusInfo(Query:Row:$RowIndex:0) [buildRowQueryDataString "Find_MaterialMaster_in_TC" "SAP Id" [::TPSAP::MM::getExternalMaterialNumber $localMMResultDat($RowInfo)]]
+      
+      set ::StatusInfo(Query:Row:$RowIndex:1) "$localMMResultDat($RowInfo) : $localMMResultDat(BAPIMATLST:MATL_DESC:$Index)"
+      set ::StatusInfo(Query:Row:$RowIndex:2) $localMMResultDat($RowInfo)
+      set ::StatusInfo(Query:Row:$RowIndex:3) $localMMResultDat(BAPIMATLST:MATL_DESC:$Index)
+      incr RowIndex
+    }
+  
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc  
+  }  
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::QUERY::CUSTOM::MAPPING::buildRowQueryDataString
+  ##
+  #
+  # \brief         Customer specific auxiliary function to build the result string for Teamcenter containing TCQuery, FieldName, Value in a special format
+  #
+  # \details       The procedure is called by \c executeQuery4MaterialMaster.\n
+  #
+  # \param         RowQueryName Name of the query to search within Teamcenter
+  # \param         EntryFieldName Name of the search field
+  # @param         EntryValue The value for the search field
+  # @param         RowQueryDataString Used to build row query search string with more then 1 entry
+  # \param         args Not used
+  #
+  # \return        string for Teamcenter containing TCQuery, FieldName, Value in a special format
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc buildRowQueryDataString {RowQueryName EntryFieldName EntryValue {RowQueryDataString ""} args} {  
+    if {[string trim $RowQueryDataString] eq ""} {
+      set RowQueryDataString "${RowQueryName}:${EntryFieldName}=${EntryValue};"
+    } else {
+      set RowQueryDataString "${RowQueryDataString}${EntryFieldName}=${EntryValue};"
+    }
+    return $RowQueryDataString
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::QUERY::CUSTOM::MAPPING::executeQuery
+  ##
+  #
+  # \brief         Customer specific user-exit to execute a Teamcenter user query via a SAP match code search function
+  #
+  # \details       Depending on the query name a procedure is called which handles the external search.
+  #
+  # \param         SessionId Unique session ID for the users Teamcenter session
+  # \param         QueryName Query name to be executed
+  #
+  # \return        \c OK or \c UNKNOWN
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc executeQuery {SessionId QueryName} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $QueryName"
+    
+    # Call the query name dependent procedure
+    if {$QueryName eq "Find_MaterialMaster_in_SAP"} {
+      set rc [::T4S::QUERY::CUSTOM::MAPPING::executeQuery4MaterialMaster $SessionId $QueryName]
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "+++ $FunctionName: Query $QueryName is unknown."
+      set rc "UNKNOWN"
+    }
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc  
+  }  
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::QUERY::CUSTOM::MAPPING::importQueryRowViaBatch
+  ##
+  #
+  # \brief         Customer specific user-exit to import a Teamcenter user query row via the T4S Batchserver
+  #
+  # \details       The procedure creates a batch job based on template \c T4S_IMPORT_MM.
+  #
+  # \param         SessionId Unique session ID for the users Teamcenter session
+  # \param         QueryName Query name which was executed before
+  # \param         ObjectKey SAP Id used for query
+  # \param         args Not used
+  #
+  # \return        \c OK or \c UNKNOWN
+  #
+  # ------------------------------------------------------------------------------------------------------
+  proc importQueryRowViaBatch {SessionId QueryName ObjectKey args} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $QueryName $ObjectKey"
+
+    # createBatchjob {FunctionName ImportObjectId {TransferDirection "TC_IMPORT"} {ZTabId NONE} {AdditionalInfo NONE} {SessionId BATCH} {Filter NONE} {DependOnIds {}} args}
+    #
+    if {$QueryName eq "Find_MaterialMaster_in_SAP"} {
+      # Prepare the search query string for additionalInfo     
+      set ImportQueryName "Find_MaterialMaster_in_TC"
+      set FieldName       "SAP Id"
+      set MaterialNumber  [string trim [lindex [split $ObjectKey :] 0]]
+      set AdditionalInfo [list "QUERY" "$ImportQueryName $FieldName $MaterialNumber"]
+      set rc [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_MM $MaterialNumber "SAP2TC" NONE $AdditionalInfo]
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "+++ $FunctionName: Query $QueryName is unknown."
+      set rc UNKNOWN
+    }    
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc  
+  }
+}

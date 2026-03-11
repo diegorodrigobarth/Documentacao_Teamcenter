@@ -1,0 +1,356 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for T4S material master import
+#
+# \details       The namespace contains the custom specific part of a T4S material master import:
+#                \li Procedure \b getMaterialMasterInfo reads the related SAP material master information
+#                \li Procedure \b selectTC_Object searches for the related Teamcenter item using Teamcenter query \c Find_MaterialMaster_in_TC
+#                \li Procedure \b createTC_Object creates a new Teamcenter item and item revision if item not exists
+#                \li Procedure \b SAP_MaterialMasterMapping2TC_Object maps SAP attributes to Teamcenter attributes (so called \c reverse \c mapping)
+#                \li Procedure \b updateTC_Object updates the new created Teamcenter item and item revision
+#
+# \note          All transfers from SAP to Teamcenter are executed asynchronously via batch job.\n
+#                For the T4S Material Master Import the pre-defined import batch job template \c T4S_IMPORT_MM exists.\n
+#                For the data exchange between SAP and T4S the internal TCL array \c ::SAPMatDat is used.\n
+#                For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.\n
+#                SAP attributes can be read from \c ::SAPDat using function \c ::T4S::TC::MAPPING::SAPFieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n 
+#
+# \pre           For the material master import the following preferences are used:
+#                \li \c T4S_MaterialMasterTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_MaterialMasterMapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping \n
+#                \li \c T4S_MaterialMasterFieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)\n
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::MM::CUSTOM::ITEM::IMPORT {
+  namespace export SAP_MaterialMasterMapping2TC_Object
+  namespace export selectTC_Object
+  namespace export createTC_Object
+  namespace export updateTC_Object
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::ITEM::IMPORT::getMaterialMasterInfo
+  ##
+  #
+  # \brief         Customer specific mapping function to read material master data from SAP
+  #
+  # \details       The procedure reads the related SAP material master information.\n
+  #                Input parameter \c ObjectKey is retrieved from batch job attribute \c ImportObjectId.
+  #
+  # \param         ObjectKey SAP Id of material master
+  # \param         AdditionalInfo Not used
+  # \param         args Not used
+  #
+  # \return        Return code used by the following import function. 
+  #                The following values are valid:
+  #                \n \c OK \c $ObjectKey  -> T4S will continue the batch job execution with proc \c selectTC_Object
+  #                \n \c SKIPPED                -> T4S will abort batch job execution, ZPTC entry (if configured) will be update to E2S_STATUS C (cancelled)
+  #                \n \c ERROR \c $ErrorMessage -> T4S will abort batch job execution, ZPTC entry (if configured) will be update to E2S_STATUS E (error)
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc getMaterialMasterInfo {ObjectKey AdditionalInfo args} {
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    # Define default return code
+    set rc "ERROR"
+    
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ObjectKey"
+    
+    # Check for SAP connection
+    set SAPVERSION [::TPSAP::getReleaseInfo]
+    
+    # Get material master info
+    if {$SAPVERSION ne "UNKNOWNRELEASE"} {
+      if {$SAPVERSION eq "46A" || $SAPVERSION eq "46B" || $SAPVERSION eq "46C" } {
+        set rc [::TPSAP::MM::getMaterialMasterInfo $ObjectKey]
+        set rc [::TPSAP::MM::getMaterialMasterInfoRfc $ObjectKey]
+      } else {
+        set rc [::TPSAP::MM::getAllMaterialMasterInfos $ObjectKey]
+      }
+      lappend rc $ObjectKey
+    } else {
+      lappend rc "NO Connection to SAP"
+    }
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+
+    return $rc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object
+  ##
+  #
+  # \brief         Customer specific mapping function to identify the corresponding target item revision
+  #
+  # \details       The procedure identifies the corresponding Teamcenter item revision using the Teamcenter query \c Find_MaterialMaster_in_TC.
+  #
+  # \param         Function Name of the batch job template
+  # \param         ObjectKey SAP Id of material master
+  # \param         AdditionalInfo additional information 
+  # \param         args Not used
+  #
+  # \return        Return code used by the following import function. 
+  #                The following values are valid:
+  #                \n \c FOUND \c $ItemRevisionTag            -> T4X will continue the import execution with proc \c SAP_MaterialMasterMapping2TC_Object  
+  #                \n \c OK \c $ItemRevisionTag               -> T4X will continue the import execution with proc \c SAP_MaterialMasterMapping2TC_Object
+  #                \n \c NOT_FOUND \c $ErrorMessage           -> T4X will continue the import execution with proc \c createTC_Object (using search query)
+  #                \n \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using ::ITK::ITEM_exists)
+  #                \n \c SKIPPED                              -> T4X will stop the import execution successfully without an error
+  #                \n \c any other return value               -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  #
+  # ------------------------------------------------------------------------------------------------------ 
+  
+  proc selectTC_Object {Function ObjectKey AdditionalInfo args} {
+  
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    # Define default return code
+    set rc "ERROR"
+    
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Function $ObjectKey"
+
+    # Check if ObjectKey is empty
+    if {$ObjectKey eq ""} {
+      # Prepare error message and return
+      lappend rc "SAP Id is missing"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+      return $rc
+    }
+ 
+    # Call the Teamcenter query
+    #
+    # The parameter ObjectKey is always in the internal format that you need for asking SAP for more data.
+    # For search in TC, the external format is needed (cut leading zeros...):
+    set SAPId    [::TPSAP::MM::getExternalMaterialNumber $ObjectKey]
+    set QueryResult [::ITK::executeQuery "Find_MaterialMaster_in_TC" "SAP Id" $SAPId] 
+    
+    # Check query result
+    if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName -> [llength [lindex $QueryResult 1]] Item(s) found"
+      if {[llength [lindex $QueryResult 1]] == 0} {
+        # No hits -> prepare error message
+        set rc "NOT_FOUND"
+        
+      } elseif {[llength [lindex $QueryResult 1]] == 1} {
+        # One hit -> find item revision
+        set ItemTag [lindex [lindex $QueryResult 1] 0]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName -> ItemTag $ItemTag"   
+        
+        set ItemRevStatus [::ITK::ITEM_ask_latest_rev $ItemTag]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName -> ::ITK::ITEM_ask_latest_rev -> ItemRevStatus $ItemRevStatus"   
+
+        if {[llength $ItemRevStatus] == 2 && [lindex $ItemRevStatus 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName -> [llength [lindex $ItemRevStatus 1]] ItemRevision(s) found"
+          if {[llength [lindex $ItemRevStatus 1]] == 1} {
+            # One item revision found
+            set rc "FOUND"
+            lappend rc [lindex [lindex $ItemRevStatus 1] 0]
+          } else {
+            # More than one item revision -> -> write to session log
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName -> More than one ItemRevisions found for material number $SAPId!"
+          }
+        } elseif {[llength $ItemRevStatus] == 2} {
+          # Prepare error message
+          lappend rc [lindex $ItemRevStatus 1]
+        }
+        
+      } else {
+        # More than one hit -> write to session log
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName -> More than one Item found for material number $SAPId!"
+      }
+      
+    } elseif {[llength $QueryResult] == 2} {
+      # Prepare error message
+      lappend rc [lindex $QueryResult 1]
+    }
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+
+    return $rc
+  }
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::ITEM::IMPORT::createTC_Object
+  ##
+  #
+  # \brief         Customer specific mapping function to create a Teamcenter item and item revision
+  #
+  # \details       The procedure creates a new Teamcenter item and item revision.
+  #
+  # \param         Function Name of the batch job template
+  # \param         ObjectKey SAP Id of material master
+  # \param         AdditionalInfo additional information 
+  # \param         args Not used
+  #
+  # \return        Return code used by the following import function. 
+  #                The following values are valid:
+  #                \n \c OK \c $ItemTag         -> T4S will continue the batch job execution with proc \c SAP_MaterialMasterMapping2TC_Object
+  #                \n \c SKIPPED                -> T4S will abort batch job execution by going to cleanup procedure directly
+  #                \n \c any other return value -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  #
+  #
+  # ------------------------------------------------------------------------------------------------------ 
+  
+  proc createTC_Object {Function ObjectKey AdditionalInfo args} {
+  
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    # Define default return code
+    set rc "ERROR"
+    
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Function $ObjectKey"
+
+    # Define the basic data of item
+    set NewItemType       "Item"
+    set NewItemId         ""; # Item Id will be created automatically
+    set NewItemName       [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey MATERIALDESCRIPTION:MATL_DESC:1]
+    set NewItemRevisionId "000"
+
+    # Create item without support of multi field keys
+    set rc [::T4X::CUSTOM::MAPPING::TOOLBOX::createTC_Object $NewItemId $NewItemName $NewItemRevisionId $NewItemType]
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+
+    return $rc
+  }
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::ITEM::IMPORT::SAP_MaterialMasterMapping2TC_Object
+  ##
+  #
+  # \brief         Customer specific mapping function for writing SAP attributes to Teamcenter attributes
+  #
+  # \details       The procedure maps some SAP attributes to Teamcenter attributes 
+  #                \n \c SAP \c Id -> \c user_data_1
+  #                \n \c SAP \c OLD_MAT_NO -> \c user_data_2
+  #                \n \c T4S \c import \c status -> \c item_comment  
+  #
+  # \param         Function Name of the batch job template
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectKey SAP Id of material master
+  # \param         args Not used
+  #
+  # \return        No return code required
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc SAP_MaterialMasterMapping2TC_Object {Function ItemType ItemRevisionType ObjectKey AdditionalInfo args} {
+  
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Function $ItemType $ItemRevisionType $ObjectKey"
+    
+    # Define some relation name strings
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    
+    # Read some attributes from SAP object and define import status string
+    #
+    # The parameter ObjectKey is always in the internal format that you need for asking SAP for more data.
+    # For storing in TC, the external format is recommended (cut leading zeros...):
+    set SAPId    [::TPSAP::MM::getExternalMaterialNumber $ObjectKey]
+    set SAPOldMatNo [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:OLD_MAT_NO]
+    set T4SImportStatus "Imported from $::T4S::SapInfo(SapSystem) at [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+
+    # Store data to Teamcenter and write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'user_data_1': '$SAPId' ++++++++++"  
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster user_data_1 $SAPId
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'user_data_2': '$SAPOldMatNo' ++++++++++"  
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster user_data_2 $SAPOldMatNo
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'item_comment': '$T4SImportStatus' ++++++++++"  
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster item_comment $T4SImportStatus
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName ends"
+  }
+  
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::ITEM::IMPORT::updateTC_Object
+  ##
+  #
+  # \brief         Customer specific mapping function to start an additional customer specific post-action after the normal update
+  #
+  # \details       The procedure updates the new Teamcenter item or item revision and saves the changes.
+  #
+  # \param         Function Name of the batch job template
+  # \param         ItemTag Teamcenter item tag
+  # \param         ItemRevisionTag Teamcenter item revision tag
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         ObjectKey SAP Id of material master
+  # \param         args Not used
+  #
+  # \return        Return code used by the following import function. 
+  #                The following values are valid:
+  #                \n \c OK        -> T4S will continue and pass the return code as \c BatchJobStatus to proc \c cleanUp
+  #                \n \c SKIPPED   -> T4S will continue and pass the return code as \c BatchJobStatus to proc \c cleanUp
+  #                \n \c ERROR     -> T4S will continue and pass the return code as \c BatchJobStatus to proc \c cleanUp
+  #
+  # ------------------------------------------------------------------------------------------------------ 
+  
+  proc updateTC_Object {Function ItemTag ItemRevisionTag ItemType ItemRevisionType ObjectKey AdditionalInfo args} {
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    # Define default return code
+    set rc "OK"
+    
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Function $ObjectKey"
+    
+    # Try to save the item (to satisfy TC complex properties)
+    set ItemInfo [::ITK::AOM_refresh_lock $ItemTag]
+    if {[lindex $ItemInfo 0] != 0} {
+      set rc [list ERROR [tpco_formatHEX16 [lindex $ItemInfo 1]]]
+    } else {
+      set rc [::T4X::CUSTOM::MAPPING::TOOLBOX::saveItemWithUnlock $ItemTag]
+    }
+    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+
+    return $rc
+  }  
+}

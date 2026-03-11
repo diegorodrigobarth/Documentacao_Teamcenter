@@ -1,0 +1,1539 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file          t4s_bom_item_import_template.sd
+# \brief         Customer specific namespace template for the bill of material based
+#                Tc item import/update.
+#
+# \author        J.S., 20060417
+#
+#
+
+namespace eval ::T4S::iPPE::NODES::CUSTOM::IMPORT {
+
+  namespace export getImportBomInfo
+  namespace export getCurrentTcBomInfo
+  namespace export importBOM2TcBOM
+
+  namespace export selectTCBOMview_Object
+  namespace export createTCBOMview_Object
+
+  namespace export selectTC_Object
+  namespace export createTC_Object
+  namespace export updateTC_Object
+  
+  variable TcViewInfo
+  variable iPPERelData
+  variable iPPECompData
+  variable iPPEVariantData
+##
+#
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::getImportNodeInfo
+  # \brief 
+  #
+  #
+  # \author         J.S., 20061129
+  # \param          ObjectKey        dict containing VARIANT_ID
+  #                                                    COLOR_NODE_ID
+  #                                                    ALTERNATIVE_NAME
+  #                                                    APPLICATION_TYPE
+  #                                                    CLASS_NUM
+  #                                                    CLASS_TYPE
+  #                                                    NODE_NAME
+  #                                                    VARIANT_NAME
+  #                                                    option_item_id
+  #                                                    option_item_revision_id
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getImportNodeInfo {ObjectKey AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+    set FunctionName "[lindex [info level 0] 0]"
+
+    array unset iPPERelData
+    array unset iPPECompData
+
+    if {[dict exists $ObjectKey VARIANT_ID]} {
+      return [getImportVariantNodeInfo $ObjectKey $AdditionalInfo]
+    } elseif {[dict exists $ObjectKey COLOR_NODE_ID]} {
+      return [getImportColorSchemaNodeInfo $ObjectKey $AdditionalInfo]
+    }
+    
+    ::TPSAP::IPPE::PVSHI::init_PVSHI_INIT_PARAMETER
+    set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INIT]
+
+    ::TPSAP::IPPE::PVSHI::init_PVSHI_INTERNAL_OBJECT_ID_PARAMETER
+
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:ALTERNATIVE_NAME) [dict get $ObjectKey ALTERNATIVE_NAME] ; # Alternative of Item Node
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:APPLICATION_TYPE) [dict get $ObjectKey APPLICATION_TYPE] ; # Application Object Type for iPPE
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:CLASS_NUM) [dict get $ObjectKey CLASS_NUM]; # Class Number
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:CLASS_TYPE) [dict get $ObjectKey CLASS_TYPE]; # Class Type
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_EXISTENCE_ONLY) "X" ; # Display Existing GUIDs Only, Create No New Ones
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_MODE_ALL) "X" ; # Ignore Errors
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_MSG_HANDLING) "A" ; # Single-Character Indicator
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:NODE_NAME) [dict get $ObjectKey NODE_NAME]; # iPPE Node Description
+    set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:VARIANT_NAME) [dict get $ObjectKey VARIANT_NAME] ; # PVS Variant
+
+    set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INTERNAL_OBJECT_ID]
+
+    puts "############################################################################################################"
+    puts "Result for PVSHI_INTERNAL_OBJECT_ID -> $ResultDict"
+    puts "Detailed Information:"
+    if {[dict get $ResultDict Status] == "OK"} {
+      set ObjectId [dict get $ResultDict OBJECT_ID]
+    } else {
+      set ObjectId ""
+    }
+    dict set ObjectKey NODE_ID $ObjectId
+    dict set iPPERelData(0) NODE_ID $ObjectId
+
+    ::TPSAP::IPPE::PVSHI::CMP::init_PVSHI_PNCMP_READ_PARAMETER
+
+    set Index 1
+    ::TPSAP::IPPE::PVSHI::CMP::init_COMPONENTNODEDATA $Index
+    ##
+    #
+    # COMPONENTNODEDATA->iPPE/BAPI: Attributes of Component Node
+    #
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_ID:$Index) $ObjectId ; # CHAR32 GUID for iPPE Node with Conversion
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_NAME:$Index) "" ; # iPPE Node Description
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:CLASS_NUM:$Index) "" ; # Class
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:CLASS_TYPE:$Index) "" ; # Class Type
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_TYPE:$Index) "" ; # iPPE Node Type
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:DELETE_FLG:$Index) "" ; # Object Deleted
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:SELECT_MANDATORY:$Index) "" ; # Required Component
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:SELECT_MULTIPLE:$Index) "" ; # Multiple Selection Allowed
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:FREE_POSITIONS:$Index) "" ; # Assembly Item Allowed Without Assignment to a Node
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:EVALUATION_PRIORITY:$Index) "" ; # Evaluation of Priority at Variants
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:LOG_SYSTEM:$Index) "" ; # Logical system
+    set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:DEEP_DELETE_FLG:$Index) "" ; # Delete an Object with Entire Environment
+
+    set LevelString 0
+    set LineIndex   0
+    
+    set ResultDict [::TPSAP::IPPE::PVSHI::CMP::callPVSHI_PNCMP_READ]
+    if {[dict get $ResultDict Status] == "OK"} {
+      puts "TOP Line"
+      foreach ComponentData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTNODEDATA:CLASS_NUM:*]] {
+        set Index [lindex [split $ComponentData :] end]
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:DEEP_DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:DEEP_DELETE_FLG:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:DELETE_FLG:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:EVALUATION_PRIORITY:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:EVALUATION_PRIORITY:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:FREE_POSITIONS:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:FREE_POSITIONS:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:LOG_SYSTEM:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:LOG_SYSTEM:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MANDATORY:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MANDATORY:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MULTIPLE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MULTIPLE:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODETEXT:DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:DELETE_FLG:$Index)"
+        #
+        puts "::CmpReadResultDat(COMPONENTNODETEXT:LANGU:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:LANGU:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODETEXT:LANGU_ISO:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:LANGU_ISO:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODETEXT:NODE_ID:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:NODE_ID:$Index)"
+        puts "::CmpReadResultDat(COMPONENTNODETEXT:TEXT:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:TEXT:$Index)"
+        #
+        set NodeId $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+        dict set iPPECompData($NodeId) NODE_ID $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+        dict set iPPECompData($NodeId) NODE_TYPE $::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index)
+        dict set iPPECompData($NodeId) NODE_NAME $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index)
+        dict set iPPECompData($NodeId) CLASS_NUM $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index)
+        dict set iPPECompData($NodeId) CLASS_TYPE $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index)
+      }
+      #
+      array unset ::SAPDat PVSHI_PNCMP_READ:*
+      #
+      foreach Relation [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTRELATION:OBJECT_ID_START:*]] {
+        set RelationIndex [lindex [split $Relation :] end]
+        if {[string equal $::CmpReadResultDat(COMPONENTRELATION:OBJECT_ID_START:$RelationIndex) $ObjectId]} {
+          ::TPSAP::IPPE::PVSHI::CMP::init_COMPONENTNODEDATA $RelationIndex
+          set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_ID:$RelationIndex) $::CmpReadResultDat(COMPONENTRELATION:OBJECT_ID_TARGET:$RelationIndex) ; # CHAR32 GUID for iPPE Node with Conversion
+          set NodeId $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+          set LevelString 0
+          incr LineIndex
+          dict set iPPERelData($LevelString:$LineIndex) NODE_ID $::CmpReadResultDat(COMPONENTRELATION:OBJECT_ID_TARGET:$RelationIndex)
+        }
+      }
+      foreach ComponentData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::SAPDat PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_ID:*]] {
+        puts "$ComponentData $::SAPDat($ComponentData)"
+      }
+      set ResultDict [::TPSAP::IPPE::PVSHI::CMP::callPVSHI_PNCMP_READ]
+      if {[dict get $ResultDict Status] == "OK"} {
+        puts "Sub Lines"
+        foreach ComponentData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTNODEDATA:CLASS_NUM:*]] {
+          set Index [lindex [split $ComponentData :] end]
+          puts "Sub Line $Index"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:DEEP_DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:DEEP_DELETE_FLG:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:DELETE_FLG:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:EVALUATION_PRIORITY:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:EVALUATION_PRIORITY:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:FREE_POSITIONS:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:FREE_POSITIONS:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:LOG_SYSTEM:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:LOG_SYSTEM:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MANDATORY:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MANDATORY:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MULTIPLE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MULTIPLE:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:DELETE_FLG:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:LANGU:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:LANGU:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:LANGU_ISO:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:LANGU_ISO:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:NODE_ID:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:NODE_ID:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:TEXT:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:TEXT:$Index)"
+          #
+          set NodeId $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+          dict set iPPECompData($NodeId) NODE_ID $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+          dict set iPPECompData($NodeId) NODE_TYPE $::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index)
+          dict set iPPECompData($NodeId) NODE_NAME $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index)
+          dict set iPPECompData($NodeId) CLASS_NUM $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index)
+          dict set iPPECompData($NodeId) CLASS_TYPE $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index)
+        }
+
+        array unset ::SAPDat PVSHI_PNCMP_READ:*
+        #
+        foreach Relation [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTRELATION:OBJECT_ID_START:*]] {
+          set RelationIndex [lindex [split $Relation :] end]
+          if {![string equal $::CmpReadResultDat(COMPONENTRELATION:OBJECT_ID_START:$RelationIndex) $ObjectId]} {
+            ::TPSAP::IPPE::PVSHI::CMP::init_COMPONENTNODEDATA $RelationIndex
+            set ::SAPDat(PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_ID:$RelationIndex) $::CmpReadResultDat(COMPONENTRELATION:OBJECT_ID_TARGET:$RelationIndex) ; # CHAR32 GUID for iPPE Node with Conversion
+          }
+        }
+        foreach ComponentData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::SAPDat PVSHI_PNCMP_READ:COMPONENTNODEDATA:NODE_ID:*]] {
+          puts "$ComponentData $::SAPDat($ComponentData)"
+        }
+        set ResultDict [::TPSAP::IPPE::PVSHI::CMP::callPVSHI_PNCMP_READ]
+        puts "Sub-Sub Lines"
+        foreach ComponentData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTNODEDATA:CLASS_NUM:*]] {
+          set Index [lindex [split $ComponentData :] end]
+          puts "Sub-Sub Line $Index"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:DEEP_DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:DEEP_DELETE_FLG:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:DELETE_FLG:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:EVALUATION_PRIORITY:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:EVALUATION_PRIORITY:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:FREE_POSITIONS:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:FREE_POSITIONS:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:LOG_SYSTEM:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:LOG_SYSTEM:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MANDATORY:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MANDATORY:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MULTIPLE:$Index) $::CmpReadResultDat(COMPONENTNODEDATA:SELECT_MULTIPLE:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:DELETE_FLG:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:DELETE_FLG:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:LANGU:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:LANGU:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:LANGU_ISO:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:LANGU_ISO:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:NODE_ID:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:NODE_ID:$Index)"
+          puts "  ::CmpReadResultDat(COMPONENTNODETEXT:TEXT:$Index) $::CmpReadResultDat(COMPONENTNODETEXT:TEXT:$Index)"
+          #
+          set NodeId $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+          dict set iPPECompData($NodeId) NOTE_ID    $NodeId
+          dict set iPPECompData($NodeId) NODE_TYPE  $::CmpReadResultDat(COMPONENTNODEDATA:NODE_TYPE:$Index)
+          dict set iPPECompData($NodeId) NODE_NAME  $::CmpReadResultDat(COMPONENTNODEDATA:NODE_NAME:$Index)
+          dict set iPPECompData($NodeId) CLASS_NUM  $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_NUM:$Index)
+          dict set iPPECompData($NodeId) CLASS_TYPE $::CmpReadResultDat(COMPONENTNODEDATA:CLASS_TYPE:$Index)
+        }
+      }
+      ##
+      #
+      # PVSHI_PVCMP_GETLIST PARAMETER
+      #
+      ::TPSAP::IPPE::PVSHI::CMP::init_PVSHI_PVCMP_GETLIST_PARAMETER
+      #
+      set Index 1
+      ::TPSAP::IPPE::PVSHI::CMP::init_NODESELECTION $Index
+      set ::SAPDat(PVSHI_PVCMP_GETLIST:NODESELECTION:NODE_ID:$Index) $ObjectId ; # iPPE GUID in (External) CHAR32 Format
+      #
+      set ResultDict [::TPSAP::IPPE::PVSHI::CMP::callPVSHI_PVCMP_GETLIST]
+      #
+      if {[dict get $ResultDict Status] == "OK"} {
+        #
+        #
+        #
+        foreach Variant [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpListResultDat COMPONENTVARIANTLIST:VARIANT_ID:*]] {
+          puts "GETLIST:  ::CmpListResultDat($Variant) $::CmpListResultDat($Variant)"
+        }
+        #
+        ::TPSAP::IPPE::PVSHI::CMP::init_PVSHI_PVCMP_READ_PARAMETER
+        #
+        foreach Variant [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpListResultDat COMPONENTVARIANTLIST:VARIANT_ID:*]] {
+          set VariantIndex [lindex [split $Variant :] end]
+          ::TPSAP::IPPE::PVSHI::CMP::init_COMPONENTVARIANTDATA $VariantIndex
+          set ::SAPDat(PVSHI_PVCMP_READ:COMPONENTVARIANTDATA:VARIANT_ID:$VariantIndex) $::CmpListResultDat($Variant) ; # CHAR32 GUID for iPPE Variant with Conversion        set NodeId $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+          set LevelString 0
+          incr LineIndex
+          dict set iPPERelData($LevelString:$LineIndex) VARIANT_ID $::CmpListResultDat($Variant)
+        }
+        set ResultDict [::TPSAP::IPPE::PVSHI::CMP::callPVSHI_PVCMP_READ]
+        puts "Sub-Sub Lines"
+        foreach VariantData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTVARIANTDATA:*]] {
+          puts "  ::CmpReadResultDat($VariantData) $::CmpReadResultDat($VariantData)"
+        }
+        foreach VariantData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTVARIANTCLASSDIFF:*]] {
+          puts "  ::CmpReadResultDat($VariantData) $::CmpReadResultDat($VariantData)"
+        }
+        foreach VariantData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTVARIANTDATA:VARIANT_ID:*]] {
+          set Index [lindex [split $VariantData :] end]
+          #
+          set NodeId $::CmpReadResultDat($VariantData)
+          dict set iPPECompData($NodeId) VARIANT_ID    $NodeId
+          dict set iPPECompData($NodeId) VARIANT_TYPE  $::CmpReadResultDat(COMPONENTVARIANTDATA:VARIANT_TYPE:$Index)
+          dict set iPPECompData($NodeId) VARIANT_NAME  $::CmpReadResultDat(COMPONENTVARIANTDATA:VARIANT_NAME:$Index)
+          foreach VariantClassDiffData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTVARIANTCLASSDIFF:VARIANT_ID:*]] {
+            if {$::CmpReadResultDat($VariantData) eq $::CmpReadResultDat($VariantClassDiffData)} {
+              set tmpIndex [lindex [split $VariantClassDiffData :] end]
+              if {[string length $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex)] != 0 && $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex) ne "00000000000000000000000000000000"} {
+                #
+                dict set ObjectKeyDict ALTERNATIVE_NAME [dict get $ObjectKey ALTERNATIVE_NAME]
+                dict set ObjectKeyDict APPLICATION_TYPE [dict get $ObjectKey APPLICATION_TYPE]
+                dict set ObjectKeyDict CLASS_NUM    [dict get $ObjectKey CLASS_NUM]
+                dict set ObjectKeyDict CLASS_TYPE   [dict get $ObjectKey CLASS_TYPE]
+                dict set ObjectKeyDict VARIANT_ID   $NodeId
+                dict set ObjectKeyDict VARIANT_TYPE $::CmpReadResultDat(COMPONENTVARIANTDATA:VARIANT_TYPE:$Index)
+                dict set ObjectKeyDict VARIANT_NAME $::CmpReadResultDat(COMPONENTVARIANTDATA:VARIANT_NAME:$Index)
+                dict set ObjectKeyDict option_item_id [dict get $ObjectKey option_item_id]
+                dict set ObjectKeyDict option_item_revision_id [dict get $ObjectKey option_item_revision_id]
+                dict set ObjectKeyDict OBJECT_STRING "Variant Node: [dict get $ObjectKey CLASS_TYPE]/[dict get $ObjectKey CLASS_NUM]/$::CmpReadResultDat(COMPONENTVARIANTDATA:VARIANT_TYPE:$Index)/$::CmpReadResultDat(COMPONENTVARIANTDATA:VARIANT_NAME:$Index)"
+                tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::getImportNodeInfo T4S_IMPORT_IPPE_NODES $ObjectKeyDict"
+                set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_IPPE_NODES $ObjectKeyDict "SAP2TC" NONE]        
+              }
+            }
+          }
+          #
+          set DependencyLine ""
+          set DependencyLineShort ""
+          foreach Dependency [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat DEPENDENCYDATA:VARIANT_ID:*]] {
+            if {$::CmpReadResultDat($VariantData) eq $::CmpReadResultDat($Dependency)} {
+              set DepIndex [lindex [split $Dependency :] end]
+              set DEP_INTERN $::CmpReadResultDat(DEPENDENCYDATA:DEP_INTERN:$DepIndex)
+              foreach DependencySource [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat DEPENDENCYSOURCES:DEP_INTERN:*]] {
+                if {$DEP_INTERN eq $::CmpReadResultDat($DependencySource)} {
+                  set LineIndex [lindex [split $DependencySource :] end]
+                  if {$::CmpReadResultDat(DEPENDENCYSOURCES:DEPENDENCY_ADV_EDIT:$LineIndex) eq "X"} {
+                    set DependencyLineShort $::CmpReadResultDat(DEPENDENCYSOURCES:LINE:$LineIndex)
+                  } else {
+                    if {[string index $::CmpReadResultDat(DEPENDENCYSOURCES:LINE:$LineIndex) 0] ne " "} {
+                      append DependencyLine " "
+                    }
+                    append DependencyLine $::CmpReadResultDat(DEPENDENCYSOURCES:LINE:$LineIndex)
+                  }
+                }
+              }
+              break
+            }
+          }      
+          dict set iPPECompData($NodeId) DEPENDENCYSOURCES_SHORT $DependencyLineShort
+          set Length [expr {[string length $DependencyLine] -2}]
+          dict set iPPECompData($NodeId) DEPENDENCYSOURCES [string trim [string range $DependencyLine 2 $Length]]
+        }
+      }
+      #
+      array unset ::SAPDat PVSHI_PNCMP_READ:*
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_CLOSE_PARAMETER
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_CLOSE]
+      #
+      return [list "OK" $ObjectKey]
+    } else {
+      return "ERROR"
+    }
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::getImportVariantNodeInfo
+  # \brief 
+  #
+  #
+  # \author         J.S., 20061129
+  # \param          ObjectKey        dict containing VARIANT_ID
+  #                                                    COLOR_NODE_ID
+  #                                                    ALTERNATIVE_NAME
+  #                                                    APPLICATION_TYPE
+  #                                                    CLASS_NUM
+  #                                                    CLASS_TYPE
+  #                                                    NODE_NAME
+  #                                                    VARIANT_NAME
+  #                                                    option_item_id
+  #                                                    option_item_revision_id
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getImportVariantNodeInfo {ObjectKey AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+    set FunctionName "[lindex [info level 0] 0]"
+
+    array unset iPPERelData
+    array unset iPPECompData
+
+    ::TPSAP::IPPE::PVSHI::init_PVSHI_INIT_PARAMETER
+    set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INIT]
+
+    set ObjectId [dict get $ObjectKey VARIANT_ID]
+    #
+    dict set ObjectKey NODE_ID $ObjectId
+    dict set iPPERelData(0) NODE_ID $ObjectId
+    #
+    ::TPSAP::IPPE::PVSHI::CMP::init_PVSHI_PVCMP_READ_PARAMETER
+    #
+    set VariantIndex 1
+    ::TPSAP::IPPE::PVSHI::CMP::init_COMPONENTVARIANTDATA $VariantIndex
+    set ::SAPDat(PVSHI_PVCMP_READ:COMPONENTVARIANTDATA:VARIANT_ID:$VariantIndex) $ObjectId ; # CHAR32 GUID for iPPE Variant with Conversion
+    set ResultDict [::TPSAP::IPPE::PVSHI::CMP::callPVSHI_PVCMP_READ]
+    foreach VariantData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTVARIANTDATA:*]] {
+      puts "  ::CmpReadResultDat($VariantData) $::CmpReadResultDat($VariantData)"
+    }
+    foreach VariantData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTVARIANTCLASSDIFF:*]] {
+      puts "  ::CmpReadResultDat($VariantData) $::CmpReadResultDat($VariantData)"
+    }
+    if {[dict get $ResultDict Status] == "OK"} {
+      puts "TOP Line"
+      set NodeId $ObjectId
+      dict set iPPECompData($NodeId) VARIANT_ID    $NodeId
+      dict set iPPECompData($NodeId) VARIANT_TYPE  $::CmpReadResultDat(COMPONENTVARIANTDATA:VARIANT_TYPE:1)
+      dict set iPPECompData($NodeId) VARIANT_NAME  $::CmpReadResultDat(COMPONENTVARIANTDATA:VARIANT_NAME:1)
+      foreach VariantClassDiffData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::CmpReadResultDat COMPONENTVARIANTCLASSDIFF:VARIANT_ID:*]] {
+        if {$::CmpReadResultDat($VariantData) eq $::CmpReadResultDat($VariantClassDiffData)} {
+          set tmpIndex [lindex [split $VariantClassDiffData :] end]
+          if {[string length $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex)] != 0 && $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex) ne "00000000000000000000000000000000"} {
+            #
+            ::TPSAP::IPPE::PVSHI::COLOR::init_PVSHI_PNCOL_READ_PARAMETER
+            set ColIndex 1
+            ::TPSAP::IPPE::PVSHI::COLOR::init_COLORNODEDATA $ColIndex
+            ##
+            #
+            # COLORNODEDATA->
+            #
+            set ::SAPDat(PVSHI_PNCOL_READ:COLORNODEDATA:NODE_ID:$ColIndex) $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex) ; # CHAR32 GUID for iPPE Node with Conversion
+
+            set ResultDict [::TPSAP::IPPE::PVSHI::COLOR::callPVSHI_PNCOL_READ]
+            if {[dict get $ResultDict Status] == "OK"} {
+              set LevelString 0
+              set LineIndex 1
+              set NodeId $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex)
+              set NodeName ""
+              if {[info exists ::ColReadResultDat(COLORNODEDATA:NODE_NAME:1)]} {
+                set NodeName        $::ColReadResultDat(COLORNODETEXT:TEXT:1)
+              }
+              dict set iPPERelData($LevelString:$LineIndex) NODE_ID $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex)
+              dict set iPPECompData($NodeId) COLOR_NODE_ID          $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex)
+              dict set iPPECompData($NodeId) COLOR_NODE_NAME        $::ColReadResultDat(COLORNODEDATA:NODE_NAME:1)
+              dict set iPPECompData($NodeId) COLOR_NODE_DESC        $NodeName
+              
+              dict set ObjectKeyDict ALTERNATIVE_NAME [dict get $ObjectKey ALTERNATIVE_NAME]
+              dict set ObjectKeyDict APPLICATION_TYPE [dict get $ObjectKey APPLICATION_TYPE]
+              dict set ObjectKeyDict CLASS_NUM    [dict get $ObjectKey CLASS_NUM]
+              dict set ObjectKeyDict CLASS_TYPE   [dict get $ObjectKey CLASS_TYPE]
+              dict set ObjectKeyDict COLOR_NODE_ID   $::CmpReadResultDat(COMPONENTVARIANTCLASSDIFF:COLOR_ID:$tmpIndex)
+              dict set ObjectKeyDict COLOR_NODE_NAME $NodeName
+              dict set ObjectKeyDict option_item_id [dict get $ObjectKey option_item_id]
+              dict set ObjectKeyDict option_item_revision_id [dict get $ObjectKey option_item_revision_id]
+              dict set ObjectKeyDict OBJECT_STRING "Color Scheme: [dict get $ObjectKey CLASS_TYPE]/[dict get $ObjectKey CLASS_NUM]/$NodeName"
+              tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::getImportVariantNodeInfo T4S_IMPORT_IPPE_NODES $ObjectKeyDict"
+              set Status  [::T4X::BATCHJOB::IMPORT::createBatchjob T4S_IMPORT_IPPE_NODES $ObjectKeyDict "SAP2TC" NONE]        
+            }
+          }
+        }
+      }
+      #
+      array unset ::SAPDat PVSHI_PNCMP_READ:*
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_CLOSE_PARAMETER
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_CLOSE]
+      #
+      return [list "OK" $ObjectKey]
+    } else {
+      return "ERROR"
+    }
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::getImportNodeInfo
+  # \brief 
+  #
+  #
+  # \author         J.S., 20061129
+  # \param          ObjectKey        dict containing VARIANT_ID
+  #                                                    COLOR_NODE_ID
+  #                                                    ALTERNATIVE_NAME
+  #                                                    APPLICATION_TYPE
+  #                                                    CLASS_NUM
+  #                                                    CLASS_TYPE
+  #                                                    NODE_NAME
+  #                                                    VARIANT_NAME
+  #                                                    option_item_id
+  #                                                    option_item_revision_id
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getImportColorSchemaNodeInfo {ObjectKey AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+    set FunctionName "[lindex [info level 0] 0]"
+
+    array unset iPPERelData
+    array unset iPPECompData
+
+    ::TPSAP::IPPE::PVSHI::init_PVSHI_INIT_PARAMETER
+    set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INIT]
+
+    set ObjectId [dict get $ObjectKey COLOR_NODE_ID]
+    #
+    dict set ObjectKey NODE_ID $ObjectId
+    dict set iPPERelData(0) NODE_ID $ObjectId
+    #
+    ::TPSAP::IPPE::PVSHI::COLOR::init_PVSHI_PNCOL_READ_PARAMETER
+    set ColIndex 1
+    ::TPSAP::IPPE::PVSHI::COLOR::init_COLORNODEDATA $ColIndex
+    ##
+    #
+    # COLORNODEDATA->
+    #
+    set ::SAPDat(PVSHI_PNCOL_READ:COLORNODEDATA:NODE_ID:$ColIndex) $ObjectId ; # CHAR32 GUID for iPPE Node with Conversion
+
+    set ResultDict [::TPSAP::IPPE::PVSHI::COLOR::callPVSHI_PNCOL_READ]
+    if {[dict get $ResultDict Status] == "OK"} {
+      puts "############################################################################################################"
+      puts "Result for PVSHI_PVCOL_GETLIST -> $ResultDict"
+      puts "Detailed Information:"
+      #
+      # Debug
+      #
+      foreach elem [::PL4X::CORE::sortIndexedInterfaceTable [array names ::ColReadResultDat]] {
+        puts "::ColReadResultDat($elem) = $::ColReadResultDat($elem)"
+      }
+      set NodeId $ObjectId
+      dict set iPPECompData($NodeId) COLOR_NODE_ID      $ObjectId
+      dict set iPPECompData($NodeId) COLOR_NODE_NAME    $::ColReadResultDat(COLORNODEDATA:NODE_NAME:1)
+
+      ::TPSAP::IPPE::PVSHI::COLOR::init_PVSHI_PVCOL_GETLIST_PARAMETER
+      ##
+      #
+      # PVSHI_PVCOL_GETLIST PARAMETER
+      #
+      set ::SAPDat(PVSHI_PVCOL_GETLIST:PARAMETER:I_MODE_ALL) "X" ; # 
+      set ::SAPDat(PVSHI_PVCOL_GETLIST:PARAMETER:I_MSG_HANDLING) "A" ; # 
+      set ::SAPDat(PVSHI_PVCOL_GETLIST:CHANGENOSELECTION:CHANGE_NO:1) "" ; # Change Number in iPPE
+      set ::SAPDat(PVSHI_PVCOL_GETLIST:NODESELECTION:NODE_ID:1) $ObjectId ; # iPPE GUID in (External) CHAR32 Format
+      set ResultDict [::TPSAP::IPPE::PVSHI::COLOR::callPVSHI_PVCOL_GETLIST]
+      puts "############################################################################################################"
+      puts "Result for PVSHI_PVCOL_GETLIST -> $ResultDict"
+      puts "Detailed Information:"
+      #
+      # Debug
+      #
+      foreach elem [::PL4X::CORE::sortIndexedInterfaceTable [array names ::ColListResultDat]] {
+        puts "::ColListResultDat($elem) = $::ColListResultDat($elem)"
+      }
+      if {[dict get $ResultDict Status] == "OK"} {
+        set LevelString 0
+        set LineIndex 0
+        ::TPSAP::IPPE::PVSHI::COLOR::init_PVSHI_PVCOL_READ_PARAMETER
+
+        foreach ColorVariant [::PL4X::CORE::sortIndexedInterfaceTable [array names ::ColListResultDat COLORVARIANTLIST:VARIANT_ID:*]] {
+          set ColorVariantIndex [lindex [split $ColorVariant :] end]
+          ::TPSAP::IPPE::PVSHI::COLOR::init_COLORVARIANTDATA $ColorVariantIndex
+          set ::SAPDat(PVSHI_PVCOL_READ:COLORVARIANTDATA:VARIANT_ID:$ColorVariantIndex) $::ColListResultDat($ColorVariant) ; # CHAR32 GUID for iPPE Variant with Conversion        set NodeId $::CmpReadResultDat(COMPONENTNODEDATA:NODE_ID:$Index)
+          set LevelString 0
+          incr LineIndex
+          dict set iPPERelData($LevelString:$LineIndex) COLOR_VARIANT_ID $::ColListResultDat($ColorVariant)
+        }
+        set ResultDict [::TPSAP::IPPE::PVSHI::COLOR::callPVSHI_PVCOL_READ]
+
+        puts "############################################################################################################"
+        puts "Result for PVSHI_PVCOL_READ -> $ResultDict"
+        puts "Detailed Information:"
+        #
+        # Debug
+        #
+        foreach elem [::PL4X::CORE::sortIndexedInterfaceTable [array names ::ColReadResultDat]] {
+          puts "::ColReadResultDat($elem) = $::ColReadResultDat($elem)"
+        }
+        puts "############################################################################################################"
+        foreach VariantData [::PL4X::CORE::sortIndexedInterfaceTable [array names ::ColReadResultDat COLORVARIANTDATA:VARIANT_ID:*]] {
+          set Index [lindex [split $VariantData :] end]
+          #
+          set NodeId $::ColReadResultDat($VariantData)
+          dict set iPPECompData($NodeId) COLOR_VARIANT_ID    $NodeId
+          dict set iPPECompData($NodeId) COLOR_VARIANT_TYPE  $::ColReadResultDat(COLORVARIANTDATA:VARIANT_TYPE:$Index)
+          dict set iPPECompData($NodeId) COLOR_VARIANT_NAME  $::ColReadResultDat(COLORVARIANTDATA:VARIANT_NAME:$Index)
+        }
+      }
+      #
+      array unset ::SAPDat PVSHI_PNCMP_READ:*
+      ::TPSAP::IPPE::PVSHI::init_PVSHI_CLOSE_PARAMETER
+      set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_CLOSE]
+      #
+      return [list "OK" $ObjectKey]
+    } else {
+      return "ERROR"
+    }
+  }  
+  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::getCurrentTcBomInfo
+  # \brief 
+  # \author         J.S., 20040512
+  # \param          BomViewTag       hexed object tag
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getCurrentTcBomInfo {BomViewTag AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::getCurrentTcBomInfo Start"
+    set Status "UNKNOWN"
+    
+    array unset TcViewInfo
+    #
+    # Initialize Bom Header Info
+    #
+    
+    set BomDataStatus [::ITK::getObjectData $BomViewTag T4S BOM BillOfMaterial MaterialMaster]
+    if {[::ITK::isITK_ok $BomDataStatus]} {
+      ::T4X::TC::MAPPING::printIndexTcData TEST_MAPPING
+      if {[llength [array names ::TcData *:ItemInfo]] > 0} {
+        set Status "OK"
+        foreach BomElement [lsort -dictionary [array names ::TcData *:ItemInfo:ImanPosition]] {
+          set PositionIndex [lindex [split $BomElement :] 0]
+          if {$::TcData($PositionIndex:ItemInfo:ImanPosition) != "Header"} {
+            #
+            # Initialize Bom Position Info
+            #
+            set ItemRevisionType $::TcData($PositionIndex:ItemInfo:TypeName)
+            regsub -all "Revision" $ItemRevisionType {} ItemType
+            set ItemType [string trim $ItemType]
+            #
+            #dict set TcViewInfo($PositionIndex) item_id        [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "${ItemRevisionType}:items_tag:${ItemType}" "item_id"]
+            dict set TcViewInfo($PositionIndex) item_id        [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "BOMLine" "bl_item_item_id"]
+            dict set TcViewInfo($PositionIndex) bl_sequence_no [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "BOMLine" "bl_sequence_no"]
+            dict set TcViewInfo($PositionIndex) bl_quantity    [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "BOMLine" "bl_quantity"]
+            dict set TcViewInfo($PositionIndex) BOMLINETAG     $::TcData($PositionIndex:ItemInfo:BomLineTag)
+            dict set TcViewInfo($PositionIndex) BOMWINDOWTAG   $::TcData($PositionIndex:ItemInfo:BomWindowTag)
+            #
+          }
+        }
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::iPPE::NODES::CUSTOM::IMPORT::getCurrentTcBomInfo Returns $Status"
+    return [list $Status]
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::CUSTOMFUNCTIONS::AGCO::appendBomLineClauses
+  # \brief          append bom line clauses
+  #
+  # \author         bmohr, 2011-08-30
+  # \param          WindowTag     
+  # \param          OccurenceTag 
+  # \param          OptionItemTag
+  # \param          OptionInfoList
+  # \return
+  #
+  #
+  #
+  ##
+  proc appendBomLineClauses { WindowTag OccurenceTag OptionItemTag OptionInfoList args } {
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+    set Status "OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "appendBomLineClauses WindowTag $WindowTag OccurenceTag $OccurenceTag OptionItemTag $OptionItemTag $OptionInfoList "
+    # first create new clause list
+    # \return         list of 0 and HexClauseListTag or list of ITK status and error message
+    # @args           ::ITK::BOM_variant_new_clause_list HexWindowTag args
+    set ItkStatus [::ITK::BOM_variant_new_clause_list $WindowTag]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_new_clause_list $WindowTag returns $ItkStatus"
+    if {[lindex $ItkStatus 0] == 0} {
+      set ClauseListTag [string trim [lindex $ItkStatus 1]]
+    } else {
+     # error
+     set Status "ERROR"
+    }
+    #
+    # \return         0 or list of ITK status and error message
+    # @args           ::ITK::BOM_variant_clause_append HexClauseListTag HexOptionTag JoinFlag Comparison OptionValue args
+    set ClauseNumber 0
+    foreach OptElem $OptionInfoList {
+      set Join [lindex $OptElem 0]
+      set OptionName [lindex $OptElem 1]
+      set Compare [lindex $OptElem 2]
+      set ValueList [lindex $OptElem 3]
+      if {$Compare eq "IS_IN"} {
+        set ValueList [split $ValueList ","]
+        set Compare "IS_EQUAL"
+      }
+      regsub -all {'} $ValueList {} ValueList
+      # now try to find the option
+      set ItkStatus [::ITK::BOM_window_find_option $WindowTag $OptionItemTag $OptionName]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_window_find_option $WindowTag $OptionItemTag $OptionName returns ItkStatus $ItkStatus"
+      if {[lindex $ItkStatus 0] == 0 && [llength $ItkStatus] == 3} {
+        set OptionTag [string trim [lindex $ItkStatus 1]]
+        if {[string length $OptionTag] > 0} {
+          set Status "FOUND"
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "Option $OptionName found"
+        } else {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "Option $OptionName not found"
+        }
+      } elseif {[lindex $ItkStatus 0] == "46037"} {
+        # option not found, needs to be created
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "Option $OptionName not found"
+        set OptionTag {}
+      } else {
+        set OptionTag {}
+        set Status "ERROR"
+        # error path
+      }
+      #
+      set ExpressionList {}
+      #
+      if {[llength $ValueList] >= 1} {
+        set ItkStatus [::ITK::BOM_variant_clause_append $ClauseListTag $OptionTag $Join $Compare [lindex $ValueList 0]]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_clause_append $ClauseListTag $OptionTag $Join $Compare [lindex $ValueList 0] returns $ItkStatus"
+        if {[lindex $ItkStatus 0] == 0} {
+          set ConditionVariantExpressionTag [string trim [lindex $ItkStatus 1]]
+          incr ClauseNumber
+          lappend ExpressionList $ClauseNumber
+        } else {
+          # error
+          # delete the ClauseList to remove junk from TC database
+          set ItkStatus [::ITK::BOM_variant_delete_clause_list $ClauseListTag]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_delete_clause_list $ClauseListTag returns $ItkStatus"
+          set Status "ERROR"
+          break
+        }
+      }
+      if {[llength $ValueList] > 1} {
+        foreach OptionValue [lindex $ValueList 1 end] {
+          set ItkStatus [::ITK::BOM_variant_clause_append $ClauseListTag $OptionTag OR $Compare $OptionValue]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_clause_append $ClauseListTag $OptionTag $Join $Compare $OptionValue returns $ItkStatus"
+          if {[lindex $ItkStatus 0] == 0} {
+            set ConditionVariantExpressionTag [string trim [lindex $ItkStatus 1]]
+            lappend ExpressionList $ClauseNumber
+            incr ClauseNumber
+          } else {
+            # error
+            # delete the ClauseList to remove junk from TC database
+            set ItkStatus [::ITK::BOM_variant_delete_clause_list $ClauseListTag]
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_delete_clause_list $ClauseListTag returns $ItkStatus"
+            set Status "ERROR"
+            break
+          }
+        }
+        set ItkStatus [::ITK::BOM_variant_clause_toggle_brackets $ClauseListTag [llength $ValueList] {*}$ExpressionList]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_clause_toggle_brackets $ClauseListTag returns $ItkStatus"
+      }
+    }
+    #
+    # join the clause
+    #
+    set ItkStatus [::ITK::BOM_variant_join_clause_list $ClauseListTag]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_join_clause_list $ClauseListTag returns $ItkStatus"
+    if {[lindex $ItkStatus 0] == 0} {
+      set VariantExpressionTag [string trim [lindex $ItkStatus 1]]
+    } else {
+      # error
+      # delete the ClauseList to remove junk from TC database
+      set ItkStatus [::ITK::BOM_variant_delete_clause_list $ClauseListTag]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_delete_clause_list $ClauseListTag returns $ItkStatus"
+      set Status "ERROR"
+      return $Status
+    }
+
+    # load the expression block
+    # \return         list of 0 and HexLoadIfVariantExpressionTag or list of ITK status and error message
+    # @args           ::ITK::BOM_variant_expr_load_if HexConditionVariantExpressionTag args
+    set ItkStatus [::ITK::BOM_variant_expr_load_if $VariantExpressionTag]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_expr_load_if $VariantExpressionTag returns $ItkStatus"
+    if {[lindex $ItkStatus 0] == 0} {
+      set LoadIfVariantExpressionTag [string trim [lindex $ItkStatus 1]]
+    } else {
+      # error
+      # delete the ClauseList to remove junk from TC database
+      set ItkStatus [::ITK::BOM_variant_delete_clause_list $ClauseListTag]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_delete_clause_list $ClauseListTag returns $ItkStatus"
+      set Status "ERROR"
+      return $Status
+    }
+
+    # create the varaint block
+    # \return         list of 0 and HexVariantExpressionBlockTag or list of ITK status and error message
+    # @args           ::ITK::BOM_new_variant_e_block args
+    set ItkStatus [::ITK::BOM_new_variant_e_block]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_new_variant_e_block returns $ItkStatus"
+    if {[lindex $ItkStatus 0] == 0} {
+      set VariantExpressionBlockTag [string trim [lindex $ItkStatus 1]]
+    } else {
+      # error
+      # delete the ClauseList to remove junk from TC database
+      set ItkStatus [::ITK::BOM_variant_delete_clause_list $ClauseListTag]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_delete_clause_list $ClauseListTag returns $ItkStatus"
+      set Status "ERROR"
+      return $Status
+    }
+
+    # append the joined list to the variant block
+    # \return         0 or list of ITK status and error message
+    # @args           ::ITK::BOM_set_variant_e_block HexVariantExpressionBlockTag args
+    set ItkStatus [::ITK::BOM_set_variant_e_block $VariantExpressionBlockTag $LoadIfVariantExpressionTag]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_set_variant_e_block $VariantExpressionBlockTag $LoadIfVariantExpressionTag returns $ItkStatus"
+    if {[lindex $ItkStatus 0] != 0} {
+      # error
+      # delete the ClauseList to remove junk from TC database
+      set ItkStatus [::ITK::BOM_variant_delete_clause_list $ClauseListTag]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_delete_clause_list $ClauseListTag returns $ItkStatus"
+      set Status "ERROR"
+      return $Status
+    }
+
+    # add the clause to the bom line
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_line_set_variant_e_block $OccurenceTag $VariantExpressionBlockTag starts"
+    set ItkStatus [::ITK::BOM_line_set_variant_e_block $OccurenceTag $VariantExpressionBlockTag]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_line_set_variant_e_block returns $ItkStatus"
+
+    set ItkStatus [::ITK::AOM_save $VariantExpressionTag]
+    set ItkStatus [::ITK::AOM_save $LoadIfVariantExpressionTag]
+    set ItkStatus [::ITK::AOM_save $VariantExpressionBlockTag]
+
+    # now delete the clause list in any case
+    # \return         0 or list of ITK status and error message
+    # @args           ::ITK::BOM_variant_delete_clause_list HexClauseListTag args
+    set ItkStatus [::ITK::BOM_variant_delete_clause_list $ClauseListTag]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel]  "::ITK::BOM_variant_delete_clause_list $ClauseListTag returns $ItkStatus"
+
+    return $Status
+  }
+  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::importBOM2TcBOM
+  # \brief 
+  # \author         js, 20061128
+  # \param          BomViewTag     
+  # \param          CurrentTcBomList Teamcenter BOM lines data
+  # \param          SAPBOMList       SAP BOM lines data
+  # \param          AdditionalInfo   additional information    
+  # \return         Status of the action (OK or Error)
+  #
+  #
+  # 
+  ##
+  proc importBOM2TcBOM {BomViewTag CurrentTcBomList SAPBOMList AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+    set FunctionName "[lindex [info level 0] 0]"
+    set MessageInfoPrefix    "T4S-INFO"
+    set MessageErrorPrefix   "T4S-ERROR"
+    set MessageSuccessPrefix "T4S-SUCCESS"
+    set LogChannelName       "tmp/import_sap_ippe_nodes.log"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "${MessageInfoPrefix}: resequenceTcBOM starts ..."
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: resequenceTcBOM starts ..."
+
+    set TcWindowTag $::TcData(0:ItemInfo:BomWindowTag)
+    #
+    # first we have to remove all not needed positions from the TcBOM
+    #
+    set MaxTcBomLineIndex [llength [array names TcViewInfo]]
+    set PatternString "^0:\[\[:digit:\]\]+\$"
+    set MaxCompNodeIndex [llength [array names iPPERelData -regexp $PatternString]]
+    set MaxVariantNodeIndex [llength [array names iPPEVariantData -regexp $PatternString]]
+    puts "PatternString : $PatternString"
+    puts "iPPERelData: [array names iPPERelData -regexp $PatternString]"
+    puts "iPPERelData: [array names iPPERelData]"
+    puts "MaxTcBomLineIndex = $MaxTcBomLineIndex; MaxCompNodeIndex =$MaxCompNodeIndex"
+    #
+    for {set TcBomLineIndex 1; set LineFound false} {$TcBomLineIndex <= $MaxTcBomLineIndex} {incr TcBomLineIndex; set LineFound "FALSE"} {
+      #
+      set TcNodeId [dict get $TcViewInfo($TcBomLineIndex) item_id]
+
+      for {set iPPEIndex 1} {$iPPEIndex <= $MaxCompNodeIndex} {incr iPPEIndex} {
+        set LevelString "0:$iPPEIndex"
+        if {[info exists iPPERelData($LevelString)]} {
+          if {[dict exists $iPPERelData($LevelString) NODE_ID]} {
+            set SapNodeId [dict get $iPPERelData($LevelString) NODE_ID]
+          } elseif {[dict exists $iPPERelData($LevelString) VARIANT_ID]} {
+            set SapNodeId [dict get $iPPERelData($LevelString) VARIANT_ID]
+          } elseif {[dict exists $iPPERelData($LevelString) COLOR_NODE_ID]} {
+            set SapNodeId [dict get $iPPERelData($LevelString) COLOR_NODE_ID]
+          } elseif {[dict exists $iPPERelData($LevelString) COLOR_VARIANT_ID]} {
+            set SapNodeId [dict get $iPPERelData($LevelString) COLOR_VARIANT_ID]
+          } else {
+            set SapNodeId {}
+          }
+          if {[string equal $TcNodeId $SapNodeId]} {
+            set LineFound true
+            break;
+          }
+        }
+      }
+      if {$LineFound == false} {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Delete TcBomLine $TcNodeId for bom view"
+        set CutInfo [::ITK::BOM_line_cut [dict get $TcViewInfo($TcBomLineIndex) BOMLINETAG]]
+        if {![::ITK::isITK_ok $CutInfo]} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Delete TcBomLine $TcNodeId failed"
+        }
+      }
+    }
+    puts "MaxTcBomLineIndex = $MaxTcBomLineIndex; MaxCompNodeIndex =$MaxCompNodeIndex"
+    #
+    # Now we resequence the bomlines and add the missing items
+    #
+    for {set iPPEIndex 1; set LastFoundLine 0} {$iPPEIndex <= $MaxCompNodeIndex} {incr iPPEIndex; set LastFoundLine 0} {
+      #
+      #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Check SAPBOM-Line $SapPositionNo $SapMaterial $SapQuantity"
+      #
+      set ColorNodeId {} 
+      set LevelString "0:$iPPEIndex"
+      if {[info exists iPPERelData($LevelString)]} {
+        if {[dict exists $iPPERelData($LevelString) NODE_ID]} {
+          set SapNodeId [dict get $iPPERelData($LevelString) NODE_ID]
+        } elseif {[dict exists $iPPERelData($LevelString) VARIANT_ID]} {
+          set SapNodeId [dict get $iPPERelData($LevelString) VARIANT_ID]
+        } elseif {[dict exists $iPPERelData($LevelString) COLOR_VARIANT_ID]} {
+          set SapNodeId [dict get $iPPERelData($LevelString) COLOR_VARIANT_ID]
+        } elseif {[dict exists $iPPERelData($LevelString) COLOR_NODE_ID]} {
+          set SapNodeId [dict get $iPPERelData($LevelString) COLOR_NODE_ID]
+        } else {
+          set SapNodeId {}
+        }
+        #
+        if {[info exists iPPECompData($SapNodeId)]} {
+          if {[dict exists $iPPECompData($SapNodeId) DEPENDENCYSOURCES]} {
+            set DependencySource [dict get $iPPECompData($SapNodeId) DEPENDENCYSOURCES]
+          } else {
+            set DependencySource ""
+          }
+        } else {
+          set DependencySource ""
+        }
+        #
+        #set SapPositionNo   [string trimleft [lindex $SAPBomLine 0] 0]
+        #set SapPositionType [lindex $SAPBomLine 1]
+        #set SapMaterial     [lindex $SAPBomLine 2]
+        set SapQuantity      1
+        #set SapCadIndicator [lindex $SAPBomLine 4]
+        set DependencyBomLineTag ""
+
+        for {set TcBomLineIndex 1; set LineFound false} {$TcBomLineIndex <= $MaxTcBomLineIndex} {incr TcBomLineIndex; set LineFound false} {
+        #
+          if {[info exists TcViewInfo($TcBomLineIndex)]} {
+            set TcNodeId       [dict get $TcViewInfo($TcBomLineIndex) item_id]
+            set bl_sequence_no [dict get $TcViewInfo($TcBomLineIndex) bl_sequence_no]
+            set bl_quantity    [dict get $TcViewInfo($TcBomLineIndex) bl_quantity]
+            set TcLineTag      [dict get $TcViewInfo($TcBomLineIndex) BOMLINETAG]
+            #set TcWindowTag    [dict get TcViewInfo($TcBomLineIndex) BOMWINDOWTAG]
+            #
+            #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Check SAPBOM-Line $SapPositionNo $SapMaterial $SapQuantity ?? $TcPositionNo $TcMaterial $TcQuantity"
+            #
+            if {[string length $TcNodeId] == 0} {
+              tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Missing TcNodeId in line $TcBomLineIndex "
+              return "ERROR"
+            }
+            if {[string equal $TcNodeId $SapNodeId]} {
+              #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Quantity for TcBomLine $TcNodeId  $TcQuantity > $SapQuantity"
+              #
+              # transform tcl floating to PSE floating format
+              #
+              #regsub -all {\.} $SapQuantity "," bl_quantity
+              set UpdateInfo [::ITK::BOMLINE_update_occurrence_notes $TcLineTag bl_quantity $bl_quantity]
+              if {![::ITK::isITK_ok $UpdateInfo]} {
+                tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->BOMLINE_update_occurrence_notes TcBomLine $TcNodeId failed"
+              }
+              set SapQuantity 0
+              set DependencyBomLineTag $TcLineTag
+            }
+          }
+        }
+        #
+        if {($SapQuantity > 0) && ($LastFoundLine > 0)} {
+          set TcPositionNo $::SAPDat(Bom:Position:POSNR:$LastFoundLine) ; # BOM item number
+          set TcMaterial [string toupper $::SAPDat(Bom:Position:IDNRK:$LastFoundLine)] ; # BOM component
+          set TcQuantity [string toupper $::SAPDat(Bom:Position:MENGE:$LastFoundLine)] ; # Component quantity (BTCI)
+          set TcLineTag [string toupper $::SAPDat(Bom:PositionMergeData:BOMLINETAG:$LastFoundLine)] ; # Component quantity (BTCI)
+          #set TcWindowTag [string toupper $::SAPDat(Bom:PositionMergeData:BOMWINDOWTAG:$LastFoundLine)]
+          #
+          #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Update TcBomLine $TcPositionNo $TcMaterial >>to>> $SapPositionNo $SapMaterial [expr {$SapQuantity + $TcQuantity}]"
+          #
+          # transform tcl floating to PSE floating format
+          #
+          regsub -all {\.} [expr {$SapQuantity + $TcQuantity}] "," bl_quantity
+          set UpdateInfo [::ITK::BOMLINE_update_occurrence_notes $TcLineTag bl_quantity $bl_quantity]
+          if {![::ITK::isITK_ok $UpdateInfo]} {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->BOMLINE_update_occurrence_notes TcBomLine $TcNodeId failed"
+          }
+        } elseif {($SapQuantity > 0) && ($LastFoundLine == 0)} {
+          #
+          set ItemRevisionTag ""
+          #
+          # Try to find the missing ItemRevision
+          #
+          set ItemStatus [::ITK::ITEM_exists "item_id" $SapNodeId]
+          puts "ItemStatus $ItemStatus"
+          if {[::ITK::isITK_ok $ItemStatus] && [lindex $ItemStatus 1] == 1} {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "${MessageInfoPrefix}: resequenceTcBOM->ItemId already exists"
+
+            set ItemStatus [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object LATEST "item_id" $SapNodeId]
+            if {[lindex $ItemStatus 0] == "OK" && [llength $ItemStatus] == 2} {
+              set ItemRevisionTag [lindex $ItemStatus 1]
+            }
+          } else {
+            set ItemStatus [createTC_Object $FunctionName $iPPECompData($SapNodeId) $AdditionalInfo]
+            if {[lindex $ItemStatus 0] == "OK"} {
+              set ItemRevisionTag [lindex $ItemStatus 1]
+            }
+          }
+          #
+          if {[string length $ItemRevisionTag] == 0} {
+            #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageErrorPrefix}: resequenceTcBOM->Create New TcBomLine >>for>> $iPPECompData($SapNodeId) $SapQuantity failed (Tc object not found!)"
+          } else {
+            #
+            #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->Create New TcBomLine >>for>> $iPPECompData($SapNodeId) $SapQuantity"
+            #
+            # transform tcl floating to PSE floating format
+            #
+            #regsub -all {\.} $SapQuantity "," bl_quantity
+            set bl_quantity 1
+            set UpdateInfo [::ITK::BOMLINE_addbomline_occurrence_notes_with_window $BomViewTag $TcWindowTag $ItemRevisionTag bl_quantity $bl_quantity]
+            if {[::ITK::isITK_ok $UpdateInfo]} {
+              set LineFound true
+              set TcLineTag [lindex $UpdateInfo 1]
+              set DependencyBomLineTag $TcLineTag
+            } else {
+              set DependencyBomLineTag ""
+              tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->BOMLINE_addbomline_occurrence_notes_with_window TcBomLine $TcNodeId failed"
+            }
+          }
+        }
+
+        if {[string length $DependencyBomLineTag] > 0 && [string length $DependencySource] > 0} {
+          set DepList [split $DependencySource]
+          set Action "start"
+          set OptionName   ""
+          set Operator ""
+          set Value    ""
+          set Join    "AND"
+          set OptionInfoList {}
+          foreach DepData $DepList {
+            puts " DepData $DepData OptionName >$OptionName< Operator >$Operator<"
+            if {$Action eq "start"} {
+              if {$DepData eq "AND"} {
+                set Join    "AND"
+              } elseif {$DepData eq "OR"} {
+                set Join    "OR"
+              } else {
+                set Action "attr"
+                set OptionName $DepData
+              }
+            } elseif {$Action eq "attr"} {
+              if {$DepData eq "EQ"} {
+                set Operator "IS_EQUAL"
+              } elseif {$DepData eq "IN"} {
+                set Operator "IS_IN"
+              }
+              set Action "end"
+            } elseif {$Action eq "end"} {
+              set Value $DepData
+              if {$Operator == "IS_IN"} {
+                set Length [expr {[string length $Value] -2}]
+                set Value [string trim [string range $Value 1 $Length]]
+              } 
+              set OptionEntry [list $OptionName $Operator $Value]
+              puts " OptionEntry $OptionEntry"
+              set Action "start"
+              lappend OptionInfoList [list $Join $OptionName $Operator $Value]
+              tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "OptionInfoList $OptionInfoList"
+              # now append the clause rule
+            }
+          }
+          set AppClauseRc [appendBomLineClauses $TcWindowTag $DependencyBomLineTag $iPPEVariantData(OptionItemTag) $OptionInfoList]
+        }
+      }
+    }
+
+    set CloseInfo [::ITK::BOM_close_window $TcWindowTag]
+    if {![::ITK::isITK_ok $CloseInfo]} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: resequenceTcBOM->BOM_close_window failed"
+    }
+    
+    tpwrite -logchannel $LogChannelName "${MessageInfoPrefix}: resequenceTcBOM returns ... OK"
+    return "OK"
+  }  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::getTargetRevisionFromList
+  # \brief          Customer specific Mapping function for the selection of the correct IR from a given list of IR's
+  #
+  # \author         J.S., 20060427
+  # \param          ItemRevisionTagList    list with hexed itemRevision tags found by the selectTC_Object
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getTargetRevisionFromList {ItemRevisionTagList args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+
+    if {[llength $ItemRevisionTagList] == 1} {
+      set Status OK
+      lappend Status [lindex $ItemRevisionTagList 0]
+    } else {
+      #
+      # if get more than one hit, we have to define the update target
+      #
+      set ItemRevisionIdList {}
+      foreach HexItemRevisionTag $ItemRevisionTagList {
+        set ObjectStatus [::ITK::getObjectMetaData $HexItemRevisionTag]
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          set ItemRevisionId [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 3]]
+          lappend ItemRevisionIdList "$ItemRevisionId:$HexItemRevisionTag"
+        }
+      }
+      set ItemRevisionIdList [lsort -dictionary $ItemRevisionIdList]
+      set TargetRevision [lindex $ItemRevisionIdList end]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::getTargetRevisionFromList->TargetRevision $TargetRevision"
+      set Status OK
+      lappend Status [lindex [split $TargetRevision :] end]
+    }
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object
+  # \brief          Customer specific select function to identify the corresponding target item revision.
+  #
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKeyDict    dict containing VARIANT_ID
+  #                                                    COLOR_NODE_ID
+  #                                                    ALTERNATIVE_NAME
+  #                                                    APPLICATION_TYPE
+  #                                                    CLASS_NUM
+  #                                                    CLASS_TYPE
+  #                                                    NODE_NAME
+  #                                                    VARIANT_NAME
+  #                                                    option_item_id
+  #                                                    option_item_revision_id
+  # \param          AdditionalInfo   additional information    
+  # \return         list of OK and objectTag - means object found
+  #                 list of FOUND and objectTag - means object found
+  #                 NOT_FOUND - means object not found, shall be created
+  #                 ITEMID_DOESNT_EXIST - means object doesnt exist, shall be created
+  #                 anything else is treated as an error
+  #
+  #
+  # @bug 20060427-JS: Additional example code added for selecting the ItemRev via a query
+  # 
+  ##
+  proc selectTC_Object {Function ObjectKeyDict AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object Starts with $Function $ObjectKeyDict"
+
+    if {[dict exists $ObjectKeyDict NODE_ID]} {
+      set item_id     [dict get $ObjectKeyDict NODE_ID]
+      set object_name [dict get $ObjectKeyDict NODE_NAME]
+      set CLASS_NUM   [dict get $ObjectKeyDict CLASS_NUM]
+      set CLASS_TYPE  [dict get $ObjectKeyDict CLASS_TYPE]
+    } elseif {[dict exists $ObjectKeyDict VARIANT_ID]} {
+      set item_id     [dict get $ObjectKeyDict VARIANT_ID]
+      set object_name [dict get $ObjectKeyDict VARIANT_NAME]
+    } elseif {[dict exists $ObjectKeyDict COLOR_NODE_ID]} {
+      set item_id     [dict get $ObjectKeyDict COLOR_NODE_ID]
+      set object_name [dict get $ObjectKeyDict COLOR_NODE_NAME]
+      set NewItemType       {SAP2ColorPart}
+#      set object_desc [dict get $ObjectKeyDict COLOR_NODE_DESC]
+    } elseif {[dict exists $ObjectKeyDict COLOR_VARIANT_ID]} {
+      set item_id     [dict get $ObjectKeyDict COLOR_VARIANT_ID]
+      set object_name [dict get $ObjectKeyDict COLOR_VARIANT_NAME]
+      set NewItemType       {SAP2ColorVariant}
+    } else {
+      set NodeId      [dict get $iPPERelData(0) NODE_ID]
+      set item_id     [dict get $iPPECompData($NodeId) NODE_ID]
+      set object_name [dict get $iPPECompData($NodeId) NODE_NAME]
+      set CLASS_NUM   [dict get $iPPECompData($NodeId) CLASS_NUM]
+      set CLASS_TYPE  [dict get $iPPECompData($NodeId) CLASS_TYPE]
+    }
+
+    set Status "NOT_FOUND"
+    set Mode   "NORMAL"
+    #
+    # Check the connection to Tc
+    #
+    if {[string length $item_id] > 0} {
+      if {[string toupper $Mode] == "QUERY" } {
+        #
+        # Example code sequence for a query based item revision selection selection
+        #
+        set QueryResult [::ITK::executeQuery "T4S iPPE Node Query" "node_id" $item_id]
+        if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+          if {[llength [lindex $QueryResult 1]] == 0} {
+            set Status NOT_FOUND
+            lappend Status "ItemRevision not found!"
+          } else {
+            #
+            # if get more than one hit, we have to define the update target
+            #
+            set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+          }
+        } elseif {[llength $QueryResult] == 2} {
+          set Status ERROR
+          lappend Status [lindex $QueryResult 1]
+        }
+      } else {
+        #
+        # Example code sequence for an item id based item revision selection
+        #
+        #
+        # We check if the Item is already created
+        #
+        set ItemStatus [::ITK::ITEM_exists "item_id" $item_id]
+        if {[::ITK::isITK_ok $ItemStatus]} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object->ItemId already exists"
+
+          set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object LATEST "item_id" $item_id]
+        } else {
+          #
+          # ItemId doesnt exist
+          #
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object->ItemId doesnt exist"
+          set Status ITEMID_DOESNT_EXIST
+        }
+      }
+    } else {
+      #
+      # Material Number is invalid
+      #
+      set Status OBJECT_ID_IS_NULL
+    }
+    #
+    # get option item tag
+    #
+    set option_item_id [dict get $ObjectKeyDict option_item_id]
+    set option_item_revision_id [dict get $ObjectKeyDict option_item_id]
+
+    set ItemStatus [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object ITEM "item_id" $option_item_id]
+    if {[lindex $ItemStatus 0] == "OK"} {
+      set iPPEVariantData(OptionItemTag) [lindex $ItemStatus 1]
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object->ItemStatus $ItemStatus Option Item not Found"
+      set iPPEVariantData(OptionItemTag) ""
+      set Status OPTION_ITEM_IS_NULL
+    }
+    
+    tpwrite "::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::createTC_Object
+  # \brief          Customer specific function for the creation of a Tc item based on a material number.
+  #
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKeyDict    dict containing VARIANT_ID
+  #                                                    COLOR_NODE_ID
+  #                                                    ALTERNATIVE_NAME
+  #                                                    APPLICATION_TYPE
+  #                                                    CLASS_NUM
+  #                                                    CLASS_TYPE
+  #                                                    NODE_NAME
+  #                                                    VARIANT_NAME
+  #                                                    option_item_id
+  #                                                    option_item_revision_id
+  # \param          AdditionalInfo   additional information      
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc createTC_Object {Function ObjectKey AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::createTC_Object Starts with $Function $ObjectKey"
+    set FunctionName "[lindex [info level 0] 0]"
+
+    set Status "ERROR"
+    #
+    # Check if the node information is specified in the ObjectKey
+    #SAP2ColorPart
+    #SAP2ColorVariant
+    #SAP4iPPENode
+    #
+    set NewItemType       {Part}
+    if {[dict exists $ObjectKey NODE_ID]} {
+      set item_id     [dict get $ObjectKey NODE_ID]
+      set object_name [dict get $ObjectKey NODE_NAME]
+      set CLASS_NUM   [dict get $ObjectKey CLASS_NUM]
+      set CLASS_TYPE  [dict get $ObjectKey CLASS_TYPE]
+    } elseif {[dict exists $ObjectKey VARIANT_ID]} {
+      set item_id     [dict get $ObjectKey VARIANT_ID]
+      set object_name [dict get $ObjectKey VARIANT_NAME]
+    } elseif {[dict exists $ObjectKey COLOR_VARIANT_ID]} {
+      set item_id     [dict get $ObjectKey COLOR_VARIANT_ID]
+      set object_name [dict get $ObjectKey COLOR_VARIANT_NAME]
+      set NewItemType       {SAP2ColorVariant}
+    } elseif {[dict exists $ObjectKey COLOR_NODE_ID]} {
+      set item_id     [dict get $ObjectKey COLOR_NODE_ID]
+      set object_name [dict get $ObjectKey COLOR_NODE_NAME]
+      set NewItemType       {SAP2ColorPart}
+#      set object_desc [dict get $ObjectKey COLOR_NODE_DESC]
+    } else {
+      set NodeId      [dict get $iPPERelData(0) NODE_ID]
+      set item_id     [dict get $iPPECompData($NodeId) NODE_ID]
+      set object_name [dict get $iPPECompData($NodeId) NODE_NAME]
+      set CLASS_NUM   [dict get $iPPECompData($NodeId) CLASS_NUM]
+      set CLASS_TYPE  [dict get $iPPECompData($NodeId) CLASS_TYPE]
+    }
+    #
+    # ItemId doesnt exist, so we create a new Item
+    #
+    set NewItemId         $item_id
+    set NewItemName       $object_name
+    set NewItemRevisionId "A"
+    #
+    #
+    #set NewItemType       {Part}
+    #
+    
+    set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::createTC_Object $NewItemId $NewItemName $NewItemRevisionId $NewItemType]
+    
+    tpwrite "::T4S::iPPE::NODES::CUSTOM::IMPORT::createTC_Object Returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::selectTCBOMview_Object
+  # \brief          Customer specific select function to identify the corresponding target BOM view revision.
+  #
+  # \author         JS., 20061128
+  # \param          ItemRevisionTag
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc selectTCBOMview_Object {ItemRevisionTag AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    variable iPPEVariantData
+
+    set Status      "NOT_FOUND"
+    set BomViewName "view"
+    set BomViewStatus [::ITK::ITEM_rev_list_bom_view_revs $ItemRevisionTag]
+    if {[::ITK::isITK_ok $BomViewStatus]} {
+      #
+      foreach BomViewTag [::ITK::getObjectTag $BomViewStatus] {
+        set ObjectStatus [::ITK::getObjectMetaData $BomViewTag]
+        tpwrite "ObjectStatus $ObjectStatus"
+        tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+        tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"
+        if {[::ITK::isITK_ok $ObjectStatus]} {
+          if {$BomViewName == "[tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"} {
+            set Status     "OK"
+            lappend Status $BomViewTag
+            break
+          }
+        }
+      }
+    }
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::createTCBOMview_Object
+  # \brief          Customer specific create function to create the corresponding target BOM view revision.
+  #
+  # \author         JS., 20061128
+  # \param          ItemRevisionTag
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc createTCBOMview_Object {ItemRevisionTag AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+
+    set Status     "ERROR"
+    set BomViewName "view"
+
+    set BomViewStatus [::ITK::BOM_create_bom_view_window $ItemRevisionTag]
+    tpwrite "XXXX"
+    tpwrite "XXXX  BomViewStatus $BomViewStatus!"
+    tpwrite "XXXX"
+    if {[::ITK::isITK_ok $BomViewStatus]} {
+      ::ITK::BOM_close_window [::ITK::getObjectTag $BomViewStatus]
+    }
+    set BomViewStatus [::ITK::ITEM_rev_list_bom_view_revs $ItemRevisionTag]
+    if {[::ITK::isITK_ok $BomViewStatus]} {
+      #
+      foreach BomViewTag [::ITK::getObjectTag $BomViewStatus] {
+        set ObjectStatus [::ITK::getObjectMetaData $BomViewTag]
+        tpwrite "ObjectStatus $ObjectStatus"
+        tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+        tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          if {$BomViewName == "[tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"} {
+            set Status     "OK"
+            lappend Status $BomViewTag
+            break
+          }
+        }
+      }
+    }
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::updateTC_Object
+  # \brief          Customer specific function to start an additional customer specific post-action after the normal update
+  #     
+  # \author         JS., 20060417
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemTag          hexed import item tag
+  # \param          ItemRevisionTag  hexed import item revision tag
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing VARIANT_ID
+  #                                                    COLOR_NODE_ID
+  #                                                    ALTERNATIVE_NAME
+  #                                                    APPLICATION_TYPE
+  #                                                    CLASS_NUM
+  #                                                    CLASS_TYPE
+  #                                                    NODE_NAME
+  #                                                    VARIANT_NAME
+  #                                                    option_item_id
+  #                                                    option_item_revision_id
+  # \param          AdditionalInfo   additional information 
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc updateTC_Object {Function ItemTag ItemRevisionTag ItemType ItemRevisionType ObjectKey AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::updateTC_Object Starts with $Function $ObjectKey"
+
+    set Status "OK"
+
+    # set NodeId      [dict get $iPPERelData(0) NODE_ID]
+    # set item_id     [dict get $iPPECompData($NodeId) NODE_ID]
+    # set object_name [dict get $iPPECompData($NodeId) NODE_NAME]
+    # set CLASS_NUM   [dict get $iPPECompData($NodeId) CLASS_NUM]
+    # set CLASS_TYPE  [dict get $iPPECompData($NodeId) CLASS_TYPE]
+
+    tpwrite "::T4S::iPPE::NODES::CUSTOM::IMPORT::updateTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODES::CUSTOM::IMPORT::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         KH., 20061130
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKeyDict    dict containing VARIANT_ID
+  #                                                    COLOR_NODE_ID
+  #                                                    ALTERNATIVE_NAME
+  #                                                    APPLICATION_TYPE
+  #                                                    CLASS_NUM
+  #                                                    CLASS_TYPE
+  #                                                    NODE_NAME
+  #                                                    VARIANT_NAME
+  #                                                    option_item_id
+  #                                                    option_item_revision_id
+  # \param          BatchJobStatus   end status f the import batch job  
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc cleanUp {Function ObjectKey BatchJobStatus AdditionalInfo args} {
+    variable TcViewInfo
+    variable iPPERelData
+    variable iPPECompData
+    
+    if {[info exists iPPERelData(0)]} {
+#      set NodeId      [dict get $iPPERelData(0) NODE_ID]
+#      set item_id     [dict get $iPPECompData($NodeId) NODE_ID]
+#      set object_name [dict get $iPPECompData($NodeId) NODE_NAME]
+#      set CLASS_NUM   [dict get $iPPECompData($NodeId) CLASS_NUM]
+#      set CLASS_TYPE  [dict get $iPPECompData($NodeId) CLASS_TYPE]
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::cleanUp Starts with $Function $ObjectKey $BatchJobStatus $AdditionalInfo"
+    set Status "OK"
+
+
+    tpwrite "::T4S::iPPE::NODES::CUSTOM::IMPORT::cleanUp Returns $Status"
+    return $Status
+  }
+}

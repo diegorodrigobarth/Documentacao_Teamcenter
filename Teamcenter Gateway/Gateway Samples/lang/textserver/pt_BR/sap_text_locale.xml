@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+===============================================================================
+                Copyright (c) 2003-2005 UGS Corporation
+                   Unpublished - All Rights Reserved
+===============================================================================
+File description:
+
+            Filename:   sap_text_locale.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+
+ -->
+<textsrv filename="sap_text_locale.xml">
+
+<key id="T4S_MaterialMaster">Material Mestre do SAP</key>
+<key id="T4S_DocumentInfoRecord">Registro de Informações de Documento do SAP</key>
+<key id="T4S_DocumentStructure">Estrutura de documento SAP</key>
+<key id="T4S_BillOfMaterial">Lista de Material do SAP</key>
+<key id="T4S_OrderBillOfMaterial">Lista de Material de Pedidos do SAP</key>
+<key id="T4S_EquipmentBillOfMaterial">Lista de Material de Equipamentos do SAP</key>
+<key id="T4S_ChangeMaster">Alteração de Mestre do SAP</key>
+<key id="T4S_EquipmentMaster">Equipamento Mestre do SAP</key>
+<key id="T4S_FunctionalLocation">Localização Funcional do SAP</key>
+<key id="T4S_PurchaseInfoRecord">Registro de Informações de Compra do SAP</key>
+<key id="T4S_Vendor">Fornecedor do SAP</key>
+<key id="T4S_GenericObject">Objeto Genérico do SAP</key>
+<key id="T4S_GenericBOM">BOM Genérica do SAP</key>
+<key id="T4S_MaterialBatch">Lote de Material do SAP</key>
+<key id="T4S_Routing">Roteamento do SAP</key>
+<key id="T4S_ReferenceOperationSet">Definição da Operação de Referência do SAP</key>
+<key id="T4S_InspectionPlan">Plano de Inspeção do SAP</key>
+<key id="T4S_ProductionOrder">Ordem de Produção do SAP</key>
+<key id="T4S_Scheduler">Agendador do SAP</key>
+<key id="T4S_iPPENode">Nó iPPE do SAP</key>
+<key id="T4S_VariantClass">Classe da variante do SAP</key>
+<key id="T4S_VariantCharacteristic">Característica da variante do SAP</key>
+<key id="T4S_VariantValueRestriction">Restrição de valor da classe da variante do SAP </key>
+<key id="T4S_WBS_BillOfMaterial">Lista de materiais do Plano da estrutura do projeto SAP</key>
+<key id="T4S_FunctionalLocationBillOfMaterial">BOM de localização funcional SAP</key>
+<key id="T4S_Transferkey">T4S: Chave de transferência de Dados SAP</key>
+<key id="T4S_ConnectedSystem">T4S: Você está conectado ao sistema SAP: </key>
+<key id="T4S_System">SAP</key>
+<key id="T4S_ApplicationName">Teamcenter Gateway for SAP Business Suite and S/4HANA</key>
+<key id="T4S4_ApplicationName">Teamcenter Gateway for SAP S/4HANA</key>
+
+<key id="T4ST_System">SAP</key>
+
+<key id="T4O_Item">Item EBS da Oracle</key>
+<key id="T4O_BillOfMaterial">Lista de Material Oracle EBS</key>
+<key id="T4O_ChangeOrder">Pedido de Alteração Oracle EBS </key>
+<key id="T4O_GenericObject">Objeto Genérico Oracle EBS</key>
+<key id="T4O_GenericBOM">BOM Genérica Oracle EBS</key>
+<key id="T4O_Transferkey">T4O: Chave de transferência de Dados Oracle EBS</key>
+<key id="T4O_ConnectedSystem">T4O: Você está conectado ao sistema Oracle EBS: </key>
+<key id="T4O_System">Oracle EBS</key>
+<key id="T4O_ApplicationName">Gateway do Teamcenter para Oracle EBS</key>
+
+<key id="T4O_invalid_login_credentials">T4O: Usuário, senha ou responsabilidade EBS incorretos!</key>
+<key id="T4O_no_active_system">T4O: Nenhum sistema EBS ativo disponível!</key>
+<key id="T4O_no_access_string">T4O: Nenhuma Sequência de Acesso ao EBS disponível. Verifique o seu t4o_mapping_conf.sd!</key>
+<key id="T4O_no_EBS_login_data">Nenhum dado de login EBS especificado!</key>
+<key id="T4O_invalid_responsibility">O usuário não possui a responsabilidade fornecida!</key>
+<key id="T4O_invalid_language">T4O: Idioma inválido!</key>
+
+
+<key id="T4EA_GenericObject">Objeto Genérico EA</key>
+<key id="T4EA_GenericBOM">BOM Genérica EA</key>
+<key id="T4EA_System">EA</key>
+<key id="T4EA_Transferkey">T4EA: Chave de transferência de dados</key>
+<key id="T4EA_ConnectedSystem">T4EA: Você está conectado ao sistema EA: </key>
+<key id="T4EA_ApplicationName">Gateway do Teamcenter para Aplicativos Empresarial</key>
+
+<key id="T4X_UnknownRuleError">Erro desconhecido de regra de negócios</key>
+<key id="T4X_UnknownServiceError">Erro desconhecido de serviço de aplicativo</key>
+<key id="T4X_GetTcDataModule">Módulo de Extração de Dados do Gateway do Teamcenter </key>
+
+<key id="T4X_RuleEntryIsNull">RuleEntryTag inválida</key>
+<key id="T4X_NoEffectivityFound">O status não contém nenhuma vigência</key>
+<key id="T4X_NoEffectivityUnitExists">A vigência não contém uma unidade</key>
+<key id="T4X_NoEffectivityEndItemExists">A vigência não contém um item final</key>
+<key id="T4X_NoEffectivityDateExists">A vigência não contém data</key>
+<key id="T4X_CreateRelationFailure">Falha na criação da relação</key>
+<key id="T4X_CopyRuleFailure">Falha ao copiar a regra de revisão</key>
+<key id="T4X_RelationTypeNotFound">Tipo de relação não encontrado</key>
+<key id="T4X_CredentialAliasNotFound">Alias de Credencial não encontrado</key>
+
+
+</textsrv>

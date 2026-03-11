@@ -1,0 +1,48 @@
+## Example 1: ask attribute values from forms in the current Item Revision
+# create a list of all these forms:
+# specify the form type with relation:
+set FormType1   "$ItemRevisionType:IMAN_specification:MyFormType"
+# specify an attribute name on this form type to identify the form:
+set AttName1     MyTestAttribute
+set FormListInfo [::T4X::TC::MAPPING::findObjectList $FormType1 $AttName1]
+if {[lindex $FormListInfo 0] eq "OK"} {
+  # "OK" means, T4x has found one or more of those forms
+  # which will be processed in a loop:
+  foreach HexItemInfo [lrange $FormListInfo 1 end] {
+    set Value1 [::T4X::TC::MAPPING::getObjectAttributeValue $HexItemInfo $FormType1 Att1]
+    set Value2 [::T4X::TC::MAPPING::getObjectAttributeValue $HexItemInfo $FormType1 Att2]
+    # Value1 and Value2 are the values of the form attributes Att1 and
+    # Att2 on one form. Note that the values of one form will overwrite
+    # those of the previous form
+  }
+}
+
+## Example 2: ask data from forms of another Item Revision that is linked into the current Item Revision with the relation IMAN_manifestation:
+# Set the following preference for reading these additional data:
+# T4EA_ProductMapping4ItemRevision=
+#   IMAN_manifestation:ItemRevision
+#   IMAN_manifestation:ItemRevision:IMAN_master_form_rev:ItemRevision Master
+
+# Set the following in the mapping:
+set LinkedItemRev    "$ItemRevisionType:IMAN_manifestation:ItemRevision"
+set LinkedObjectTags [::T4X::TC::MAPPING::findObjectList $LinkedItemRev object_tag]
+if {[lindex $LinkedObjectTags 0] eq "OK"} {
+  foreach ObjectInfo [lrange $LinkedObjectTags 1 end] {
+    set ObjectTagInfo [::T4X::TC::MAPPING::getObjectAttributeValue $ObjectInfo $LinkedItemRev object_tag]
+    set ObjectDescInfo [::T4X::TC::MAPPING::getObjectAttributeValue $ObjectInfo $LinkedItemRev object_desc]
+    if {[lindex $ObjectTagInfo 0] eq "OK"} {
+      set FormObjectInfo [::T4X::TC::MAPPING::findObjectId4Value "$LinkedItemRev:IMAN_master_form_rev:ItemRevision Master" \
+                         parent_object_tag [lindex $ObjectTagInfo 1]]
+      if {[lindex $FormObjectInfo 0] eq "OK"} {
+        set FormNameInfo [::T4X::TC::MAPPING::getObjectAttributeValue [lindex $FormObjectInfo 1] \
+                         "$LinkedItemRev:IMAN_master_form_rev:ItemRevision Master" object_name]
+        if {[lindex $FormNameInfo 0] eq "OK"} {
+          tpwrite "FormName = [lindex $FormNameInfo 1]" 
+        }
+        if {[lindex $ObjectDescInfo 0] eq "OK"} {
+          tpwrite "ObjectDesc ItemRev = [lindex $ObjectDescInfo 1]" 
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+# Workflow Arguments Example 1
+# The following code example reads the value of workflow argument
+#  -Plant=xy. If it is not specified a default Plant value is used.
+if {[info exists ::TcData(Workflow:JobTag)]} {
+  set EA_WF_tag  [tpco_formatHEX16 $::TcData(Workflow:JobTag)]
+  if {$EA_WF_tag eq "NULLTAG"} {
+    # Not in a Workflow
+  } else {
+
+    # A Workflow argument exists in a Workflow only
+    set MyArg1  [::T4X::TC::MAPPING::getWorkflowArgumentValue2 "-Plant"]
+    if {[dict get $MyArg1 Status] eq "OK"} {
+      # Workflow argument found, so evaluate it:
+      set MyArgValue [dict get $MyArg1 ArgumentValue]
+      if {[string length $MyArgValue] == 0} {
+        # The argument value is empty
+        # TODO: store some default in the EA
+      } else {
+        # TODO: store $MyArgValue in the EA
+      }
+    } else {
+      # Workflow argument not found
+      # TODO: default handling or error
+    }
+  }
+}
+
+# Workflow Arguments Example 2
+# How to read all workflow job arguments regardless of their names
+#
+# The following code example reads all workflow arguments
+#
+if {[info exists ::TcData(Workflow:JobTag)]} {
+  set EA_WF_tag  [tpco_formatHEX16 $::TcData(Workflow:JobTag)]
+  if {$EA_WF_tag ne "NULLTAG"} {
+    set ArgNo       "0" ;# currently processed Job Arg
+    set Args_OK     "true" ;# Flag: OK or not
+    set JobArgValue ""  ;# initialize because variable is not set if arg has no value
+    while {$Args_OK} {
+      if {[info exists ::TcData(Workflow:Argument:$ArgNo)]} {
+        set T4x_JobArg   [tpco_formatHEX16 $::TcData(Workflow:Argument:$ArgNo)]
+        tpwrite "WF Job argument whole: '$T4x_JobArg'"
+        set JobArgName  ""
+        set JobArgValue ""
+        set Arg_count  [scan $T4x_JobArg "%\[^\=\]\=%\[^\=\]" JobArgName JobArgValue]
+        #tpwrite "Number of found args: '$Arg_count' +++++++++"
+        tpwrite "  WF Job argument #${ArgNo} name: '${JobArgName}', value: '${JobArgValue}'"
+        incr ArgNo
+      } else {
+        set Args_OK   false  ;# terminate the while loop
+      }
+    }
+  }
+}

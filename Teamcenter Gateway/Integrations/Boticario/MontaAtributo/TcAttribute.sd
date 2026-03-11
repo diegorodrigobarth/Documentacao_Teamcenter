@@ -1,0 +1,93 @@
+namespace eval ::CUSTOMNAME::TcAttribute {
+	variable Attribute
+	variable ActualObject
+	
+	proc setValues {ActualAttribute ThisObject} {
+		variable Attribute
+		variable ActualObject
+		set Attribute 		$ActualAttribute
+		set ActualObject	$ThisObject
+		::CUSTOMNAME::CONFIGURATOR::setValues
+	}
+	
+	proc CheckStopcondition {} {
+		variable Attribute
+		variable ActualObject
+		::CUSTOMNAME::UTILITIES::Log NOTE "---[lindex [info level 0] 0]---"
+		#::CUSTOMNAME::UTILITIES::Log NOTE "->$Attribute - $ActualObject"
+		
+		set stopConditions [::ITK::PREF_ask_char_values_at_location "CN_[dict get $ActualObject "type"]_${Attribute}_Stop" "site"]
+		if { ![::ITK::isITK_ok $stopConditions] } {
+			::CUSTOMNAME::UTILITIES::Log NOTE "->stopConditions not found"
+			return false
+		}
+		foreach value $stopConditions {
+			set lineValue [encoding convertfrom utf-8 [binary format H* $value]]
+			if {![::CUSTOMNAME::UTILITIES::StringContains "$lineValue" "="]} {
+				continue 
+			}
+			::CUSTOMNAME::UTILITIES::Log NOTE "->stopCondition=$lineValue"
+			set leftSide	[lindex [split $lineValue "="] 0]
+			set rightSide	[lindex [split $lineValue "="] 1]
+			#::CUSTOMNAME::UTILITIES::Log NOTE "->$leftSide <-> $rightSide"
+			set leftSide 	[::CUSTOMNAME::TYPESELECTORSERVICE::RealValue $leftSide $ActualObject]
+			set rightSide	[::CUSTOMNAME::TYPESELECTORSERVICE::RealValue $rightSide $ActualObject]
+			::CUSTOMNAME::UTILITIES::Log NOTE "->leftSide=$leftSide : rightSide=$rightSide"
+			
+			if {$leftSide eq $rightSide} {
+				return true
+			}
+		}
+		return false
+	}
+	
+	proc ConcatResult {} {
+		variable Attribute
+		variable ActualObject
+		::CUSTOMNAME::UTILITIES::Log NOTE "---[lindex [info level 0] 0]---"
+		set response ""
+		
+		set readPreference [::ITK::PREF_ask_char_values_at_location "CN_[dict get $ActualObject "type"]_${Attribute}" "site"]
+		if { ![::ITK::isITK_ok $readPreference] } {
+			::CUSTOMNAME::UTILITIES::Log NOTE "->Preference CN_[dict get $ActualObject "type"]_${Attribute} not found, or itk error"
+			return $response
+		}
+		set readPreference [lindex $readPreference 1]
+		foreach readPreferenceValue $readPreference {
+			set readPreferenceValue [encoding convertfrom utf-8 [binary format H* $readPreferenceValue]]
+			set value 			[lindex [split $readPreferenceValue ":"] 0]
+			set configurator 	[string range $readPreferenceValue [expr {[string first ":" $readPreferenceValue] + 1}] end]
+			if { $configurator eq $value } {
+				set configurator ""
+			}			
+			::CUSTOMNAME::UTILITIES::Log NOTE "->value=$value";# : configurator=$configurator"
+			set resposta 		[::CUSTOMNAME::TYPESELECTORSERVICE::RealValue $value $ActualObject]
+			::CUSTOMNAME::UTILITIES::Log NOTE "->resposta=$resposta"
+			set resposta		[::CUSTOMNAME::CONFIGURATOR::ConfigureResposta $resposta $configurator]
+			
+			
+			
+			set response "${response}${resposta}"
+		}
+		return $response
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

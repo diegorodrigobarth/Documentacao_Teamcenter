@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<plmxml_bus:PLMXMLBusinessTypes xmlns:plmxml_bus="http://www.plmxml.org/Schemas/PLMXMLBusinessSchema" schemaVersion="4" date="2015-03-08" time="13:09:29" author="unset">
+    <plmxml_bus:SavedQueryDef id="id1" name="T4S_DEMO_QUERY" queryFlag="0" queryClass="Item" resultsType="0" >
+        <Description></Description> 
+        <plmxml_bus:QueryClause stringValue="SELECT qid FROM Item WHERE &quot;item_id&quot; = &quot;${item_id = }&quot; AND &quot;object_name&quot; = &quot;${object_name = }&quot;"></plmxml_bus:QueryClause>
+    </plmxml_bus:SavedQueryDef>
+</plmxml_bus:PLMXMLBusinessTypes>

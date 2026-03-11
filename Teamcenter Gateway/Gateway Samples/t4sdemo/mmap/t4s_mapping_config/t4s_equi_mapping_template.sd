@@ -1,0 +1,266 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Equipment Master Mapping
+#                See list of possible settings at the end of this file
+#
+# \file           t4s_equi_mapping_template.sd
+# \pre           For the Equipment Master (EQUI) transfer
+#                the following preference are used:
+#                  T4S_EquipmentMasterTypeList
+#                  T4S_EquipmentMasterMapping4<ItemRevisionType>
+#                  T4S_EquipmentMasterMapping2<ItemRevisionType>
+#                  T4S_EquipmentMasterFieldMapping2<RelationInformation>
+#
+
+namespace eval ::T4S::EQUI::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_Equipment
+  namespace export SAP_Equipment2TC_Object
+  namespace export callCustomerRuleHandler
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::EQUI::CUSTOM::MAPPING::TC_Object2SAP_Equipment
+  # \brief         Customer specific Equipment mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         kh, 25.10.2005
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_Equipment {TransactionId ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUI::CUSTOM::MAPPING::TC_Object2SAP_Equipment starts"
+
+    set ::SAPDat(EQUI:PARAMETER:EQUIPMENT)       [string toupper [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAP2EquiNo"]]
+    set ::SAPDat(EQUI:PARAMETER:VALID_DATE)      "" ; # Valid date (8 digit format yyyymmdd)
+    #
+    set ::SAPDat(EQUI:DATA_GENERAL:DESCRIPT)     [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAP2Description"]
+    if {[string length $::SAPDat(EQUI:DATA_GENERAL:DESCRIPT)] == 0} {
+      set ::SAPDat(EQUI:DATA_GENERAL:DESCRIPT)     [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "object_name"]
+    }
+    #
+    set ::SAPDat(EQUI:DATA_SPECIFIC:EQUICATGRY)  $::T4S_Defaults(Equi_Category) ;# Equipment category
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUI::CUSTOM::MAPPING::TC_Object2SAP_Equipment returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::EQUI::CUSTOM::MAPPING::getEquipmentMasterInfo
+  # \brief          Customer specific Mapping function for the get EquipmentMaster information
+  #
+  # \author         J.S., 20090909
+  # \param          EquipmentNumber
+  # \param          args not used
+  # \return         list of status and equipment number
+  #
+  #
+  proc getEquipmentMasterInfo {EquipmentNumber args} {
+
+    set SAPVERSION [::TPSAP::getReleaseInfo]
+    ##
+    # get EquipmentMaster Info
+    ##
+    if {$SAPVERSION ne "UNKNOWNRELEASE"} {
+      set ::SAPDat(EQUI:PARAMETER:EQUIPMENT) $EquipmentNumber
+      set Status [::TPSAP::EQUI::Equi_getDetail]
+    } else {
+      set Status "LOGON_ERROR"
+    }
+    return $Status
+  }
+  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::EQUI::CUSTOM::MAPPING::SAP_Equipment2TC_Object
+  # \brief          Customer specific equipment master reverse mapping function template
+  # \author         J.S., 20040502
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          InternalEquiNumber SAP equipment master number in the internal format
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_Equipment2TC_Object {TransactionId ItemType ItemRevisionType Status InternalEquiNumber args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set MappingStatus "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUI::CUSTOM::MAPPING::SAP_Equipment2TC_Object starts with $TransactionId $Status $InternalEquiNumber"
+    set ExternalEquiNumber [::TPSAP::EQUI::getExternalNumber $InternalEquiNumber]
+
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute EquipmentMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SAP2SentEQUIToSAP $Status
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute EquipmentMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SAP2EquiNo $ExternalEquiNumber
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute EquipmentMaster "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" SAP2SentEQUIToSAP [clock format [clock seconds] -format "%Y-%m-%d %R"]
+      #
+      # If one of the additional transactions failed, do something else:
+      if {$Status eq "UPDATED_WITH_ERROR"} {
+        #
+      }
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUI::CUSTOM::MAPPING::SAP_Equipment2TC_Object returns $Status"
+    return $MappingStatus
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::EQUI::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief          Customer specific equipment master RuleHandler function template
+  #
+  # \author         kh, 25.10.2005
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  #
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments 
+  #                 named "-user_rule". If the argument is not specified the value 
+  #                 is "Default"
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUI::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $ItemType $ItemRevisionType"
+    set Decision "EPM_nogo"
+    set Status "OK"
+
+    # Here you can add your test conditions (see the other mapping files for examples):
+    set Decision "EPM_go"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUI::CUSTOM::MAPPING::callCustomerRuleHandler returns $Decision"
+    return $Decision
+  }
+}
+
+#  Examples for possible settings for Equipment Master:
+#
+#    #
+#    # PARAMETER DATA
+#    #
+#    set ::SAPDat(EQUI:PARAMETER:EQUIPMENT)     "" ; # Equipment Number
+#    set ::SAPDat(EQUI:PARAMETER:VALID_DATE)    "" ; # Valid date (8 digit format yyyymmdd)
+#    #
+#    # DATA_GENERAL->BAPI_ITOB
+#    #
+#    set ::SAPDat(EQUI:DATA_GENERAL:AUTHGRP)    "" ; # Technical object authorization group
+#    set ::SAPDat(EQUI:DATA_GENERAL:OBJECTTYPE) "" ; # Type of Technical Object
+#    set ::SAPDat(EQUI:DATA_GENERAL:INVENTORY)  "" ; # Inventory number
+#    set ::SAPDat(EQUI:DATA_GENERAL:OBJ_SIZE)   "" ; # Size/dimension
+#    set ::SAPDat(EQUI:DATA_GENERAL:OBJ_WEIGHT) "" ; # Weight of object
+#    set ::SAPDat(EQUI:DATA_GENERAL:UNIT_OF_WT) "" ; # Unit of weight
+#    set ::SAPDat(EQUI:DATA_GENERAL:UNIT_ISO)   "" ; # ISO code for unit of measurement
+#    set ::SAPDat(EQUI:DATA_GENERAL:ACQDATE)    "" ; # Acquisition date
+#    set ::SAPDat(EQUI:DATA_GENERAL:ACQUISVAL)  "" ; # Acquisition value
+#    set ::SAPDat(EQUI:DATA_GENERAL:CURRENCY)   "" ; # Currency Key
+#    set ::SAPDat(EQUI:DATA_GENERAL:CURR_ISO)   "" ; # ISO currency code
+#    set ::SAPDat(EQUI:DATA_GENERAL:MANFACTURE) "" ; # Manufacturer of asset
+#    set ::SAPDat(EQUI:DATA_GENERAL:MANCOUNTRY) "" ; # Country of manufacture
+#    set ::SAPDat(EQUI:DATA_GENERAL:COUNTR_ISO) "" ; # Country ISO code
+#    set ::SAPDat(EQUI:DATA_GENERAL:MANSERNO)   "" ; # Manufacturer serial number
+#    set ::SAPDat(EQUI:DATA_GENERAL:MANMODEL)   "" ; # Manufacturer model number
+#    set ::SAPDat(EQUI:DATA_GENERAL:CONSTYEAR)  "" ; # Year of construction
+#    set ::SAPDat(EQUI:DATA_GENERAL:CONSTMONTH) "" ; # Month of construction
+#    set ::SAPDat(EQUI:DATA_GENERAL:START_FROM) "" ; # Start-up Date of the Technical Object
+#    set ::SAPDat(EQUI:DATA_GENERAL:PLANPLANT)  "" ; # Maintenance Planning Plant
+#    set ::SAPDat(EQUI:DATA_GENERAL:CONSTTYPE)  "" ; # Construction type material of the object
+#    set ::SAPDat(EQUI:DATA_GENERAL:MANPARNO)   "" ; # Manufacturer part number
+#    set ::SAPDat(EQUI:DATA_GENERAL:PLANGROUP)  "" ; # Planner Group for Customer Service and Plant Maintenance
+#    set ::SAPDat(EQUI:DATA_GENERAL:CATPROFILE) "" ; # Catalog Profile
+#    set ::SAPDat(EQUI:DATA_GENERAL:WORK_CTR)   "" ; # Object ID of the Work Center
+#    set ::SAPDat(EQUI:DATA_GENERAL:DESCRIPT)   "" ; # Description of technical object
+#    set ::SAPDat(EQUI:DATA_GENERAL:ABCINDIC)   "" ; # ABC indicator for technical object
+#    set ::SAPDat(EQUI:DATA_GENERAL:SORTFIELD)  "" ; # Sort field
+#    set ::SAPDat(EQUI:DATA_GENERAL:MAINTPLANT) "" ; # Maintenance plant
+#    set ::SAPDat(EQUI:DATA_GENERAL:MAINTLOC)   "" ; # Asset location
+#    set ::SAPDat(EQUI:DATA_GENERAL:MAINTROOM)  "" ; # Room
+#    set ::SAPDat(EQUI:DATA_GENERAL:PLSECTN)    "" ; # Plant section
+#    set ::SAPDat(EQUI:DATA_GENERAL:PP_WKCTR)   "" ; # Object ID of PP work center
+#    set ::SAPDat(EQUI:DATA_GENERAL:BUS_AREA)   "" ; # Business Area
+#    set ::SAPDat(EQUI:DATA_GENERAL:COSTCENTER) "" ; # Cost Center
+#    set ::SAPDat(EQUI:DATA_GENERAL:WBS_ELEM)   "" ; # Work breakdown structure element (WBS element)
+#    set ::SAPDat(EQUI:DATA_GENERAL:COMP_CODE)  "" ; # Company Code
+#    set ::SAPDat(EQUI:DATA_GENERAL:ASSET_NO)   "" ; # Main asset number
+#    set ::SAPDat(EQUI:DATA_GENERAL:SUB_NUMBER) "" ; # Asset sub-number
+#    set ::SAPDat(EQUI:DATA_GENERAL:STANDORDER) "" ; # Standing order number
+#    set ::SAPDat(EQUI:DATA_GENERAL:SETTLORDER) "" ; # Settlement order
+#    set ::SAPDat(EQUI:DATA_GENERAL:SALES_ORG)  "" ; # Sales organization
+#    set ::SAPDat(EQUI:DATA_GENERAL:DISTR_CHAN) "" ; # Distribution channel
+#    set ::SAPDat(EQUI:DATA_GENERAL:DIVISION)   "" ; # Division
+#    set ::SAPDat(EQUI:DATA_GENERAL:SALES_OFF)  "" ; # Sales office
+#    set ::SAPDat(EQUI:DATA_GENERAL:SALES_GRP)  "" ; # Sales group
+#    set ::SAPDat(EQUI:DATA_GENERAL:READ_CRDAT) "" ; # Date on which the record was created
+#    set ::SAPDat(EQUI:DATA_GENERAL:READ_CRNAM) "" ; # Name of Person who Created the Object
+#    set ::SAPDat(EQUI:DATA_GENERAL:READ_CHDAT) "" ; # Last changed on
+#    set ::SAPDat(EQUI:DATA_GENERAL:READ_CHNAM) "" ; # Name of person who changed object
+#    set ::SAPDat(EQUI:DATA_GENERAL:READ_ADRNR) "" ; # Address number
+#    #
+#    # DATA_SPECIFIC->BAPI_ITOB_EQ_ONLY
+#    #
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:CONFIGMAT)  "" ; # Configurable Material
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:MATERIAL)   "" ; # Material number
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:SERIALNO)   "" ; # Serial number
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:EQUICATGRY) "" ; # Equipment category
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:BATCH)      "" ; # Batch number
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:MANDRAWNO)  "" ; # Manufacturer drawing number
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:DELIVDATE)  "" ; # First delivery date of the equipment
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:FREE_DATE1) "" ; # Date, intended for SAP internal use
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:FREE_NOTE1) "" ; # Technical information, intended for SAP internal use
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:FREE_NUM1)  "" ; # Numerical field, intended for SAP internal use
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:TECHID)     "" ; # Technical identification number
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:LICENSE)    "" ; # Equipment license number
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:FREE_DATE2) "" ; # Date, intended for SAP internal use
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:FREE_NOTE2) "" ; # Technical information, intended for SAP internal use
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:FREE_NUM2)  "" ; # Numerical field, intended for SAP internal use
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:READ_CUOBJ) "" ; # Configuration (internal object number)
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:READ_CUREF) "" ; # Referenced Configuration
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:READ_SUPEQ) "" ; # Superior Equipment
+#    set ::SAPDat(EQUI:DATA_SPECIFIC:READ_FLOC)  "" ; # Functional location label
+#    #
+#    # DATA_INSTALL->BAPI_ITOB_EQ_INSTALL
+#    #
+#    set ::SAPDat(EQUI:DATA_INSTALL:FUNCLOC)     "" ; # Functional location label
+#    set ::SAPDat(EQUI:DATA_INSTALL:SUPEQUI)     "" ; # Superior Equipment
+#    set ::SAPDat(EQUI:DATA_INSTALL:INST_POS)    "" ; # Equipment position at InstallLoc (Superior Equip./FunctLoc)

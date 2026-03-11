@@ -1,0 +1,46 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            IMPORT          
+****************************
+Server Hostname :  SRVTCCORP-PRD
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\2\tcserver.exef103e08.syslog
+LOG-FileName is:  ORC - Workflows.xml.log
+XML-FileName is:  ORC - Workflows.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_overwrite
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+Workflow Template Import Mode: Overwrite
+Apply Template Changes Mode: None
+Workflow Template Import Mode: Overwrite
+Apply Template Changes Mode: None
+
+
+
+
+///// Teamcenter Import Summary BEGIN: Processed the following PLMXML Elements
+  Element:: UserData                                           Count:: 62 
+  Element:: WorkflowBusinessRule                               Count:: 41 
+  Element:: WorkflowBusinessRuleHandler                        Count:: 41 
+  Element:: WorkflowHandler                                    Count:: 80 
+  Element:: WorkflowTemplate                                   Count:: 70 
+///// Teamcenter Import Summary: Processed the following Teamcenter Objects
+ TCObject:: EPMAcknowledgeTaskTemplate                         Count:: 1 
+ TCObject:: EPMAddStatusTaskTemplate                           Count:: 2 
+ TCObject:: EPMBRHandler                                       Count:: 41 
+ TCObject:: EPMBusinessRule                                    Count:: 41 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 5 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 12 
+ TCObject:: EPMHandler                                         Count:: 80 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 9 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 8 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 7 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 8 
+ TCObject:: EPMTaskTemplate                                    Count:: 18 
+///// Teamcenter Import Summary END: /////
+
+

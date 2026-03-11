@@ -1,0 +1,220 @@
+<page>
+    <column width="50%">
+        <section titleKey="Informacoes da Revisao">
+            <column width="33%">
+                <property name = "item_id" modifiable="false"/>
+                <property name = "item_revision_id" modifiable="false"/>
+                <property name = "object_name" modifiable="false"/>
+                <property name = "object_desc" modifiable="false"/>
+                <property name = "object_type" modifiable="false"/>                    
+            </column>
+            <column width="33%">
+                <property name = "br4Setoratividade" modifiable="false"/>
+                <property name = "REF(items_tag,BR4Comum).br4Cliente" modifiable="false"/>
+                <property name = "br4Codigoreferencia" modifiable="false"/>
+                <property name = "br4Familiaferramentarev" modifiable="false"/>
+                <property name = "br4Codigofercliente" modifiable="false"/>
+            </column>
+            <column width="33%">
+                <property name = "creation_date" modifiable="false"/>
+                <property name = "owning_user" modifiable="false"/>
+                <property name = "owning_group" modifiable="false"/>
+                <property name = "last_mod_date" modifiable="false"/>
+                <property name = "last_mod_user" modifiable="false"/>
+                <property name = "checked_out" modifiable="false"/>
+                <property name=  "checked_out_user" modifiable="false"/>
+                </column>
+        </section> 
+        <section titleKey="Dados Cadastro SAP">
+            <column width="33%">
+                <property name = "REF(items_tag,BR4Comum).br4Modelointegracao" modifiable="false"/>
+                <property name = "br4Grupomercadorias" modifiable="false"/>
+                <property name = "br4Setoratividade" modifiable="false"/>
+                <property name = "REF(items_tag,BR4Comum).br4Centrolucro" modifiable="false"/>
+                <property name = "br4Lote" modifiable="false"/>                    
+            </column>
+            <column width="33%">
+                <property name = "br4Deposito" modifiable="false"/>
+                <property name = "br4NCM" modifiable="false"/>
+                <property name = "br4Utilizacao" modifiable="false"/>
+                <property name = "br4Origemmaterial" modifiable="false"/>
+                <property name = "br4Tipoordemproducao" modifiable="false"/>
+            </column>
+            <column width="33%">
+                <property name = "br4Gateway_1" modifiable="false"/>
+                <property name = "br4Gateway_2" modifiable="false"/>
+                <property name = "br4Gateway_3" modifiable="false"/>
+            </column>
+        </section>
+
+        <section titleKey="Engenharia">
+            <column width="33%">
+                <property name="br4Finalidadeprojeto" modifiable = "false" />                
+                <property name="br4RNCrev" modifiable = "false"/>
+                <property name="br4RAI" modifiable = "false"/>
+                <property name="br4Linhasproducao" modifiable = "false" />
+                <property name="br4Centrodetrabalho" modifiable = "false" />
+                <property name="br4CTcomRobo" modifiable="false" />
+                <property name="br4Centrodetrabalhobackup" modifiable = "false" />
+                <property name="br4Qntnecessidade" modifiable="false" />
+            </column>
+
+            <column width="33%">
+                 <label text="Inserir aqui todas a informacao possivel para rastrear e pesquisar ferramentas antigas:" /> 
+                <property name="br4ProjetoPS_PQP" modifiable = "true" />
+                <property name="br4ProjetoPS_AEI" modifiable = "true"/>
+                <property name="br4ProjetoPS_AEE" modifiable = "true"/>
+                <property name="br4ProjetoPS_SAE" modifiable = "true"/>
+                <property name="br4Projeto_num_SF" modifiable="true" />
+            </column>
+        </section>
+
+        <section titleKey="Dados da Comercial">
+            <column width="33%">
+                <property name="REF(items_tag,BR4Ferramenta).br4Ordemdevendaferr" modifiable = "false" />
+                <property name="REF(items_tag,BR4Ferramenta).br4Notavendaferr" modifiable = "false" />
+                <property name="REF(items_tag,BR4Ferramenta).br4Notacomodato" modifiable = "false" />
+                <property name="br4Ordemdevendaferrrev" modifiable = "false" />         
+            </column>
+        </section> 
+
+        <section titleKey="Controladoria - Definicao de Projeto PS">
+            <column width="33%">
+                <property name="br4Programainvestimento" modifiable="false" />
+                <property name="br4IDposicaoCarta" modifiable = "false" />
+                <property name="br4Orcamentoorginal" modifiable="false" />     
+            </column>
+            <column width="33%">
+                <property name="br4NovoouAdaptacao" modifiable = "false" />                
+                <property name="br4propriedade" modifiable="false" />
+                <property name="br4ResponsavelFinanceiro" modifiable="false" />
+                <property name="br4Tipodeprojetorev" modifiable = "false" />
+            </column>
+            <column width="33%">
+                <property name="br4ProjetoPSrev" modifiable = "false" />
+                <property name="REF(items_tag,BR4Comum).br4Numimobilizado" modifiable = "false" />
+                <property name="br4centrodecustorev" modifiable = "false" />
+            </column>
+        </section> 
+
+        <section titleKey="Ferramentaria - Projetos">
+            <column width="33%">
+                <property name="br4Terceirizacao" modifiable="true" />
+            </column>
+            <column width="33%">
+                <property name="br4Existecomprasmateriais" modifiable="false" />
+                <property name="br4ExistecompraDMM" modifiable="false"/> 
+                <property name="br4PrecisaprogramaMMC" modifiable="false"/> 
+                <property name="br4ExistecompraDMM" modifiable="false"/> 
+                <property name="br4Linkvalidacao" modifiable="false" />
+            </column>
+        </section> 
+
+        <section titleKey="Ferramentaria - Automacao">
+            <column width="33%">
+                <property name="br4Textonecessidadeautom" />
+                <property name="br4Existecompraautomacao"/>
+            </column>
+        </section> 
+
+
+        <section titleKey="Ferramentaria - Compras">
+            <column width="33%">
+
+            </column>
+        </section> 
+
+        <section titleKey="Ferramentaria - Processo">
+            <column width="33%">
+                <property name="br4RoteiroFER" modifiable = "true"/>                 
+                <property name="br4Analisecriticadecusto" modifiable = "false"/>
+                <property name="br4Ordemproducaoimpressa" modifiable="false" />
+            </column>
+            <column width="33%">
+                <property name="br4TerceirizacaoHALB" modifiable="true" />
+                <property name="br4RoteiroFER" modifiable="true" />
+                <property name="br4ExistecorteCNC" modifiable="true" />
+                <property name="br4DXFimportadoparaDMS" modifiable="true" />
+                <property name="br4ExtrairPDFeXT" modifiable="true" />
+                <property name="br4OrcamentosHALBenviados" modifiable="true" />
+                <property name="br4OrcamentosHALBaprovados" modifiable="true" />
+                <property name="br4Analisecriticadecusto" modifiable="false" />
+                <property name="br4Ordemproducaoimpressa" modifiable = "false"/>
+            </column>
+        </section> 
+
+
+
+
+
+        <section titleKey="Dados do C Engenharia">
+
+            
+        </section>        
+        <section titleKey="Informacoes da Revisao">
+            
+        </section> 
+        <section titleKey="Informacoes da Revisao">
+            
+        </section> 
+        <section titleKey="Informacoes da Revisao">
+            
+        </section> 
+        <section titleKey="Informacoes da Revisao">
+            
+        </section> 
+    </column>
+    <column width="50%">
+        
+    </column>
+</page>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

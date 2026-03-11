@@ -1,0 +1,12 @@
+preferences_manager -u=infodba -p=*** -g=dba -mode=export -file=D:\Siemens\Teamcenter12\tcdata\AWPreferenceslist.txt -scope=SITE -out_file=D:\Siemens\Teamcenter12\tcdata\AW_IndexedProperties_for_Phrased_SearchTcPreference_1659106652977.xml -report_file=report.txt 
+
+*******************************************************************************************************
+************************** Utility preferences_manager in 'export' mode *******************************
+*******************************************************************************************************
+
+Exporting the following preferences to the file 'D:\Siemens\Teamcenter12\tcdata\AW_IndexedProperties_for_Phrased_SearchTcPreference_1659106652977.xml'...
+
+AW_IndexedProperties_for_Phrased_Search
+
+The export operation has succeeded.
+

@@ -1,0 +1,393 @@
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:       T4EA
+# \file          t4ea_genbom_mapping_BillOfMaterial_demo.sd
+# \brief         Generic bill of material mapping for TargetTypeName BillOfMaterial
+
+namespace eval ::T4EA::GENBOM::CUSTOM::MAPPING {
+  namespace export getTcData
+  namespace export TC_Object2EA_Object
+  namespace export TC_Object2EA_ObjectPosition
+  namespace export performTransfer
+  namespace export getObjectInfo
+  namespace export EA_Object2TC_Object
+  namespace export callCustomerRuleHandler
+
+
+  variable payload
+  variable ItemCode
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific TC data retrieval, optional, can be used to fine-tune TcData content in batch mode
+  #
+  # \param          ObjectTag       hexed PUID of TC object
+  #
+  # \return         OK or UNKNOWN
+  #
+  proc getTcData {ObjectTag args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Status UNKNOWN
+    # the rules can be added here
+    # they are evaluated only for batch jobs
+    # set Status [::ITK::getObjectData $ObjectTag T4EA GENBOM BillOfMaterial Article -unpack_all_bomlines=true -hide_variants_bomlines=true]
+    set Status [::ITK::getObjectData $ObjectTag T4EA GENBOM "BillOfMaterial" ""]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \param          TransactionId     TC session id
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+
+    variable payload
+    variable ItemCode
+
+    set FunctionName [lindex [info level 0] 0]
+    
+    set Status "OK"
+
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRev              $ItemRevisionType
+    dict set ::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat ID               $TcItemID
+    set ItemCode 			      [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id]
+
+    set payload ""
+    append payload "{"
+    append payload "\"TreeCode\":\"$ItemCode\"," 
+    append payload "\"TreeType\":\"iSalesTree\","
+    append payload "\"Quantity\":\"2.0\","
+    append payload "\"Warehouse\":\"50\","
+    #append payload "\"Warehouse\":\"[\""
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "payload = $payload"
+
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific object position mapping function template for TargetTypeName
+  #
+  # \param          TransactionId     TC session id
+  # \param          TcPositionIndex   Object Position Index
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_ObjectPosition { TransactionId TcPositionIndex ItemType ItemRevisionType args } {
+
+    variable payload
+
+    set FunctionName [lindex [info level 0] 0]
+    
+    set Status "OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for TcPositionIndex $TcPositionIndex $ItemType"
+    
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRev              $ItemRevisionType
+
+    set ItemID         [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex $Item "item_id"]
+    set FindNo         [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex "BOMLine" "bl_sequence_no"]
+    set Description    [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex $ItemRev "object_name"]
+    set Quantity       [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex "BOMLine" "bl_quantity"]
+ 
+    set HeaderId       [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex "BOMLine:bl_parent:BOMLine" bl_item_item_id]   
+
+    if {$Quantity eq ""} {
+      set Quantity 1
+    }
+ 
+    append payload "{"
+    append payload "\"ItemCode\":\"$ItemID\","
+    append payload "\"Quantity\":\"$Quantity\","
+    append payload "\"Warehouse\":"50","
+    append payload "\"ChildNum\":\"$FindNo\""
+    append payload "}"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "payload = $payload"
+      
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific function to call EA
+  #
+  #
+  # \param          TransactionId   TC session id
+  #
+  # \return         CREATED, UPDATED, ERROR or UNKONWN
+  #
+  proc performTransfer { TransactionId args } {
+
+    variable payload
+    variable ItemCode
+
+    set FunctionName [lindex [info level 0] 0]
+  
+    set Status "UPDATED"
+
+    # Closing payload parameters
+    append payload "]"
+    append payload "}" 
+
+    # print dict information
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "payload = $payload"
+
+    # Login Information 
+    set username "manager"
+    set password "master"
+    set CompanyDB "ARROWMOB_TST3"
+
+    # Set the payload authorization
+    set login_payload ""
+    set login_payload "{"
+    append login_payload   "\"CompanyDB\":"ARROWMOB_TST3","
+    append login_payload   "\"Password\":"master","
+    append login_payload   "\"UserName\":"manager""
+    append login_payload   "}"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Login payload = $login_payload"
+
+    # call web service
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Fazendo login na Arrow"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN $login_payload
+
+    # Set the URL of the web service
+    set url "https://arrow.ramo.com.br:50000/b1s/v1/Login"
+    ## GET LOGIN
+    # Set the JSON body
+    # Import the necessary Tcl packages
+    package require http
+    #
+    set body $login_payload
+    # Make the HTTP POST request
+    #set token [http::geturl $url -method POST -headers $headers -query $body]
+    set gettoken [tpco_httpClient -post $body -exheader [list "accept: text/plain" "Content-Type: application/json"] $url]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "response => $gettoken"
+    # Get the response
+    # Find the start index of the "SessionId" key
+    set startIndex [string first "\"SessionId\"" $gettoken]
+    # If "SessionId" is found, extract the value
+    if { $startIndex != -1 } {
+      # Find the position of the colon (:) after "SessionId"
+      set colonIndex [string first ":" $gettoken $startIndex]
+      # Find the position of the opening quote (") after the colon
+      set quoteStartIndex [string first "\"" $gettoken $colonIndex]
+      # Find the position of the closing quote (") after the value starts
+      set quoteEndIndex [string first "\"" $gettoken $quoteStartIndex+1]
+      # Extract the value between the quotes
+      set sessionId [string range $gettoken [expr {$quoteStartIndex + 1}] [expr {$quoteEndIndex - 1}]]
+      # Output the extracted SessionId
+      set token $sessionId
+    } else {
+      set token "SessionId not found"
+    }
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "token => $token"
+    #
+    set Cookie ""
+    append Cookie "B1SESSION="
+    append Cookie $sessionId
+    append Cookie "; "
+    append Cookie "ROUTEID=.node2"
+    #
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Cookie => $Cookie"
+    ## GET - VERIFY IF STRUCTURE ALREADY EXISTS
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Pesquisando se a estrutura está cadastrada na base de dados"
+    # Set the URL of the web service
+    set url "https://pitzi10.ramo.com.br:50000/b1s/v1/ProductTrees("
+    append url "'$ItemCode'"
+    append url ")"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$url"
+    # Make the HTTP GET request
+    #set token [http::geturl $url -headers $headers -query $body]
+    set SearchItem [tpco_httpClient -get -exheader [list "accept: text/plain" "Content-Type: application/json" "Cookie: $Cookie"] $url]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Reponse Search Item => $SearchItem"
+    # Get the response
+    # Find the start index of the "value" key
+    set startIndex [string first "\"value\"" $SearchItem]
+    # If "value" is found, extract the value
+    if { $startIndex != -1 } {
+      # Find the position of the colon (:) after "SessionId"
+      set colonIndex [string first ":" $SearchItem $startIndex]
+      # Find the position of the opening quote (") after the colon
+      set quoteStartIndex [string first "\"" $SearchItem $colonIndex]
+      # Find the position of the closing quote (") after the value starts
+      set quoteEndIndex [string first "\"" $SearchItem $quoteStartIndex+1]
+      # Extract the value between the quotes
+      set Value [string range $SearchItem [expr {$quoteStartIndex + 1}] [expr {$quoteEndIndex - 1}]]
+      # Output the extracted SessionId
+      set SearchValue $Value
+      #
+      if {$SearchValue eq "No matching records found (ODBC -2028)"} {
+        ## POST ITEM
+        # Set the JSON body
+        set body $payload
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Estrutura não está cadastrado, cadastrando nova estrutura!"
+        # Set the URL of the web service
+        set url "https://arrow.ramo.com.br:50000/b1s/v1/ProductTrees"
+        # Make the HTTP GET request
+        #set token [http::geturl $url -headers $headers -query $body]
+        set NewItem [tpco_httpClient -post $payload -exheader [list "accept: text/plain" "Content-Type: application/json" "Cookie: $Cookie"] $url]
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Response New Structure => $NewItem"
+        set startIndex [string first "\"ItemCode\"" $NewItem]
+        # If "value" is found, extract the value
+        if { $startIndex != -1 } {
+          # Find the position of the colon (:) after "SessionId"
+          set colonIndex [string first ":" $NewItem $startIndex]
+          # Find the position of the opening quote (") after the colon
+          set quoteStartIndex [string first "\"" $NewItem $colonIndex]
+          # Find the position of the closing quote (") after the value starts
+          set quoteEndIndex [string first "\"" $NewItem $quoteStartIndex+1]
+          # Extract the value between the quotes
+          set Value [string range $NewItem [expr {$quoteStartIndex + 1}] [expr {$quoteEndIndex - 1}]]
+          # Output the extracted SessionId
+          set NewItemCode $Value
+          if {$NewItemCode eq $ItemCode} {
+            set Msg "Item cadastrado com Sucesso!"
+            tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Response New Item => Estrutura cadastrada com Sucesso!"
+          }
+        } else {
+          set Msg "Ocorreu algum erro durante o cadastro da estrutura!"
+        }
+      } else {
+        set Msg "Ocorreu algum erro durante a consulta da estrutura!"
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ERROR: Um erro inesperado aconteceu!"
+      }
+    } else {
+      # Get the response
+      # Find the start index of the "ItemCode" key
+      set startIndex [string first "\"ItemCode\"" $SearchItem]
+      # If "ItemCode" is found, extract the value
+      if { $startIndex != -1 } {
+        # Find the position of the colon (:) after "SessionId"
+        set colonIndex [string first ":" $SearchItem $startIndex]
+        # Find the position of the opening quote (") after the colon
+        set quoteStartIndex [string first "\"" $SearchItem $colonIndex]
+        # Find the position of the closing quote (") after the value starts
+        set quoteEndIndex [string first "\"" $SearchItem $quoteStartIndex+1]
+        # Extract the value between the quotes
+        set Value [string range $SearchItem [expr {$quoteStartIndex + 1}] [expr {$quoteEndIndex - 1}]]
+        # Output the extracted SessionId
+        set SearchValue $Value
+        #
+        if {$SearchValue eq $ItemCode} {
+          set body $payload
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Estrutura está cadastrada, alterando Estrutura!"
+          # Set the URL of the web service
+          set url "https://arrow.ramo.com.br:50000/b1s/v1/Items("
+          append url "'$ItemCode'"
+          append url ")"
+          # Make the HTTP GET request
+          set ChangeItem [tpco_httpClient -patch $payload -exheader [list "accept: text/plain" "Content-Type: application/json" "Cookie: $Cookie"] $url]
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Response Change Structure => $ChangeItem"
+          if {$ChangeItem eq ""} {
+            set Msg "Item alterado com Sucesso!"
+            tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Response Change Structure => Estrutura alterada com Sucesso!"
+          } else {
+            set Msg "Ocorreu algum erro durante a atualização da estrutura!"
+          }
+          set response "Code not found"
+        } else {
+          tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ERROR: Ocorreu um erro inesperado!"
+        }
+      }
+    }
+    return $Status
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific Mapping function to retrieve the external object information
+  #
+  # \param          TransactionId   TC session id
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK, NOT_FOUND, ERROR OR UNKNOWN
+  #
+  proc getObjectInfo { TransactionId ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    # we do not need to get any info here, since we already have it available...
+    set Status OK
+
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  #
+  # \param          TransactionId   TC session id
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  #
+  # \return         OK
+  #
+  proc EA_Object2TC_Object { TransactionId Status ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    set ItemRevisionType $::TcData(0:ItemInfo:TypeName)
+
+    #
+    # Reverse mapping for BOMView based transfer
+    #
+    set BomViewType $::TcData(ItemInfo:TypeName)
+    set ItemRevMaster "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master"
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment "BillOfMaterial $BomViewType $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment "BillOfMaterial $BomViewType sent to soapUI - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    }
+    
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific object RuleHandler function template
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Decision "EPM_nogo"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName $ItemType $ItemRevisionType"
+
+    # Here you can add your test conditions (see the other mapping files for examples):
+    set Decision "EPM_go"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+    return $Decision
+  }
+  
+}

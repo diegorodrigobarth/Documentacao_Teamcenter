@@ -1,0 +1,131 @@
+######
+# Call Transaction
+######
+# This is a code example to call the SAP Transaction XD01 to create a new customer.
+
+# Log channel name, function name.
+set LogChannelName [::TPSAP::getSessionLogChannel]
+set FunctionName [lindex [info level 0] 0]
+
+set CustomerNumber  12345
+set CustomerName    Siemens
+set CustomerCountry DE
+set CustomerZipCode 80336 
+set CustomerCity    Munich 
+
+# Function begin.
+# ::TPSAP::UTIL::LOG::enter $LogChannelName $FunctionName [list CustomerNumber]
+
+# Clear ::SAPDat, because it is a global variable.
+array unset ::SAPDat CALL_TRANSACTION:*
+
+##
+# Definition of basic parameters
+##
+
+# Set transaction code for call
+set TCode      "XD01"
+
+# Definition of the Mode:
+# A -> Show all Dynpros
+# E -> Show Dynpro in case of error
+# N -> Show no Dynpros
+set Mode       "N"
+
+# Display 1 -> Skip First Screen
+set Display    "0"
+
+###
+# Definition of the commands
+###
+
+#
+# Programm/Screen: SAPMF02D 0100
+#
+set Index 1
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:PROGRAM:$Index)   "SAPMF02D"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:DYNPRO:$Index)    "0100"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:DYNBEGIN:$Index)  "X"
+#
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "BDC_CURSOR"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      "RF02D-KUNNR"
+#
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "BDC_OKCODE"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      "=/00"
+#
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "RF02D-KUNNR"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      $CustomerNumber
+#
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "RF02D-KTOKD"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      "CUST"
+
+#
+# Programm/Screen: SAPMF02D 0110
+#
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:PROGRAM:$Index)   "SAPMF02D"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:DYNPRO:$Index)    "0110"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:DYNBEGIN:$Index)  "X"
+
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "BDC_CURSOR"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      "KNA1-SPRAS"
+
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "BDC_OKCODE"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      "=UPDA"
+
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "KNA1-NAME1"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      $CustomerName
+
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "KNA1-SORTL"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      "CUSTSRCH"
+
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "KNA1-ORT01"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      $CustomerCity
+
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "KNA1-LAND1"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      $CustomerCountry
+
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "KNA1-SPRAS"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      "DE"
+
+incr Index
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FNAM:$Index)      "KNA1-PSTLZ"
+set ::SAPDat(CALL_TRANSACTION:BDCDATA:FVAL:$Index)      $CustomerZipCode
+
+##
+# Call of the SAP transaction
+##
+
+set rc [::TPSAP::CALL_TRANSACTION::call_transaction $TCode $Mode $Display]
+
+##
+# Result
+##
+
+puts "$FunctionName finished with >$rc<"
+
+set Status [lindex $rc 0]
+
+if {$Status eq "ERROR"} {
+  set ErrMsg [binary format H* [lindex $rc 1]]
+  lappend Status $ErrMsg
+}
+
+# SAP result (includes return values)
+foreach elem [array names ::sap_result_array] {
+   puts "$elem  $::sap_result_array(($elem)"
+}
+
+# Function end.
+# ::TPSAP::UTIL::LOG::leave $LogChannelName $FunctionName $rc

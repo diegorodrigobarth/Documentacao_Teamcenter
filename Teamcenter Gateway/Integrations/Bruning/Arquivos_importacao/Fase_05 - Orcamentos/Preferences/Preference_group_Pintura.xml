@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="4GD">
+    <category_description>No description available for this category.</category_description>
+    <preference name="TC_Enable_Atratividade" type="String" array="false" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preferencia utilizada para controlar acesso as fases da atratividade</preference_description>
+      <context name="Teamcenter">
+        <value>Pintura</value>
+      </context>
+    </preference>
+  </category>
+  <category name="General">
+    <category_description>No description available for this category.</category_description>
+    <preference name="TC_BR4GancheiraRevision_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+        <value>GAN - Solicitação de Gancheira ou Isolação</value>
+        <value>FER-EMB-INF-GAN - Fluxo de Liberação</value>
+        <value>FER-EMB-INF-GAN - Fazer Processo</value>
+      </context>
+    </preference>
+    <preference name="TC_BR4PrototipoRevision_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+  </category>
+</preferences>

@@ -1,0 +1,560 @@
+##
+#===================================================
+# \copyright     2025
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+
+#==================================================
+#
+##
+# Project:      T4EA
+# @file         Job_ProcessarRoteiros.tcl
+# @author       Generated Script
+# @date         20251212
+#
+##
+
+::TestScript::setScriptDesc    "Processar Roteiros da API"
+::TestScript::setScriptFlavour "T4EA"
+::TestScript::setScriptComment "<h1>Processa roteiros retornados pela API REST</h1><p>Este script faz chamada à API REST para obter roteiros e processar cada um no Teamcenter, criando automaticamente quando não encontrados</p>"
+catch {
+  ::TestScript::setScriptCategoryList [list "Job Management" "Import" "API Integration" "Roteiros"]
+}
+
+#==================================================
+# Procedure: GetObjectTagProperty
+# Description: Obtém propriedade de um objeto do Teamcenter
+#==================================================
+proc GetObjectTagProperty { objectTag propName } {
+  set retorno ""
+  
+  set Connection [::ITK::connect2TcDB]
+  if {[string length $objectTag] > 5} {
+    if {$Connection == 0} {
+      set ItkStatusObj [::ITK::AOM_ask_values $objectTag $propName]
+      if {[::ITK::isITK_ok $ItkStatusObj]} {
+        set retorno [lindex $ItkStatusObj 1]
+      } else {
+        set ErrorNumber   [::ITK::getITKStatusNumber $ItkStatusObj]
+        set ErrorMesssage [::ITK::getErrorMessage4Status $ItkStatusObj]
+        puts "ERROR: GetObjectTagProperty $objectTag $propName Returns - $ErrorNumber:$ErrorMesssage"
+      }
+    }
+  }
+  
+  return $retorno
+}
+
+#==================================================
+# Procedure: CallRestAPI
+# Description: Faz chamada HTTP à API REST com autenticação básica
+#==================================================
+proc CallRestAPI { url username password } {
+  puts "======================================================================"
+  puts "Iniciando chamada à API REST"
+  puts "URL: $url"
+  puts "======================================================================"
+  
+  # Criar credenciais Basic Authentication
+  set credentials [binary encode base64 "${username}:${password}"]
+  
+  # Fazer requisição HTTP
+  package require http
+  package require tls
+  
+  # Registrar TLS para HTTPS (se necessário)
+  ::http::register https 443 ::tls::socket
+  
+  # Configurar headers
+  set headers [list Authorization "Basic $credentials" \
+                    Accept "application/json" \
+                    Content-Type "application/json"]
+  
+  # Fazer requisição
+  set token ""
+  set jsonData ""
+  
+  if {[catch {
+    set token [::http::geturl $url \
+                -headers $headers \
+                -timeout 30000]
+    
+    set status [::http::status $token]
+    set httpCode [::http::ncode $token]
+    
+    puts "Status: $status"
+    puts "HTTP Code: $httpCode"
+    
+    if {$status eq "ok" && $httpCode == 200} {
+      set jsonData [::http::data $token]
+      puts "Resposta recebida com sucesso"
+    } else {
+      puts "ERROR: Falha na requisição HTTP - Status: $status, Code: $httpCode"
+      set jsonData ""
+    }
+    
+    ::http::cleanup $token
+  } error]} {
+    puts "ERROR: Exception durante chamada HTTP - $error"
+    if {$token ne ""} {
+      catch {::http::cleanup $token}
+    }
+    set jsonData ""
+  }
+  
+  return $jsonData
+}
+
+#==================================================
+# Procedure: ParseJSON
+# Description: Parse simples de JSON para roteiros
+#==================================================
+proc ParseJSON { jsonString } {
+  set roteiros [list]
+  
+  # Parse manual do JSON (alternativa: usar package json se disponível)
+  
+  if {[catch {
+    # Tentar usar package JSON se disponível
+    package require json
+    set jsonDict [::json::json2dict $jsonString]
+    
+    if {[dict exists $jsonDict roteiros]} {
+      set roteiros [dict get $jsonDict roteiros]
+    }
+  } error]} {
+    puts "WARNING: Package JSON não disponível, usando parser manual"
+    
+    # Parser manual simplificado para o formato específico
+    # Procura padrão: "Empresa": "XX", "Roteiro": "YYY", "Descricao": "ZZZ"
+    
+    set lines [split $jsonString "\n"]
+    set currentRoteiro [dict create]
+    
+    foreach line $lines {
+      set line [string trim $line]
+      
+      # Detecta início de objeto
+      if {[string match "*{*" $line] && [llength [dict keys $currentRoteiro]] == 0} {
+        set currentRoteiro [dict create]
+      }
+      
+      # Extrai campos
+      if {[regexp {"Empresa":\s*"([^"]+)"} $line -> empresa]} {
+        dict set currentRoteiro Empresa $empresa
+      }
+      if {[regexp {"Roteiro":\s*"([^"]+)"} $line -> roteiro]} {
+        dict set currentRoteiro Roteiro $roteiro
+      }
+      if {[regexp {"Descricao":\s*"([^"]+)"} $line -> descricao]} {
+        dict set currentRoteiro Descricao $descricao
+      }
+      
+      # Detecta fim de objeto
+      if {[string match "*}*" $line] && [llength [dict keys $currentRoteiro]] > 0} {
+        if {[dict exists $currentRoteiro Roteiro]} {
+          lappend roteiros $currentRoteiro
+        }
+        set currentRoteiro [dict create]
+      }
+    }
+  }
+  
+  return $roteiros
+}
+
+#==================================================
+# Procedure: CriarRoteiroNoTeamcenter
+# Description: Cria um novo roteiro no Teamcenter quando não encontrado
+#==================================================
+proc CriarRoteiroNoTeamcenter { roteiroId roteiroName descricao empresa } {
+  puts ""
+  puts "-----------------------------------------------------------------------"
+  puts "CRIANDO NOVO ROTEIRO NO TEAMCENTER"
+  puts "  Roteiro ID: $roteiroId"
+  puts "  Nome: $roteiroName"
+  puts "  Descrição: $descricao"
+  puts "  Empresa: $empresa"
+  puts "-----------------------------------------------------------------------"
+  
+  set itemTag ""
+  set revTag ""
+  
+  # Definir tipo de item - AJUSTE CONFORME NECESSÁRIO
+  # Tipos comuns para roteiros:
+  # - "Mfg0BvrOperation" para operações de manufatura
+  # - "Mfg0BvrProcess" para processos
+  # - "Item" para item genérico
+  set itemType "Item"  ;# AJUSTE: Use o tipo apropriado para roteiros
+  set revType "ItemRevision"
+  
+  # Criar o Item
+  set CreateItemStatus [::ITK::ITEM_create_item \
+                          $roteiroId \
+                          $roteiroName \
+                          $itemType \
+                          $revType]
+  
+  if {[::ITK::isITK_ok $CreateItemStatus]} {
+    set itemTag [lindex $CreateItemStatus 1]
+    set revTag [lindex $CreateItemStatus 2]
+    
+    puts "  ✓ Roteiro criado com sucesso"
+    puts "    Item Tag: $itemTag"
+    puts "    Rev Tag: $revTag"
+    
+    # Configurar propriedades do Item
+    # Descrição
+    set SetDescStatus [::ITK::AOM_set_value_string $itemTag "object_desc" $descricao]
+    if {[::ITK::isITK_ok $SetDescStatus]} {
+      puts "  ✓ Descrição configurada"
+    } else {
+      set ErrorMsg [::ITK::getErrorMessage4Status $SetDescStatus]
+      puts "  WARNING: Erro ao configurar descrição - $ErrorMsg"
+    }
+    
+    # Propriedades customizadas para roteiros (ajuste conforme necessário)
+    # Código do roteiro
+    catch {
+      set SetRotStatus [::ITK::AOM_set_value_string $itemTag "u4_cod_roteiro" $roteiroId]
+      if {[::ITK::isITK_ok $SetRotStatus]} {
+        puts "  ✓ Código do roteiro configurado"
+      }
+    }
+    
+    # Código da empresa
+    catch {
+      set SetEmpStatus [::ITK::AOM_set_value_string $itemTag "u4_cod_empresa" $empresa]
+      if {[::ITK::isITK_ok $SetEmpStatus]} {
+        puts "  ✓ Código da empresa configurado"
+      }
+    }
+    
+    # Tipo de roteiro
+    catch {
+      set SetTipoStatus [::ITK::AOM_set_value_string $itemTag "u4_tipo" "ROTEIRO"]
+      if {[::ITK::isITK_ok $SetTipoStatus]} {
+        puts "  ✓ Tipo configurado como ROTEIRO"
+      }
+    }
+    
+    # Status do roteiro
+    catch {
+      set SetStatusAttr [::ITK::AOM_set_value_string $itemTag "u4_status" "ATIVO"]
+      if {[::ITK::isITK_ok $SetStatusAttr]} {
+        puts "  ✓ Status configurado como ATIVO"
+      }
+    }
+    
+    # Data de criação
+    catch {
+      set timestamp [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+      set SetDataStatus [::ITK::AOM_set_value_string $itemTag "u4_data_criacao" $timestamp]
+      if {[::ITK::isITK_ok $SetDataStatus]} {
+        puts "  ✓ Data de criação registrada"
+      }
+    }
+    
+    # Configurar propriedades da Revision
+    set SetRevDescStatus [::ITK::AOM_set_value_string $revTag "object_desc" $descricao]
+    if {[::ITK::isITK_ok $SetRevDescStatus]} {
+      puts "  ✓ Descrição da revisão configurada"
+    }
+    
+    # Salvar mudanças
+    set SaveItemStatus [::ITK::AOM_save $itemTag]
+    set SaveRevStatus [::ITK::AOM_save $revTag]
+    
+    if {[::ITK::isITK_ok $SaveItemStatus] && [::ITK::isITK_ok $SaveRevStatus]} {
+      puts "  ✓ Roteiro e Revisão salvos com sucesso"
+      
+      # Refresh para garantir que as mudanças foram aplicadas
+      ::ITK::AOM_refresh $itemTag
+      ::ITK::AOM_refresh $revTag
+      
+      puts "-----------------------------------------------------------------------"
+      puts "ROTEIRO CRIADO COM SUCESSO: $roteiroId"
+      puts "-----------------------------------------------------------------------"
+      
+      return [list $itemTag $revTag]
+      
+    } else {
+      set ErrorMsg1 [::ITK::getErrorMessage4Status $SaveItemStatus]
+      set ErrorMsg2 [::ITK::getErrorMessage4Status $SaveRevStatus]
+      puts "  ERROR: Falha ao salvar roteiro/revisão"
+      puts "    Item Save Error: $ErrorMsg1"
+      puts "    Rev Save Error: $ErrorMsg2"
+      return [list "" ""]
+    }
+    
+  } else {
+    set ErrorNumber [::ITK::getITKStatusNumber $CreateItemStatus]
+    set ErrorMsg [::ITK::getErrorMessage4Status $CreateItemStatus]
+    puts "  ERROR: Falha ao criar roteiro - $ErrorNumber: $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+}
+
+#==================================================
+# Procedure: ProcessarRoteiro
+# Description: Processa um roteiro no Teamcenter
+#==================================================
+proc ProcessarRoteiro { empresa roteiro descricao } {
+  puts ""
+  puts "***********************************************************************"
+  puts "Processando Roteiro:"
+  puts "  Empresa: $empresa"
+  puts "  Roteiro: $roteiro"
+  puts "  Descrição: $descricao"
+  puts "***********************************************************************"
+  
+  # Conectar ao Teamcenter
+  set Connection [::ITK::connect2TcDB]
+  
+  if {$Connection == 0} {
+    # Query para buscar roteiros - AJUSTE O NOME DA QUERY
+    set QueryName "Item..." ;# AJUSTE: Use "Roteiro...", ou nome específico da sua query
+    
+    # Executar query com parâmetros do roteiro
+    # Você pode buscar por:
+    # - "Item ID" se o roteiro for armazenado como item_id
+    # - "u4_cod_roteiro" se usar propriedade customizada
+    # - Ou outros critérios conforme seu data model
+    set QueryResult [::ITK::executeQuery $QueryName "Item ID" $roteiro]
+    
+    if {[lindex $QueryResult 0] == 0} {
+      # Query executada com sucesso
+      set resultTags [lindex $QueryResult 1]
+      set numResults [llength $resultTags]
+      
+      puts "Query retornou $numResults resultado(s)"
+      
+      if {$numResults == 0} {
+        puts "  ⚠ ROTEIRO NÃO ENCONTRADO - Iniciando criação..."
+        
+        # Criar roteiro no Teamcenter
+        set roteiroName "ROT_${empresa}_${roteiro}"  ;# Formato do nome - ajuste conforme necessário
+        set createResult [CriarRoteiroNoTeamcenter $roteiro $roteiroName $descricao $empresa]
+        
+        set newItemTag [lindex $createResult 0]
+        set newRevTag [lindex $createResult 1]
+        
+        if {$newItemTag ne ""} {
+          puts "  ✓ Roteiro criado e será processado"
+          
+          # Adicionar novo roteiro à lista para processar
+          set resultTags [list $newItemTag]
+          set numResults 1
+          
+        } else {
+          puts "  ✗ Falha ao criar roteiro - pulando processamento"
+          return 1
+        }
+      }
+      
+      # Processar cada resultado (encontrado ou recém-criado)
+      foreach Tag $resultTags {
+        puts "  - Processando Tag: $Tag"
+        
+        # Obter propriedades do roteiro
+        set item_id [GetObjectTagProperty $Tag "item_id"]
+        set object_name [GetObjectTagProperty $Tag "object_name"]
+        set object_desc [GetObjectTagProperty $Tag "object_desc"]
+        
+        puts "    Item ID: $item_id"
+        puts "    Object Name: $object_name"
+        puts "    Object Desc: $object_desc"
+        
+        # Obter propriedades customizadas do roteiro
+        catch {
+          set cod_roteiro [GetObjectTagProperty $Tag "u4_cod_roteiro"]
+          set cod_empresa [GetObjectTagProperty $Tag "u4_cod_empresa"]
+          puts "    Código Roteiro: $cod_roteiro"
+          puts "    Código Empresa: $cod_empresa"
+        }
+        
+        # Adicionar lógica de processamento adicional aqui
+        
+        # Exemplo 1: Atualizar timestamp de última sincronização
+        catch {
+          set timestamp [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+          set UpdateStatus [::ITK::AOM_set_value_string $Tag "u4_ultima_sync_api" $timestamp]
+          if {[::ITK::isITK_ok $UpdateStatus]} {
+            ::ITK::AOM_save $Tag
+            puts "    ✓ Timestamp de sincronização atualizado"
+          }
+        }
+        
+        # Exemplo 2: Atualizar descrição se mudou
+        if {$object_desc ne $descricao} {
+          set UpdateDescStatus [::ITK::AOM_set_value_string $Tag "object_desc" $descricao]
+          if {[::ITK::isITK_ok $UpdateDescStatus]} {
+            ::ITK::AOM_save $Tag
+            puts "    ✓ Descrição atualizada: '$object_desc' -> '$descricao'"
+          }
+        }
+        
+        # Exemplo 3: Adicionar roteiro a uma pasta específica
+        catch {
+          set folderPath "/Roteiros/Empresa_${empresa}"
+          set FolderStatus [::ITK::FL_find $folderPath]
+          
+          if {[::ITK::isITK_ok $FolderStatus]} {
+            set folderTag [lindex $FolderStatus 1]
+            set AddStatus [::ITK::FL_insert $folderTag $Tag -1]
+            if {[::ITK::isITK_ok $AddStatus]} {
+              puts "    ✓ Roteiro adicionado à pasta $folderPath"
+            }
+          }
+        }
+        
+        # Exemplo 4: Criar relação com operações (se aplicável)
+        # Buscar operações que fazem parte deste roteiro
+        # set OpQueryResult [::ITK::executeQuery "Operacoes_Por_Roteiro" "Roteiro ID" $roteiro]
+        # foreach OpTag [lindex $OpQueryResult 1] {
+        #   set RelStatus [::ITK::GRM_create_relation $Tag $OpTag "u4_roteiro_operacao"]
+        #   if {[::ITK::isITK_ok $RelStatus]} {
+        #     puts "    ✓ Operação vinculada ao roteiro"
+        #   }
+        # }
+        
+        puts "    ✓ Roteiro processado com sucesso"
+      }
+      
+    } else {
+      # Erro na query
+      set ErrorNumber [lindex $QueryResult 1]
+      puts "ERROR: Falha ao executar query - Error: $ErrorNumber"
+      return 1
+    }
+    
+  } else {
+    puts "ERROR: Não foi possível conectar ao Teamcenter"
+    return 1
+  }
+  
+  return 0
+}
+
+#==================================================
+# MAIN EXECUTION
+#==================================================
+
+puts "======================================================================"
+puts "INÍCIO DO JOB - PROCESSAR ROTEIROS DA API"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Configurações da API
+set apiUrl "http://192.168.11.145:8299/rest/rest/restlogix/here/v1/roteiro?Empresa=02"
+set apiUsername "seu_usuario"  ;# AJUSTE AQUI
+set apiPassword "sua_senha"     ;# AJUSTE AQUI
+
+# Conectar ao Teamcenter
+puts "\nConectando ao Teamcenter..."
+set Connection [::ITK::connect2TcDB]
+
+if {$Connection != 0} {
+  puts "ERROR: Falha ao conectar ao Teamcenter"
+  exit 1
+}
+
+puts "Conexão estabelecida com sucesso"
+
+# Configurar bypass de permissões
+set bypass [::ITK::ADMIN_set_bypass TRUE]
+puts "Bypass habilitado: $bypass"
+
+# Fazer chamada à API
+puts "\n======================================================================"
+puts "CHAMANDO API REST - ROTEIROS"
+puts "======================================================================"
+
+set jsonResponse [CallRestAPI $apiUrl $apiUsername $apiPassword]
+
+if {$jsonResponse eq ""} {
+  puts "ERROR: Não foi possível obter resposta da API"
+  exit 1
+}
+
+puts "\nResposta JSON recebida:"
+puts "======================================================================"
+puts $jsonResponse
+puts "======================================================================"
+
+# Parse do JSON
+puts "\nFazendo parse do JSON..."
+set roteirosList [ParseJSON $jsonResponse]
+set numRoteiros [llength $roteirosList]
+
+puts "Total de roteiros encontrados: $numRoteiros"
+
+# Estatísticas
+set stats [dict create criados 0 atualizados 0 erros 0]
+
+# Processar cada roteiro
+if {$numRoteiros > 0} {
+  puts "\n======================================================================"
+  puts "PROCESSANDO ROTEIROS"
+  puts "======================================================================"
+  
+  set contador 0
+  foreach roteiroDict $roteirosList {
+    incr contador
+    
+    puts "\n--- Processando roteiro $contador de $numRoteiros ---"
+    
+    # Extrair dados do roteiro
+    set empresa ""
+    set roteiro ""
+    set descricao ""
+    
+    if {[catch {
+      set empresa [dict get $roteiroDict Empresa]
+      set roteiro [dict get $roteiroDict Roteiro]
+      set descricao [dict get $roteiroDict Descricao]
+    } error]} {
+      puts "WARNING: Erro ao extrair dados do roteiro $contador - $error"
+      dict incr stats erros
+      continue
+    }
+    
+    # Validação básica
+    if {$roteiro eq ""} {
+      puts "WARNING: Roteiro com código vazio - pulando"
+      dict incr stats erros
+      continue
+    }
+    
+    # Processar roteiro no Teamcenter
+    set result [ProcessarRoteiro $empresa $roteiro $descricao]
+    
+    if {$result == 0} {
+      dict incr stats atualizados
+    } else {
+      dict incr stats erros
+    }
+  }
+  
+  puts "\n======================================================================"
+  puts "PROCESSAMENTO CONCLUÍDO"
+  puts "======================================================================"
+  puts "Total de roteiros processados: $contador"
+  puts "Roteiros criados/atualizados: [dict get $stats atualizados]"
+  puts "Erros: [dict get $stats erros]"
+  puts "======================================================================"
+  
+} else {
+  puts "WARNING: Nenhum roteiro encontrado no retorno da API"
+}
+
+puts "\n======================================================================"
+puts "FIM DO JOB - ROTEIROS"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Finalizar conexão
+# ::ITK::disconnect

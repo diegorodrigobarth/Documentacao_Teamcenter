@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+// @<COPYRIGHT>@
+// ==================================================
+// Copyright 2015.
+// Siemens Product Lifecycle Management Software Inc.
+// All Rights Reserved.
+// ==================================================
+// @<COPYRIGHT>@
+-->
+<!-- Style sheet rendering for Dataset summary. -->
+<rendering xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="XMLRenderingStylesheet_Schema.xsd">
+<rendering>
+    <header>
+        <content>
+            <image source="type"/>
+            <property name="owning_user"/>
+            <inject type="dataset" src="Ads1OwningProgram" />
+            <property name="last_mod_date"/>
+            <property name="release_status_list" renderingHint="overflow"/>
+            <property name="object_type"/>
+        </content>
+    </header>
+        <page title="Tryout" titleKey="Tryout" >
+            <column width = "50%">
+            <section title= "Dados Basicos">
+            <property name="GRMS2P(BR4Pastadiariobordo,BR4FerramentaRevision).br4Codigoreferencia" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastadiariobordo,BR4FerramentaRevision).object_string" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastadiariobordo,BR4FerramentaRevision).BR4PastaAPQP" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastadiariobordo,BR4FerramentaRevision).BR4Pastacotacao" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastadiariobordo,BR4FerramentaRevision).BR4Pastaprodutos" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastadiariobordo,BR4FerramentaRevision).br4Linhasproducao" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastadiariobordo,BR4FerramentaRevision).REF(items_tag,BR4Comum).br4Cliente" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastadiariobordo,BR4FerramentaRevision).br4propriedade" modifiable="false"/>
+            <property name="primary_object" modifiable="false"/>
+            <property name="object_name" />
+            <property name="object_desc" />
+            <property name="object_type" />
+            <property name="owning_user" renderingHint="objectlink" modifiable="false" />
+            <property name="owning_group" renderingHint="objectlink" modifiable="false" />
+            <property name="last_mod_user" />
+            </section>
+            <separator>
+</separator>
+<section titleKey="Fluxos de Trabalho" >
+         <objectSet source="fnd0AllWorkflows.EPMTask" defaultdisplay="tableDisplay" showConfiguredRev="true" sortby="fnd0StartDate" sortdirection="ascending" >
+           <thumbnailDisplay/>
+            <tableDisplay>
+                        <property name="object_string"/>
+                        <property name="fnd0RootScheduleTask"/>
+                        <property name="fnd0Status"/>
+                        <property name="fnd0StartDate"/>
+                        <property name="fnd0EndDate"/>
+                        <property name="fnd0Assignee"/>
+                        <property name="fnd0ActualDuration"/>
+                    </tableDisplay>     
+         </objectSet>
+         </section>
+                   <section titleKey="Problema">
+                    <property name="br4_Adiario_data_problem"/>
+                    <property name="br4_Adiario_desc_problem"/>
+                 </section>
+                <section titleKey="Arquivos Problema"  collapsed="true" >
+            <objectSet source="BR4Pastadiariobordo_problem.Dataset" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>  
+          <section titleKey="Solucao">
+                    <property name="br4_Adiario_data_solucao"/>
+                    <property name="br4_Adiario_desc_solucao"/>
+                 </section>
+                 
+                    <section titleKey="Arquivos Solucao"  collapsed="true" >
+            <objectSet source="BR4Pastadiariobordo_evidenc.Dataset" sortdirection="ascending" sortby="object_string" defaultdisplay="listDisplay" >
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>  
+            </column>
+             <column width="50%">
+                 <section titleKey="tc_xrt_Preview">
+                <inject type="dataset" src="Awp0GalleryViewer" module="js/aw-include.directive" />
+            </section>
+            <view name="actions">
+                <command actionKey="copyAction" commandId="com.teamcenter.rac.copy"/>
+                <command actionKey="reviseAction" commandId="com.teamcenter.rac.revise"/>
+                <command actionKey="saveAsAction" commandId="org.eclipse.ui.file.saveAs"/>
+            </view>
+            </column>
+        
+    </page>
+    <inject type="dataset" src="WorkflowSummary" />
+    
+</rendering>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,112 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+# \file          t4s_mapping_config.sd
+#
+# \brief         Central configuration file for all needed defaults of the T4S gateway used with Teamcenter Out Of The Box
+#
+# \details       The file contains some default settings and determines which other mapping files are active.
+#                \n The Name of the file t4s_mapping_config.sd is fixed and the file must be present in var/mmap directory. \n 
+#
+# ------------------------------------------------------------------------------------------------------
+
+set ::errorInfo ""
+tpwrite -mtype INTERN "t4s_mapping_config.sd :: START INIT"
+
+#***************************************************************************************************
+#   Here you can define all customer specific default values for the T4S gateway
+#***************************************************************************************************
+
+# T4S default settings for MM:
+set ::T4S_Defaults(Industry)           "M"
+set ::T4S_Defaults(SAPMaterialType)    "FERT"
+set ::T4S_Defaults(BaseUnit)           "EA"
+
+# T4S default settings for BOM:
+set ::T4S_Defaults(BomApplication)     "PP01"
+set ::T4S_Defaults(BomAlternative)     "1"
+set ::T4S_Defaults(BomAction)          "5"
+set ::T4S_Defaults(BomUsage)           "2"
+set ::T4S_Defaults(BomPositionType)    "L"
+
+# T4S default settings for DIR:
+set ::T4S_Defaults(DIRType)            "DOC"  ;# Techn. Documentation
+set ::T4S_Defaults(DIRPart)            "000"
+set ::T4S_Defaults(DIRVersion)         "AA"
+
+# T4S default settings for Equipment:
+set ::T4S_Defaults(Equi_Category)      "M"    ;# Equipment category
+
+# T4S default settings for Functional Location:
+set ::T4S_Defaults(FuncLoc_Category)   "M"    ;# LOV: I, M, S
+set ::T4S_Defaults(FuncLoc_Struct_Ind) "A"    ;# Functional Location category
+
+# T4S default settings for Vendor:
+set ::T4S_Defaults(VendorCompanyCode)  "0001"
+set ::T4S_Defaults(VendorAccountGroup) "MNFR"
+set ::T4S_Defaults(VendorCountry)      "DE"
+
+#***************************************************************************************************
+# SAP connection definition:
+# Please adapt settings to your needs. 
+# Please use the script sapconnect.tcl to set connection parameters and credentials!
+#***************************************************************************************************
+# set SAP connection info from secure store
+#::T4X::CONNECTION2EA::setCredentialsAlias4UseCase T4S <destination>@<client> <CredentialsAlias>
+# define active SAP system
+#::T4X::CONNECTION2EA::selectActiveConnection2EA T4S "*" <destination> <client>
+
+#***************************************************************************************************
+# Presence of tabs to list connections for a particular product in the Connection Overview in the
+# Active Workspace: Use before <OTHER> / after <OTHER> to specify the tab's positions in relation to
+# the tabs of <OTHER> products, display true / display false to show or hide the tab for this
+# product, eaShortName "<NAME>" to specify an alternative "<NAME>" for the type of external system
+# or tabTitle "<NAME>" to alter the entire name of the tab. With
+# -i18n true tabTitle {<LANGUAGE1> "<NAME1>" <LANGUAGE2> "<NAME2>" ...} you can provide different
+# names for different languages. <LANGUAGE1>, <LANGUAGE2>, ... identify languages by locale codes.
+# These are cs_CZ, de, en_US, es, fr, it, ja_JP, ko_KR, pl_PL, pt_BR, ru_RU, zh_CN, zh_TW and are
+# listed in <TC_ROOT>\aws2\stage\src\repo\tc-aw-framework\src\assets\i18n\LoginLocale.json.
+#***************************************************************************************************
+::PL4X::UI::AW::configureEaConnectionOverviewTab T4S
+
+#***************************************************************************************************
+# Teamcenter connection definition:
+# Please use the script itk_connect2db.tcl to set connection parameters and credentials!
+#***************************************************************************************************
+#::ITK::setCredentialsAlias <CredentialsAlias>
+
+
+#***************************************************************************************************
+#   Source the customer specific mapping functions and all other customer specific
+#   function modules of the configuration (all *.sd files in the var/mmap directory):
+#***************************************************************************************************
+
+source -relax t4s_bom_mapping.sd;          # Mapping file for T4S bill of material transfer
+source -relax t4s_dir_mapping.sd;          # Mapping file for T4S document info record transfer
+source -relax t4s_ecm_mapping.sd;          # Mapping file for T4S engineering change master transfer
+source -relax t4s_equi_mapping.sd;         # Mapping file for T4S equipment transfer
+source -relax t4s_funcloc_mapping.sd;      # Mapping file for T4S functional location transfer
+source -relax t4s_mm_item_import.sd;       # Mapping file for T4S material master import
+source -relax t4s_mm_mapping.sd;           # Mapping file for T4S material master transfer
+source -relax t4s_vendor_mapping.sd;       # Mapping file for T4S vendor transfer
+source -relax t4s_prop_mapping.sd;         # Mapping file for SAP data view
+source -relax t4s_query_mapping.sd;        # Mapping file for SAP match code search
+
+#
+# Let's activate the language we want
+#
+set strLanguageCode "en_US" ; # default language (check /var/lang/T4S/ for more language codes)
+#
+if { [info exists ::env(TP_LANGUAGE_CODE)] } {
+  set strLanguageCode $::env(TP_LANGUAGE_CODE)
+}
+#
+::msgcat::mclocale $strLanguageCode
+
+
+tpwrite -mtype INTERN "t4s_mapping_config.sd :: STOP INIT"
+if {$::errorInfo ne ""} {tpwrite -mtype ERROR "t4s_mapping_config.sd :: ERROR -> $::errorInfo"}

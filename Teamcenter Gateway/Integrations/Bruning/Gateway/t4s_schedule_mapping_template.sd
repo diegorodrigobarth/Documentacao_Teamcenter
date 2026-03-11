@@ -1,0 +1,752 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         Mapping file for T4S Teamcenter Schedule based transfers transfer
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred 
+#                and additional information about the current transaction. 
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n 
+#                SAP attributes can be read from \c ::SAPDat using function \c ::T4S::TC::MAPPING::SAPFieldMapping.\n
+#                SAP attributes can be written to \c ::SAPDat with \c set \c ::SAPDat(<key>) \c value.\n 
+#
+# \pre           For the Schedule transfer the following preferences are used:
+#                \li \c T4S_ScheduleTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_ScheduleMapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_ScheduleMapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_ScheduleFieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+# \file          t4s_schedule_mapping_template.sd
+#
+
+namespace eval ::T4S::SCHEDULE::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_Schedule
+  namespace export SAP_Schedule2TC_Object
+  namespace export getTCData
+
+  variable MappingInformation
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific mapping function template for the transfer of Teamcenter
+  #                 schedule data to the corresponding SAP Project Definition
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  #
+  # \param          args not used
+  #
+  # \author         J.K., 20120202
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_ProjectDefinition {TransactionId SourceObjectInfo TargetTypeName args} {
+    global errorInfo
+    global errorCode
+
+    variable MappingInformation
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_ProjectDefinition"
+    set Status "OK"
+  
+    set ItemType $::TcData(ItemInfo:TypeName)  
+        
+    set MappingInformation(ProjectId)          [::T4X::TC::MAPPING::FieldMapping $ItemType "SAP2ProjectID"]
+    set MappingInformation(ProjectElementId)   [::T4X::TC::MAPPING::FieldMapping $ItemType "SAP2NetworkID"]
+    set MappingInformation(ProjectDescription) [::T4X::TC::MAPPING::FieldMapping $ItemType "object_desc"]
+    #
+    set Name             [::T4X::TC::MAPPING::FieldMapping $ItemType "object_name"]
+    set ItemId           [::T4X::TC::MAPPING::FieldMapping $ItemType "item_id"]
+	  set StartDate        [lindex [split [::T4X::TC::MAPPING::FieldMapping $ItemType "start_date"] " "] 0]
+	  set FinishDate       [lindex [split [::T4X::TC::MAPPING::FieldMapping $ItemType "finish_date"]  " "] 0]
+	
+	  regsub -all {\.} $StartDate  "" StartDate
+	  regsub -all {\.} $FinishDate "" FinishDate
+    
+    if {[string trim $MappingInformation(ProjectId)] eq ""} {
+      set MappingInformation(ProjectId) $ItemId
+    }
+	
+	  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_ProjectDefinition date range - $StartDate - $FinishDate"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_ProjectDefinition ProjectId - $MappingInformation(ProjectId)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_ProjectDefinition ProjectElementId - $MappingInformation(ProjectElementId)"
+    #
+    # Fillout the Project Definition structure and the corresponding update flag structure for the needed updates
+    #
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PROJECT_DEFINITION) $MappingInformation(ProjectId) ; # Project Definition
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:DESCRIPTION) $MappingInformation(ProjectDescription) ; # PS: Short description (1st text line)
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:MASK_ID) "" ; # Selection mask for WBS element short IDs
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:RESPONSIBLE_NO) "" ; # Number of the responsible person (project manager)
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:APPLICANT_NO) "" ; # Applicant number
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:COMP_CODE) "" ; # Company Code
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:BUS_AREA) "" ; # Business Area
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:CONTROLLING_AREA) "" ; # Controlling Area
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PROFIT_CTR) "" ; # Profit Center
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PROJECT_CURRENCY) "" ; # WBS currency (project definition)
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PROJECT_CURRENCY_ISO) "" ; # ISO currency code
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:NETWORK_ASSIGNMENT) "" ; # Network assignment
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:START) "" ; # Project planned start date
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:FINISH) "" ; # Project planned finish date
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PLANT) "" ; # Plant
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:CALENDAR) "" ; # Factory calendar key
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PLAN_BASIC) "" ; # Planning method for project basic dates
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PLAN_FCST) "" ; # Planning method for project forecast dates
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:TIME_UNIT) "" ; # Time unit in time scheduling
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:TIME_UNIT_ISO) "" ; # ISO code for unit of measurement
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:NETWORK_PROFILE) "" ; # Network profile
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PROJECT_PROFILE) $::T4S_Defaults(ProjectProfile) ; # Project Profile
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:BUDGET_PROFILE) "" ; # Budget Profile
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PROJECT_STOCK) "" ; # Project stock
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:OBJECTCLASS) "" ; # Object Class
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:STATISTICAL) "" ; # Statistical WBS element
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:TAXJURCODE) "" ; # Tax Jurisdiction
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:INT_PROFILE) "" ; # Interest Profile for Project/Order Interest Calculation
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:WBS_SCHED_PROFILE) "" ; # Profile for WBS scheduling
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:CSH_BDGT_PROFILE) "" ; # Payment plan profile
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:PLAN_PROFILE) "" ; # Planning profile
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:JOINT_VENTURE) "" ; # Joint Venture
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:RECOVERY_IND) "" ; # Recovery Indicator
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:EQUITY_TYPE) "" ; # Equity type
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:JV_OBJECT_TYPE) "" ; # Joint Venture Object Type
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:JV_JIB_CLASS) "" ; # JIB/JIBE Class
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:JV_JIB_SUB_CLASS_A) "" ; # JIB/JIBE Subclass A
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:OBJECTCLASS_EXT) "" ; # Object class, language-dependent
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:FUNC_AREA) "" ; # Functional Area
+    set ::SAPDat(Project:PROJECT_DEFINITION_STRU:FUNC_AREA_LONG) "" ; # Functional Area
+    #
+    # fill out the update flag fields for the update call
+    #
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PROJECT_DEFINITION) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:DESCRIPTION) "X" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:MASK_ID) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:RESPONSIBLE_NO) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:APPLICANT_NO) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:COMP_CODE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:BUS_AREA) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:CONTROLLING_AREA) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PROFIT_CTR) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PROJECT_CURRENCY) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PROJECT_CURRENCY_ISO) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:NETWORK_ASSIGNMENT) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:START) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:FINISH) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PLANT) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:CALENDAR) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PLAN_BASIC) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PLAN_FCST) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:TIME_UNIT) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:TIME_UNIT_ISO) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:NETWORK_PROFILE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PROJECT_PROFILE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:BUDGET_PROFILE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PROJECT_STOCK) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:OBJECTCLASS) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:STATISTICAL) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:TAXJURCODE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:INT_PROFILE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:WBS_SCHED_PROFILE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:CSH_BDGT_PROFILE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:PLAN_PROFILE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:JOINT_VENTURE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:RECOVERY_IND) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:EQUITY_TYPE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:JV_OBJECT_TYPE) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:JV_JIB_CLASS) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:JV_JIB_SUB_CLASS_A) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:OBJECTCLASS_EXT) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:FUNC_AREA) "" ; # Updated information in related user data field
+    set ::SAPDat(Project:PROJECT_DEFINITION_UP:FUNC_AREA_LONG) "" ; # Updated information in related user data field
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_ProjectDefinition Returns with $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific mapping function template for the transfer of Teamcenter
+  #                 schedule data to the corresponding SAP Network
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  #
+  # \param          args not used
+  #
+  # \author         J.K., 20120202
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_Network {TransactionId SourceObjectInfo TargetTypeName args} {
+    global errorInfo
+    global errorCode
+
+    variable MappingInformation
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_Network"
+    set Status "OK"
+  
+    set ItemType $::TcData(ItemInfo:TypeName)  
+        
+    set MappingInformation(NetworkNumber)   [::T4X::TC::MAPPING::FieldMapping $ItemType "SAP2NetworkID"]
+    #
+    set Name             [::T4X::TC::MAPPING::FieldMapping $ItemType "object_name"]
+    set Description      [::T4X::TC::MAPPING::FieldMapping $ItemType "object_desc"]
+    set ItemId           [::T4X::TC::MAPPING::FieldMapping $ItemType "item_id"]
+	  set StartDate        [lindex [split [::T4X::TC::MAPPING::FieldMapping $ItemType "start_date"] " "] 0]
+	  set FinishDate       [lindex [split [::T4X::TC::MAPPING::FieldMapping $ItemType "finish_date"]  " "] 0]
+	
+	  regsub -all {\.} $StartDate  "" StartDate
+	  regsub -all {\.} $FinishDate "" FinishDate
+    
+    if {[string trim $MappingInformation(ProjectId)] eq ""} {
+      set MappingInformation(ProjectId) $ItemId
+    }
+	
+	  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_Network date range - $StartDate - $FinishDate"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_Network ProjectId - $MappingInformation(ProjectId)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_Network NetworkNumber - $MappingInformation(NetworkNumber)"
+    #
+    # Fillout the properties relevat for Network creation
+    #
+    set ::SAPDat(Network:I_NETWORK:NETWORK)      $MappingInformation(ProjectElementId) ; # Network number
+    set ::SAPDat(Network:I_NETWORK:NETWORK_TYPE) "" ; # Network type
+    set ::SAPDat(Network:I_NETWORK:PROFILE)      $::T4S_Defaults(NetworkProfile) ; # Network profile
+    set ::SAPDat(Network:I_NETWORK:PLANT)        "" ; # Plant
+    #
+    # Properties relevat for Network update
+    #
+    set ::SAPDat(Network:I_NETWORK:MRP_CONTROLLER) "" ; # MRP controller for the order
+    set ::SAPDat(Network:I_NETWORK:SHORT_TEXT) $Description ; # Description
+    set ::SAPDat(Network:I_NETWORK:START_DATE) "" ; # Basic start date
+    set ::SAPDat(Network:I_NETWORK:FINISH_DATE) "" ; # Basic finish date
+    set ::SAPDat(Network:I_NETWORK:SCHED_TYPE) "" ; # Scheduling type
+    set ::SAPDat(Network:I_NETWORK:START_DATE_FCST) "" ; # Forecast start date
+    set ::SAPDat(Network:I_NETWORK:FINISH_DATE_FCST) "" ; # Finish date (forecast)
+    set ::SAPDat(Network:I_NETWORK:SCHED_TYPE_FCST) "" ; # Scheduling type (forecast)
+    set ::SAPDat(Network:I_NETWORK:NOT_AUTO_SCHEDULE) "" ; # Indicator: Do not schedule automatically
+    set ::SAPDat(Network:I_NETWORK:NOT_AUTO_COSTING) "" ; # Indicator: Do not cost automatically
+    set ::SAPDat(Network:I_NETWORK:NOT_MRP_APPLICABLE) "" ; # Ind: Reserv. not applicable to MRP;Purc. req. not created
+    set ::SAPDat(Network:I_NETWORK:PROJECT_DEFINITION) $MappingInformation(ProjectId) ; # Project Definition
+    set ::SAPDat(Network:I_NETWORK:WBS_ELEMENT) "" ; # Work Breakdown Structure Element (WBS Element)
+    set ::SAPDat(Network:I_NETWORK:SALES_DOC) "" ; # Sales order number
+    set ::SAPDat(Network:I_NETWORK:SALES_DOC_ITEM) "" ; # Sales order item
+    set ::SAPDat(Network:I_NETWORK:SUPERIOR_NETW) "" ; # Number of superior network
+    set ::SAPDat(Network:I_NETWORK:SUPERIOR_NETW_ACT) "" ; # Activity number replaced by sub-network
+    set ::SAPDat(Network:I_NETWORK:BUS_AREA) "" ; # Business Area
+    set ::SAPDat(Network:I_NETWORK:PROFIT_CTR) "" ; # Profit Center
+    set ::SAPDat(Network:I_NETWORK:OBJECTCLASS) "" ; # Object class, language-dependent
+    set ::SAPDat(Network:I_NETWORK:TAXJURCODE) "" ; # Tax Jurisdiction
+    set ::SAPDat(Network:I_NETWORK:PLANNER_GROUP) "" ; # Responsible planner group/department
+    set ::SAPDat(Network:I_NETWORK:CHANGE_NO) "" ; # Change Number
+    set ::SAPDat(Network:I_NETWORK:PRIORITY) "" ; # Order priority
+    set ::SAPDat(Network:I_NETWORK:EXEC_FACTOR) "" ; # Execution Factor
+    set ::SAPDat(Network:I_NETWORK:COST_SHEET) "" ; # Costing Sheet
+    set ::SAPDat(Network:I_NETWORK:COST_VAR_PLAN) "" ; # Costing variant for planned costs
+    set ::SAPDat(Network:I_NETWORK:COST_VAR_ACTUAL) "" ; # Costing variant for actual costs
+    set ::SAPDat(Network:I_NETWORK:OVERHEAD_KEY) "" ; # Overhead key
+    set ::SAPDat(Network:I_NETWORK:SCHEDULING_EXACT_BREAK_TIMES) "" ; # Indicator:  Scheduling allowing for breaks
+    set ::SAPDat(Network:I_NETWORK:NO_CAP_REQUIREMENTS) "" ; # Ind: do not create capacity requirements
+    set ::SAPDat(Network:I_NETWORK:CURRENCY) "" ; # Currency Key
+    set ::SAPDat(Network:I_NETWORK:FUNC_AREA) "" ; # Functional Area
+    #
+    # fill out the update flag fields for the update call
+    #
+    set ::SAPDat(Network:I_NETWORK_UPD:MRP_CONTROLLER) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:SHORT_TEXT) "X" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:START_DATE) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:FINISH_DATE) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:SCHED_TYPE) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:START_DATE_FCST) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:FINISH_DATE_FCST) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:SCHED_TYPE_FCST) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:NOT_AUTO_SCHEDULE) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:NOT_AUTO_COSTING) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:NOT_MRP_APPLICABLE) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:PROJECT_DEFINITION) "X" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:WBS_ELEMENT) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:SALES_DOC) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:SALES_DOC_ITEM) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:SUPERIOR_NETW) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:SUPERIOR_NETW_ACT) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:BUS_AREA) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:PROFIT_CTR) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:OBJECTCLASS) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:TAXJURCODE) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:PLANNER_GROUP) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:CHANGE_NO) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:PRIORITY) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:EXEC_FACTOR) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:COST_SHEET) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:COST_VAR_PLAN) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:COST_VAR_ACTUAL) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:OVERHEAD_KEY) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:SCHEDULING_EXACT_BREAK_TIMES) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:NO_CAP_REQUIREMENTS) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:CURRENCY) "" ; # Updated information in related user data field
+    set ::SAPDat(Network:I_NETWORK_UPD:FUNC_AREA) "" ; # Updated information in related user data field
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_Network Returns with $Status"
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific mapping function template for the transfer of Teamcenter
+  #                 schedule data to the corresponding SAP Network
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  #
+  # \param          args not used
+  #
+  # \author         J.K., 20120202
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_WBSElement {TransactionId SourceObjectInfo TargetTypeName args} {
+    global errorInfo
+    global errorCode
+
+    variable MappingInformation
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_WBSElement"
+    set Status "OK"
+  
+    set ItemType $::TcData(ItemInfo:TypeName)  
+        
+    set MappingInformation(NetworkNumber)   [::T4X::TC::MAPPING::FieldMapping $ItemType "SAP2NetworkID"]
+    #
+    set Name             [::T4X::TC::MAPPING::FieldMapping $ItemType "object_name"]
+    set Description      [::T4X::TC::MAPPING::FieldMapping $ItemType "object_desc"]
+    set ItemId           [::T4X::TC::MAPPING::FieldMapping $ItemType "item_id"]
+	  set StartDate        [lindex [split [::T4X::TC::MAPPING::FieldMapping $ItemType "start_date"] " "] 0]
+	  set FinishDate       [lindex [split [::T4X::TC::MAPPING::FieldMapping $ItemType "finish_date"]  " "] 0]
+	
+	  regsub -all {\.} $StartDate  "" StartDate
+	  regsub -all {\.} $FinishDate "" FinishDate
+    
+    set ::SAPDat(WBSElement:PARAMETER:I_PROJECT_DEFINITION) $MappingInformation(ProjectId) ; # Project Definition
+
+    if {[string length $MappingInformation(ProjectElementId)] eq "0"} {
+      set MappingInformation(ProjectElementId) "A-[string range $ItemId [expr {[string length $ItemId] - 5}] end]-1"
+    }        
+    ##
+    #
+    # IT_WBS_ELEMENT->Data Structure: Create WBS Element
+    #
+    set Index 1
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_ELEMENT:$Index) $MappingInformation(ProjectElementId) ; # Work Breakdown Structure Element (WBS Element)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:DESCRIPTION:$Index) $Description ; # PS: Short description (1st text line)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:RESPONSIBLE_NO:$Index) "" ; # Number of the responsible person (project manager)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:APPLICANT_NO:$Index) "" ; # Applicant number
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:COMPANY_CODE:$Index) "" ; # Company code for WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:BUSINESS_AREA:$Index) "" ; # Business area for WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:CONTROLLING_AREA:$Index) "" ; # Controlling area for WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:PROFIT_CTR:$Index) "" ; # Profit Center
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:PROJ_TYPE:$Index) "" ; # Project type
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_PLANNING_ELEMENT:$Index) "" ; # Indicator: Planning element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_ACCOUNT_ASSIGNMENT_ELEMENT:$Index) "" ; # Indicator: Account assignment element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_BILLING_ELEMENT:$Index) "" ; # Indicator: Billing element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:CSTG_SHEET:$Index) "" ; # Costing Sheet
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:OVERHEAD_KEY:$Index) "" ; # Overhead key
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:RES_ANAL_KEY:$Index) "" ; # Results Analysis Key
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:REQUEST_CCTR_CONTROLLING_AREA:$Index) "" ; # Controlling area of requesting cost center
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:REQUEST_CCTR:$Index) "" ; # Requesting cost center
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:RESPSBL_CCTR_CONTROLLING_AREA:$Index) "" ; # Controlling area of responsible cost center
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:RESPSBL_CCTR:$Index) "" ; # Responsible cost center
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:CALENDAR:$Index) "" ; # Factory calendar key
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:PRIORITY:$Index) "" ; # Priority
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:EQUIPMENT:$Index) "" ; # Equipment Number
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:FUNCT_LOC:$Index) "" ; # Functional Location
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:CURRENCY:$Index) "" ; # WBS element currency
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:CURRENCY_ISO:$Index) "" ; # ISO currency code
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:PLANT:$Index) "" ; # Plant
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_KEY:$Index) "" ; # Key word ID for user-defined fields
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CHAR20_1:$Index) "" ; # User field with 20 characters
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CHAR20_2:$Index) "" ; # User field with 20 characters
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CHAR10_1:$Index) "" ; # User field with 10 characters
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CHAR10_2:$Index) "" ; # User field with 10 characters
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_QUAN1:$Index) "" ; # User field for quantity (length 10.3)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_UNIT1:$Index) "" ; # User field: Unit for quantity fields
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_UNIT1_ISO:$Index) "" ; # ISO code for unit of measurement
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_QUAN2:$Index) "" ; # User field for quantity (length 10.3)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_UNIT2:$Index) "" ; # User field: Unit for quantity fields
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_UNIT2_ISO:$Index) "" ; # ISO code for unit of measurement
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CURR1:$Index) "" ; # User-defined field for values (length 10,3)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CUKY1:$Index) "" ; # User field: Unit for value fields
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CUKY1_ISO:$Index) "" ; # ISO currency code
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CURR2:$Index) "" ; # User-defined field for values (length 10,3)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CUKY2:$Index) "" ; # User field: Unit for value fields
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_CUKY2_ISO:$Index) "" ; # ISO currency code
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_DATE1:$Index) "" ; # User field for date
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_DATE2:$Index) "" ; # User field for date
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_FLAG1:$Index) "" ; # User-defined field: Indicator for reports
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:USER_FIELD_FLAG2:$Index) "" ; # User-defined field: Indicator for reports
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_CCTR_POSTED_ACTUAL:$Index) "" ; # Cost center to which costs are actually posted
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_SUMMARIZATION:$Index) "" ; # Indicator: WBS element used in project summarization
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:OBJECTCLASS:$Index) "" ; # Object class, language-dependent
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:STATISTICAL:$Index) "" ; # Statistical WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:TAXJURCODE:$Index) "" ; # Tax Jurisdiction
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:INTEREST_PROF:$Index) "" ; # Interest Profile for Project/Order Interest Calculation
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:INVEST_PROFILE:$Index) "" ; # Investment measure profile
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:EVGEW:$Index) "" ; # Aggregation weight for POC (PS progress)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:CHANGE_NO:$Index) "" ; # Change Number
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:SUBPROJECT:$Index) "" ; # Sub-project in work breakdown structure
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:PLANINTEGRATED:$Index) "" ; # Indicator for Integrated Planning
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:INV_REASON:$Index) "" ; # Reason for investment
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:SCALE:$Index) "" ; # Scale of investment objects
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:ENVIR_INVEST:$Index) "" ; # Reason for environmental investment
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:REQUEST_COMP_CODE:$Index) "" ; # Requesting company code
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_MRP_ELEMENT:$Index) "" ; # Indicator: Grouping WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:LOCATION:$Index) "" ; # Location
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:VENTURE:$Index) "" ; # Joint Venture
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:REC_IND:$Index) "" ; # Recovery Indicator
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:EQUITY_TYP:$Index) "" ; # Equity type
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:JV_OTYPE:$Index) "" ; # Joint Venture Object Type
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:JV_JIBCL:$Index) "" ; # JIB/JIBE Class
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:JV_JIBSA:$Index) "" ; # JIB/JIBE Subclass A
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_BASIC_START_DATE:$Index) $StartDate ; # WBS element: Basic start date
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_BASIC_FINISH_DATE:$Index) $FinishDate ; # WBS element: Basic finish date
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_FORECAST_START_DATE:$Index) "" ; # Forecasted start date of the WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_FORECAST_FINISH_DATE:$Index) "" ; # Forecasted finish date of the WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_ACTUAL_START_DATE:$Index) "" ; # Actual start date for the WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_ACTUAL_FINISH_DATE:$Index) "" ; # Actual finish date of the WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_BASIC_DURATION:$Index) "" ; # Length (duration) of the basic dates in the WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_BASIC_DUR_UNIT:$Index) "" ; # Unit for duration of basic WBS element dates
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_BASIC_DUR_UNIT_ISO:$Index) "" ; # ISO code for unit of measurement
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_FORECAST_DURATION:$Index) "" ; # Forecasted length (duration) of the WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_FORCAST_DUR_UNIT:$Index) "" ; # Unit for duration of WBS element planned dates
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_FORECAST_DUR_UNIT_ISO:$Index) "" ; # ISO code for unit of measurement
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_ACTUAL_DURATION:$Index) "" ; # Actual length (duration) of the WBS element
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_ACTUAL_DUR_UNIT:$Index) "" ; # Unit for duration of actual WBS element dates
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_ACTUAL_DUR_UNIT_ISO:$Index) "" ; # ISO code for unit of measurement
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_LEFT:$Index) "" ; # Work Breakdown Structure Element (WBS Element)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:WBS_UP:$Index) "" ; # Work Breakdown Structure Element (WBS Element)
+    set ::SAPDat(WBSElement:IT_WBS_ELEMENT:FUNC_AREA:$Index) "" ; # Functional Area
+    #
+    #
+    # IT_UPDATE_WBS_ELEMENT->Data Structure: Create WBS Element
+    #
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_ELEMENT:$Index) $MappingInformation(ProjectElementId) ; # Work Breakdown Structure Element (WBS Element)
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:DESCRIPTION:$Index) "X" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:RESPONSIBLE_NO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:APPLICANT_NO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:COMPANY_CODE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:BUSINESS_AREA:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:PROFIT_CTR:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:PROJ_TYPE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_PLANNING_ELEMENT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_ACCOUNT_ASSIGNMENT_ELEMENT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_BILLING_ELEMENT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:CSTG_SHEET:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:OVERHEAD_KEY:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:RES_ANAL_KEY:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:REQUEST_CCTR_CONTROLLING_AREA:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:REQUEST_CCTR:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:RESPSBL_CCTR_CONTROLLING_AREA:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:RESPSBL_CCTR:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:CALENDAR:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:PRIORITY:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:EQUIPMENT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:FUNCT_LOC:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:CURRENCY:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:CURRENCY_ISO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:PLANT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_KEY:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CHAR20_1:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CHAR20_2:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CHAR10_1:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CHAR10_2:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_QUAN1:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_UNIT1:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_UNIT1_ISO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_QUAN2:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_UNIT2:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_UNIT2_ISO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CURR1:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CUKY1:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CUKY1_ISO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CURR2:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CUKY2:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_CUKY2_ISO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_DATE1:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_DATE2:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_FLAG1:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:USER_FIELD_FLAG2:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_CCTR_POSTED_ACTUAL:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_SUMMARIZATION:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:OBJECTCLASS:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:STATISTICAL:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:TAXJURCODE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:INTEREST_PROF:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:INVEST_PROFILE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:EVGEW:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:CHANGE_NO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:SUBPROJECT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:PLANINTEGRATED:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:INV_REASON:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:SCALE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:ENVIR_INVEST:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:REQUEST_COMP_CODE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_MRP_ELEMENT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:LOCATION:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:VENTURE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:REC_IND:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:EQUITY_TYP:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:JV_OTYPE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:JV_JIBCL:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:JV_JIBSA:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_BASIC_START_DATE:$Index) "X" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_BASIC_FINISH_DATE:$Index) "X" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_FORECAST_START_DATE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_FORECAST_FINISH_DATE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_ACTUAL_START_DATE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_ACTUAL_FINISH_DATE:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_BASIC_DURATION:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_BASIC_DUR_UNIT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_BASIC_DUR_UNIT_ISO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_FORECAST_DURATION:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_FORCAST_DUR_UNIT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_FORECAST_DUR_UNIT_ISO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_ACTUAL_DURATION:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_ACTUAL_DUR_UNIT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_ACTUAL_DUR_UNIT_ISO:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_LEFT:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:WBS_UP:$Index) "" ; # Updated information in related user data field
+    set ::SAPDat(WBSElement:IT_UPDATE_WBS_ELEMENT:FUNC_AREA:$Index) "" ; # Updated information in related user data field
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_WBSElement Returns with $Status"
+    return $Status
+  }  
+ 
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific mapping function template for the transfer of Teamcenter
+  #                 schedule data to the corresponding 
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  #
+  # \param          args not used
+  #
+  # \author         J.K., 20120202
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_Schedule {TransactionId SourceObjectInfo TargetTypeName args} {
+    global errorInfo
+    global errorCode
+
+    variable MappingInformation
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_Schedule"
+    set Status "OK"
+
+    set Status [::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_ProjectDefinition $TransactionId $SourceObjectInfo $TargetTypeName]
+
+    if {$Status eq "OK"} {
+      #
+      #
+      set ItemType $::TcData(ItemInfo:TypeName)  
+          
+      #
+      set Name             [::T4X::TC::MAPPING::FieldMapping $ItemType "object_name"]
+      set Description      [::T4X::TC::MAPPING::FieldMapping $ItemType "object_desc"]
+      set ItemId           [::T4X::TC::MAPPING::FieldMapping $ItemType "item_id"]
+      set StartDate        [lindex [split [::T4X::TC::MAPPING::FieldMapping $ItemType "start_date"] " "] 0]
+      set FinishDate       [lindex [split [::T4X::TC::MAPPING::FieldMapping $ItemType "finish_date"]  " "] 0]
+    
+      regsub -all {\.} $StartDate  "" StartDate
+      regsub -all {\.} $FinishDate "" FinishDate
+
+      if {![info exists ::T4S_Defaults(TC2SAPType)]} {
+        set ::T4S_Defaults(TC2SAPType) "WBS"
+      }      
+      #
+      # decide the SAP target object for the schedule
+      #
+      if {$::T4S_Defaults(TC2SAPType) eq "WBS"} {
+        set Status [::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_WBSElement $TransactionId $SourceObjectInfo $TargetTypeName]
+      } else {
+        set Status [::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_Network $TransactionId $SourceObjectInfo $TargetTypeName]
+      }
+        
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::SCHEDULE::CUSTOM::MAPPING::FieldMapping->$MappingInformation(ProjectElementId) - $MappingInformation(ProjectId) - $Description - $Name - $ItemId"  
+           
+      #if {[string length $ItemId] > 0} {
+      #  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "performTCSOACall ..."
+      #  set Status [::T4X::SOA::performTCSOACall $::T4X::SOA::CtrlParam(TcSoaUrl) export $ItemId]
+      #  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "performTCSOACall $Status" 
+
+      #  foreach el [lsort [array names ::TcData]] {
+      #    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::SCHEDULE::CUSTOM::MAPPING::tcsoa->TcData($el) - $::TcData($el)"
+      #  }     
+      #} else {
+      #  set Status "ERROR_ITEMID_FAILED"
+      #}
+
+      #
+      #
+    }    
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::TC_Object2SAP_Schedule Returns with $Status"
+    return $Status
+  }  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::SCHEDULE::CUSTOM::MAPPING::SAP_Schedule2TC_Object
+  # \brief          Customer specific Schedule reverse mapping function template
+  #
+  # \author         J.K., 20120202
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  #
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  # \param          ResultStatus Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          ObjectKey SAP object id information
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_Schedule2TC_Object {TransactionId SourceObjectInfo TargetTypeName ResultStatus ObjectKey args} {
+    variable MappingInformation
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::SAP_Schedule2TC_Object starts with $ResultStatus"
+
+    set Status "OK"
+    
+    set ItemType $::TcData(ItemInfo:TypeName)
+    ##
+    if {($ResultStatus ne "ERROR") && ($ResultStatus ne "UNKNOWN") && ($ResultStatus ne "RESERVED")} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::SAP_Schedule2TC_Object $ItemType $ObjectKey - $MappingInformation(ProjectId)"
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute Schedule $ItemType "SAP2NetworkID" $ObjectKey
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute Schedule $ItemType "SAP2ProjectID" $MappingInformation(ProjectId)
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute Schedule $ItemType "SAP2SentToSAP" [clock format [clock seconds] -format "%Y.%m.%d %R"]
+      set Status "OK"
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::SAP_Schedule2TC_Object returns $Status"
+    return $Status
+  }    
+  
+  
+  # --------------------------------------------------
+  ##
+  # Method:         getTcData
+  # \brief          This function is called to extract the Teamcenter Schedule data for a given object tag, the resulting 
+  #                 Tc data is stored in the TcData buffer.
+  #                 
+  # \author         US, 20090423
+  #
+  # \param          ObjectTag of the Tc Schedule.
+  # \param          args not used
+  #
+  # \return         ITK_ok (=0) or List of ITK status and error message.
+  #
+  #
+  proc getTcData2 {ObjectClass ObjectType ObjectTag ObjectId ObjectRevisionId args} {
+    variable ITK_Result
+    global TcData
+    global ResultData
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::getTcData starts with $ObjectType $ObjectId $ObjectRevisionId ..."
+    
+    set ObjectStatus [::ITK::getObjectData $ObjectTag T4S SCHEDULE Schedule]
+    if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+      eval [tpco_formatHEX16 [lindex $ObjectStatus 1]]
+      set Status [lindex $ObjectStatus 0]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype OK "::T4S::SCHEDULE::CUSTOM::MAPPING::getTcData $ObjectType found!"
+    } else {
+      set Status [lindex $ObjectStatus 0]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "::T4S::SCHEDULE::CUSTOM::MAPPING::getTcData $ObjectType not found!"
+    }   
+    
+    #set Status [::T4X::SOA::performTCSOACall $::T4X::SOA::CtrlParam(TcSoaUrl) export $ObjectId]
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::SCHEDULE::CUSTOM::MAPPING::getTcData finished with Status $Status"
+
+    if {$Status == 0 || $Status eq "OK"} {
+      return "OK"      
+    } else {
+      return "ERROR"
+    }
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::SCHEDULE::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         JS, 20130906
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name for generic TC object transfer
+  # \param          ObjectKey SAP object id information
+  # \param          args not used
+  #  
+  # \return         OK
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::getObjectInfo starts"
+    #
+    #
+    # @TODO - get EA object information
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::SCHEDULE::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+  
+}

@@ -1,0 +1,1505 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for T4S material master transfer
+#
+# \details       The namespace contains the custom specific part of a T4S material master transfer:
+#                \li Procedure \b TC_Object2SAP_MaterialMaster maps Teamcenter attributes to SAP attributes (so called \c mapping). 
+#                \li Procedure \b SAP_MaterialMaster2TC_Object maps SAP attributes back to Teamcenter attributes (so called \c reverse \c mapping). 
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred 
+#                and additional information about the current transaction. 
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n 
+#                SAP attributes can be read from \c ::SAPDat using function \c ::T4S::TC::MAPPING::SAPFieldMapping.\n
+#                SAP attributes can be written to \c ::SAPDat with \c set \c ::SAPDat(<key>) \c value.\n 
+#
+# \pre           For the material master transfer the following preferences are used:
+#                \li \c T4S_MaterialMasterTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_MaterialMasterMapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_MaterialMasterMapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_MaterialMasterFieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::MM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_MaterialMaster
+  namespace export SAP_MaterialMaster2TC_Object
+  
+  variable codigointernoSAP
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster
+  ##
+  #
+  # \brief         Customer specific mapping function to define the material master to be transferred to SAP 
+  #
+  # \details       The procedure maps the following Teamcenter attributes to SAP attributes:
+  #                \n \c object_name -> \c SAP \c Description
+  #                \n \c user_data_1 -> \c SAP \c Id
+  #                \n \c user_data_1 -> \c SAP \c Old \c material \c number
+  #                \n and some default values defined in \c t4s_mapping_config.sd. 
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         args Not used
+  #
+  # \return        Return code used by the following transfer function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will continue with the next transfer step
+  #                \n \c REVERSEMAPPINGONLY -> T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                \n \c SKIPPED            -> T4S will skip the transfer to SAP
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc TC_Object2SAP_MaterialMaster {TransactionId ItemType ItemRevisionType args} {
+  
+	variable codigointernoSAP
+	set codigointernoSAP ""
+
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ItemType, $ItemRevisionType"
+  
+    # Define some relation name strings
+    set Item                 $ItemRevisionType:items_tag:$ItemType
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      
+    # Read some attributes from Teamcenter object
+    
+    if {$ItemRevisionType eq "BR4OrcamentoRevision"} {
+    
+      # Standard MM Transfer
+      #
+
+      set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_descmaterial]; 
+      set SAPId             [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_codmaterial]; 
+      set SAPOldMatNo       [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id]; 
+	  set SAPSetoratividade	[::T4X::TC::MAPPING::FieldMapping $ItemRev br4_setoratividade];
+	  set SAPStatus         "06";
+	  set SAPLote	        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_consumomensal];
+	  set SAPCentrolucro	[::T4X::TC::MAPPING::FieldMapping $ItemRev br4_centrolucro];
+	  set SAPNCM	        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_ncm];
+      set SAPComprimento	[::T4X::TC::MAPPING::FieldMapping $ItemRev br4_comprimento];
+      set SAPLargura	    [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_largura];
+      set SAPEspessura      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_espessura];
+      set SAPLoteminimo     [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_loteminimo];
+      set SAPLotemultiplo   [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_lotemultiplo];
+      set SAPPrazoentrega   [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_prazoentrega];
+	  set SAPMatquimico     [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_quimico];
+      set Tiporcamento      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_tiposolicitacao];
+	  set SAPCliente		[::T4X::TC::MAPPING::FieldMapping $ItemRev br4_cliente];
+	  set SAPFamilia        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_familiaprodutos];
+	  set SAPContDPF        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_produto_controlado_dpf];
+	  set SAPContExer       [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_produto_controlado_exer];
+	  
+
+      #Determina a utilizacao
+	  set Utilizacao	   [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Utilizacao];
+	  set NovaUtilizacao [string range $Utilizacao 0 [string first "-" $Utilizacao]-2]
+	  set SAPUtilizacao $NovaUtilizacao
+		
+	  #Determina a Origem
+      set Origem	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Origemmaterial];
+      set Novaorigem [string range $Origem 0 [string first "-" $Origem]-2]
+	  set SAPOrigem $Novaorigem
+       
+	  #Determina Grupo de Mercadoria
+	  set GrpMercadoria		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_grpmercadorias];
+	  set NovoGrpMercadoria [string range $GrpMercadoria 0 [string first "-" $GrpMercadoria]-1]
+	  set SAPGrpmercadorias $NovoGrpMercadoria;   # Grupo de Mercadoria
+	
+	  #Determina o Deposito para Cadastro	
+	  set Deposito		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_deposito];
+	  puts $Deposito
+	  set NovoDeposito [string range $Deposito 0 [string first "-" $Deposito]-1]
+	  set SAPDeposito $NovoDeposito;   # Deposito
+	
+	  # Determina o tipo do Material baseado no Modelo
+	  set SAPModelo		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_modelocadastro];   # Modelo para cadastro
+	  set TipoMaterial [string range $SAPModelo 0 [string first "-" $SAPModelo]-1]
+	  set SAPTipoMaterial $TipoMaterial;   # Tipo do Material
+	
+      set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_gatewaymensagem];  # it is empty if item was never transferred before
+    
+		# Store data to the data exchange array ::SAPDat
+		#
+		set ::SAPDat(Material:HeadData:BASIC_VIEW)     "X" ;# Basic Data View
+		set ::SAPDat(Material:HeadData:IND_SECTOR)     $::T4S_Defaults(Industry)
+       
+        #CADASTRO ITEM MATERIA PRIMA ZRO1
+		set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_Gateway_1]; 
+        if {$Tiporcamento eq "Materia prima" && $SAPId eq ""} {
+			if {$T4STransferStatus eq ""} {
+				set MaterialNumber [::TPSAP::MM::reserveMaterialNumber "ZRO1" "M"]
+				set codigointernoSAP $MaterialNumber
+			} else {
+				set MaterialNumber $T4STransferStatus
+				set codigointernoSAP $MaterialNumber
+			}
+		set ::SAPDat(Material:HeadData:MATL_TYPE)      "ZRO1"
+		::TPSAP::MM::setMaterialMaster_by_Reference TEST true "1022542" $::T4S_Defaults(Plant)
+		set ::SAPDat(Material:HeadData:MATERIAL)       $MaterialNumber
+		#CADASTRO ITEM MATERIA PRIMA ZRO2
+        } elseif {$Tiporcamento eq "Materia prima" && $SAPId ne ""} {
+			set ::SAPDat(Material:HeadData:MATL_TYPE)     "ZRO2"
+			::TPSAP::MM::setMaterialMaster_by_Reference TEST true "181818CF" $::T4S_Defaults(Plant)
+			set iscf [string range $SAPId [string length $SAPId]-2 [string length $SAPId]]
+			if {$iscf eq "CF"} {
+				set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId 
+			} else {
+				append SAPId "CF"
+				set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId 
+				set codigointernoSAP	$SAPId
+			}
+		# CADASTRO ITEM DE REMESSA
+        } elseif {$Tiporcamento eq "Remessa"} {
+			set ::SAPDat(Material:HeadData:MATL_TYPE)     "ZUN1"
+			::TPSAP::MM::setMaterialMaster_by_Reference TEST true "R109808CF" $::T4S_Defaults(Plant)
+			set isR [string range $SAPId 0 0]
+			set iscf [string range $SAPId [string length $SAPId]-2 [string length $SAPId]]
+			if { $iscf eq "CF" && $isR eq "R" } {
+				set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId 
+			} else {
+				if {$iscf ne "CF" && $isR eq "R"} {
+					append SAPId "CF"
+					set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId 
+					set codigointernoSAP	$SAPId
+				} elseif {$iscf eq "CF" && $isR ne "R"} {
+					set ID "R"
+					append ID $SAPId
+					set SAPId $ID
+					set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId 
+					set codigointernoSAP	$SAPId
+				} else {
+					set ID "R"
+					append ID $SAPId "CF"
+					set SAPId $ID
+					set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId
+					set codigointernoSAP	$SAPId					
+				}
+			}
+			
+			
+			
+			set ::SAPDat(Material:MvkeData:SALES_ORG)     "1100";
+			set ::SAPDat(Material:MvkeData:DISTR_CHAN)    "10";
+			set ::SAPDat(Material:MvkeData:ACCT_ASSGT)    "01";
+			set ::SAPDat(Material:MaktData:LANGU_ISO:1)    $::T4S_Defaults(Language)  
+			set ::SAPDat(Material:MaktData:MATL_DESC:1)    [string range $SAPDesc 0 39]
+		
+			#Dados Tabela MARA
+			set ::SAPDat(Material:MaraData:CAD_ID)         "X" ;# CAD indicator
+			set ::SAPDat(Material:MaraData:BASE_UOM)       $::T4S_Defaults(BaseUnit)
+			set ::SAPDat(Material:MaraData:OLD_MAT_NO)     $SAPOldMatNo		
+
+			set ::SAPDat(Material:MaraData:MATL_GROUP)     "91000"	
+			set ::SAPDat(Material:MaraData:ITEM_CAT)       "ZIND"
+			
+			set ::SAPDat(Material:MvkeData:ITEM_CAT)       "LUMF"
+			
+			set ::SAPDat(Material:MbewData:VAL_CLASS)      "9011"
+			
+			set ::SAPDat(Material:MarcData:AVAILCHECK	   "KP"
+			set ::SAPDat(Material:MaraData:BATCH_MGMT) 	   "X"
+			set ::SAPDat(Material:MarcData:PUR_GROUP)      "DIR" 
+			set ::SAPDat(Material:MarcData:PPC_PL_CAL)     "015" 
+			set ::SAPDat(Material:MarcData:PLND_DELRY)     "5"
+			set ::SAPDat(Material:MarcData:GR_PR_TIME)     "2"	
+			set ::SAPDat(Material:MarcData:MRP_GROUP)      "0040"	
+			set ::SAPDat(Material:MarcData:MRP_TYPE)       "ND"	
+			set ::SAPDat(Material:MarcData:MRP_CTRLER)     "180"
+			set ::SAPDat(Material:MarcData:LOTSIZEKEY)     "PK" 
+			set ::SAPDat(Material:MarcData:PROC_TYPE)     "F"	
+			set ::SAPDat(Material:MarcData:PLAN_STRGP)     "40"	
+			set ::SAPDat(Material:MarcData:DEP_REQ_ID)     "2"
+		
+			if {($SAPNCM ne "")} {
+				set ::SAPDat(Material:MarcData:CTRL_CODE)      $SAPNCM
+			}
+		
+			set ::SAPDat(Material:MaraData:MAT_CFOP)    "0"
+		
+			if {($SAPCentrolucro ne "")} {
+				set ::SAPDat(Material:MarcData:PROFIT_CTR) $SAPCentrolucro
+			}
+		
+			if {($SAPSetoratividade ne "")} {
+				set ::SAPDat(Material:MaraData:DIVISION)       $SAPSetoratividade
+			}
+		
+			set ::SAPDat(Material:MaraData:PUR_STATUS)     $SAPStatus
+		
+			#Unidades de Medida
+			if {($SAPComprimento ne "")} {
+				set ::SAPDat(Material:MarmData:LENGTH:1) 	$SAPComprimento
+				set ::SAPDat(Material:MarmData:UNIT_DIM:1) "MM"
+			}
+			if {($SAPLargura ne "")} {
+				set ::SAPDat(Material:MarmData:WIDTH:1) 	$SAPLargura
+				set ::SAPDat(Material:MarmData:UNIT_DIM:1) "MM"
+			}
+			if {($SAPEspessura ne "")} {
+				set ::SAPDat(Material:MarmData:HEIGHT:1) 	$SAPEspessura
+				set ::SAPDat(Material:MarmData:UNIT_DIM:1) "MM"
+			}
+		
+			######
+			# Maintain Custom FieldsS
+			######
+		
+			set Index "1" 
+			set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+			set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+			set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+			
+			set ExtensionInString [format "%40s%-40s%-35s" $::SAPDat(Material:HeadData:MATERIAL) $SAPFamilia $SAPCliente]
+			set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+			
+			set ExtensionInXString [format "%${intMatNrLen}s%1s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X" "X"]
+			set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+		
+			#####
+		
+			# Dados tabela MARC
+			if {($SAPLote ne "")} {
+			set ::SAPDat(Material:MarcData:LOT_SIZE)       $SAPLote
+			}
+			
+			if {($SAPLoteminimo ne "")} {
+			set ::SAPDat(Material:MarcData:MINLOTSIZE)     $SAPLoteminimo
+			}
+			
+			if {($SAPLotemultiplo ne "")} {
+			set ::SAPDat(Material:MarcData:ROUND_VAL)      $SAPLotemultiplo
+			}
+		
+			
+			# Dados tabela MBEW
+			set ::SAPDat(Material:MbewData:VAL_AREA)       $::T4S_Defaults(Plant) 
+			
+			if {($SAPUtilizacao ne "")} {
+			set ::SAPDat(Material:MbewData:MATL_USAGE)     $SAPUtilizacao
+			} else {
+			set ::SAPDat(Material:MbewData:MATL_USAGE)     "1"
+			}
+				
+			if {($SAPOrigem ne "")} {
+			set ::SAPDat(Material:MbewData:MAT_ORIGIN)     $SAPOrigem
+			} else {
+			set ::SAPDat(Material:MbewData:MAT_ORIGIN)     "0"
+			}
+			
+			set ::SAPDat(Material:MbewData:ORIG_MAT)       "X"
+			set ::SAPDat(Material:MbewData:PRICE_UNIT)     "1"
+			set ::SAPDat(Material:MbewData:PR_UNIT_PY)     "1"
+			set ::SAPDat(Material:MbewData:PR_UNIT_PP)     "1"
+			
+
+			if {($SAPDeposito ne "")} {
+			set ::SAPDat(Material:MarcData:ISS_ST_LOC)     $SAPDeposito
+			set ::SAPDat(Material:MardData:PLANT)     	   $::T4S_Defaults(Plant) 		
+			set ::SAPDat(Material:MardData:LGORT)     	   $SAPDeposito
+			set ::SAPDat(Material:MardData:STGE_LOC)       $SAPDeposito
+			set ::SAPDat(Material:MarcData:STGE_LOC)       $SAPDeposito
+			}
+			
+			::T4S::storeSAPDat2MultiTransferCache Material
+			
+		# CADASTRO ITEM DE INDUSTRIALIZACAO
+		} elseif {$Tiporcamento eq "Industrializacao"} {
+			set ::SAPDat(Material:HeadData:MATL_TYPE)     "ZHA1"	
+			::TPSAP::MM::setMaterialMaster_by_Reference TEST true "ZHA1-SUBCON-AUTOM" $::T4S_Defaults(Plant)
+			set iscf30 [string range $SAPId [string length $SAPId]-4 [string length $SAPId]]
+			if {$iscf30 eq "CF30"} {
+				set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId 
+			} else {
+				append SAPId "CF30"
+				set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId 
+				set codigointernoSAP	$SAPId
+			}
+			
+			set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster br4_Gateway_1];
+			
+			set ::SAPDat(Material:MvkeData:SALES_ORG)     "1100";
+			set ::SAPDat(Material:MvkeData:DISTR_CHAN)    "10";
+			set ::SAPDat(Material:MvkeData:ACCT_ASSGT)    "01";	
+			
+			set ::SAPDat(Material:MaktData:LANGU_ISO:1)    $::T4S_Defaults(Language)  
+			set ::SAPDat(Material:MaktData:MATL_DESC:1)    [string range $SAPDesc 0 39]
+			
+			#Dados Tabela MARA
+			set ::SAPDat(Material:MaraData:CAD_ID)         "X" ;# CAD indicator
+			set ::SAPDat(Material:MaraData:BASE_UOM)       $::T4S_Defaults(BaseUnit)
+			set ::SAPDat(Material:MaraData:OLD_MAT_NO)     $SAPOldMatNo
+			
+			if {($SAPGrpmercadorias ne "")} {
+			set ::SAPDat(Material:MaraData:MATL_GROUP)     $SAPGrpmercadorias
+			}
+			
+			if {($SAPNCM ne "")} {
+			set ::SAPDat(Material:MarcData:CTRL_CODE)      $SAPNCM
+			}
+			
+			set ::SAPDat(Material:MaraData:MAT_CFOP)    "0"
+			
+			if {($SAPCentrolucro ne "")} {
+				set ::SAPDat(Material:MarcData:PROFIT_CTR) $SAPCentrolucro
+			}
+			
+			if {($SAPSetoratividade ne "")} {
+			set ::SAPDat(Material:MaraData:DIVISION)       $SAPSetoratividade
+			}
+			
+			set ::SAPDat(Material:MaraData:PUR_STATUS)     $SAPStatus
+			
+			######
+			# Maintain Custom FieldsS
+			######
+		
+			set Index "1" 
+			set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+			set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+			set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+			
+			set ExtensionInString [format "%40s%-40s%-35s" $::SAPDat(Material:HeadData:MATERIAL) $SAPFamilia $SAPCliente]
+			set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+			
+			set ExtensionInXString [format "%${intMatNrLen}s%1s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X" "X"]
+			set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+		
+			#####
+			
+			# Dados tabela MARC
+			if {($SAPLote ne "")} {
+			set ::SAPDat(Material:MarcData:LOT_SIZE)       $SAPLote
+			}
+			
+			if {($SAPLoteminimo ne "")} {
+			set ::SAPDat(Material:MarcData:MINLOTSIZE)     $SAPLoteminimo
+			}
+			
+			if {($SAPLotemultiplo ne "")} {
+			set ::SAPDat(Material:MarcData:ROUND_VAL)      $SAPLotemultiplo
+			}
+			
+			if {$SAPPrazoentrega ne 0} {
+			set ::SAPDat(Material:MarcData:PLND_DELRY)     $SAPPrazoentrega
+			} else {
+			set ::SAPDat(Material:MarcData:PLND_DELRY)     "1"
+			}		
+			
+			# Dados tabela MBEW
+			set ::SAPDat(Material:MbewData:VAL_AREA)       $::T4S_Defaults(Plant) 
+			
+			if {($SAPUtilizacao ne "")} {
+			set ::SAPDat(Material:MbewData:MATL_USAGE)     $SAPUtilizacao
+			} else {
+			set ::SAPDat(Material:MbewData:MATL_USAGE)     "1"
+			}
+				
+			if {($SAPOrigem ne "")} {
+			set ::SAPDat(Material:MbewData:MAT_ORIGIN)     $SAPOrigem
+			} else {
+			set ::SAPDat(Material:MbewData:MAT_ORIGIN)     "0"
+			}
+			
+			if {$SAPMatquimico eq "Sim"} {
+			 set ::SAPDat(Material:MbewData:VAL_CLASS)     "3021"
+			} else {
+			 set ::SAPDat(Material:MbewData:VAL_CLASS)     "3011"
+			 }
+			
+			set ::SAPDat(Material:MbewData:ORIG_MAT)       "X"
+			set ::SAPDat(Material:MbewData:PRICE_UNIT)     "1"
+			set ::SAPDat(Material:MbewData:PR_UNIT_PY)     "1"
+			set ::SAPDat(Material:MbewData:PR_UNIT_PP)     "1"
+			
+
+			if {($SAPDeposito ne "")} {
+			set ::SAPDat(Material:MarcData:ISS_ST_LOC)     $SAPDeposito
+			set ::SAPDat(Material:MardData:PLANT)     	   $::T4S_Defaults(Plant) 		
+			set ::SAPDat(Material:MardData:LGORT)     	   $SAPDeposito
+			set ::SAPDat(Material:MardData:STGE_LOC)       $SAPDeposito
+			set ::SAPDat(Material:MarcData:STGE_LOC)       $SAPDeposito
+			}
+			
+			::T4S::storeSAPDat2MultiTransferCache Material
+		 
+        } else {
+			exit 0
+        }
+		
+		# DADOS PARA AS MATERIAS PRIMAS
+		
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Tipoorcamento : $Tiporcamento"
+		if {$Tiporcamento eq "Materia prima"} {
+		
+			set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster br4_Gateway_1];
+			
+			set ::SAPDat(Material:MaktData:LANGU_ISO:1)    $::T4S_Defaults(Language)  
+			set ::SAPDat(Material:MaktData:MATL_DESC:1)    [string range $SAPDesc 0 39]
+			
+			#Dados Tabela MARA
+			set ::SAPDat(Material:MaraData:CAD_ID)         "X" ;# CAD indicator
+			set ::SAPDat(Material:MaraData:BASE_UOM)       $::T4S_Defaults(BaseUnit)
+			set ::SAPDat(Material:MaraData:OLD_MAT_NO)     $SAPOldMatNo
+			
+			if {$SAPContDPF eq "Sim"} {
+			set ::SAPDat(Material:MaraData:BASIC_MATL)     "DPF"
+			} elseif {$SAPContExer eq "Sim"} {
+			set ::SAPDat(Material:MaraData:BASIC_MATL)     "Exército"
+			}
+			
+			# DADOS MRP
+			set ::SAPDat(Material:MarcData:PUR_GROUP)      "DIR"
+			set ::SAPDat(Material:MarcData:GR_PR_TIME)     "2"
+			set ::SAPDat(Material:MarcData:MRP_GROUP)      "0040"
+			set ::SAPDat(Material:MarcData:MRP_TYPE)       "PD"
+			set ::SAPDat(Material:MarcData:LOTSIZEKEY)     "PK"
+			set ::SAPDat(Material:MarcData:MRP_CTRLER)     "190"
+			set ::SAPDat(Material:MarcData:PPC_PL_CAL)     "015" 
+			set ::SAPDat(Material:MarcData:PLAN_STRGP)     "40"
+			set ::SAPDat(Material:MarcData:AVAILCHECK	   "Y2"
+			set ::SAPDat(Material:MarcData:DEP_REQ_ID)     "2"		
+			set ::SAPDat(Material:MaraData:STOR_CONDS)     "YE"	
+			
+			#######
+			# Maintain Inspection Control Data
+			######
+			set ::SAPDat(Material:Parameter:UpdateMatInspctrlReplica) TRUE
+            #set ::SAPDat(Material:MarcData:PLANT) 1101
+			#set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1) 1101
+			set ::SAPDat(Material:HeadData:QUALITY_VIEW) X
+			#set ::SAPDat(Material:INSPECTIONCTRL:FUNCTION:1) 01
+			set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1) Z01-SE
+			set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_WITH_TSK_LIST:1) X
+			set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) X
+			set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1) 06
+
+			
+			set ::SAPDat(Material:MaraData:QM_PROCMNT)            "X" 
+			set ::SAPDat(Material:MarcData:CTRL_KEY)              "Z001" 
+			set ::SAPDat(Material:MarcData:INSP_INT) "2"
+			
+			if {($SAPGrpmercadorias ne "")} {
+			set ::SAPDat(Material:MaraData:MATL_GROUP)     $SAPGrpmercadorias
+			}
+			
+			if {($SAPNCM ne "")} {
+			set ::SAPDat(Material:MarcData:CTRL_CODE)      $SAPNCM
+			}
+			
+			set ::SAPDat(Material:MaraData:MAT_CFOP)    "0"
+			
+			if {($SAPCentrolucro ne "")} {
+				set ::SAPDat(Material:MarcData:PROFIT_CTR) $SAPCentrolucro
+			}
+			
+			if {($SAPSetoratividade ne "")} {
+			set ::SAPDat(Material:MaraData:DIVISION)       $SAPSetoratividade
+			}
+			
+			set ::SAPDat(Material:MaraData:PUR_STATUS)     $SAPStatus
+			
+			#Unidades de Medida
+			if {($SAPComprimento ne "")} {
+			set ::SAPDat(Material:MarmData:LENGTH:1) 	$SAPComprimento
+			set ::SAPDat(Material:MarmData:UNIT_DIM:1) "MM"
+			}
+			if {($SAPLargura ne "")} {
+			set ::SAPDat(Material:MarmData:WIDTH:1) 	$SAPLargura
+			set ::SAPDat(Material:MarmData:UNIT_DIM:1) "MM"
+			}
+			if {($SAPEspessura ne "")} {
+			set ::SAPDat(Material:MarmData:HEIGHT:1) 	$SAPEspessura
+			set ::SAPDat(Material:MarmData:UNIT_DIM:1) "MM"
+			}
+			
+			######
+			# Maintain Custom Fields
+			######
+		
+			set Index "1" 
+			set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+			set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+			set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+			
+			set ExtensionInString [format "%40s%-40s%-35s" $::SAPDat(Material:HeadData:MATERIAL) $SAPFamilia $SAPCliente]
+			set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+			set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+			
+			set ExtensionInXString [format "%${intMatNrLen}s%1s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X" "X"]
+			set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+			set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+		
+			#####
+			
+			# Dados tabela MARC
+			if {($SAPLote ne "")} {
+			set ::SAPDat(Material:MarcData:LOT_SIZE)       $SAPLote
+			}
+			
+			if {($SAPLoteminimo ne "")} {
+			set ::SAPDat(Material:MarcData:MINLOTSIZE)     $SAPLoteminimo
+			}
+			
+			if {($SAPLotemultiplo ne "")} {
+			set ::SAPDat(Material:MarcData:ROUND_VAL)      $SAPLotemultiplo
+			}
+			
+			if {$SAPPrazoentrega ne 0} {
+			set ::SAPDat(Material:MarcData:PLND_DELRY)     $SAPPrazoentrega
+			} else {
+			set ::SAPDat(Material:MarcData:PLND_DELRY)     "1"
+			}		
+			
+			# Dados tabela MBEW
+			set ::SAPDat(Material:MbewData:VAL_AREA)      $::T4S_Defaults(Plant) 
+			set ::SAPDat(Material:MbewData:ORIG_MAT)      "X"
+			
+			if {($SAPUtilizacao ne "")} {
+			set ::SAPDat(Material:MbewData:MATL_USAGE)     $SAPUtilizacao
+			} else {
+			set ::SAPDat(Material:MbewData:MATL_USAGE)     "1"
+			}
+				
+			if {($SAPOrigem ne "")} {
+			set ::SAPDat(Material:MbewData:MAT_ORIGIN)     $SAPOrigem
+			} else {
+			set ::SAPDat(Material:MbewData:MAT_ORIGIN)     "0"
+			}
+			
+			if {$SAPMatquimico eq "Sim"} {
+			 set ::SAPDat(Material:MbewData:VAL_CLASS)     "3021"
+			} else {
+			 set ::SAPDat(Material:MbewData:VAL_CLASS)     "3011"
+			 }
+			
+			set ::SAPDat(Material:MbewData:ORIG_MAT)       "X"
+			set ::SAPDat(Material:MbewData:PRICE_UNIT)     "1"
+			set ::SAPDat(Material:MbewData:PR_UNIT_PY)     "1"
+			set ::SAPDat(Material:MbewData:PR_UNIT_PP)     "1"
+			
+
+			if {($SAPDeposito ne "")} {
+			set ::SAPDat(Material:MarcData:ISS_ST_LOC)     $SAPDeposito
+			set ::SAPDat(Material:MardData:PLANT)     	   $::T4S_Defaults(Plant) 		
+			set ::SAPDat(Material:MardData:LGORT)     	   $SAPDeposito
+			set ::SAPDat(Material:MardData:STGE_LOC)       $SAPDeposito
+			set ::SAPDat(Material:MarcData:STGE_LOC)       $SAPDeposito
+			}
+			
+			
+			::T4S::storeSAPDat2MultiTransferCache Material
+		}
+     
+    } elseif {$ItemRevisionType eq "BR4ProdutoRevision"} {
+	
+		set SAPAtribuicodigo  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4atribuicaocodigo];
+        set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]; 
+        set SAPOldMatNo       [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id];  
+        set SAPId	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Codigoreferencia]; 
+        set SAPSetoratividade [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Setoratividade];
+        set SAPStatus "02";
+        set SAPPeso	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Peso];
+        set SAPLote	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Lote];
+        set Propriedade	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4propriedade];
+		set SAPCliente		  [::T4X::TC::MAPPING::FieldMapping $Item    br4Cliente];
+		set SAPFamilia        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Familiaprodutos];
+		set SAPCentrolucro    [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Centrolucro];
+		
+		# Seta valor padrao caso estiver em branco
+		if {$SAPCliente eq ""} {
+		set SAPCliente "OUTROS"
+		}
+		
+		if {$SAPFamilia eq ""} {
+		set SAPFamilia "DIVERSOS"
+		}
+		
+		#Determina a utilizacao
+		set Utilizacao	   [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Utilizacao];
+		#set NovaUtilizacao [string range $Utilizacao 0 [string first "-" $Utilizacao]-2]
+		set SAPUtilizacao $Utilizacao
+		
+		#Determina a Origem
+		set Origem	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Origemmaterial];
+        #set Novaorigem [string range $Origem 0 [string first "-" $Origem]-2]
+		set SAPOrigem $Origem
+		
+        #Determina Grupo de Mercadoria
+        set GrpMercadoria		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Grupomercadorias];
+        set NovoGrpMercadoria [string range $GrpMercadoria 0 [string first "-" $GrpMercadoria]-1]
+        set SAPGrpmercadorias $NovoGrpMercadoria;   # Grupo de Mercadoria
+        
+        #Determina o Deposito para Cadastro	
+        set Deposito		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Deposito];
+        puts $Deposito
+        set NovoDeposito [string range $Deposito 0 [string first "-" $Deposito]-1]
+        set SAPDeposito $NovoDeposito;   # Deposito
+        
+		#Determina o tipo do Material
+        set SAPModelo		  [::T4X::TC::MAPPING::FieldMapping $Item br4Modelointegracao];   # Modelo para cadastro
+        set TipoMaterial [string range $SAPModelo 0 [string first "-" $SAPModelo]-1]
+		set SAPTipoMaterial $TipoMaterial;
+		
+		#Determina Classe do Material
+        if {($SAPTipoMaterial eq "ZFE1")} {
+		 set ClasseAvaliacao "1011"
+		} elseif {$SAPTipoMaterial eq "ZFE2"} {
+		 set ClasseAvaliacao "1021"
+	    } else {
+		 set ClasseAvaliacao ""
+		}
+		
+        set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Gateway_3];  # it is empty if item was never transferred before
+        
+        # Store data to the data exchange array ::SAPDat
+        #
+        set ::SAPDat(Material:HeadData:BASIC_VIEW)     "X" ;# Basic Data View
+        set ::SAPDat(Material:HeadData:IND_SECTOR)     $::T4S_Defaults(Industry) 
+		if {($SAPAtribuicodigo eq "Interno")} {
+		set ::SAPDat(Material:HeadData:MATL_TYPE)      "ZHA2"
+		::TPSAP::MM::setMaterialMaster_by_Reference TEST true "000000000008000338" $::T4S_Defaults(Plant)
+		
+		set existecodigo [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Gateway_1]
+			if {($existecodigo ne "")} {
+				set ::SAPDat(Material:HeadData:MATERIAL)       $existecodigo
+			}
+			
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN ":: Atribuicao de codigo Interna c/ codigo $existecodigo ::"
+		} elseif {($SAPAtribuicodigo eq "Externo")} {
+		set ::SAPDat(Material:HeadData:MATL_TYPE)      "ZHA1"
+		::TPSAP::MM::setMaterialMaster_by_Reference TEST true $SAPModelo $::T4S_Defaults(Plant)
+        set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN ":: Atribuicao de codigo Externa::"
+        }
+		
+        set ::SAPDat(Material:MaktData:LANGU_ISO:1)    $::T4S_Defaults(Language)  
+        set ::SAPDat(Material:MaktData:MATL_DESC:1)    [string range $SAPDesc 0 39]
+
+        set ::SAPDat(Material:MaraData:CAD_ID)         "X" ;# CAD indicator
+        set ::SAPDat(Material:MaraData:BASE_UOM)       $::T4S_Defaults(BaseUnit)
+        set ::SAPDat(Material:MaraData:OLD_MAT_NO)     $SAPOldMatNo
+        
+        if {($SAPGrpmercadorias ne "")} {
+        set ::SAPDat(Material:MaraData:MATL_GROUP)     $SAPGrpmercadorias
+        }
+        
+        if {($SAPSetoratividade ne "")} {
+        set ::SAPDat(Material:MaraData:DIVISION)       $SAPSetoratividade
+        }
+        
+        set ::SAPDat(Material:MaraData:PUR_STATUS)     $SAPStatus
+        set ::SAPDat(Material:MaraData:NET_WEIGHT)     $SAPPeso
+        set ::SAPDat(Material:MaraData:GROSS_WEIGHT)   $SAPPeso
+		set ::SAPDat(Material:MarcData:PROFIT_CTR)     $SAPCentrolucro
+		######
+		# Maintain Custom FieldsS
+		######
+	
+		set Index "1" 
+		set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+		set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+		set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+		
+		set ExtensionInString [format "%40s%-40s%-35s" $::SAPDat(Material:HeadData:MATERIAL) $SAPFamilia $SAPCliente]
+		set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+		
+		set ExtensionInXString [format "%${intMatNrLen}s%1s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X" "X"]
+		set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+	
+		#######
+		
+        set ::SAPDat(Material:MarcData:ISS_ST_LOC)     $SAPDeposito
+        set ::SAPDat(Material:MarcData:LOT_SIZE)       $SAPLote
+        
+        set ::SAPDat(Material:MbewData:VAL_AREA)       $::T4S_Defaults(Plant) 
+        
+        if {($SAPUtilizacao ne "")} {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     $SAPUtilizacao
+        } else {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     "1"
+        }
+            
+        if {($SAPOrigem ne "")} {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     $SAPOrigem
+        } else {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     "0"
+        }
+		
+		if {$ClasseAvaliacao ne ""} {
+		set ::SAPDat(Material:MbewData:VAL_CLASS)	   $ClasseAvaliacao
+		} 
+        		
+        set ::SAPDat(Material:MbewData:ORIG_MAT)       "X"
+        set ::SAPDat(Material:MbewData:PRICE_UNIT)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PY)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PP)     "1"
+        
+
+        if {($SAPDeposito ne "")} {
+        ::T4S::storeSAPDat2MultiTransferCache Material
+        set ::SAPDat(Material:MardData:PLANT)     	   $::T4S_Defaults(Plant) 
+        set ::SAPDat(Material:MardData:LGORT)     	   $SAPDeposito
+        set ::SAPDat(Material:MardData:STGE_LOC)       $SAPDeposito
+        set ::SAPDat(Material:MarcData:STGE_LOC)       $SAPDeposito
+		}
+		
+		::T4S::storeSAPDat2MultiTransferCache Material
+		
+	} elseif {$ItemRevisionType eq "BR4FerramentaRevision"} {
+	
+	    set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]; 
+        set SAPId             [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id];  
+        set SAPOldMatNo       [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Codigoreferencia]; 
+        set SAPSetoratividade [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Setoratividade];
+        set SAPStatus "02";
+        set SAPPeso	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Peso];
+        set SAPLote	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Lote];
+        set Propriedade	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4propriedade];
+		set SAPCliente		  [::T4X::TC::MAPPING::FieldMapping $Item    br4Cliente];
+		set SAPFamilia        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Familiaprodutos];
+		set SAPNCM	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4NCM];
+		set PerfilProd        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Tipoordemproducao];
+		
+		# Seta valor padrao caso estiver em branco
+		if {$SAPCliente eq ""} {
+		set SAPCliente "OUTROS"
+		}
+		
+		if {$SAPFamilia eq ""} {
+		set SAPFamilia "DIVERSOS"
+		}
+		
+		#Determina a utilizacao
+		set Utilizacao	   [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Utilizacao];
+		set NovaUtilizacao [string range $Utilizacao 0 [string first "-" $Utilizacao]-2]
+		set SAPUtilizacao $NovaUtilizacao
+		
+		#Determina a Origem
+		set Origem	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Origemmaterial];
+        set Novaorigem [string range $Origem 0 [string first "-" $Origem]-2]
+		set SAPOrigem $Novaorigem
+		
+        #Determina Grupo de Mercadoria
+        set GrpMercadoria		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Grupomercadorias];
+        set NovoGrpMercadoria [string range $GrpMercadoria 0 [string first "-" $GrpMercadoria]-1]
+        set SAPGrpmercadorias $NovoGrpMercadoria;   # Grupo de Mercadoria
+        
+        #Determina o Deposito para Cadastro	
+        set Deposito		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Deposito];
+        puts $Deposito
+        set NovoDeposito [string range $Deposito 0 [string first "-" $Deposito]-1]
+        set SAPDeposito $NovoDeposito;   # Deposito
+        
+        # Determina o tipo do Material baseado no Modelo
+        set SAPModelo		  [::T4X::TC::MAPPING::FieldMapping $Item br4Modelointegracao];   # Modelo para cadastro
+        set TipoMaterial [string range $SAPModelo 0 [string first "-" $SAPModelo]-1]
+        set SAPTipoMaterial $TipoMaterial;   # Tipo do Material
+		
+		if {($SAPModelo eq "")} {
+		set SAPTipoMaterial "ZFE6-ITEM-FER"
+		}
+		
+		#Determina Classe do Material
+        if {$SAPTipoMaterial eq "ZFE6" && $Propriedade eq "Bruning"} {
+		 set ClasseAvaliacao "1062"
+		} elseif {$SAPTipoMaterial eq "ZFE6" && $Propriedade eq "Cliente"} {
+		 set ClasseAvaliacao "1061"
+		} else {
+		 set ClasseAvaliacao ""
+		}
+		
+        set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster br4Gateway_3];  # it is empty if item was never transferred before
+        
+        # Store data to the data exchange array ::SAPDat
+        #
+        set ::SAPDat(Material:HeadData:BASIC_VIEW)     "X" ;# Basic Data View
+		set ::SAPDat(Material:HeadData:SALES_VIEW)     "X" ; # Sales View
+
+        set ::SAPDat(Material:HeadData:IND_SECTOR)     $::T4S_Defaults(Industry)
+        set ::SAPDat(Material:HeadData:MATL_TYPE)      $SAPTipoMaterial
+        ::TPSAP::MM::setMaterialMaster_by_Reference TEST true $SAPModelo $::T4S_Defaults(Plant)
+        set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId
+		
+		if {$SAPTipoMaterial eq "ZFE6"} {
+		set ::SAPDat(Material:MvkeData:SALES_ORG)     "1100";
+		set ::SAPDat(Material:MvkeData:DISTR_CHAN)    "10";
+		set ::SAPDat(Material:MvkeData:ACCT_ASSGT)    "01";
+		}
+		set ::SAPDat(Material:MbewData:IN_HOUSE)      "X"
+        
+        set ::SAPDat(Material:MaktData:LANGU_ISO:1)    $::T4S_Defaults(Language)  
+        set ::SAPDat(Material:MaktData:MATL_DESC:1)    [string range $SAPDesc 0 39]
+
+        set ::SAPDat(Material:MaraData:CAD_ID)         "X" ;# CAD indicator
+        set ::SAPDat(Material:MaraData:BASE_UOM)       $::T4S_Defaults(BaseUnit)
+        set ::SAPDat(Material:MaraData:OLD_MAT_NO)     $SAPOldMatNo
+        
+        if {($SAPGrpmercadorias ne "")} {
+        set ::SAPDat(Material:MaraData:MATL_GROUP)     $SAPGrpmercadorias
+        }
+        
+        if {($SAPSetoratividade ne "")} {
+        set ::SAPDat(Material:MaraData:DIVISION)       $SAPSetoratividade
+        }
+        
+        set ::SAPDat(Material:MaraData:PUR_STATUS)     $SAPStatus
+        set ::SAPDat(Material:MaraData:NET_WEIGHT)     $SAPPeso
+        set ::SAPDat(Material:MaraData:GROSS_WEIGHT)   $SAPPeso
+		
+		######
+		# Maintain Custom FieldsS
+		######
+	
+		set Index "1" 
+		set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+		set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+		set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+		
+		set ExtensionInString [format "%40s%-40s%-35s" $::SAPDat(Material:HeadData:MATERIAL) $SAPFamilia $SAPCliente]
+		set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+		
+		set ExtensionInXString [format "%${intMatNrLen}s%1s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X" "X"]
+		set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+	
+		#######
+		
+        set ::SAPDat(Material:MarcData:ISS_ST_LOC)     $SAPDeposito
+        set ::SAPDat(Material:MarcData:LOT_SIZE)       $SAPLote
+        
+        set ::SAPDat(Material:MbewData:VAL_AREA)       $::T4S_Defaults(Plant) 
+
+		if {($SAPNCM ne "")} {
+		set ::SAPDat(Material:MarcData:CTRL_CODE)      $SAPNCM
+		}
+
+		if {$PerfilProd ne ""} {
+		set ::SAPDat(Material:MarcData:PRODPROF)       $PerfilProd
+        }
+        
+        if {($SAPUtilizacao ne "")} {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     $SAPUtilizacao
+        } else {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     "1"
+        }
+            
+        if {($SAPOrigem ne "")} {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     $SAPOrigem
+        } else {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     "0"
+        }
+		
+		if {$ClasseAvaliacao ne ""} {
+		set ::SAPDat(Material:MbewData:VAL_CLASS)	   $ClasseAvaliacao
+		} 
+		
+        set ::SAPDat(Material:MbewData:ORIG_MAT)       "X"
+        set ::SAPDat(Material:MbewData:PRICE_UNIT)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PY)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PP)     "1"
+        
+
+        if {($SAPDeposito ne "")} {
+        ::T4S::storeSAPDat2MultiTransferCache Material
+        set ::SAPDat(Material:MardData:PLANT)     	   $::T4S_Defaults(Plant) 
+        set ::SAPDat(Material:MardData:LGORT)     	   $SAPDeposito
+        set ::SAPDat(Material:MardData:STGE_LOC)       $SAPDeposito
+        set ::SAPDat(Material:MarcData:STGE_LOC)       $SAPDeposito
+        }
+
+        ::T4S::storeSAPDat2MultiTransferCache Material
+		
+	} elseif {$ItemRevisionType eq "BR4PrototipoRevision"} {
+	
+	    set SAPSegmento       [::T4X::TC::MAPPING::FieldMapping $Item br4_Segmento]; 
+		set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]; 
+        set SAPId             [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id];  
+        set SAPOldMatNo       [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Codigoreferencia]; 
+        set SAPSetoratividade [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Setoratividade];
+		set SAPCentrolucro    [::T4X::TC::MAPPING::FieldMapping $Item br4Centrolucro];
+        set SAPStatus "02";
+        set SAPPeso	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Peso];
+        set SAPLote	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Lote];
+        set Propriedade	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4propriedade];
+		set SAPCliente		  [::T4X::TC::MAPPING::FieldMapping $Item    br4Cliente];
+		set SAPFamilia        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Familiaprodutos];
+		set SAPNCM	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4NCM];
+		set PerfilProd        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Tipoordemproducao];
+		
+		# Seta valor padrao caso estiver em branco
+		if {$SAPCliente eq ""} {
+		set SAPCliente "OUTROS"
+		}
+		
+		if {$SAPFamilia eq ""} {
+		set SAPFamilia "DIVERSOS"
+		}
+		
+		#Determina a utilizacao
+		set Utilizacao	   [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Utilizacao];
+		set NovaUtilizacao [string range $Utilizacao 0 [string first "-" $Utilizacao]-2]
+		set SAPUtilizacao $NovaUtilizacao
+		
+		#Determina a Origem
+		set Origem	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Origemmaterial];
+        set Novaorigem [string range $Origem 0 [string first "-" $Origem]-2]
+		set SAPOrigem $Novaorigem
+		
+        #Determina Grupo de Mercadoria
+        set GrpMercadoria		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Grupomercadorias];
+        set NovoGrpMercadoria [string range $GrpMercadoria 0 [string first "-" $GrpMercadoria]-1]
+        set SAPGrpmercadorias $NovoGrpMercadoria;   # Grupo de Mercadoria
+        
+        #Determina o Deposito para Cadastro	
+        set Deposito		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Deposito];
+        puts $Deposito
+        set NovoDeposito [string range $Deposito 0 [string first "-" $Deposito]-1]
+        set SAPDeposito $NovoDeposito;   # Deposito
+        
+        # Determina o tipo do Material baseado no Modelo
+        set SAPModelo		  [::T4X::TC::MAPPING::FieldMapping $Item br4Modelointegracao];   # Modelo para cadastro
+        set TipoMaterial [string range $SAPModelo 0 [string first "-" $SAPModelo]-1]
+        set SAPTipoMaterial $TipoMaterial;   # Tipo do Material
+		
+		#Determina Classe do Material
+		if {$SAPTipoMaterial eq "ZFE2"} {
+		 set ClasseAvaliacao "1021"
+		} else {
+		 set ClasseAvaliacao ""
+		}
+		
+        set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster br4Gateway_3];  # it is empty if item was never transferred before
+        
+        # Store data to the data exchange array ::SAPDat
+        #
+        set ::SAPDat(Material:HeadData:BASIC_VIEW)     "X" ;# Basic Data View
+		set ::SAPDat(Material:HeadData:SALES_VIEW)     "X" ; # Sales View
+
+        set ::SAPDat(Material:HeadData:IND_SECTOR)     $::T4S_Defaults(Industry)
+        set ::SAPDat(Material:HeadData:MATL_TYPE)      $SAPTipoMaterial
+        ::TPSAP::MM::setMaterialMaster_by_Reference TEST true $SAPModelo $::T4S_Defaults(Plant)
+        set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId
+		
+		set ::SAPDat(Material:MvkeData:SALES_ORG)     "1100";
+		set ::SAPDat(Material:MvkeData:DISTR_CHAN)    "10";
+		set ::SAPDat(Material:MvkeData:ACCT_ASSGT)    "01";
+        
+        set ::SAPDat(Material:MaktData:LANGU_ISO:1)    $::T4S_Defaults(Language)  
+        set ::SAPDat(Material:MaktData:MATL_DESC:1)    [string range $SAPDesc 0 39]
+
+        set ::SAPDat(Material:MaraData:CAD_ID)         "X" ;# CAD indicator
+        set ::SAPDat(Material:MaraData:BASE_UOM)       $::T4S_Defaults(BaseUnit)
+        set ::SAPDat(Material:MaraData:OLD_MAT_NO)     $SAPOldMatNo
+        
+        if {($SAPGrpmercadorias ne "")} {
+        set ::SAPDat(Material:MaraData:MATL_GROUP)     $SAPGrpmercadorias
+        }
+        
+        if {($SAPSetoratividade ne "")} {
+        set ::SAPDat(Material:MaraData:DIVISION)       $SAPSetoratividade
+        }
+        
+        set ::SAPDat(Material:MaraData:PUR_STATUS)     $SAPStatus
+		
+		if {($SAPPeso eq "")} {
+        set ::SAPDat(Material:MaraData:NET_WEIGHT)     "1"
+        set ::SAPDat(Material:MaraData:GROSS_WEIGHT)   "1"
+		} else {
+        set ::SAPDat(Material:MaraData:NET_WEIGHT)     $SAPPeso
+        set ::SAPDat(Material:MaraData:GROSS_WEIGHT)   $SAPPeso
+		}
+		
+		if {($SAPCentrolucro ne "")} {
+			if {($SAPSegmento eq "Agricola")} {
+				set ::SAPDat(Material:MarcData:PROFIT_CTR) "FPROTAGRIC"
+			} elseif {($SAPSegmento eq "Automotivo")} {
+				set ::SAPDat(Material:MarcData:PROFIT_CTR) "FPROTAUTOM"
+			} elseif {($SAPSegmento eq "Construcao")} {
+				set ::SAPDat(Material:MarcData:PROFIT_CTR) "FPROTCONST"
+			} elseif {($SAPSegmento eq "Rodoviario")} {
+				set ::SAPDat(Material:MarcData:PROFIT_CTR) "FPROTRODOV"
+			} elseif {($SAPSegmento eq "Tanques")} {
+				set ::SAPDat(Material:MarcData:PROFIT_CTR) "FPROTTANQ"
+			} else {
+			}
+		}
+		
+		######
+		# Maintain Custom FieldsS
+		######
+	
+		set Index "1" 
+		set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+		set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+		set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+		
+		set ExtensionInString [format "%40s%-40s%-35s" $::SAPDat(Material:HeadData:MATERIAL) $SAPFamilia $SAPCliente]
+		set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+		
+		set ExtensionInXString [format "%${intMatNrLen}s%1s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X" "X"]
+		set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+	
+		#######
+		
+        set ::SAPDat(Material:MarcData:ISS_ST_LOC)     $SAPDeposito
+        set ::SAPDat(Material:MarcData:LOT_SIZE)       $SAPLote
+        
+        set ::SAPDat(Material:MbewData:VAL_AREA)       $::T4S_Defaults(Plant) 
+
+		if {($SAPNCM ne "")} {
+		set ::SAPDat(Material:MarcData:CTRL_CODE)      $SAPNCM
+		}
+
+		if {$PerfilProd ne ""} {
+		set ::SAPDat(Material:MarcData:PRODPROF)       $PerfilProd
+        }
+        
+        if {($SAPUtilizacao ne "")} {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     $SAPUtilizacao
+        } else {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     "1"
+        }
+            
+        if {($SAPOrigem ne "")} {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     $SAPOrigem
+        } else {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     "0"
+        }
+		
+		if {$ClasseAvaliacao ne ""} {
+		set ::SAPDat(Material:MbewData:VAL_CLASS)	   $ClasseAvaliacao
+		} 
+		
+        set ::SAPDat(Material:MbewData:ORIG_MAT)       "X"
+        set ::SAPDat(Material:MbewData:PRICE_UNIT)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PY)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PP)     "1"
+        
+
+        if {($SAPDeposito ne "")} {
+        ::T4S::storeSAPDat2MultiTransferCache Material
+        set ::SAPDat(Material:MardData:PLANT)     	   $::T4S_Defaults(Plant) 
+        set ::SAPDat(Material:MardData:LGORT)     	   $SAPDeposito
+        set ::SAPDat(Material:MardData:STGE_LOC)       $SAPDeposito
+        set ::SAPDat(Material:MarcData:STGE_LOC)       $SAPDeposito
+        }
+
+        ::T4S::storeSAPDat2MultiTransferCache Material
+	
+    } else {
+    
+        set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]; 
+        set SAPId             [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id];  
+        set SAPOldMatNo       [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Codigoreferencia]; 
+        set SAPSetoratividade [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Setoratividade];
+        set SAPStatus "02";
+        set SAPPeso	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Peso];
+        set SAPLote	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Lote];
+        set Propriedade	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4propriedade];
+		set SAPCliente		  [::T4X::TC::MAPPING::FieldMapping $Item    br4Cliente];
+		set SAPFamilia        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Familiaprodutos];
+		set SAPNCM	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4NCM];
+		set PerfilProd        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Tipoordemproducao];
+		
+		# Seta valor padrao caso estiver em branco
+		if {$SAPCliente eq ""} {
+		set SAPCliente "OUTROS"
+		}
+		
+		if {$SAPFamilia eq ""} {
+		set SAPFamilia "DIVERSOS"
+		}
+		
+		#Determina a utilizacao
+		set Utilizacao	   [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Utilizacao];
+		set NovaUtilizacao [string range $Utilizacao 0 [string first "-" $Utilizacao]-2]
+		set SAPUtilizacao $NovaUtilizacao
+		
+		#Determina a Origem
+		set Origem	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Origemmaterial];
+        set Novaorigem [string range $Origem 0 [string first "-" $Origem]-2]
+		set SAPOrigem $Novaorigem
+		
+        #Determina Grupo de Mercadoria
+        set GrpMercadoria		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Grupomercadorias];
+        set NovoGrpMercadoria [string range $GrpMercadoria 0 [string first "-" $GrpMercadoria]-1]
+        set SAPGrpmercadorias $NovoGrpMercadoria;   # Grupo de Mercadoria
+        
+        #Determina o Deposito para Cadastro	
+        set Deposito		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Deposito];
+        puts $Deposito
+        set NovoDeposito [string range $Deposito 0 [string first "-" $Deposito]-1]
+        set SAPDeposito $NovoDeposito;   # Deposito
+        
+        # Determina o tipo do Material baseado no Modelo
+		if {$ItemRevisionType eq "BR4RecursogenRevision"} {
+        set SAPModelo		  "1022503";   # Modelo para cadastro
+        set SAPTipoMaterial   "ZNL1";   # Tipo do Material
+		} else {
+        set SAPModelo		  [::T4X::TC::MAPPING::FieldMapping $Item br4Modelointegracao];   # Modelo para cadastro
+        set TipoMaterial [string range $SAPModelo 0 [string first "-" $SAPModelo]-1]
+        set SAPTipoMaterial $TipoMaterial;   # Tipo do Material
+		}
+		
+		#Determina Classe do Material
+        if {($SAPTipoMaterial eq "ZFE1")} {
+		 set ClasseAvaliacao "1011"
+		} elseif {$SAPTipoMaterial eq "ZFE2"} {
+		 set ClasseAvaliacao "1021"
+		} elseif {$SAPTipoMaterial eq "ZFE4" && $Propriedade eq "Bruning"} {
+		 set ClasseAvaliacao "1042"
+		} elseif {$SAPTipoMaterial eq "ZFE4" && $Propriedade eq "Cliente"} {
+		 set ClasseAvaliacao "1041"
+		} elseif {$SAPTipoMaterial eq "ZFE5"} {
+		 set ClasseAvaliacao "1052"
+		} elseif {$SAPTipoMaterial eq "ZFE6" && $Propriedade eq "Bruning"} {
+		 set ClasseAvaliacao "1062"
+		} elseif {$SAPTipoMaterial eq "ZFE6" && $Propriedade eq "Cliente"} {
+		 set ClasseAvaliacao "1061"
+		} elseif {$SAPTipoMaterial eq "ZNL1" && $SAPOrigem eq "3"} {
+		 set ClasseAvaliacao "8011"
+		} elseif {$SAPTipoMaterial eq "ZNL1" && $SAPOrigem eq "2"} {
+		 set ClasseAvaliacao "8012"
+		} else {
+		 set ClasseAvaliacao ""
+		}
+		
+        set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster br4Gateway_3];  # it is empty if item was never transferred before
+        
+        # Store data to the data exchange array ::SAPDat
+        #
+        set ::SAPDat(Material:HeadData:BASIC_VIEW)     "X" ;# Basic Data View
+		set ::SAPDat(Material:HeadData:SALES_VIEW)     "X" ; # Sales View
+
+        set ::SAPDat(Material:HeadData:IND_SECTOR)     $::T4S_Defaults(Industry)
+        set ::SAPDat(Material:HeadData:MATL_TYPE)      $SAPTipoMaterial
+        ::TPSAP::MM::setMaterialMaster_by_Reference TEST true $SAPModelo $::T4S_Defaults(Plant)
+        set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId
+		
+		if {$SAPTipoMaterial eq "ZFE6"} {
+		set ::SAPDat(Material:MvkeData:SALES_ORG)     "1100";
+		set ::SAPDat(Material:MvkeData:DISTR_CHAN)    "10";
+		set ::SAPDat(Material:MvkeData:ACCT_ASSGT)    "01";
+		}
+        
+        set ::SAPDat(Material:MaktData:LANGU_ISO:1)    $::T4S_Defaults(Language)  
+        set ::SAPDat(Material:MaktData:MATL_DESC:1)    [string range $SAPDesc 0 39]
+
+        set ::SAPDat(Material:MaraData:CAD_ID)         "X" ;# CAD indicator
+        set ::SAPDat(Material:MaraData:BASE_UOM)       $::T4S_Defaults(BaseUnit)
+        set ::SAPDat(Material:MaraData:OLD_MAT_NO)     $SAPOldMatNo
+        
+        if {($SAPGrpmercadorias ne "")} {
+        set ::SAPDat(Material:MaraData:MATL_GROUP)     $SAPGrpmercadorias
+        }
+        
+        if {($SAPSetoratividade ne "")} {
+        set ::SAPDat(Material:MaraData:DIVISION)       $SAPSetoratividade
+        }
+        
+        set ::SAPDat(Material:MaraData:PUR_STATUS)     $SAPStatus
+        set ::SAPDat(Material:MaraData:NET_WEIGHT)     $SAPPeso
+        set ::SAPDat(Material:MaraData:GROSS_WEIGHT)   $SAPPeso
+		
+		######
+		# Maintain Custom FieldsS
+		######
+	
+		set Index "1" 
+		set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+		set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+		set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+		
+		set ExtensionInString [format "%40s%-40s%-35s" $::SAPDat(Material:HeadData:MATERIAL) $SAPFamilia $SAPCliente]
+		set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+		
+		set ExtensionInXString [format "%${intMatNrLen}s%1s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X" "X"]
+		set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+	
+		#######
+		
+        set ::SAPDat(Material:MarcData:ISS_ST_LOC)     $SAPDeposito
+        set ::SAPDat(Material:MarcData:LOT_SIZE)       $SAPLote
+        
+        set ::SAPDat(Material:MbewData:VAL_AREA)       $::T4S_Defaults(Plant) 
+
+		if {($SAPNCM ne "")} {
+		set ::SAPDat(Material:MarcData:CTRL_CODE)      $SAPNCM
+		}
+
+		if {$PerfilProd ne ""} {
+		set ::SAPDat(Material:MarcData:PRODPROF)       $PerfilProd
+        }
+        
+        if {($SAPUtilizacao ne "")} {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     $SAPUtilizacao
+        } else {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     "1"
+        }
+            
+        if {($SAPOrigem ne "")} {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     $SAPOrigem
+        } else {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     "0"
+        }
+		
+		if {$ClasseAvaliacao ne ""} {
+		set ::SAPDat(Material:MbewData:VAL_CLASS)	   $ClasseAvaliacao
+		} 
+		
+        set ::SAPDat(Material:MbewData:ORIG_MAT)       "X"
+        set ::SAPDat(Material:MbewData:PRICE_UNIT)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PY)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PP)     "1"
+        
+
+        if {($SAPDeposito ne "")} {
+        ::T4S::storeSAPDat2MultiTransferCache Material
+        set ::SAPDat(Material:MardData:PLANT)     	   $::T4S_Defaults(Plant) 
+        set ::SAPDat(Material:MardData:LGORT)     	   $SAPDeposito
+        set ::SAPDat(Material:MardData:STGE_LOC)       $SAPDeposito
+        set ::SAPDat(Material:MarcData:STGE_LOC)       $SAPDeposito
+        }
+
+        ::T4S::storeSAPDat2MultiTransferCache Material
+        
+        
+        
+        #set ::SAPDat(Material:MaraData:MAT_CFOP)    "00" #Codigo do CFOP
+		#set ::SAPDat(Material:MarcData:PRODPROF) "" ; # Production scheduling profile
+        
+    }       
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+    
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::MAPPING::SAP_MaterialMaster2TC_Object
+  ##
+  #
+  # \brief         Customer specific reverse mapping function for the T4S material master transfer
+  #
+  # \details       The procedure maps the following SAP attributes back to Teamcenter attributes: 
+  #                \n \c SAP \c Id -> \c user_data_1
+  #                \n \c SAP \c Old \c material \c number -> \c user_data_2
+  #                \n \c T4S \c transfer \c status -> \c item_comment  
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         Status SAP transfer status. 
+  #                The following values are valid:
+  #                \n \c SKIPPED                   -> the transfer was skipped
+  #                \n \c ERROR                     -> the transfer was stopped by an error
+  #                \n \c UNKNOWN                   -> the transfer was stopped by an unknown error
+  #                \n \c UPDATED_WITH_ERROR        -> the transfer was stopped by an minor error in one of the additional transfer steps
+  #                \n \c CREATED, \c CHANGED, \c UPDATED -> and some other values are used for a successful transfer
+  # \param         ObjectKey SAP Id of material master
+  # \param         args Not used
+  #
+  # \return        Return code used by the following Tc object update function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will update the Tc object based on the reverse mapping preferences and the reverse mapping buffer
+  #                \n \c SKIPPED            -> T4S will skip the TcData object
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc SAP_MaterialMaster2TC_Object {TransactionId Status ObjectKey args} {
+
+
+	variable codigointernoSAP
+
+	
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    # Define some relation name strings
+    set ItemRevisionType     $::TcData(ItemInfo:TypeName)
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+
+    # Return in case of prohibited action
+    foreach data [array names ::SAPDat "CtrlParam:ProhibitedAction"] {
+      set rc "SKIPPED"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+      return $rc
+    }
+    
+    # Read some attributes from SAP object and define transfer status string
+    # Store data to Teamcenter and write information to session log
+    #
+    # The parameter ObjectKey is always in the internal format that you need for asking SAP for more data.
+    # For storing in TC, the external format is recommended (cut leading zeros...):
+    if {$ItemRevisionType eq "BR4OrcamentoRevision"} {
+		if {$codigointernoSAP eq "" } {
+			set MaterialNumber [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_codmaterial]
+			set SAPId       [::TPSAP::MM::getExternalMaterialNumber $MaterialNumber]
+		} else {
+		# Quando o codigo é gerado pelo SAP através da reserva.
+			set MaterialNumber $codigointernoSAP
+			set SAPId       [::TPSAP::MM::getExternalMaterialNumber $MaterialNumber]
+		}
+		set SAPDesc [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber MATERIALDESCRIPTION:MATL_DESC:1]
+		set ItemComment [string trim [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_gatewaymensagem]]
+
+		
+		set listComment [split $ItemComment "\n"]
+		if {[llength $listComment] > 1 && [string length [lindex $listComment 1]] > 0} {
+		  set T4STransferStatusMM [lindex $listComment 1]
+		} else {
+		  set T4STransferStatusMM ""
+		}
+		
+		if {($Status eq "ERROR") || ($Status eq "UNKNOWN") || ($Status eq "SKIPPED")} {
+		  set T4STransferStatus "MM transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+		  #
+		  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4_gatewaymensagem': '$T4STransferStatus' ++++++++++"  
+		  ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4_gatewaymensagem $T4STransferStatus
+		#
+		} else {
+		  if {$Status eq "UPDATED_WITH_ERROR"} {
+			set T4STransferStatus "MM transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+		  } else {
+			set T4STransferStatus "MM transferred to $::T4S::SapInfo(SapSystem) at [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+		  }
+		  #
+		  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4_gatewaycodigo': '$SAPId' ++++++++++"  
+		  ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4_Gateway_1 $SAPId
+		  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4_gatewaydescricao': '$SAPDesc' ++++++++++"  
+		  ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4_gatewaydescricao $SAPDesc
+		  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4_gatewaymensagem': '$T4STransferStatus' ++++++++++"  
+		  ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4_gatewaymensagem $T4STransferStatus
+		}
+    
+    } else {
+    
+        set SAPId       [::TPSAP::MM::getExternalMaterialNumber $ObjectKey]
+        set SAPOldMatNo [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:OLD_MAT_NO]
+        set ItemComment [string trim [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster item_comment]]
+        set listComment [split $ItemComment "\n"]
+        
+        if {[llength $listComment] > 1 && [string length [lindex $listComment 1]] > 0} {
+          set T4STransferStatusMM [lindex $listComment 1]
+        } else {
+          set T4STransferStatusMM ""
+        }
+        
+        if {($Status eq "ERROR") || ($Status eq "UNKNOWN") || ($Status eq "SKIPPED")} {
+          set T4STransferStatus "MM transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+          #
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4Gateway_3': '$T4STransferStatus' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_3 $T4STransferStatus
+        #
+        } else {
+          if {$Status eq "UPDATED_WITH_ERROR"} {
+            set T4STransferStatus "MM transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+          } else {
+            set T4STransferStatus "MM transferred to $::T4S::SapInfo(SapSystem) at [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+          }
+          #
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4_codmaterial': '$SAPId' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4_codmaterial $SAPId
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4Gateway_1': '$SAPId' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_1 $SAPId
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4Codigoreferencia': '$SAPOldMatNo' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Codigoreferencia $SAPOldMatNo
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4Gateway_3': '$T4STransferStatus' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_3 $T4STransferStatus
+    }
+
+    }
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+  
+}

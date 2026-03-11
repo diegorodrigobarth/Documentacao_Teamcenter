@@ -1,0 +1,8 @@
+# Large files excluded from GitHub (>100MB)
+Teamcenter Report and Analitycs/Help Guide.7z
+Teamcenter Report and Analitycs/eQube-BI_TcRA_Training_Complete.pdf
+Teamcenter Report and Analitycs/TcRA14.3.1_OOTB_Reports.zip
+Teamcenter Gateway/Integrations/Bruning/scripts/jdk-8u201-windows-x64.exe
+
+# Large files excluded from GitHub (>50MB warning)
+Teamcenter Gateway/Integrations/Fremax/Classification/Banco Classificação Dispositivo de Controle.xlsx

@@ -1,0 +1,319 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# iPPE Node Mapping
+#
+##
+# Project:       T4S
+# @file          t4s_ippe_node_mapping_template.sd
+#
+##
+namespace eval ::T4S::iPPE::NODE::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_iPPE_Node
+  namespace export SAP_iPPE_Node2TC_Object
+  namespace export getObjectInfo
+  namespace export performTransfer
+  namespace export callCustomerRuleHandler
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODE::CUSTOM::MAPPING::TC_Object2SAP_iPPE_Node
+  # @brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # @author         kh, 20100305
+  #
+  # @param          SessionId unique session ID for the users teamcenter session
+  # @param          TransactionId unique ID for the transfer transaction
+  # @param          TargetTypeName specified transaction target type name for generic TC object transfer
+  #
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc TC_Object2SAP_iPPE_Node { TransactionId SourceObjectInfo TargetTypeName args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::TC_Object2SAP_iPPE_Node starts with $SourceObjectInfo"
+    #
+    if {[dict exists $SourceObjectInfo ItemRevisionType]} {
+      set ItemRevisionType [dict get $SourceObjectInfo ItemRevisionType]
+      set ItemType         [dict get $SourceObjectInfo ItemType]
+
+      if {$ItemType == "SAP2ColorPart"} {
+        set Item                 "$ItemRevisionType:items_tag:$ItemType"
+        set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+        set ItemRev              $ItemRevisionType
+        set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+        set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+        set Index 1
+      
+        ::TPSAP::IPPE::PVSHI::init_PVSHI_INIT_PARAMETER
+        set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INIT]
+        #
+        set ItemId     [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:items_tag:$ItemType" "item_id"] ; 
+        set ObjectName [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:items_tag:$ItemType" "object_name"] ; 
+        set ObjectDesc [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:items_tag:$ItemType" "object_desc"] ; 
+        if {[string length $ItemId] < 32} {
+          ::TPSAP::IPPE::PVSHI::init_PVSHI_INTERNAL_OBJECT_ID_PARAMETER
+
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:ALTERNATIVE_NAME) "" ; # Alternative of Item Node
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:APPLICATION_TYPE) "COL" ; # Application Object Type for iPPE
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:CLASS_NUM) TPL06 ; # Class Number
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:CLASS_TYPE) 300 ; # Class Type
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_EXISTENCE_ONLY) " " ; # Display Existing GUIDs Only, Create No New Ones
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_MODE_ALL) "X" ; # Ignore Errors
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:I_MSG_HANDLING) "A" ; # Single-Character Indicator
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:NODE_NAME) $ObjectName ; # iPPE Node Description
+          set ::SAPDat(PVSHI_INTERNAL_OBJECT_ID:PARAMETER:VARIANT_NAME) "" ; # PVS Variant
+
+          set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_INTERNAL_OBJECT_ID]
+          puts "############################################################################################################"
+          puts "Result for PVSHI_INTERNAL_OBJECT_ID -> $ResultDict"
+          puts "Detailed Information:"
+          if {[dict get $ResultDict Status] == "OK"} {
+            set ObjectId [dict get $ResultDict OBJECT_ID]
+          } else {
+            set ObjectId ""
+          }
+        } else {
+          set ObjectId $ItemId
+        }
+        if {[string length $ObjectId] == 32} {
+          ##
+          #
+          # PVSHI_PNCOL_MAINTAIN PARAMETER
+          #
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:PARAMETER:I_CREATE_FLG) "X" ; # 
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:PARAMETER:I_MODE_ALL) "X" ; # 
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:PARAMETER:I_MSG_HANDLING) "A" ; # 
+          set Index 1
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:NODE_ID:$Index) $ObjectId ; # CHAR32 GUID for iPPE Node with Conversion
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:NODE_NAME:$Index) $ObjectName ; # iPPE Node Description
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:CLASS_NUM:$Index) TPL06 ; # Class
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:CLASS_TYPE:$Index) 300 ; # Class Type
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:NODE_TYPE:$Index) "S_COL" ; # iPPE Node Type
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:DELETE_FLG:$Index) "" ; # Object Deleted
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:SELECT_MANDATORY:$Index) "" ; # Required Component
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:EVALUATION_PRIORITY:$Index) "" ; # Evaluation of Priority at Variants
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:LOG_SYSTEM:$Index) "" ; # Logical system
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:DEEP_DELETE_FLG:$Index) "" ; # Delete an Object with Entire Environment
+          #
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODETEXT:NODE_ID:$Index) $ObjectId ; # CHAR32 GUID for iPPE Node with Conversion
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODETEXT:LANGU:$Index) "E" ; # Language Key
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODETEXT:LANGU_ISO:$Index) "EN" ; # Language according to ISO 639
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODETEXT:TEXT:$Index) $ObjectDesc ; # Short Text for iPPE Node
+          set ::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODETEXT:DELETE_FLG:$Index) "" ; # Object Deleted
+          
+          set ResultDict [::TPSAP::IPPE::PVSHI::COLOR::callPVSHI_PNCOL_MAINTAIN]
+          if {[dict get $ResultDict Status] == "OK"} {
+            #
+            ::TPSAP::IPPE::PVSHI::init_PVSHI_SAVE_PARAMETER
+            set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_SAVE]
+            #
+            ::TPSAP::IPPE::PVSHI::init_PVSHI_CLOSE_PARAMETER
+            set ResultDict [::TPSAP::IPPE::PVSHI::callPVSHI_CLOSE]
+            #
+            return REVERSEMAPPINGONLY
+          } else {
+            return ERROR
+          }
+          
+        } else {
+          return ERROR
+        }
+      } elseif {$ItemType == "SAP2ColorVariant"} {
+      } else {
+        set ::SAPDat(iPPE_Node:PARAMETER:I_CREATE_FLG) "X" ; # Creation Allowed
+        set ::SAPDat(iPPE_Node:PARAMETER:I_DELTA_FLG) "X" ; # Delta Maintenance for iPPE API
+        set ::SAPDat(iPPE_Node:PARAMETER:I_GENERATE_SAP_SYNTAX) " " ; # Generate SAP Syntax
+        set ::SAPDat(iPPE_Node:PARAMETER:I_MODE_ALL) "X" ; # Ignore Errors
+        set ::SAPDat(iPPE_Node:PARAMETER:I_MSG_HANDLING) "A" ; # Message Handling
+        
+        set Item                 "$ItemRevisionType:items_tag:$ItemType"
+        set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+        set ItemRev              $ItemRevisionType
+        set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+        set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+
+        set ColorSchemaId [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:ps_children:SAP2ColorPartRevision:items_tag:SAP2ColorPart" "item_id"]
+
+        set Index 1
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:VARIANT_ID:$Index)  [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:items_tag:$ItemType" "item_id"] ; # CHAR32 GUID for iPPE Variant with Conversion
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:VARIANT_NAME:$Index) "" ; # Variant
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:VARIANT_NODE_ID:$Index) "" ; # CHAR32 GUID for iPPE Node with Conversion
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:VARIANT_TYPE:$Index) "" ; # iPPE Variant Type
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:CHANGE_NO:$Index) "" ; # Change Number in iPPE
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:DELETE_FLG:$Index) "" ; # Deletion Indicator
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:MATERIAL_LONG:$Index) [::TPSAP::MM::getInternalMaterialNumber [::T4X::TC::MAPPING::FieldMapping "Part Revision:TC_Is_Represented_By:Design Revision:items_tag:Design" "item_id"]] ; # Long External Material Number
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:MATERIAL_VERSION:$Index) "" ; # Material Version Number
+        set ::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:MATERIAL_GUID:$Index) "" ; # GUID for Material in (External) CHAR32 Format
+        if {[string length $ColorSchemaId] == 32} {
+          set ::SAPDat(iPPE_Node:COMPONENTVARIANTCLASSDIFF:VARIANT_ID:$Index) $::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:VARIANT_ID:$Index) ; # CHAR32 GUID for iPPE Variant with Conversion
+          set ::SAPDat(iPPE_Node:COMPONENTVARIANTCLASSDIFF:CHANGE_NO:$Index) "" ; # Change Number in iPPE
+          set ::SAPDat(iPPE_Node:COMPONENTVARIANTCLASSDIFF:CLASS_NUM:$Index) "TPL06" ; # Class
+          set ::SAPDat(iPPE_Node:COMPONENTVARIANTCLASSDIFF:CLASS_TYPE:$Index) "300" ; # Class Type
+          set ::SAPDat(iPPE_Node:COMPONENTVARIANTCLASSDIFF:STANDARD_VARIANT:$Index) "" ; # Indicator for Standard Variant
+          set ::SAPDat(iPPE_Node:COMPONENTVARIANTCLASSDIFF:COLOR_ID:$Index) $ColorSchemaId ; # CHAR32 GUID for iPPE Node with Conversion
+          set ::SAPDat(iPPE_Node:COMPONENTVARIANTCLASSDIFF:DEP_PRIORITY:$Index) "" ; # Priority of Object Dependencies
+          set ::SAPDat(iPPE_Node:COMPONENTVARIANTCLASSDIFF:DELETE_FLG:$Index) "" ; # Object Deleted
+        }
+      }
+    }
+    if {[string length $::SAPDat(iPPE_Node:COMPONENTVARIANTDATA:MATERIAL_LONG:$Index)] == 0 && [string length $ColorSchemaId] != 32} {
+      return SKIPPED
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ItemRevComplete: '$ItemRevComplete' ++++++++++"
+    #
+    #@ TODO - Map all data for the external System in an array called ::EADat()
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::TC_Object2SAP_iPPE_Node Returns"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODE::CUSTOM::MAPPING::SAP_iPPE_Node2TC_Object
+  # @brief          Customer specific object reverse mapping function template for TargetTypeName
+  # @author         kh, 20100305
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc SAP_iPPE_Node2TC_Object { TransactionId SourceObjectInfo TargetTypeName Status ObjectKey args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::SAP_iPPE_Node2TC_Object starts with $Status - $ObjectKey"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::SAP_iPPE_Node2TC_Object targettype - $TargetTypeName"
+    #
+    #
+    if {[dict exists $SourceObjectInfo ItemRevisionType]} {
+      set ItemRevisionType [dict get $SourceObjectInfo ItemRevisionType]
+      set ItemType         [dict get $SourceObjectInfo ItemType]
+      
+      set Item                 "$ItemRevisionType:items_tag:$ItemType"
+      set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+      set ItemRev              $ItemRevisionType
+      set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+      #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster user_data_3  [clock format [clock seconds] -format "%Y-%m-%d %R"]
+
+      if {$ItemType == "SAP2ColorPart"} {
+        set Item                 "$ItemRevisionType:items_tag:$ItemType"
+        
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $Item AllIdStrings $::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:NODE_ID:1)
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $Item AllNames $::SAPDat(PVSHI_PNCOL_MAINTAIN:COLORNODEDATA:NODE_NAME:1)
+        #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $Item user_data_3  [clock format [clock seconds] -format "%Y-%m-%d %R"]
+      }
+    }
+    #
+    #@ TODO - store other EA attributes to TC form attributes
+    #@::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SentMMToEA  [clock format [clock seconds] -format "%Y-%m-%d %R"]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::SAP_iPPE_Node2TC_Object Returns"
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODE::CUSTOM::MAPPING::getObjectInfo
+  # @brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # @author         kh, 20100305
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::getObjectInfo starts"
+    #
+    #
+    #@TODO - get EA object information
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODE::CUSTOM::MAPPING::callCustomerRuleHandler
+  # @brief     Customer specific object RuleHandler function template
+  #
+  #
+  # @author         kh, 25.10.2005
+  # @return           EPM_nogo or EPM_go
+  #
+  #
+  # 
+  ##
+  proc callCustomerRuleHandler {TransactionId SourceObjectInfo Action RuleName args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $SourceObjectInfo $Action $RuleName"
+    #
+    set Decision "EPM_nogo"
+    set Status "OK"
+    #
+    # Here you can add your test conditions (see the other mapping files for examples):
+    #
+    set Decision "EPM_go"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODE::CUSTOM::MAPPING::callCustomerRuleHandler returns $Decision"
+    #
+    return $Decision
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::iPPE::NODE::CUSTOM::MAPPING::checkConnection2SAP4Transaction
+  #
+  # @brief          Customer specific userexit to overwrite the current stored EA 
+  #                 login info's for a given Teamcenter Session Id and tests the connection
+  #
+  # @param          SessionId unique session ID for the users teamcenter session
+  # @param          TransactionId unique logfile name to log messages in the trans log file
+  # @param          Mode, Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...
+  #                 default = "*" for all.
+  # @param          TargetType, EA target object type like MM, ECM, ...
+  #                 default = "*" for all.
+  # @param          TransAction, transfer action in the GUI like CREATE, CHANGE, ...
+  #                 default = "*" for all.
+  # @author         J.S., 20091127
+  # @return 
+  #
+  #
+  # @bug 20091127-JS: created
+  # 
+  ##
+  proc checkConnection2SAP4Transaction2 {SessionId TransactionId SourceObjectInfo TargetTypeName {Mode {*}} {SapObjectType {*}} {Action {*}} args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set ResultString "UNKNOWN"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2SAP4Transaction Start $TransactionId $Mode $Action"
+    #
+    set ResultString "LOGON_OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::CONNECTION2EA::CUSTOM::MAPPING::checkConnection2SAP4Transaction LOGON-Status=$ResultString"
+    return $ResultString
+  }
+}

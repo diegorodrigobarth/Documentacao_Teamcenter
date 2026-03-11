@@ -1,0 +1,503 @@
+##
+#===================================================
+# \copyright     2025
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+
+#==================================================
+#
+##
+# Project:      T4EA
+# @file         Job_ProcessarOperacoes.tcl
+# @author       Generated Script
+# @date         20251219
+#
+##
+
+::TestScript::setScriptDesc    "Processar Operações da API"
+::TestScript::setScriptFlavour "T4EA"
+::TestScript::setScriptComment "<h1>Processa operações retornadas pela API REST</h1><p>Este script faz chamada à API REST para obter operações e processar cada uma no Teamcenter</p>"
+catch {
+  ::TestScript::setScriptCategoryList [list "Job Management" "Import" "API Integration"]
+}
+
+#==================================================
+# Procedure: GetObjectTagProperty
+# Description: Obtém propriedade de um objeto do Teamcenter
+#==================================================
+proc GetObjectTagProperty { objectTag propName } {
+  set retorno ""
+  
+  set Connection [::ITK::connect2TcDB]
+  if {[string length $objectTag] > 5} {
+    if {$Connection == 0} {
+      set ItkStatusObj [::ITK::AOM_ask_values $objectTag $propName]
+      if {[::ITK::isITK_ok $ItkStatusObj]} {
+        set retorno [lindex $ItkStatusObj 1]
+      } else {
+        set ErrorNumber   [::ITK::getITKStatusNumber $ItkStatusObj]
+        set ErrorMesssage [::ITK::getErrorMessage4Status $ItkStatusObj]
+        puts "ERROR: GetObjectTagProperty $objectTag $propName Returns - $ErrorNumber:$ErrorMesssage"
+      }
+    }
+  }
+  
+  return $retorno
+}
+
+#==================================================
+# Procedure: CallRestAPI
+# Description: Faz chamada HTTP a API REST com autenticacao basica
+#==================================================
+proc CallRestAPI { url username password } {
+  puts "======================================================================"
+  puts "Iniciando chamada a API REST"
+  puts "URL: $url"
+  puts "Username: $username"
+  puts "Password: $password"
+  puts "======================================================================"
+  
+  # Criar credenciais Basic Authentication
+  set credentials [binary encode base64 "${username}:${password}"]
+  
+  # Fazer requisicao HTTP
+  package require http
+  
+  # Configurar headers
+  set headers [list "Authorization: $credentials" "Content-Type: application/json" "accept: application/json"]
+  puts "Headers: $headers"
+  # Fazer requisicao
+  set token ""
+  set jsonData ""
+  
+  if {[catch {
+    set token [tpco_httpClient -get -exheader $headers $url]
+    puts "token: $token"
+    
+    if {[regexp {"operacoes"\s*:\s*\[} $token]} {
+      set jsonData $token
+      puts "OK: Resposta recebida com sucesso"
+    } else {
+      puts "ERROR: Falha na requisicao HTTP"
+      set jsonData ""
+    }
+  } error]} {
+    puts "ERROR: Exception durante chamada HTTP - $error"
+    set jsonData ""
+  }
+  return $jsonData
+}
+
+#==================================================
+# Procedure: ParseJSON
+# Description: Parse simples de JSON usando parser manual
+# Retorno esperado: Array de objetos com Empresa, Operacao, Descricao
+# Formato esperado: [{"Empresa":"02","Operacao":"999","Descricao":"..."},...]
+#==================================================
+proc ParseJSON { jsonString } {
+  set operacoes [list]
+  
+  puts "Iniciando parse manual do JSON..."
+  
+  # Remove espacos em branco e quebras de linha extras
+  set jsonString [string trim $jsonString]
+  
+  # Remove colchetes externos se for array
+  if {[string index $jsonString 0] eq "\["} {
+    set jsonString [string range $jsonString 1 end]
+  }
+  if {[string index $jsonString end] eq "\]"} {
+    set jsonString [string range $jsonString 0 end-1]
+  }
+  
+  set jsonString [string trim $jsonString]
+  
+  # Divide em objetos individuais
+  # Procura por padroes {...} considerando objetos aninhados
+  set objetos [list]
+  set nivel 0
+  set objetoAtual ""
+  set dentroString 0
+  
+  for {set i 0} {$i < [string length $jsonString]} {incr i} {
+    set char [string index $jsonString $i]
+    
+    # Controla se esta dentro de uma string (entre aspas)
+    if {$char eq "\""} {
+      set dentroString [expr {!$dentroString}]
+    }
+    
+    # Se nao estiver dentro de string, conta chaves
+    if {!$dentroString} {
+      if {$char eq "\{"} {
+        incr nivel
+        if {$nivel == 1} {
+          set objetoAtual ""
+        }
+      } elseif {$char eq "\}"} {
+        set objetoAtual "${objetoAtual}${char}"
+        incr nivel -1
+        if {$nivel == 0} {
+          lappend objetos $objetoAtual
+          set objetoAtual ""
+          continue
+        }
+      }
+    }
+    
+    if {$nivel > 0} {
+      set objetoAtual "${objetoAtual}${char}"
+    }
+  }
+  
+  puts "Objetos encontrados: [llength $objetos]"
+  
+  # Processa cada objeto
+  foreach obj $objetos {
+    # Remove chaves do objeto
+    set obj [string trim $obj "\{\}"]
+    set obj [string trim $obj]
+    
+    if {$obj eq ""} {
+      continue
+    }
+    
+    # Inicializa dict para este objeto
+    set currentOp [dict create]
+    
+    # Extrai campos usando regex
+    # Empresa
+    if {[regexp {"Empresa"\s*:\s*"([^"]*)"} $obj -> empresa]} {
+      dict set currentOp Empresa [string trim $empresa]
+    }
+    
+    # Operacao
+    if {[regexp {"Operacao"\s*:\s*"([^"]*)"} $obj -> operacao]} {
+      dict set currentOp Operacao [string trim $operacao]
+    }
+    
+    # Descricao - pode conter espaços e caracteres especiais
+    if {[regexp {"Descricao"\s*:\s*"([^"]*)"} $obj -> descricao]} {
+      dict set currentOp Descricao [string trim $descricao]
+    }
+    
+    # Debug: mostra o que foi extraido
+    if {[dict exists $currentOp Operacao]} {
+      puts "  Objeto parseado:"
+      puts "    Empresa: [dict get $currentOp Empresa]"
+      puts "    Operacao: [dict get $currentOp Operacao]"
+      puts "    Descricao: [dict get $currentOp Descricao]"
+      lappend operacoes $currentOp
+    } else {
+      puts "  WARNING: Objeto sem campo Operacao ignorado"
+    }
+  }
+  
+  puts "Total de operacoes validas parseadas: [llength $operacoes]"
+  return $operacoes
+}
+
+#==================================================
+# Procedure: CriarItemNoTeamcenter
+# Description: Cria um novo item no Teamcenter quando não encontrado
+# Parâmetros:
+#   itemId      -> Código da operação (usado como item_id)
+#   itemName    -> Descrição da operação (usado como object_name)
+#   empresa     -> Código da empresa
+#==================================================
+proc CriarItemNoTeamcenter { itemId itemName empresa } {
+  puts ""
+  puts "-----------------------------------------------------------------------"
+  puts "CRIANDO NOVO ITEM NO TEAMCENTER"
+  puts "  Item ID (Operacao): $itemId"
+  puts "  Nome (Descricao): $itemName"
+  puts "  Empresa: $empresa"
+  puts "-----------------------------------------------------------------------"
+  
+  set itemTag ""
+  set revTag ""
+  
+  # Definir tipo de item
+  set itemTypeName "H9_itemCad"
+  
+  # Passo 1: Encontrar o tipo usando TCTYPE_find_type
+  puts "  - Buscando tipo de item: $itemTypeName"
+  set FindTypeStatus [::ITK::TCTYPE_find_type $itemTypeName]
+  
+  if {![::ITK::isITK_ok $FindTypeStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $FindTypeStatus]
+    puts "  ✗ Erro ao encontrar tipo $itemTypeName - $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+  
+  set TypeTag [lindex $FindTypeStatus 1]
+  puts "  ✓ Tipo encontrado: $TypeTag"
+  
+  # Passo 2: Construir o create input usando o TypeTag
+  puts "  - Construindo create input..."
+  set CreateInputStatus [::ITK::TCTYPE_construct_create_input \
+                          $TypeTag \
+                          "item_id" $itemId \
+                          "object_name" $itemName]
+  
+  if {![::ITK::isITK_ok $CreateInputStatus]} {
+    set ErrorMsg [::ITK::getErrorMessage4Status $CreateInputStatus]
+    puts "  ✗ Erro ao construir create input - $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+  
+  set createInputTag [lindex $CreateInputStatus 1]
+  puts "  ✓ Create input tag criado: $createInputTag"
+  
+  # Passo 3: Criar o objeto usando o create input tag
+  puts "  - Criando objeto no Teamcenter..."
+  set CreateObjectStatus [::ITK::TCTYPE_create_object $createInputTag]
+  
+  if {[::ITK::isITK_ok $CreateObjectStatus]} {
+    set itemTag [lindex $CreateObjectStatus 1]
+    puts "  ✓ Objeto criado: $itemTag"
+    
+    # Passo 4: Salvar o novo objeto (IMPORTANTE!)
+    puts "  - Salvando objeto..."
+    set SaveStatus [::ITK::AOM_save $itemTag]
+    if {![::ITK::isITK_ok $SaveStatus]} {
+      set ErrorMsg [::ITK::getErrorMessage4Status $SaveStatus]
+      puts "  WARNING: Erro ao salvar item - $ErrorMsg"
+    } else {
+      puts "  ✓ Objeto salvo com sucesso"
+    }
+    
+    # Passo 5: Obter a revision criada automaticamente
+    puts "  - Obtendo revision..."
+    set RevListStatus [::ITK::ITEM_list_all_revs $itemTag]
+    set revTag ""
+    if {[::ITK::isITK_ok $RevListStatus]} {
+      set revList [lindex $RevListStatus 1]
+      if {[llength $revList] > 0} {
+        set revTag [lindex $revList 0]
+        puts "  ✓ Revision obtida: $revTag"
+      }
+    }
+    
+    puts "  ✓ Item criado com sucesso"
+    puts "    Item Tag: $itemTag"
+    puts "    Rev Tag: $revTag"
+      
+    # Passo 6: Refresh para garantir que as mudanças foram aplicadas
+    ::ITK::AOM_refresh $itemTag
+    if {$revTag ne ""} {
+      ::ITK::AOM_refresh $revTag
+    }
+    
+    puts "-----------------------------------------------------------------------"
+    puts "ITEM CRIADO COM SUCESSO: $itemId ($itemName)"
+    puts "-----------------------------------------------------------------------"
+    
+    return [list $itemTag $revTag]
+    
+  } else {
+    set ErrorNumber [::ITK::getITKStatusNumber $CreateObjectStatus]
+    set ErrorMsg [::ITK::getErrorMessage4Status $CreateObjectStatus]
+    puts "  ✗ Falha ao criar item - $ErrorNumber: $ErrorMsg"
+    puts "-----------------------------------------------------------------------"
+    return [list "" ""]
+  }
+}
+
+#==================================================
+# Procedure: ProcessarOperacao
+# Description: Processa uma operação no Teamcenter
+# Parâmetros:
+#   empresa    -> Código da empresa
+#   operacao   -> Código da operação (item_id para busca)
+#   descricao  -> Descrição da operação (object_name)
+#==================================================
+proc ProcessarOperacao { empresa operacao descricao } {
+  puts ""
+  puts "***********************************************************************"
+  puts "Processando Operação:"
+  puts "  Empresa: $empresa"
+  puts "  Operação (Item ID): $operacao"
+  puts "  Descrição (Item Name): $descricao"
+  puts "***********************************************************************"
+  
+  # Conectar ao Teamcenter
+  set Connection [::ITK::connect2TcDB]
+  
+  if {$Connection == 0} {
+    # Query para buscar operações (H9_itemCadRevision)
+    # Usando query "Item..." com parâmetro Item ID
+    set QueryName "General..."
+    
+    # Executar query buscando pelo item_id (operacao)
+    # operacao = item_id da operação
+    set QueryResult [::ITK::executeQuery $QueryName "Item ID" $operacao "Type" "MEProcess"]
+    
+    if {[lindex $QueryResult 0] == 0} {
+      # Query executada com sucesso
+      set resultTags [lindex $QueryResult 1]
+      set numResults [llength $resultTags]
+      
+      puts "Query por Item ID '$operacao' retornou $numResults resultado(s)"
+      
+      if {$numResults == 0} {
+        puts "  ⚠ ITEM NÃO ENCONTRADO - Iniciando criação..."
+        
+        # Criar item no Teamcenter
+        # itemId = código da operação (campo "Operacao" do JSON) -> item_id
+        # itemName = descrição (campo "Descricao" do JSON) -> object_name
+        set createResult [CriarItemNoTeamcenter $operacao $descricao $empresa]
+        
+        set newItemTag [lindex $createResult 0]
+        set newRevTag [lindex $createResult 1]
+        
+        if {$newItemTag ne ""} {
+          puts "  ✓ Item criado e será processado"
+          
+          # Adicionar novo item à lista para processar
+          set resultTags [list $newItemTag]
+          set numResults 1
+          
+        } else {
+          puts "  ✗ Falha ao criar item - pulando processamento"
+          return 1
+        }
+      }
+      
+      # Processar cada resultado (encontrado ou recém-criado)
+      foreach Tag $resultTags {
+        puts "  - Processando Tag: $Tag"
+        
+        # Obter propriedades do item
+        set item_id [GetObjectTagProperty $Tag "item_id"]
+        set object_name [GetObjectTagProperty $Tag "object_name"]
+        
+        puts "    Item ID: $item_id"
+        puts "    Object Name: $object_name"
+        puts "    ✓ Item processado com sucesso"
+      }
+      
+    } else {
+      # Erro na query
+      set ErrorNumber [lindex $QueryResult 1]
+      puts "ERROR: Falha ao executar query - Error: $ErrorNumber"
+      return 1
+    }
+    
+  } else {
+    puts "ERROR: Não foi possível conectar ao Teamcenter"
+    return 1
+  }
+  
+  return 0
+}
+
+#==================================================
+# MAIN EXECUTION
+#==================================================
+
+puts "======================================================================"
+puts "INICIO DO JOB - PROCESSAR OPERACOES DA API"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Configurações da API
+set apiUrl "http://192.168.11.245:8299/rest/rest/restlogix/here/v1/operacao?Empresa=02"
+set apiUsername "admlog";
+set apiPassword "w28r12w2";
+
+# Conectar ao Teamcenter
+puts "\nConectando ao Teamcenter..."
+set Connection [::ITK::connect2TcDB]
+
+if {$Connection != 0} {
+  puts "ERROR: Falha ao conectar ao Teamcenter"
+  exit 1
+}
+
+puts "Conexao estabelecida com sucesso"
+
+# Configurar bypass de permissoes
+set bypass [::ITK::ADMIN_set_bypass TRUE]
+puts "Bypass habilitado: $bypass"
+
+# Fazer chamada a API
+puts "\n======================================================================"
+puts "CHAMANDO API REST"
+puts "======================================================================"
+
+set jsonResponse [CallRestAPI $apiUrl $apiUsername $apiPassword]
+
+if {$jsonResponse eq ""} {
+  puts "ERROR: Nao foi possivel obter resposta da API"
+  exit 1
+}
+
+puts "\nResposta JSON recebida:"
+puts "======================================================================"
+puts $jsonResponse
+puts "======================================================================"
+
+# Parse do JSON
+puts "\nFazendo parse do JSON..."
+set operacoesList [ParseJSON $jsonResponse]
+set numOperacoes [llength $operacoesList]
+
+puts "Total de operacoes encontradas: $numOperacoes"
+
+# Processar cada operacao
+if {$numOperacoes > 0} {
+  puts "\n======================================================================"
+  puts "PROCESSANDO OPERACOES"
+  puts "======================================================================"
+  
+  set contador 0
+  foreach operacaoDict $operacoesList {
+    incr contador
+    
+    # Extrair dados da operacao
+    set empresa ""
+    set operacao ""
+    set descricao ""
+    
+    if {[catch {
+      set empresa [dict get $operacaoDict Empresa]
+      set operacao [dict get $operacaoDict Operacao]
+      set descricao [dict get $operacaoDict Descricao]
+    } error]} {
+      puts "WARNING: Erro ao extrair dados da operacao $contador - $error"
+      continue
+    }
+    
+    # Validar dados
+    if {$operacao eq "" || $descricao eq ""} {
+      puts "WARNING: Operacao $contador com dados incompletos - pulando"
+      continue
+    }
+    
+    # Processar operacao no Teamcenter
+    # operacao = item_id
+    # descricao = object_name
+    #ProcessarOperacao $empresa $operacao $descricao
+  }
+  
+  puts "\n======================================================================"
+  puts "PROCESSAMENTO CONCLUÍDO"
+  puts "Total processado: $contador operações"
+  puts "======================================================================"
+  
+} else {
+  puts "WARNING: Nenhuma operação encontrada no retorno da API"
+}
+
+puts "\n======================================================================"
+puts "FIM DO JOB"
+puts "Data/Hora: [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]"
+puts "======================================================================"
+
+# Finalizar conexão
+# ::ITK::disconnect

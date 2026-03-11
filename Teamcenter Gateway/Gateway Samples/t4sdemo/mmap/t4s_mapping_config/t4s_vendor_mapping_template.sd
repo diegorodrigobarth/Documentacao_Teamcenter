@@ -1,0 +1,265 @@
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Vendor Master Mapping
+# See list of possible settings at the end of this file
+#
+# --------------------------------------------------
+# Project:       T4S
+# File:          t4s_vendor_mapping_template.sd
+# Functions:
+# CHANG-20071002-JS: Updated for supporting T4S 7.0.0
+# --------------------------------------------------
+
+namespace eval ::T4S::VENDOR::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_Vendor
+  namespace export SAP_Vendor2TC_Object
+
+  # --------------------------------------------------
+  # Method:         ::T4S::VENDOR::CUSTOM::MAPPING::TC_Object2SAP_Vendor
+  # Description:    Customer specific vendor mapping function template
+  #
+  # Created:        J.S., 20040903
+  # Return
+  #
+  # Changes:
+  # CHANG-YYYYMMDD-HACKER: changechangechange
+  # --------------------------------------------------
+  proc TC_Object2SAP_Vendor {TransactionId ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::TC_Object2SAP_Vendor starts with itemtype = $ItemType"
+    
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType item_revision_id]"  ;# Any separator
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ItemRevComplete: '$ItemRevComplete' ++++++++++"
+
+    
+    set VendorNumber [::T4X::TC::MAPPING::FieldMapping $Item fnd0OriginalLocationCode]
+    if {[string length $VendorNumber] == 0} {
+      set VendorNumber "TP-[::T4X::TC::MAPPING::FieldMapping $Item item_id]"
+    }
+    # map the tc data to SAP fields
+    set ::SAPDat(Vendor:BasicData:VendorNo)     $VendorNumber
+    set ::SAPDat(Vendor:BasicData:CompanyCode)  $::T4S_Defaults(VendorCompanyCode)
+    set ::SAPDat(Vendor:BasicData:AccountGroup) $::T4S_Defaults(VendorAccountGroup)
+    set ::SAPDat(Vendor:BasicData:AddressFlag)  "X"
+    set ::SAPDat(Vendor:BasicData:Title) ""
+    set ::SAPDat(Vendor:BasicData:Name1) [string toupper [::T4X::TC::MAPPING::FieldMapping $Item object_name]]
+    set ::SAPDat(Vendor:BasicData:SearchTerm) [string toupper [::T4X::TC::MAPPING::FieldMapping $Item object_desc]]
+    set Address [string toupper [::T4X::TC::MAPPING::FieldMapping $Item supplier_addr]]
+    
+    set StreetAndHouseNo [lindex [split $Address "\n"] 0]
+    set HouseNo [lindex [split $StreetAndHouseNo " "] end]
+    
+    if {[string is integer $HouseNo]} {
+      set HouseNo [lindex [split $StreetAndHouseNo " "] end]
+      set Street [string trim [string range $StreetAndHouseNo 0 [expr {[string length $StreetAndHouseNo] - [string length $HouseNo] - 1}]]]
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "House number is not numeric - $HouseNo"
+      set HouseNo ""
+      set Street [lindex [split $Address "\n"] 0]
+    } 
+    
+    set PostalAndCity [lindex [split $Address "\n"] 1]
+    set PostalCode [lindex [split $PostalAndCity " "] 0]
+    
+    if {[string is integer $PostalCode] && [string length $PostalCode] == 5} {
+      set PostalCode [lindex [split $PostalAndCity " "] 0] 
+      set City [string trim [string range $PostalAndCity [string length $PostalCode] end]]
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Postal code is not numeric or has a wrong length - $PostalCode"
+      set PostalCode ""
+      set City [lindex [split $Address "\n"] 1]
+    }
+    
+    set ::SAPDat(Vendor:BasicData:Street) $Street
+    set ::SAPDat(Vendor:BasicData:HouseNo) $HouseNo
+    set ::SAPDat(Vendor:BasicData:City) $City
+    set ::SAPDat(Vendor:BasicData:PostalCode) $PostalCode
+    set ::SAPDat(Vendor:BasicData:District) ""
+    set ::SAPDat(Vendor:BasicData:Country) $::T4S_Defaults(VendorCountry)
+    set ::SAPDat(Vendor:BasicData:Region) ""
+
+    set ::SAPDat(Vendor:ContactData:Language)            $::T4S_Defaults(VendorCountry)
+	  set ::SAPDat(Vendor:ContactData:TelephoneNr)       [string toupper [::T4X::TC::MAPPING::FieldMapping $Item supplier_phone]]
+	  set ::SAPDat(Vendor:ContactData:TelephoneExt)      ""	
+	  set ::SAPDat(Vendor:ContactData:FaxNr)             ""
+	  set ::SAPDat(Vendor:ContactData:FaxExt)            ""
+	  set ::SAPDat(Vendor:ContactData:DataLine)          [string toupper [::T4X::TC::MAPPING::FieldMapping $Item web_site]]
+	  set ::SAPDat(Vendor:ContactData:TeleBox)           [string toupper [::T4X::TC::MAPPING::FieldMapping $Item email_addr]]
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "vendorNo - $::SAPDat(Vendor:BasicData:VendorNo)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "CompanyCode- $::SAPDat(Vendor:BasicData:CompanyCode)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "AccountGroup- $::SAPDat(Vendor:BasicData:AccountGroup)"   
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Name1- $::SAPDat(Vendor:BasicData:Name1)"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "SearchTerm- $::SAPDat(Vendor:BasicData:SearchTerm)"   
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Street- $::SAPDat(Vendor:BasicData:Street)"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "HouseNo - $::SAPDat(Vendor:BasicData:HouseNo)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "PostalCode - $::SAPDat(Vendor:BasicData:PostalCode)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "City - $::SAPDat(Vendor:BasicData:City)"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Language - $::SAPDat(Vendor:ContactData:Language)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TelephoneNr- $::SAPDat(Vendor:ContactData:TelephoneNr)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TelephoneExt- $::SAPDat(Vendor:ContactData:TelephoneExt)"   
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "FaxNr- $::SAPDat(Vendor:ContactData:FaxNr)"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "FaxExt- $::SAPDat(Vendor:ContactData:FaxExt)"   
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "DataLine - $::SAPDat(Vendor:ContactData:DataLine)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "TeleBox - $::SAPDat(Vendor:ContactData:TeleBox)"    
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::TC_Object2SAP_Vendor Returns"
+    return "OK"
+  }
+
+  # --------------------------------------------------
+  # Method:         ::T4S::VENDOR::CUSTOM::MAPPING::SAP_Vendor2TC_Object
+  # Description:
+  # Created:        J.S., 20040502
+  # Return
+  #
+  # Changes:
+  # CHANG-DDMMYYYY-HACKER: changechangechange
+  # --------------------------------------------------
+  proc SAP_Vendor2TC_Object {TransactionId Status VendorNumber args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::SAP_Vendor2TC_Object starts with $FunctionName $Status $VendorNumber"
+    # The parameter VendorNumber is always in the internal format that you need for asking SAP for more data.
+    # For storing in TC, the external format is recommended (cut leading zeros...):
+    set ExternalVendorNumber [::TPSAP::VENDOR::getExternalNumber $VendorNumber]
+
+    set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+    set ItemType [string trim $ItemType]
+    set ItemMaster     "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+
+    # Reverse mapping examples:
+    # Rename TC Item ID to SAP MM ID:
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute Vendor "$ItemRevisionType:items_tag:$ItemType" item_id $VendorNumber
+    #
+    # we use fnd0OriginalLocationCode to store the Vendor Id in SAP
+    #
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute Vendor "$ItemRevisionType:items_tag:$ItemType" fnd0OriginalLocationCode $ExternalVendorNumber
+
+    set countryCode ""
+    set vendorRes [::TPSAP::VENDOR::getDetail $ExternalVendorNumber $::T4S_Defaults(VendorCompanyCode)]
+    if {[lindex $vendorRes 0] ne "OK"} {
+      after 2000
+      set vendorRes [::TPSAP::VENDOR::getDetail $ExternalVendorNumber $::T4S_Defaults(VendorCompanyCode)]
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::SAP_Vendor2TC_Object getDetail - $vendorRes"
+    if {[lindex $vendorRes 0] eq "OK" && $Status ne "ERROR"} {
+      set countryCode $::VendorResultDat(GENERALDETAIL:COUNTRYISO)
+          
+      # Store a current time stamp into the attribute object_desc 
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute Vendor $ItemRevisionType "object_desc" "$ExternalVendorNumber with country code $countryCode transferred at [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute Vendor $ItemRevisionType "object_desc" "Error transferring $ExternalVendorNumber - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    }
+
+    # If one of the additional transactions failed, do something else:
+    if {$Status eq "UPDATED_WITH_ERROR"} {
+      #
+    }
+ 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::SAP_Vendor2TC_Object Returns"
+    return "OK"
+  }
+
+  # --------------------------------------------------
+  # Method:         ::T4S::VENDOR::CUSTOM::MAPPING::callCustomerRuleHandler
+  # Description:    Customer specific vendor RuleHandler function template
+  #
+  # Created:        JS., 20050401
+  # Return          EPM_nogo or EPM_go
+  #
+  # Changes:
+  # CHANG-YYYYMMDD-HACKER: changechangechange
+  # --------------------------------------------------
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $Action $RuleName $ItemType $ItemRevisionType"
+    set Decision "EPM_nogo"
+    set Status "OK"
+    
+    if {[string toupper $RuleName] eq "TEST_LW"} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "--------- user rule TEST_LW called ----------------------"
+      set Decision "EPM_go"
+    } elseif {[string toupper $RuleName] eq "CHECK_EXISTS"} {
+      if {[string length $::SAPDat(Vendor:BasicData:VendorNo)] > 0} {
+        if {[::TPSAP::VENDOR::getVendorInfo $::SAPDat(Vendor:BasicData:VendorNo)] eq "OK"} {
+          set Decision "EPM_go"
+        } else {
+          #
+          # here you can add your error message for the portal
+          #
+        }
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::callCustomerRuleHandler Returns $Decision"
+    return $Decision
+  }
+
+  # --------------------------------------------------
+  # Method:         ::T4S::VENDOR::CUSTOM::MAPPING::formatNewTcItemNumber
+  # Description:
+  # Created:        JS., 20051024
+  # Return
+  #
+  # Changes:
+  # CHANG-YYYYMMDD-HACKER: changechangechange
+  # --------------------------------------------------
+  proc formatNewTcItemNumber {ItemType VendorNumber args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::formatNewTcItemNumber Starts with $ItemType $VendorNumber"
+    if {$ItemType eq "Item"} {
+      set NewVendorNumber [::TPSAP::VENDOR::getExternalNumber $VendorNumber]
+    } else {
+      set NewVendorNumber [::TPSAP::VENDOR::getExternalNumber $VendorNumber]
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::VENDOR::CUSTOM::MAPPING::formatNewTcItemNumber returns with $NewVendorNumber"
+    return $NewVendorNumber
+  }
+}
+
+#  Examples for possible settings for VENDOR:
+#  # basic Data
+#  set ::SAPDat(Vendor:BasicData:AccountGroup) ""
+#  set ::SAPDat(Vendor:BasicData:Title)        ""
+#  set ::SAPDat(Vendor:BasicData:Name1)        ""
+#  set ::SAPDat(Vendor:BasicData:SearchTerm)   ""
+#  set ::SAPDat(Vendor:BasicData:Street)       ""
+#  set ::SAPDat(Vendor:BasicData:City)         ""
+#  set ::SAPDat(Vendor:BasicData:PostalCode)   ""
+#  set ::SAPDat(Vendor:BasicData:District)     ""
+#  set ::SAPDat(Vendor:BasicData:Country)      ""
+#  set ::SAPDat(Vendor:BasicData:Region)       ""
+
+
+# For the Mapping from SAP to Tc the function getVendorInfos
+# provides access to the following SAP data of a Material Master:
+#
+# VENDOR      -> Vendor nr
+# NAME        -> Vendor name
+# NAME_2      -> Vendor name
+# NAME_3      -> Vendor name
+# NAME_4      -> Vendor name
+# CITY        -> city
+# DISTRICT    -> 
+# PO_BOX      -> 
+# POBX_PCD    -> 
+# POSTL_CODE  -> plz
+# REGION      -> 
+# STREET      -> 

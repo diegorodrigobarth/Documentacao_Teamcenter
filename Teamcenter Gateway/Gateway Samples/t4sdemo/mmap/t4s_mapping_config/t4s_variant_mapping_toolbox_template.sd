@@ -1,0 +1,302 @@
+##
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief          T4S / VARIANT Toolbox Mapping
+#
+# \file          t4s_variant_mapping_toolbox_template.sd
+#
+namespace eval ::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING {
+  namespace export checkOptionTransfer4Skipped
+  namespace export getFamilyObjectId
+  namespace export getTcOptionValue
+  namespace export getConfigurationProfileName
+  namespace export getMaterialNumber4ProdConfContext
+  namespace export getSapVariantClassType
+  namespace export mapConfigurationProfile
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::checkOptionTransfer4Skipped
+  # \brief          Customer specific object mapping function template for family/characteristic transfer skips.
+  #                 This function can be used to deside wheter the transfer (create/update) to SAP should be
+  #                 skipped or not.
+  #
+  # \author         kh, 20160627
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          strFamilyType TC family type (e. g. Cfg0LiteralValueFamily or Cfg0ProductModelFamily)
+  # \param          intFamilyPositionIndex - TcData Index of the actual processed TC family - Optional (default = Empty) Must be be provided during a TC product item/dictionary transfer
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #
+  #
+  proc checkOptionTransfer4Skipped { TransactionId SourceObjectInfo TargetTypeName strFamilyType {intFamilyPositionIndex {}} args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName<, strFamilyType >$strFamilyType< and intFamilyPositionIndex >$intFamilyPositionIndex<"
+    #
+    # Skip all objects which are not type Cfg0LiteralValueFamily
+    #
+    if { $strFamilyType ne "Cfg0LiteralValueFamily" } {
+      set rc "SKIPPED"
+    }
+    #
+#    #
+#    # This is an example how to SKIPPED an option transfer if the UOM is "SAP2KG"
+#    #
+#    set UnitOfMeasure  "${strFamilyType}:cfg0UOM:UnitOfMeasure"
+#    #
+#    # During a TC product item/dictionary transfer we have to access the family data using IndexedFieldMapping with the
+#    # TcData index while we can access the data using FieldMapping wihtout an index for a single family transfer.
+#    #
+#    if { $intFamilyPositionIndex eq "" } {
+#      set strUomSymbol   [::T4X::TC::MAPPING::FieldMapping $UnitOfMeasure "symbol"]
+#    } else {
+#      set strUomSymbol   [::T4X::TC::MAPPING::IndexedFieldMapping $intFamilyPositionIndex $UnitOfMeasure "symbol"]
+#    }
+#    #
+#    if { $strUomSymbol eq "SAP2KG" } {
+#      set rc "SKIPPED"
+#    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getFamilyObjectId
+  # \brief          Customer specific object mapping function template for getting the object ID
+  #                 for a given TC family.
+  #
+  # \author         kh, 20160809
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          Cfg0Family TC family
+  #
+  # \return         FamilyObjectId
+  #
+  #
+  proc getFamilyObjectId { TransactionId SourceObjectInfo TargetTypeName Cfg0Family args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName< and Cfg0Family >$Cfg0Family<"
+    #
+    set rc [::T4X::TC::MAPPING::FieldMapping $Cfg0Family "cfg0ObjectId"]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getTcOptionValue
+  # \brief          Customer specific object mapping function template for getting the value
+  #                 for a given family value index.
+  #
+  # \author         kh, 20160810
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          intTcValuePositionIndex
+  # \param          FamilyDataType
+  # \param          OptionValueType Optional (Default Cfg0LiteralOptionValue)
+  #
+  # \return         Tc Option Value
+  #
+  #
+  proc getTcOptionValue { TransactionId SourceObjectInfo TargetTypeName intTcValuePositionIndex FamilyDataType {OptionValueType {Cfg0LiteralOptionValue}} args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName<, intTcValuePositionIndex >$intTcValuePositionIndex< and OptionValueType >$OptionValueType<"
+    #
+    set rc [::T4X::TC::MAPPING::IndexedFieldMapping $intTcValuePositionIndex $OptionValueType "cfg0ObjectId"]
+    #
+    # In case of a type DATE we need to convert the TC value in a format needed by SAP
+    #
+    if { [string toupper $FamilyDataType] eq "DATE" } {
+      set rc [::T4S::VARIANT_CHARACTERISTIC::MAPPING::getSapDate4TcDate $rc]
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getConfigurationProfileName
+  # \brief          Customer specific object mapping function template for getting the
+  #                 configuration profile name.
+  #
+  # \author         kh, 20160809
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  #
+  # \return         Configuration Profile Name
+  #
+  #
+  proc getConfigurationProfileName { TransactionId SourceObjectInfo TargetTypeName args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName and >$TargetTypeName<"
+    #
+    set rc "T4S-Profile"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getMaterialNumber4ProdConfContext
+  # \brief          Customer specific object mapping function template to get the material number
+  #                 for the Material Master Variant Class assignment.
+  #
+  # \author         kh, 20160725
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          Cfg0ConfiguratorPerspective
+  # \param          Cfg0ContextObjectType
+  #
+  # \return         Material number
+  #
+  #
+  proc getMaterialNumber4ProdConfContext { TransactionId SourceObjectInfo TargetTypeName Cfg0ConfiguratorPerspective Cfg0ContextObjectType args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName<, Cfg0ConfiguratorPerspective >$Cfg0ConfiguratorPerspective< and Cfg0ContextObjectType >$Cfg0ContextObjectType<"
+    #
+    # Note:
+    # The relation "Smc0HasVariantConfigContext" is defined using the TC pref "Smc0HasVariantConfigContext"
+    #
+    set rc [::T4X::TC::MAPPING::FieldMapping "$Cfg0ConfiguratorPerspective:cfg0ProductItems:$Cfg0ContextObjectType:Smc0HasVariantConfigContext:SAP2_T4S_Item:revision_list:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master" "SAPMatNo"]
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getSapVariantClassType
+  # \brief          Customer specific object mapping function template to get the SAP
+  #                 variant class type.
+  #
+  # \author         kh, 20160725
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  #
+  # \return         SAP variant class type
+  #
+  #
+  proc getSapVariantClassType { TransactionId SourceObjectInfo TargetTypeName args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo< and TargetTypeName >$TargetTypeName<"
+    #
+    set rc "300"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::mapConfigurationProfile
+  # \brief          Customer specific object mapping function template to map the SAP
+  #                 configuration profile related data.
+  #
+  # \author         kh, 20160811
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          SourceObjectInfo source object information dict structure
+  # \param          TargetTypeName Specified transaction target type name for generic TC object transfer
+  # \param          Cfg0ConfiguratorPerspective
+  # \param          Cfg0ContextObjectType
+  #
+  # \return         SAP variant class type
+  #
+  #
+  proc mapConfigurationProfile { TransactionId SourceObjectInfo TargetTypeName Cfg0ConfiguratorPerspective Cfg0ContextObjectType args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with SourceObjectInfo >$SourceObjectInfo<, TargetTypeName >$TargetTypeName<, Cfg0ConfiguratorPerspective >$Cfg0ConfiguratorPerspective< and Cfg0ContextObjectType >$Cfg0ContextObjectType<"
+    #
+    #
+    ::TPSAP::MM::initConfigProfilData
+    #
+    # Mep all mandatory attributes for a SAP configuration profile
+    #
+    set MaterialNumber [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getMaterialNumber4ProdConfContext $TransactionId $SourceObjectInfo $TargetTypeName $Cfg0ConfiguratorPerspective $Cfg0ContextObjectType]
+    #
+    if { $MaterialNumber ne "" } {
+      #
+      set ::SAPDat(ConfigProfil:CON_OBJECT_KEY:KPARA_VALU:1)    $MaterialNumber
+      #
+      set ::SAPDat(ConfigProfil:CON_PRO_ATTRIBUTES:C_PROFILE:1) [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getConfigurationProfileName $TransactionId $SourceObjectInfo $TargetTypeName]
+      set ::SAPDat(ConfigProfil:CON_PRO_ATTRIBUTES:CLASSTYPE:1) [::T4S::VARIANT::CUSTOM::TOOLBOX::MAPPING::getSapVariantClassType $TransactionId $SourceObjectInfo $TargetTypeName]
+      #
+      # Create the config profile with status released
+      #
+      # 0 = in preperation
+      # 1 = released
+      # 2 = locked
+      #
+      set ::SAPDat(ConfigProfil:CON_PRO_ATTRIBUTES:STATUS:1)    "1"
+      #
+      # Priority
+      #
+      set ::SAPDat(ConfigProfil:CON_PRO_ATTRIBUTES:PRIO:1)      "01"
+      #
+      # Organizational Area (optional and just an example how to map this attribute)
+      #
+      set ::SAPDat(ConfigProfil:CON_PRO_ATTRIBUTES:ORGAREAS:1)  ""
+      #
+    } else {
+      #
+      set strErrorMessage "No valid material number found for given product configurator context!"
+      #
+      ::T4X::CORE::storeMessage2 MAPPING $strErrorMessage ERROR
+      #
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - $strErrorMessage"
+      #
+      set rc "ERROR"
+    }
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+}

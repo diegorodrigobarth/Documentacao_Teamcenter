@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2001 Electronic Data Systems Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_errors.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<!--  SAP                                            - Error Codes 212000 - 212999 -->
+<errors module="sap" error_base="212000">
+<error id="0">T4Xモジュール'%1$'の内部通信エラー</error>
+<error id="1">T4S: SAP ログインに失敗しました。SAP メッセージ: %1$</error>
+<error id="2">使用可能なTeamcenter Gateway (T4S/T4S4/T4O/T4EA) ライセンスがありません</error>
+
+<error id="4">不明なトランザクションエラー</error>
+<error id="5">T4S: SAPログインデータが指定されていません</error>
+<error id="6">T4S: SAPデータ転送エラー</error>
+<error id="7">T4X: オブジェクト属性の新しい値が属性の長さに合わせて切り捨てられました</error>
+<error id="8">T4X: 構成行のエラー: %1$</error>
+  
+<error id="9">T4X: ObjectClassTypeはサポートされていません</error>
+<error id="10">T4X: モードがサポートされていません</error>
+<error id="11">T4X: 無効なヌルポインタ引数が指定されました</error>
+<error id="12">T4X: 無効なワークフロー引数=%1$ 値=%2$</error>
+<error id="13">T4X: 一時リビジョンルールをターゲットにアタッチできません。理由: %1$</error>
+<error id="14">T4X: サポートされていないリビジョンルール有効期限コンフィグレーション(%1$)</error>
+<error id="15">%1$: 一時リビジョンルールへの指定された参照(%2$)に従えません。</error>
+<error id="16">T4X: 指定したリレーションまたは参照(%1$)(ターゲットオブジェクト(%2$)への)に従うことができません。</error>
+
+<!-- ################################################# -->
+<error id="19">内部通信エラーです。 理由: %1$認証に失敗しました、認証コンフィグレーションを検証してください。</error>
+<error id="20">内部通信エラー。理由: %1$通信パートナーに到達しません。 詳細: %2$</error>
+<error id="21">内部通信エラー。理由: 外部システムへの通信がタイムアウトしました。</error>
+<error id="22">%1$: 無効なトランスファステータス(%2$)が検出されました。</error>
+<error id="23">%1$: 選択された/構成されたメニューファンクションはサポートされていません。</error>
+<!-- T4X_MODULE_ERROR for module based messages -  used to bypass Internationalisation -->
+<error id="25">%1$(%2$): %3$</error>
+<!-- T4X_SYSTEM_ERROR for system based messages - used to bypass Internationalisation -->
+<error id="26">%1$: %2$</error>
+
+<!-- ################################################# -->
+<error id="30">必須フィールド(%1$)のビジネスルールのチェックが失敗しました。</error>
+<error id="31">存在(%1$)のビジネスルールのチェックに失敗しました。</error>
+
+<error id="40">%1$: 関数%2$を呼び出せません、関数は登録されていない/使用可能でありません。</error>
+
+
+<!-- ################################################# -->
+<!-- ## New messages for generic transfer ############ -->
+<!-- ################################################# -->
+<error id="100">有効な%1$接続がありません</error>
+<error id="101">%1$ログインデータが指定されていません</error>
+<error id="102">%1$: ログインに失敗しました。 理由: %2$</error>
+
+<error id="103">%1$: %2$の更新に失敗しました。</error>
+
+<error id="105">%1$: %2$更新(%3$に対する)のビジネスルールが満たされていません。理由: %4$</error>
+<error id="106">%1$: Teamcenterオブジェクトタイプ%2$が%3$転送用に構成されていません</error>
+<error id="107">%1$: 警告: %2$トランスファに対するトランスファオブジェクトが見つかりません。</error>
+
+<!-- ################################################# -->
+<error id="110">外部オブジェクト(%1$)のインポートに失敗しました。理由: %2$</error>
+<error id="111">バッチジョブの作成に失敗しました。理由: バッチサービスに到達しませんでした。</error>
+<error id="112">バッチジョブの作成に失敗しました。理由: バッチサービスが無効です。</error>
+<error id="113">アクティブEA接続が意図したアクションと一致しません。</error>
+<error id="114">アクティブまたは優先EA接続がありません。</error>
+
+
+
+<!-- ################################################# -->
+<error id="200">T4S: SAP Material Masterの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="201">T4S: %1$に対するSAP Material Master更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="202">T4S: Teamcenterオブジェクトタイプ %1$ がSAP資材マスタ転送用に構成されていません</error>
+<error id="203">T4S: 有効なSAP接続が確立されていません</error>
+<error id="204">T4S: 有効なSAP資材マスタがありません</error>
+<error id="205">T4S: SAP資材マスタのランタイムプロパティが定義されていません</error>
+<error id="300">T4S: SAP Document Info Recordの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="301">T4S: %1$に対するSAP Document Info Record更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="302">T4S: 文書情報レコードのハンドラにリビジョンルールエラーがあります</error>
+<error id="303">T4S: 指定したリビジョンルールにリビジョンが指定されていません。アイテムは無視されました</error>
+<error id="304">T4S: Teamcenterオブジェクトタイプ %1$ がSAP文書情報レコード転送用に構成されていません</error>
+<error id="400">T4S: SAP Bill of Materialの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="401">T4S: %1$に対するSAP Bill of Material更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="403">T4S: Teamcenterオブジェクトタイプ %1$ がSAP部品表転送用に構成されていません</error>
+
+<error id="405">%2$: %1$の更新に失敗しました。理由: %3$に対するTeamcenter BOMが空なので転送が中断されました</error>
+<error id="406">%1$: %2$の更新に失敗しました。理由: %3$(%4$)に対するTeamcenter BOMに未構成のBOM行があるので、転送が中断されました</error>
+<error id="407">%1$: バリアントルールベースBOMトランスファに対して関係するターゲットオブジェクトが見つからないため、トランスファは中断されました</error>
+<error id="408">T4X: BOMには、親BOMヘッダの1つに1つの複数の競合している製品コンフィグレータコンテキストが割当てられているため、転送は中止されました</error>
+
+<error id="410">T4S: SAP Order Bill of Materialの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="411">T4S: %1$に対するSAP Order Bill of Material更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="413">T4S: Teamcenterオブジェクトタイプ %1$ がSAPオーダー部品表転送用に構成されていません</error>
+<error id="420">T4S: SAP Equipment Bill of Materialの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="421">T4S: %1$に対するSAP Equipment  Bill of Material更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="423">T4S: Teamcenterオブジェクトタイプ %1$ がSAP設備部品表転送用に構成されていません</error>
+<error id="500">T4S: SAP Change Masterの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="501">T4S: %1$に対するSAP Change Master更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="502">T4S: Teamcenterオブジェクトタイプ %1$ がSAP変更マスタ転送用に構成されていません</error>
+<error id="540">T4S: SAP Equipment Masterの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="541">T4S: %1$に対するSAP Equipment Master更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="542">T4S: Teamcenterオブジェクトタイプ %1$ がSAP設備マスタ 転送用に構成されていません</error>
+<error id="560">T4S: SAP Functional Locationの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="561">T4S: %1$に対するSAP Functional Location更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="562">T4S: Teamcenterオブジェクトタイプ %1$ がSAP職務の所在地の転送用に構成されていません</error>
+<error id="563">T4S: SAP Purchase Info Recordの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="564">T4S: %1$に対するSAP Purchase Info Record更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="565">T4S: Teamcenterオブジェクトタイプ %1$ がSAP購入情報レコード転送用に構成されていません</error>
+<error id="570">T4S: SAP Vendorの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="571">T4S: %1$に対するSAP Vendor更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="572">T4S: Teamcenterオブジェクトタイプ%1$がSAPベンダ転送用に構成されていません</error>
+<error id="575">T4S: SAP Generic Objectの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="576">T4S: %1$に対するSAP Generic Object更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="580">T4S: SAP Generic BOMの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="581">T4S: %1$に対するSAP Generic BOM更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="585">T4S: SAP Material Batchの更新に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="586">T4S: %1$に対するSAP Material Batch更新のビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="701">T4S: AIオブジェクトのエクスポートに失敗しました。理由: %1$</error>
+<error id="702">T4S: AIオブジェクトのインポートに失敗しました。理由: %1$</error>
+<error id="704">T4S: SAP Routingのビジネスルールが満たされていません。 詳細は、ログファイルをチェックしてください。</error>
+<error id="707">T4S: 生産オーダのエクスポートに失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="708">T4X: AI Objectの作成に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="709">T4S: フォームの追加に失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="710">T4S: ルーティングのエクスポートに失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="711">T4S: ルーティングのインポートに失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="712">T4S: BOMのエクスポートに失敗しました。 詳細は、ログファイルをチェックしてください。</error>
+<error id="720">T4S: タイプがサポートされていません。生産、ルーティングまたはBOMでなければなりません</error>
+<error id="721">T4X: AI オブジェクトのエクスポートに失敗しました。 理由: 同期要求オブジェクトが見つかりませんでした</error>
+<error id="722">T4X: AI オブジェクトのエクスポートに失敗しました。 理由: エクスポートするplmxmlファイルが見つかりませんでした</error>
+<error id="723">T4X: AI オブジェクトのエクスポートに失敗しました。 理由: エクスポートするファイルのボリューム名が見つかりませんでした</error>
+<error id="724">T4X: AI オブジェクトのエクスポートに失敗しました。 理由: 環境変数TEMPが見つかりません</error>
+<error id="725">T4X: AI オブジェクトのエクスポートに失敗しました。 理由: エクスポートパスとファイル名が長すぎます</error>
+<error id="726">T4X: AI オブジェクトのエクスポートに失敗しました。 理由: plmxmlファイルのエクスポートに失敗しました</error>
+<error id="727">T4X: AI オブジェクトのエクスポートに失敗しました。 理由: 同期要求オブジェクトのステータスを'完了'に変更できませんでした</error>
+<error id="728">T4X: AI オブジェクトのインポートに失敗しました。 理由: 公開要求を処理できませんでした</error>
+<error id="729">T4X: AI オブジェクトのインポートに失敗しました。 理由: 要求オブジェクトのロックを解除できませんでした</error>
+<error id="730">T4X: AI オブジェクトのインポートに失敗しました。 理由: 要求オブジェクトにplmxmlファイルを追加できませんでした</error>
+<error id="731">T4X: AI オブジェクトのインポートに失敗しました。 理由: インポートしたファイルを保存できませんでした</error>
+<error id="732">T4X: AI オブジェクトのインポートに失敗しました。 理由: plmxmlファイルをインポートできませんでした</error>
+<error id="733">T4X: AI オブジェクトのインポートに失敗しました。 理由: plmxmlファイルのパスとファイル名がありません</error>
+<error id="734">T4X: AI Objectのインポートに失敗しました。 理由: 変更のためにAI Objectをロックできませんでした</error>
+<error id="735">T4X: AI オブジェクトのインポートに失敗しました。 理由: 公開要求オブジェクトを作成できませんでした</error>
+<error id="736">T4X: T4X: AI Objectの作成に失敗しました。  理由: タイプ%%1$のAI Objectを作成できないか見つけられませんでした</error>
+<error id="737">T4X: AI オブジェクトの作成に失敗しました。 理由: ハンドラの引数に値が指定されていません:%1$</error>
+<error id="738">T4X: AI Objectの作成に失敗しました。 既存のAI Objectに要求を追加できません。</error>
+<error id="739">T4S: BOMのエクスポートに失敗しました</error>
+<error id="740">T4S: 生産オーダーのエクスポートに失敗しました</error>
+<error id="741">T4S: 生産オーダーのエクスポートに失敗しました。 理由: このワークフローで処理できるのはタイプがアプリケーションインタフェースのオブジェクトのみです</error>
+<error id="742">T4S: ルーティングのインポートに失敗しました。理由: SAPへの転送に成功しなかったためSAPデータのインポートを実行できません</error>
+<error id="743">T4X: このワークフローで処理できるのはタイプがアプリケーションインタフェースのオブジェクトのみです</error>
+<error id="744">T4X: ITK 関数にエラーがあります; ログファイル%1$を参照してください</error>
+<error id="745">T4S: SAPルーティングのビジネスルールが満たされていません。 理由: CCにタイプ%1$のフォームがありません</error>
+<error id="746">T4X: このワークフローで処理できるのはタイプがコラボレーションコンテキストのオブジェクトのみです</error>
+<error id="800">T4X: 割当てるメモリが十分ではありません</error>
+<error id="801">T4X: ITK-Functionは、NULL入力タグを渡しました</error>
+<error id="802">T4S: TCオブジェクトはクラスタイプ&quot;Item&quot;ではありません</error>
+<error id="803">T4S: TCオブジェクトはクラスタイプ&quot;ItemRevision&quot;ではありません</error>
+<error id="804">T4S: TCオブジェクトはクラスタイプ&quot;Dataset&quot;ではありません</error>
+<error id="805">T4S: TCオブジェクトはクラスタイプ&quot;BOMView Revision&quot;ではありません</error>
+<error id="806">T4S: TCオブジェクトはクラスタイプ&quot;Form&quot;ではありません</error>
+<error id="807">T4S: オブジェクト%1$はチェックアウトされているため変更できませんでした</error>
+<error id="808">T4S: 書き込み権限がないためオブジェクト%1$を変更できませんでした</error>
+<error id="809">T4S: オブジェクト%1$は変更できませんでした</error>
+<error id="810">T4S: ID %1$ のオブジェクトが既に存在します。オブジェクトを変更できません</error>
+<error id="811">T4S: オブジェクト%1$の名前には前のアイテムIDのパート'%2$'が含まれていないため、この名前は変更されません</error>
+<error id="820">T4S: BOM行属性が定義されたタイプではありません</error>
+<error id="821">T4S: BOM行属性がタイプ文字列ではありません</error>
+<error id="822">T4S: BOM行属性がタイプタグではありません</error>
+<error id="850">T4S: UOM 記号 %1$ が見つかりません</error>
+<error id="851">T4S: フィールド%1$、ロケール%2$の変換エラー: ステータス長さ%3$は値長さ%4$と一致しません</error>
+<error id="860">%1$: アイテムID検証の最大数に到達しました。自然数は見つかりませんでした</error>
+<error id="861">%1$: アイテムタイプ%2$に命名ルールはアタッチされていません</error>
+<error id="862">T4X: IDGENモジュール%1$において内部エラーが発生しました</error>
+
+<error id="870">%1$: ユーザクエリ(%2$)に対する実装がマッピング内で見つかりませんでした</error>
+</errors>
+</textsrv>

@@ -1,0 +1,263 @@
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:        T4EA
+# \file           t4ea_genobj_mapping_demo.sd
+# \brief          Generic Object Mapping
+
+namespace eval ::T4EA::GENOBJ::CUSTOM::MAPPING {
+  namespace export TC_Object2EA_Object
+  namespace export performTransfer
+  namespace export getObjectInfo
+  namespace export EA_Object2TC_Object
+  namespace export checkConnection2EA4Transaction
+  namespace export callCustomerRuleHandler
+
+  ##
+  # \brief This variable stores the input to the target EA system.
+  # \details This variable is just a proposal from the demo. 
+  # The variable can be named as required. Use of such a variable is not required but recommended.
+  variable ERPInputDat
+  ##
+  # \brief Variable to store the output of the EA call.
+  # \details This is just a proposal from the demo. 
+  # The variable can be named as required. Use of such a variable is not required but recommended.
+  variable ERPOutputDat
+  ##
+  # \brief Mode of the export: UPDATE or CREATE
+  variable Mode
+  ##
+  # \details The identifying value for the EA object
+  variable ERPMatNo
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object mapping function for TargetTypeName
+  #
+  # \param          TransactionId     TC session id
+  # \param          TargetTypeName    TargetTypeName specified in the TC preferences
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+
+    variable ERPInputDat
+    variable ERPOutputDat
+    variable Mode
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $TargetTypeName $ItemType"
+
+    set ERPInputDat   [dict create]
+    set ERPOutputDat  [dict create]
+    set Mode          "UPDATE"
+
+    # debug output
+    set Item               $ItemRevisionType:items_tag:$ItemType
+    set ItemRev            $ItemRevisionType
+    set ItemRevMaster     "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set GlobalItemType 		 $ItemType
+
+    if {$TargetTypeName eq "ITEM"} {
+    	set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM::TC_Object2EA_Object $TransactionId $TargetTypeName $ItemType $ItemRevisionType $args]
+    }
+    if {$TargetTypeName eq "ExportDocument"} {
+    	set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ExportDocument::TC_Object2EA_Object $TransactionId $TargetTypeName $ItemType $ItemRevisionType $args]
+    }
+
+    set Status "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+	
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific function to perform the actual transfer to the EA system
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  #
+  # \return         OK, ERROR, UNKNOWN OR UPDATED
+  #
+  proc performTransfer { TransactionId TargetTypeName args } {
+
+    variable Mode
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    
+   # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $TransactionId ($Mode)"
+
+    if {$TargetTypeName eq "ITEM"} {
+	    set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM::performTransfer $TransactionId $TargetTypeName $args]
+    }
+    if {$TargetTypeName eq "ExportDocument"} {
+	    set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ExportDocument::performTransfer $TransactionId $TargetTypeName $args]
+    }
+
+    #et Status [::T4X::TC::MAPPING::callCustomProc T4EA GENOBJ $TargetTypeName performTransfer $TransactionId]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+	
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific Mapping function to retrieve the object information from EA
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK, NOT_FOUND, ERROR OR UNKNOWN
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	set Status "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $ObjectKey $TargetTypeName $::TcData(ItemInfo:TypeName)"
+
+    if {$TargetTypeName eq "ITEM"} {
+      set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM::getObjectInfo $TransactionId $TargetTypeName $ObjectKey $args]
+    }
+    if {$TargetTypeName eq "ExportDocument"} {
+      set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ExportDocument::getObjectInfo $TransactionId $TargetTypeName $ObjectKey $args]
+    }
+
+    #set Status [::T4X::TC::MAPPING::callCustomProc T4EA GENOBJ $TargetTypeName getObjectInfo $TransactionId $ObjectKey]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object reverse mapping function for TargetTypeName
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK or ERROR
+  #
+  proc EA_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	set Status "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Status $ObjectKey $TargetTypeName $::TcData(ItemInfo:TypeName)"
+
+    if {$TargetTypeName eq "ITEM"} {
+      set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM::EA_Object2TC_Object $TransactionId $TargetTypeName $Status $ObjectKey $args]
+    }
+    if {$TargetTypeName eq "ExportDocument"} {
+      set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ExportDocument::EA_Object2TC_Object $TransactionId $TargetTypeName $Status $ObjectKey $args]
+    }
+
+    #set Status [::T4X::TC::MAPPING::callCustomProc T4EA GENOBJ $TargetTypeName EA_Object2TC_Object $TransactionId $Status $ObjectKey]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific connection check
+  #
+  # \param          SessionId         unique session ID for the users teamcenter session
+  # \param          TransactionId     unique ID for the transfer transaction
+  # \param          TargetTypeName    specified transaction target type name for generic TC object transfer
+  # \param          Mode              Transfer mode like WORKFLOW, PORTAL, BATCH, RTP, LOV, ...; default = "*" for all.
+  # \param          ObjectType        EA target object type like MM, ECM, ...; default = "*" for all.
+  # \param          Action            transfer action in the GUI like CREATE, CHANGE, ...; default = "*" for all.
+  # \param          ItemType          type of item to transfer
+  # \param          ItemRevisionType  type of item revision to transfer
+  #
+  # \return         LOGON_OK, LOGON_ERROR, MISSING_LOGIN_DATA, ERROR_CONNECTION_MISMATCH or ERROR_NO_ACTIVE_CONNECTION
+  #
+  proc checkConnection2EA4Transaction {SessionId TransactionId TargetTypeName Mode ObjectType Action ItemType ItemRevisionType} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set rc "LOGON_OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $TargetTypeName $Mode"
+
+    #set Status [::T4X::TC::MAPPING::callCustomProc T4EA GENOBJ $TargetTypeName checkConnection2EA4Transaction $SessionId $TransactionId $Mode $ObjectType $Action $ItemType $ItemRevisionType]
+    
+    #if {$TargetTypeName eq "ITEM"} {
+   #   set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM::checkConnection2EA4Transaction $SessionId $TransactionId $TargetTypeName $Mode $ObjectType $Action $ItemType $ItemRevisionType]
+	#  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "called ::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM::checkConnection2EA4Transaction with $rc"
+   # }
+    #if {$TargetTypeName eq "ExportDocument"} {
+    #  set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ExportDocument::checkConnection2EA4Transaction $SessionId $TransactionId $TargetTypeName $Mode $ObjectType $Action $ItemType $ItemRevisionType]
+   # }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  #
+  # \brief          Customer specific object RuleHandler function template
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Decision "EPM_nogo"
+    set TargetTypeName "UNKNOWN"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName $ItemType $ItemRevisionType"
+
+    if {$TargetTypeName eq "ITEM"} {
+      set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ITEM::callCustomerRuleHandler $TransactionId $Action $RuleName $ItemType $ItemRevisionType $args]
+    }
+    if {$TargetTypeName eq "ExportDocument"} {
+      set rc [::T4EA::GENOBJ::CUSTOM::MAPPING::ExportDocument::callCustomerRuleHandler $TransactionId $Action $RuleName $ItemType $ItemRevisionType $args]
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+    return $Decision
+  }
+}

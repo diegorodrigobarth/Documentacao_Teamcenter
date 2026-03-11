@@ -1,0 +1,34 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\3\tcserver.exe2a3446e2.syslog
+LOG-FileName is:  FER - Usinagem de Ferrametal.xml.log
+XML-FileName is:  FER - Usinagem de Ferrametal.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [jDHAwEUCZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Usinagem de Ferramental" does not have a master value.
++++ Object [jHGAwEUCZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Usinagem Completa" does not have a master value.
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 3 
+ TCObject:: EPMBRHandler                                       Count:: 1 
+ TCObject:: EPMBusinessRule                                    Count:: 1 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 1 
+ TCObject:: EPMHandler                                         Count:: 2 
+ TCObject:: EPMTaskTemplate                                    Count:: 1 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: WorkflowAction                                     Count:: 3 
+ Element:: WorkflowBusinessRule                               Count:: 1 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 1 
+ Element:: WorkflowHandler                                    Count:: 2 
+ Element:: WorkflowTemplate                                   Count:: 2 
+///// Teamcenter Export Summary END: /////
+
+

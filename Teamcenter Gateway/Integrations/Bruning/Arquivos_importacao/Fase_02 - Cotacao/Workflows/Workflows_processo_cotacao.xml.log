@@ -1,0 +1,292 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\2\tcserver.exe27d878ce.syslog
+LOG-FileName is:  Workflows_processo_cotacao.xml.log
+XML-FileName is:  Workflows_processo_cotacao.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [BsFAgIdaZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate COT - Analise Ferramental" does not have a master value.
++++ Object [B4KAgIdaZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Editar Formulário" does not have translation in "pt_BR".
++++ Object [RAAAgIdaZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Cotar Ferramenta para Cotação" does not have translation in "pt_BR".
++++ Object [BwPAgIdaZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Analisar solicitação ferramental" does not have translation in "pt_BR".
++++ Object [RMNAgM1FZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate COT - Atratividade Completa" does not have a master value.
++++ Object [h0OAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F1E1 - Abertura cotacao" does not have translation in "pt_BR".
++++ Object [hwDAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Nec. autorizacao do TAC" does not have a master value.
++++ Object [R8LAgM1FZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate F2E1 - Autoriza cotacao do produto?" does not have a master value.
++++ Object [R8LAgM1FZ14QYA] of type [EPMReviewTaskTemplate]: Property "fnd0Instructions" on object "EPMReviewTaskTemplate F2E1 - Autoriza cotacao do produto?" does not have translation in "pt_BR".
++++ Object [xnIAgM1FZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate Selecione um aprovador" does not have translation in "pt_BR".
++++ Object [xrLAgM1FZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate F2E1 - Autoriza cotacao do produto?" does not have translation in "pt_BR".
++++ Object [hYNAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or1" does not have a master value.
++++ Object [xgEAgM1FZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Define Recurso" does not have a master value.
++++ Object [xwAAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate UN. Negocio" does not have a master value.
++++ Object [x4IAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Define Recurso - Automotivo" does not have translation in "pt_BR".
++++ Object [BFFAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Define Recurso - Tanques" does not have translation in "pt_BR".
++++ Object [BRCAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Define Recurso - Construcao" does not have translation in "pt_BR".
++++ Object [BZPAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Define Recurso - Agricola" does not have translation in "pt_BR".
++++ Object [BlMAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Define Recurso - Rodoviario" does not have translation in "pt_BR".
++++ Object [x0LAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR" does not have a master value.
++++ Object [hEFAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E1 - Abertura Viabilidades" does not have translation in "pt_BR".
++++ Object [hMLAgM1FZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate F3E2 - Analise Viabilidades" does not have a master value.
++++ Object [B5MAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Pintu" does not have a master value.
++++ Object [h3LAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [xHBAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [xLMAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [xTHAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [xbCAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [h$GAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [xfNAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [RlOAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. SoldaR" does not have a master value.
++++ Object [R1OAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Fusin" does not have a master value.
++++ Object [hjKAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [hzAAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [hrFAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [hZEAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Corte" does not have a master value.
++++ Object [hbPAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [hlDAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Infra" does not have a master value.
++++ Object [hHOAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [hXEAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [hPJAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [hpOAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Layot" does not have a master value.
++++ Object [RbBAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [RfMAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [RzNAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [R7IAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [hDDAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [RnHAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [RvCAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [h1NAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Usina" does not have a master value.
++++ Object [BrEAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [RHAAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [RLLAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [RTGAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [BvPAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [B$FAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [B3KAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [h9IAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Embal" does not have a master value.
++++ Object [BXDAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [BbOAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [BjJAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [xZBAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Fsold" does not have a master value.
++++ Object [xmGAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [xuBAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [BPIAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [xyMAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [BDCAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [x6HAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [BHNAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [BCCAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Dobra" does not have a master value.
++++ Object [xSFAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [xaAAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [xeLAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [BGNAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. SoldaM" does not have a master value.
++++ Object [hiIAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [xKKAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [hqDAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [huOAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [h2JAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [xCPAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [h_EAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [BOIAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Festa" does not have a master value.
++++ Object [hOHAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [hWCAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [haNAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [ByFAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Desen" does not have a master value.
++++ Object [R6GAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [hCBAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [hGMAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [RCIAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Dimen" does not have a master value.
++++ Object [RmFAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [RyLAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [RuAAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [RdJAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Pintura" does not have translation in "pt_BR".
++++ Object [xFDAgM1FZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate F3E2 - Viab. Solda Resistencia" does not have a master value.
++++ Object [xxGAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_12" does not have a master value.
++++ Object [RBHAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Fer. Usinagem" does not have translation in "pt_BR".
++++ Object [BuBAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_6" does not have a master value.
++++ Object [xNIAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2 - Viab. Corte" does not have translation in "pt_BR".
++++ Object [xpBAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Infraestrutura" does not have translation in "pt_BR".
++++ Object [RJMAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Layout" does not have translation in "pt_BR".
++++ Object [hxJAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_9" does not have a master value.
++++ Object [RtJAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Usinagem" does not have translation in "pt_BR".
++++ Object [RSIAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_13" does not have a master value.
++++ Object [ReAAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Embalagem" does not have translation in "pt_BR".
++++ Object [hFKAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Fer. Solda" does not have translation in "pt_BR".
++++ Object [RWMAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_7" does not have a master value.
++++ Object [hNPAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Dobra" does not have translation in "pt_BR".
++++ Object [x1KAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_1" does not have a master value.
++++ Object [xdMAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Solda MIG/MAG" does not have translation in "pt_BR".
++++ Object [RKDAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Fer. Estamparia" does not have translation in "pt_BR".
++++ Object [BaHAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Desenho" does not have translation in "pt_BR".
++++ Object [B_EAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_2" does not have a master value.
++++ Object [BiMAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Dimensional" does not have translation in "pt_BR".
++++ Object [RZFAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_10" does not have a master value.
++++ Object [R9JAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR" does not have a master value.
++++ Object [RVBAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_8" does not have a master value.
++++ Object [x5OAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_4" does not have a master value.
++++ Object [hdPAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_11" does not have a master value.
++++ Object [B6AAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_5" does not have a master value.
++++ Object [BWDAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_3" does not have a master value.
++++ Object [hBNAgM1FZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate AND" does not have a master value.
++++ Object [xkBAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E3 - Fechamento Cotacao" does not have translation in "pt_BR".
++++ Object [hQIAgM1FZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate F4E1 - Extratificacao proposta comercial" does not have a master value.
++++ Object [R0DAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Possui Investimentos?" does not have a master value.
++++ Object [RUHAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F4E2 - Analise de viabilidade economica" does not have translation in "pt_BR".
++++ Object [hcOAgM1FZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate F4E3 - Submeter proposta?" does not have a master value.
++++ Object [hcOAgM1FZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate F4E3 - Submeter proposta?" does not have a master value.
++++ Object [B1JAgM1FZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [BxJAgM1FZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate F4E3 - Submeter proposta?" does not have translation in "pt_BR".
++++ Object [RcFAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate or4" does not have a master value.
++++ Object [RwCAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or2" does not have a master value.
++++ Object [hoMAgM1FZ14QYA] of type [EPMAddStatusTaskTemplate]: The property "fnd0Instructions" of object "EPMAddStatusTaskTemplate Cotacao Cancelada" does not have a master value.
++++ Object [RoKAgM1FZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate F4E4 - Proposta comercial aprovada?" does not have a master value.
++++ Object [RoKAgM1FZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate F4E4 - Proposta comercial aprovada?" does not have a master value.
++++ Object [x3MAgM1FZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [xvLAgM1FZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate F4E4 - Proposta comercial aprovada?" does not have translation in "pt_BR".
++++ Object [hkFAgM1FZ14QYA] of type [EPMAddStatusTaskTemplate]: The property "fnd0Instructions" of object "EPMAddStatusTaskTemplate Cotacao Declinada" does not have a master value.
++++ Object [CZNAgM1FZ14QYA] of type [EPMAcknowledgeTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMAcknowledgeTaskTemplate Notificação de Novo Desenvolvimento" does not have a master value.
++++ Object [CZNAgM1FZ14QYA] of type [EPMAcknowledgeTaskTemplate]: The property "fnd0Instructions" of object "EPMAcknowledgeTaskTemplate Notificação de Novo Desenvolvimento" does not have a master value.
++++ Object [CdPAgM1FZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [ClCAgM1FZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
++++ Object [SBOAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or6" does not have a master value.
++++ Object [xIFAgM1FZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate Nec. Investimento?" does not have a master value.
++++ Object [xYGAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F5E1 - Criar cartas de Investimento" does not have translation in "pt_BR".
++++ Object [RgCAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or3" does not have a master value.
++++ Object [xQAAgM1FZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F5E2 - Abertura do projeto" does not have translation in "pt_BR".
++++ Object [xAOAgM1FZ14QYA] of type [EPMAddStatusTaskTemplate]: The property "fnd0Instructions" of object "EPMAddStatusTaskTemplate Cotacao Aprovada" does not have a master value.
++++ Object [R4OAgM1FZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate Or5" does not have a master value.
++++ Object [AQLAgEfTZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate COT - Especialistas" does not have a master value.
++++ Object [A0GAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate COT - Definir Especialistas" does not have translation in "pt_BR".
++++ Object [A8IAgEfTZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate COT - Analise Viabilidades" does not have a master value.
++++ Object [wsEAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Desen" does not have a master value.
++++ Object [wpLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [wxDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [w1LAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [wwMAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. SoldaR" does not have a master value.
++++ Object [w4EAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Fusin" does not have a master value.
++++ Object [w9DAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [AKDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [ACLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [w8MAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Infra" does not have a master value.
++++ Object [AOLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [AaLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AWDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AFEAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Layot" does not have a master value.
++++ Object [AiDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [AyLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AmLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [A6DAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [A_LAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [QGDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AuDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AJMAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Usina" does not have a master value.
++++ Object [QKLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [QeDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [QqDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [QiLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [QSDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [QuLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [QWLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AREAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Embal" does not have a master value.
++++ Object [Q2DAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [gCDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [Q6LAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AVMAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Pintu" does not have a master value.
++++ Object [gGLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [gaDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [geLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [gmDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [gODAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [gSLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [gqLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AdEAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Corte" does not have a master value.
++++ Object [gyDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AhMAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. SoldaM" does not have a master value.
++++ Object [g2LAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [wKDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [g_DAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [wCLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [wOLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [waLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [wWDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [ApEAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Festa" does not have a master value.
++++ Object [wiDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [wmLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [wuDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AtMAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Fsold" does not have a master value.
++++ Object [wyLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [AHDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [w6DAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Fsold 1" does not have a master value.
++++ Object [ALLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [AXLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [ATDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [w_LAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [A1EAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Dimen" does not have a master value.
++++ Object [AfDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [AjLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [ArDAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [A5MAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate viab. Dobra" does not have a master value.
++++ Object [AvLAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [A3DAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Dobra 1" does not have a master value.
++++ Object [A7LAgEfTZ14QYA] of type [EPMConditionTaskTemplate]: The property "fnd0Instructions" of object "EPMConditionTaskTemplate New viab. Corte 1" does not have a master value.
++++ Object [QBEAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Desenho" does not have translation in "pt_BR".
++++ Object [QJDAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_2" does not have a master value.
++++ Object [QNEAgEfTZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate F3E2 - Viab. Solda Resistencia" does not have a master value.
++++ Object [QVBAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_12" does not have a master value.
++++ Object [QZCAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Fer. Usinagem" does not have translation in "pt_BR".
++++ Object [QhBAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_6" does not have a master value.
++++ Object [QlCAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Infraestrutura" does not have translation in "pt_BR".
++++ Object [QtBAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_8" does not have a master value.
++++ Object [QxCAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Layout" does not have translation in "pt_BR".
++++ Object [Q5BAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_9" does not have a master value.
++++ Object [Q9CAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Usinagem" does not have translation in "pt_BR".
++++ Object [gBPAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_13" does not have a master value.
++++ Object [gJAAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Embalagem" does not have translation in "pt_BR".
++++ Object [gNPAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_4" does not have a master value.
++++ Object [gVAAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Pintura" does not have translation in "pt_BR".
++++ Object [gZPAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_10" does not have a master value.
++++ Object [ghAAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2 - Viab. Corte" does not have translation in "pt_BR".
++++ Object [gpCAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR" does not have a master value.
++++ Object [gtDAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Solda MIG/MAG" does not have translation in "pt_BR".
++++ Object [g1AAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_11" does not have a master value.
++++ Object [g5BAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Fer. Estamparia" does not have translation in "pt_BR".
++++ Object [wBAAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_5" does not have a master value.
++++ Object [wFBAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Fer. Solda" does not have translation in "pt_BR".
++++ Object [wJOAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_7" does not have a master value.
++++ Object [wNPAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Dimensional" does not have translation in "pt_BR".
++++ Object [wVOAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_3" does not have a master value.
++++ Object [wZPAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate F3E2  - Viab. Dobra" does not have translation in "pt_BR".
++++ Object [whOAgEfTZ14QYA] of type [EPMOrTaskTemplate]: The property "fnd0Instructions" of object "EPMOrTaskTemplate OR_1" does not have a master value.
++++ Object [wlPAgEfTZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate AND" does not have a master value.
++++ Object [QAEAgEfTZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate COT - Analisar Retorno Especialistas" does not have translation in "pt_BR".
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAcknowledgeTaskTemplate                         Count:: 1 
+ TCObject:: EPMAction                                          Count:: 463 
+ TCObject:: EPMAddStatusTaskTemplate                           Count:: 3 
+ TCObject:: EPMBRHandler                                       Count:: 271 
+ TCObject:: EPMBusinessRule                                    Count:: 271 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 146 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 45 
+ TCObject:: EPMHandler                                         Count:: 267 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 35 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 4 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 3 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 4 
+ TCObject:: EPMTaskTemplate                                    Count:: 8 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: WorkflowAction                                     Count:: 463 
+ Element:: WorkflowBusinessRule                               Count:: 271 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 271 
+ Element:: WorkflowHandler                                    Count:: 267 
+ Element:: WorkflowTemplate                                   Count:: 249 
+///// Teamcenter Export Summary END: /////
+
+

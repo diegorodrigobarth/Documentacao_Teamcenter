@@ -1,0 +1,355 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Generic Object Mapping
+#
+# \file          t4s_genobj_mapping_template.sd
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred
+#                and additional information about the current transaction.
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n
+#
+# \pre           For the "Generic Object" transfer the following preferences are used:
+#                \li \c T4S_<GenObj>TypeList : list of allowed Teamcenter object types
+#                \li \c T4S_<GenObj>Mapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_<GenObj>Mapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_<GenObj>FieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+#                <GenObj> stands for the specified workflow argument "-TargetTypeName" value used in the generic transfer handler
+#
+
+
+
+namespace eval ::T4S::GENOBJ::CUSTOM::ORDEMVENDA {
+  namespace export TC_Object2SAP_Object
+  namespace export performSapTransfer
+  namespace export SAP_Object2TC_Object
+  namespace export getObjectInfo
+  namespace export callCustomerRuleHandler
+
+  variable OrdemVenda
+	
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+  
+	variable OrdemVenda
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+	set Item                 $ItemRevisionType:items_tag:$ItemType
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	set Index "1"
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object setando variaveis"
+	
+	
+	set SAPTipoOrdemVenda 		"ZVMI"
+	set SAPCategoriaOrdemVenda 	"ZV01"
+	set SAPPedidoCliente	[::T4X::TC::MAPPING::FieldMapping $ItemRev br4_f3_pedidocliente];
+	set SAPId				[::T4X::TC::MAPPING::FieldMapping $Item item_id];
+	set SAPQty				[::T4X::TC::MAPPING::FieldMapping $ItemRev br4Lote];
+	set SAPSetoratividade 	[::T4X::TC::MAPPING::FieldMapping $ItemRev br4Setoratividade];
+	set SAPPlanta			[::T4X::TC::MAPPING::FieldMapping $Item br4Planta];
+	
+	
+	set ::SAPDat(MyData:ORDER_HEADER_IN:DOC_TYPE)				$SAPTipoOrdemVenda ; # Tipo de documento de vendas
+    set ::SAPDat(MyData:ORDER_HEADER_IN:SALES_ORG)				"1100" ; # Organização de vendas
+    set ::SAPDat(MyData:ORDER_HEADER_IN:DISTR_CHAN)				"10" ; # Canal de distribuição
+    set ::SAPDat(MyData:ORDER_HEADER_IN:DIVISION)				$SAPSetoratividade ; # Setor de atividade
+	set ::SAPDat(MyData:ORDER_HEADER_IN:PURCH_NO_C)				$SAPPedidoCliente ; # Ordem compra do Cliente
+	# Method:         init_BAPI_SALESORDER_CREATEFROMDAT2_ORDER_ITEMS_IN
+    set ::SAPDat(MyData:ORDER_ITEMS_IN:ITM_NUMBER:1)			"0010" ; # Item do documento de vendas
+    set ::SAPDat(MyData:ORDER_ITEMS_IN:MATERIAL:1)				$SAPId ; # Número do material (18 caracteres)
+    set ::SAPDat(MyData:ORDER_ITEMS_IN:PLANT:1)					"1101" ; # Centro
+    set ::SAPDat(MyData:ORDER_ITEMS_IN:TARGET_QTY:1)			$SAPQty ; # Quantidade prevista em unidades de vendas
+    set ::SAPDat(MyData:ORDER_ITEMS_IN:TARGET_QU:1)				"PC" ; # UM qtd.prevista
+    set ::SAPDat(MyData:ORDER_ITEMS_IN:ITEM_CATEG:1)			$SAPCategoriaOrdemVenda ; # Categoria do item do documento de vendas e distribuição
+	# Method:         init_BAPI_SALESORDER_CREATEFROMDAT2_ORDER_PARTNERS
+    set ::SAPDat(MyData:ORDER_PARTNERS:PARTN_ROLE:1)			"WE" ; # Função do parceiro
+    set ::SAPDat(MyData:ORDER_PARTNERS:PARTN_NUMB:1)			$SAPPlanta ; # Nº cliente
+    set ::SAPDat(MyData:ORDER_PARTNERS:PARTN_ROLE:2)			"AG" ; # Função do parceiro
+    set ::SAPDat(MyData:ORDER_PARTNERS:PARTN_NUMB:2)			$SAPPlanta ; # Nº cliente
+	# Method:         init_BAPI_SALESORDER_CREATEFROMDAT2_ORDER_SCHEDULES_IN
+    set ::SAPDat(MyData:ORDER_SCHEDULES_IN:ITM_NUMBER:1)		"000010" ; # Item do documento de vendas
+    set ::SAPDat(MyData:ORDER_SCHEDULES_IN:SCHED_LINE:1)		"0001" ; # Nº da divisão de remessa
+    set ::SAPDat(MyData:ORDER_SCHEDULES_IN:REQ_QTY:1)			"1" ; # Quantidade da ordem do cliente em UMV
+	
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::TC_Object2SAP_Object Returns"
+	
+    return "OK"
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+	variable OrdemVenda
+	
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set rc "OK"
+	
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    # Define some relation name strings
+    set ItemRevisionType     $::TcData(ItemInfo:TypeName)
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Iniciando mapping reverso"
+
+		## Grava o numero da Ordem de venda no Teamcenter
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value Ordem de Venda: $OrdemVenda ++++++++++"  
+		::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_1 $OrdemVenda
+		## Grava a mensagem de retorno da integracao no Teamcenter
+		set T4STransferStatus "T4S transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value br4Gateway_2: $T4STransferStatus ++++++++++"  
+		::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_2 $T4STransferStatus
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::SAP_Object2TC_Object Returns"
+	
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          ObjectKey
+  # \param          args not used
+  # \return         list of status and object key
+  #
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  #  #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+   # #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Chamando a procedure getObjectInfo para  $TargetTypeName"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::getObjectInfo returns with >$Status<"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer
+  # \brief          Customer specific function to call SAP
+  #
+  # \author         kh, 20100305
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \return         StatusDict dict structure with the following element:
+  #                          - Status OK|ERROR
+  #                          - OBJECT_KEY object key of the resulting object in the external system
+  #                          - ErrorMessage last error message
+  #                          - NoOfMessages 0 or n (optional if more that one error messages needs to be returned)
+  #                          - LogMessageMessage(1 .. n) (optional if more that one error messages needs to be returned)
+  #                          - LogMessageSeverity(1 .. n) (optional if more that one error messages needs to be returned)
+  #
+  #
+  proc performSapTransfer { TransactionId TargetTypeName args } {
+	
+	  ############################################################
+	  ##
+	  # Method:         callBAPI_SALESORDER_CREATEFROMDAT2
+	  # \tpinternal
+	  # \brief          Calls SAP function 'BAPI_SALESORDER_CREATEFROMDAT2'.
+	  #                 The following lines are extracted from the SAP function module documentation, Copyright SAP AG
+	  # \details
+	  #                 _______________________________________________...
+	  #                 | &FUNCTIONALITY&
+	  #                 | You can use this method to create sales orders.
+	  #                 | You must enter at least sales order header data (via ORDER_HEADER_IN
+	  #                 | structure) and partner data (via the ORDER_PARTNERS table) as input
+	  #                 | parameters.
+	  #                 | Enter the item data via the ORDER_ITEMS_IN table. You can allocate item
+	  #                 | numbers manually, by filling in the relevant fields, or the system does
+	  #                 | it, according to the settings for Customizing, by leaving the relevant
+	  #                 | fields blank.
+	  #                 | If you have configurable items, you must enter the configuration data
+	  #                 | in the ORDER_CFGS_REF, ORDER_CFGS_INST, ORDER_CFGS_PART_OF and
+	  #                 | ORDER_CFGS_VALUE tables.
+	  #                 | Credit cards can be transferred via the BAPICCARD structure, on the one
+	  #                 | hand, data for card identification, on the other, data for a
+	  #                 | transaction which has taken place in an external system.
+	  #                 | Once you have created the sales order successfully, you will receive
+	  #                 | the document number (SALESDOCUMENT field). Any errors that may occur
+	  #                 | will be announced via the RETURN parameter.
+	  #                 | If no sales area has been created in the sales order header, then the
+	  #                 | system creates the sales area from the sold-to party or ship-to party,
+	  #                 | who has been entered in the partner table. If a clear sales area cannot
+	  #                 | be created, you will receive a system message, and the sales order will
+	  #                 | not be created.
+	  #                 | 
+	  #                 | &EXAMPLE&
+	  #                 | 
+	  #                 | &HINTS&
+	  #                 | Mandatory entries:
+	  #                 | ORDER_HEADER_IN : DOC_TYPE     Sales document type
+	  #                 |                   SALES_ORG    Sales organization
+	  #                 |                   DISTR_CHAN   Distribution channel
+	  #                 |                   DIVISION     Division
+	  #                 | ORDER_PARTNERS..: PARTN_ROLE   Partner role, SP sold-to party
+	  #                 |                   PARTN_NUMB   Customer number
+	  #                 | 
+	  #                 | ORDER_ITEMS_IN..: MATERIAL     Material number
+	  #                 | 
+	  #                 | Ship-to party:
+	  #                 | 
+	  #                 | If no ship-to party is entered, use the following: Ship-to party =
+	  #                 | sold-to party.
+	  #                 | Commit control:
+	  #                 | The BAPI does not have a database commit. This means that the relevant
+	  #                 | application must leave the commit, in order that can be carried out on
+	  #                 | on the database. The BAPI BAPI_TRANSACTION_COMMIT is available for
+	  #                 | this.
+	  #                 | German key words:
+	  #                 | The following key words must be entered in German, independantly of
+	  #                 | the logon language:
+	  #                 | DOC_TYPE     Sales document type, for example: TA for standard order
+	  #                 | PARTN_ROLE   Partner role, for example: WE for ship-to party
+	  #                 | &FURTHER_SOURCES_OF_INF&
+	  #                 | You can find further information in the OSS. The note 93091 contains
+	  #                 | general information on the BAPIs in SD.
+	  #                 ..._______________________________________________
+	  #
+	  # @todo1: Please add the needed additional status handling to the generated code
+	  # @todo1: and add additional entries to the 'SAPOutDataDict' dict!
+	  #
+	  # \author         fs, 20220929
+	  #
+	  # \return         dict structure with the following elements:
+	  #                  - Status OK|ERROR|JCO_ERROR
+	  #                  - JCoStatus OK|ERROR
+	  #                  - ErrorMessage last error message
+	  #                  - NoOfMessages number of messages
+	  #                  - LogMessageMessage(1 .. n)
+	  #                  - LogMessageSeverity(1 .. n)
+	  #                  @todo2: add additional entries to the 'SAPOutDataDict', if needed
+	  #
+   
+	variable OrdemVenda
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+    dict set SAPOutDataDict Status "OK"
+    dict set SAPOutDataDict OBJECT_KEY ""
+    dict set SAPOutDataDict ErrorMessage ""
+
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer executando a funcao do SAP."
+	
+    dict set SAPInDataDict SAPFunction      BAPI_SALESORDER_CREATEFROMDAT2
+    dict set SAPInDataDict SAPInDataArray   ::SAPDat
+    dict set SAPInDataDict SAPOutDataArray  ::sap_result_array
+    dict set SAPInDataDict Pattern          MyData
+    dict set SAPInDataDict Commit           true
+    dict set SAPInDataDict CaloInit         false
+    dict set SAPInDataDict UseSAPGui        false
+    dict set SAPInDataDict UseSAPCallback   false
+    dict set SAPInDataDict VerifyDataKeys   false
+    dict set SAPInDataDict VerifyDataValues false
+    dict set SAPInDataDict VerifyErrors     true
+    dict set SAPInDataDict CloseConnection  true
+
+	#tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Pattern: $MyData"
+
+    set SAPOutDataDict [::TPSAP::performSapCall $SAPInDataDict]
+
+	if { [dict get $SAPOutDataDict Status] eq "OK" } {
+		set OrdemVenda $::sap_result_array(SALESDOCUMENT); # Number of Generated Document
+	}
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer criou ordem:$OrdemVenda  "
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENOBJ::CUSTOM::MAPPING::performSapTransfer returns $SAPOutDataDict "
+	
+    return $SAPOutDataDict
+  }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief     Customer specific object RuleHandler function template
+  #
+  #
+  # \author         kh, 25.10.2005
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          TargetTypeName specified transaction target type name
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments
+  #                 named "-user_rule". If the argument is not specified the value
+  #                 is "Default"
+  # \param          ItemType
+  # \param          ItemRevisionType
+  #
+  # \param          args not used
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+    return "OK"
+  }
+}

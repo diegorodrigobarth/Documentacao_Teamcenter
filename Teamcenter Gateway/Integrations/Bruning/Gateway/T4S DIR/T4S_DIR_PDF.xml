@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="Bruning Tecnometal (T4S)">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_DIR_KproName4ref_list/PDF_Reference:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>PDF file transfer to SAP</preference_description>
+      <context name="Teamcenter">
+        <value>ZDMS</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_WorkstationApplication4ref_list/PDF_Reference:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>PDF File transfer to SAP</preference_description>
+      <context name="Teamcenter">
+        <value>PDF</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordFieldMapping2PDF" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>PDF file transfer to SAP</preference_description>
+      <context name="Teamcenter">
+        <value>br4_SAP_DirNo</value>
+        <value>br4_SAP_DirType</value>
+        <value>br4_SAP_DirPart</value>
+        <value>br4_SAP_DirVersion</value>
+        <value>br4_SentDIRToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordFieldMapping2ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SentDIRToSAP</value>
+        <value>SAP_DirNo</value>
+        <value>SAP_DirPart</value>
+        <value>SAP_DirType</value>
+        <value>SAP_DirVersion</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping2PDF" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>PDF file transfer to SAP</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+        <value>PDF</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping4PDF" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>PDF file transfer</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:BR4ProdutoRevision:#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:BR4ProdutoRevision:items_tag:BR4Produto</value>
+        <value>IMAN_specification:BR4ProdutoRevision:IMAN_master_form:BR4ProdutoRevisionMaster</value>
+        <value>IMAN_specification:PDF</value>
+        <value>IMAN_specification:PDF:ref_list/PDF_Reference:ImanFile</value>
+		<value>TC_Attaches:BR4ITPRevision:#__getAllProperties__#:Properties</value>
+        <value>TC_Attaches:BR4ITPRevision:items_tag:BR4ITP</value>
+        <value>TC_Attaches:BR4ITPRevision:IMAN_master_form:BR4ITPRevisionMaster</value>
+        <value>TC_Attaches:PDF</value>
+        <value>TC_Attaches:PDF:ref_list/PDF_Reference:ImanFile</value>
+        <value>ref_list/PDF_Reference:ImanFile</value>
+        <value>ref_list/propsync:T4S_DatasetExtensionForm</value>
+        <value>PDF</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4PDF" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>PDF file transfer to PDF</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/PDF_Reference:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>PDF</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

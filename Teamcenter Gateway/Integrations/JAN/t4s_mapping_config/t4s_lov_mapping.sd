@@ -1,0 +1,89 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_lov_mapping_template.sd
+#     getListOfValues
+#
+#
+# 
+##
+
+namespace eval ::T4S::LOV::CUSTOM::MAPPING {
+  namespace export getListOfValues
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::LOV::CUSTOM::MAPPING::getListOfValues
+  # @brief 
+  # @author         J.S., 20080411
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc getListOfValues {LovName args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues for $LovName starts"
+	#if {[::T4X::CONNECTION2EA::testEALogin T4S] == "ERROR" } {
+    #  exit 0
+    #}
+    
+    set Status "OK"
+    switch -exact -- $LovName {	
+
+		Jan2grpmercadorias {
+		set filename \\\\JANTCS3H\\tcdata14\\Jan2grpmercadorias.xml
+		set val [tDOM::xmlReadFile $filename encStr] 
+		xdom parse $val root
+		set itens [$root getElementsByTagName Itens]
+			foreach itemnode [$itens getElementsByTagName Item] {
+				set lovValuereadfromxml [string trim [$itemnode text]]
+				set lovValue [string trimleft [string range $lovValuereadfromxml 0 [string first "-" $lovValuereadfromxml]-2] "0"]
+				set lovDescription [string trimleft [string range $lovValuereadfromxml [string first "-" $lovValuereadfromxml]+2 end] "0"]
+				tpwrite "lovValue -> $lovValue"
+				::T4S::LOV::storeValue2ListOfValues $lovValue $lovDescription
+			}
+		}
+
+		Jan2hierarquia {
+		set filename \\\\JANTCS3H\\tcdata14\\Jan2hierarquia.xml
+		set val [tDOM::xmlReadFile $filename encStr] 
+		xdom parse $val root
+		set itens [$root getElementsByTagName Itens]
+			foreach itemnode [$itens getElementsByTagName Item] {
+				set lovValue [string trim [$itemnode text]]
+				tpwrite "lovValue -> $lovValue"
+				::T4S::LOV::storeValue2ListOfValues $lovValue
+			}
+		}
+
+		Jan2Depositos {
+		  set filename \\\\JANTCS3H\\tcdata14\\Jan2Depositos.xml
+		  set val [tDOM::xmlReadFile $filename encStr] 
+		  xdom parse $val root
+		  set itens [$root getElementsByTagName Itens]
+			foreach itemnode [$itens getElementsByTagName Item] {
+					set lovValuereadfromxml [string trim [$itemnode text]]
+					set lovValue [string trimleft [string range $lovValuereadfromxml [string first "-" $lovValuereadfromxml]+2 10] "0"]
+					tpwrite "lovValue -> $lovValue"
+					::T4S::LOV::storeValue2ListOfValues $lovValue $lovValuereadfromxml
+			}
+		}
+
+      default {
+        ::T4S::LOV::storeValue2ListOfValues "LOV $LovName not defined"
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::LOV::CUSTOM::MAPPING::getListOfValues with $LovName returns"
+    return OK
+  }
+}

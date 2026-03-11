@@ -1,0 +1,26 @@
+    
+  Variável 1
+	Nome: FMS_HOME
+	Valor: C:\Siemens\Teamcenter12\tccs
+
+
+
+•	VARIAVEL DE AMBIENTE PDM
+
+   url:   http://tcweb:8080/tc
+nome:     BRUNING PLM
+
+
+        Instalar Mozilla Firefox
+
+     V:\apps\Mozilla Firefox\Firefox Installer.exe
+
+
+
+  Variável 2 
+	Nome: SE_LICENSE_SERVER
+	Valor: 28000@lic01
+
+USUÁRIO PARA TESTE
+	LOGIN: QUALIDADE		
+	SENHA: 123456

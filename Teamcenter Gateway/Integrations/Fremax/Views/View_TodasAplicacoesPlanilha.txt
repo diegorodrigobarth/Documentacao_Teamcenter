@@ -1,0 +1,10 @@
+CREATE   VIEW [dbo].[TodasAplicacoesPlanilha]
+AS
+SELECT     dbo.tbMercado.DescMercado, dbo.tbAplicacao.CodFremax, dbo.tbMontadora.Montadora, dbo.tbVeiculo.Veiculo, dbo.tbModelo.Modelo, 
+                      dbo.tbAplicacao.Eixo, dbo.tbAplicacao.MesFabrMin, dbo.tbAplicacao.AnoFabrMin, dbo.tbAplicacao.MesFabrMax, dbo.tbAplicacao.AnoFabrMax, 
+                      dbo.tbAplicacao.Observacoes
+FROM         dbo.tbAplicacao INNER JOIN
+                      dbo.tbMercado ON dbo.tbAplicacao.CodMercado = dbo.tbMercado.CodMercado INNER JOIN
+                      dbo.tbMontadora ON dbo.tbAplicacao.CodMontadora = dbo.tbMontadora.CodMontadora INNER JOIN
+                      dbo.tbVeiculo ON dbo.tbAplicacao.CodVeiculo = dbo.tbVeiculo.CodVeiculo LEFT OUTER JOIN
+                      dbo.tbModelo ON dbo.tbAplicacao.CodModelo = dbo.tbModelo.CodModelo

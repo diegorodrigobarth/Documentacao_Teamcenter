@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Palette xmlns="http://www.ugsolutions.com/Schemas/2001/UGPalettes" schemaVersion="1.0">
+
+  <Presentation name="Sheet Templates (Inch)" bitmap="drawing_new.bmp" FileNewTab="" application="All" UsesMasterModel="No" Environment="Managed"/>
+
+
+  <PaletteEntry id="d12">
+    <References/>
+    <Presentation name="A0 - Produto" description="NX Example Sheet">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="SheetTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Produto_A0/A</Filename>
+        <Units>Metric</Units>
+        <ItemType>Item</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>  
+
+  <PaletteEntry id="d13">
+    <References/>
+    <Presentation name="A1 - Produto" description="NX Example Sheet">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="SheetTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Produto_A1/A</Filename>
+        <Units>Metric</Units>
+        <ItemType>Item</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>  
+
+  <PaletteEntry id="d14">
+    <References/>
+    <Presentation name="A2 - Produto" description="NX Example Sheet">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="SheetTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Produto_A2/A</Filename>
+        <Units>Metric</Units>
+        <ItemType>Item</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>  
+
+  <PaletteEntry id="d15">
+    <References/>
+    <Presentation name="A3 - Produto" description="NX Example Sheet">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="SheetTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Produto_A3/A</Filename>
+        <Units>Metric</Units>
+        <ItemType>Item</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry> 
+
+
+  <PaletteEntry id="d16">
+    <References/>
+    <Presentation name="A0 - Projeto" description="NX Example Sheet">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="SheetTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Projeto_A0/A</Filename>
+        <Units>Metric</Units>
+        <ItemType>Item</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>  
+
+
+  <PaletteEntry id="d17">
+    <References/>
+    <Presentation name="A1 - Projeto" description="NX Example Sheet">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="SheetTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Projeto_A1/A</Filename>
+        <Units>Metric</Units>
+        <ItemType>Item</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>  
+
+
+  <PaletteEntry id="d18">
+    <References/>
+    <Presentation name="A2 - Projeto" description="NX Example Sheet">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="SheetTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Projeto_A2/A</Filename>
+        <Units>Metric</Units>
+        <ItemType>Item</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry> 
+
+
+  <PaletteEntry id="d19">
+    <References/>
+    <Presentation name="A3 - Projeto" description="NX Example Sheet">
+       <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/drafting/templates/drawing_template.jpg"/>
+    </Presentation>
+    <ObjectData class="SheetTemplate">
+        <TemplateFileType>none</TemplateFileType>
+        <Filename>@DB/Template_2D_Projeto_A3/A</Filename>
+        <Units>Metric</Units>
+        <ItemType>Item</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>   
+
+
+  
+
+</Palette>
+

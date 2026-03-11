@@ -1,0 +1,335 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_object_import_template.sd
+# \brief    Customer specific namespace template for generic object based
+#                Tc item import/update.
+#
+# \author        J.S., 20081202
+#
+#
+namespace eval ::T4S::GENERIC::CUSTOM::OBJECT::IMPORT {
+  namespace export getObjectInfo
+  namespace export selectTC_Object
+  namespace export createTC_Object
+  namespace export updateTC_Object
+
+  variable ImportInfo
+##
+#
+  proc initImportInfo {args} {
+    variable ImportInfo
+
+    set ImportInfo(SourceObjectType) "UNKNOWN"
+    set ImportInfo(TargetObjectType) "UNKNOWN"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::getObjectInfo
+  # \brief          Customer specific Mapping function for retrieving the object information
+  #
+  # \author         J.S., 20081202
+  # \param          ObjectId        object key
+  # \param          AdditionalInfo   additional information       
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getObjectInfo {ObjectId AdditionalInfo args} {
+    variable ImportInfo
+
+    array unset ImportInfo
+
+    set ImportInfo(SourceObjectType) "UNKNOWN"
+    set ImportInfo(TargetObjectType) "UNKNOWN"
+
+    foreach {Parameter Value} $AdditionalInfo {
+      switch -exact -- $Parameter {
+        -SOURCE {set ImportInfo(SourceObjectType) $Value}
+        -TARGET {set ImportInfo(TargetObjectType) $Value}
+      }
+    }
+    if {$ImportInfo(SourceObjectType) eq "MM"} {
+      set SAPVERSION [::TPSAP::getReleaseInfo]
+      # ----
+      # getMaterualMaster Info
+      # ----
+      if {$SAPVERSION ne "UNKNOWNRELEASE"} {
+        if {$SAPVERSION eq "46A" || $SAPVERSION eq "46B" || $SAPVERSION eq "46C" } {
+          set Status [::TPSAP::MM::getMaterialMasterInfo $ObjectId]
+          set Status [::TPSAP::MM::getMaterialMasterInfoRfc $ObjectId]
+        } else {
+          set Status [::TPSAP::MM::getAllMaterialMasterInfos $ObjectId]
+        }
+        lappend Status $ObjectId
+      } else {
+        set Status "NO Connection to SAP"
+      }
+    } elseif {$ImportInfo(SourceObjectType) eq "ECM"} {
+      set Status [::TPSAP::ECM::getChangeMasterInfo $ObjectId]
+      if {$Status eq "OK"} {
+        set ImportInfo(object_type) "m1ChangeNumber"
+        set ImportInfo(object_name) $ObjectId
+        set ImportInfo(m1Bezeichnung) $::ECMResultDat(DESCRIPT)
+        set ImportInfo(object_desc)   $::ECMResultDat(DESCRIPT)
+        set ImportInfo(m1Aenderungsgrund) $::ECMResultDat(REASON_CHG)
+        set ImportInfo(m1Status) $::ECMResultDat(STATUS)
+        set InternalDateFormat [::TPSAP::getInternDateString $::ECMResultDat(VALID_FROM)]
+        set Year  [string range $InternalDateFormat 0 3]
+        set Month [string range $InternalDateFormat 4 5]
+        set Day   [string range $InternalDateFormat 6 7]
+        set ImportInfo(m1GueltigAb) [format "%s.%s.%s 00:00:00" $Year $Month $Day]
+        set ImportInfo(m1SapTransferDate) [clock format [clock seconds] -format "%Y.%m.%d %H:%M:00"]
+        set ImportInfo(EffectivityID) $ObjectId
+        set ImportInfo(StartDate) [format "%s.%s.%s" $Year $Month $Day]
+        set ImportInfo(EndDate) ""
+        lappend Status $ObjectId
+      }
+    } else {
+      set Status "ERROR"
+      lappend Status "Unknown source information for object import"
+    }
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::selectTC_Object
+  # \brief          Customer specific select function to identify the corresponding target object.
+  #
+  # \author         JS., 20081119
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectId         object key  
+  # \param          AdditionalInfo   additional information      
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \n \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c updateTC_Object  
+  #                 \n \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c updateTC_Object
+  #                 \n \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using search query)
+  #                 \n \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_Object (using ::ITK::ITEM_exists)
+  #                 \n \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \n \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  #
+  #
+  # 
+  ##
+  proc selectTC_Object {Function ObjectId AdditionalInfo args} {
+    variable ImportInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::selectTC_Object Starts with $Function $ObjectId $AdditionalInfo"
+    set Status "NOT_FOUND"
+    set Mode   "NORMAL"
+
+    #
+    # Check the connection to Tc
+    #
+    if {$ImportInfo(TargetObjectType) eq "ItemRevision"} {
+    } elseif {$ImportInfo(TargetObjectType) eq "GDE"} {
+      #
+      # Example code sequence for a query based item revision selection selection
+      #
+      set QueryResult [::ITK::executeQuery "SearchGDE" "Name" $ObjectId "Type" $ImportInfo(object_type)]
+      if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::ITEM::IMPORT::selectTC_Object->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+        if {[llength [lindex $QueryResult 1]] == 0} {
+          set Status NOT_FOUND
+          lappend Status "GDE not found!"
+        } elseif {[llength [lindex $QueryResult 1]] == 1} {
+          set Status OK
+          lappend Status [lindex $QueryResult 1]
+        } else {
+          set Status ERROR
+          lappend Status "More than one GDE found!"
+        }
+      } elseif {[llength $QueryResult] == 2} {
+        set Status ERROR
+        lappend Status [lindex $QueryResult 1]
+      }
+    }
+    tpwrite  "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::selectTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::createTC_Object
+  # \brief          Customer specific function for the creation of the Tc object based on a given objectId.
+  #
+  # \author         JS., 20081119
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectId         object key  
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc createTC_Object {Function ObjectId AdditionalInfo args} {
+    variable ImportInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::createTC_Object Starts with $Function $ObjectId $AdditionalInfo"
+    set Status "ERROR"
+    if {$ImportInfo(TargetObjectType) eq "ItemRevision"} {
+    } elseif {$ImportInfo(TargetObjectType) eq "GDE"} {
+      set FormName $ImportInfo(object_name)
+      set FormDescription $ImportInfo(object_desc)
+      set FormType $ImportInfo(object_type)
+      
+      set ItkStatus [::ITK::TCTYPE_simplified_create_object2 $FormType "object_name" $FormName "object_desc" $FormDescription]
+      
+      puts "XXXX ItkStatus $ItkStatus"
+      if {[llength $ItkStatus] == 2 && [lindex $ItkStatus 0] == 0} {
+        set ObjectTag [lindex $ItkStatus 1]
+        puts "XXXX"
+        puts "XXXX Effectivity Id $ObjectId created"
+        puts "XXXX"
+        set ObjectTag [lindex $ItkStatus 1]
+        set ItkStatus [::ITK::AOM_save $ObjectTag]
+        if {[lindex $ItkStatus 0] == 0} {
+          set Status [list "OK" $ObjectTag]
+        } else {
+          lappend Status [lindex $ItkStatus 1]
+        }
+      } else {
+        lappend Status [lindex $ItkStatus 1]
+      }
+    } else {
+      set Status "ERROR"
+      lappend Status "Unknown target object type specified"
+    }
+    tpwrite  "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::createTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::updateTC_Object
+  # \brief          Customer specific function to update the selected Tc target object
+  #     
+  # \author         JS., 20081119
+  # \param          Function           Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectTag          hexed import object tag
+  # \param          ObjectRevisionTag  hexed import object revision tag
+  # \param          ObjectType         import object type name
+  # \param          ObjectRevisionType import object revision type name
+  # \param          ObjectId           object key  
+  # \param          AdditionalInfo     additional information    
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc updateTC_Object {Function ObjectTag ObjectRevisionTag ObjectType ObjectRevisionType ObjectId AdditionalInfo args} {
+    variable ImportInfo
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::updateTC_Object Starts with $Function $ObjectId"
+    set Status "OK"
+    if {$ImportInfo(TargetObjectType) eq "ItemRevision"} {
+      # try to save the item (to satisfy TC complex properties)
+      set ItemInfo [::ITK::AOM_refresh_lock $ObjectTag]
+      if {[lindex $ItemInfo 0] != 0} {
+        set Status [list ERROR [tpco_formatHEX16 [lindex $ItemInfo 1]]]
+      } else {
+        set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::saveItemWithUnlock $ObjectTag]
+      }
+    } elseif {$ImportInfo(TargetObjectType) eq "GDE"} {
+
+      set FormStatus [::ITK::OBJECT_set_attribute_value $ObjectTag "m1Status" $ImportInfo(m1Status)]
+      if {[lindex $FormStatus 0] == 0} {
+        set FormStatus [::ITK::OBJECT_set_attribute_value $ObjectTag "m1Aenderungsgrund" $ImportInfo(m1Aenderungsgrund)]
+      }
+      if {[lindex $FormStatus 0] == 0} {
+        set FormStatus [::ITK::OBJECT_set_attribute_value $ObjectTag "m1Bezeichnung" $ImportInfo(m1Bezeichnung)]
+      }
+      if {[lindex $FormStatus 0] == 0} {
+        set FormStatus [::ITK::OBJECT_set_attribute_value $ObjectTag "m1Aenderungsgrund" $ImportInfo(m1Aenderungsgrund)]
+      }
+      if {[lindex $FormStatus 0] == 0} {
+        set FormStatus [::ITK::OBJECT_set_attribute_value $ObjectTag "m1GueltigAb" $ImportInfo(m1GueltigAb)]
+      }
+      if {[lindex $FormStatus 0] == 0} {
+        set FormStatus [::ITK::OBJECT_set_attribute_value $ObjectTag "m1SapTransferDate" $ImportInfo(m1SapTransferDate)]
+      }
+      if {[lindex $FormStatus 0] == 0} {
+        #
+        # Try to find the EffectivityID
+        #
+        set GDE_Status [::ITK::CFM_effectivity_find $ImportInfo(EffectivityID)]
+        puts "XXXX GDE_Status $GDE_Status"
+        if {[llength $GDE_Status] == 2 && [lindex $GDE_Status 0] == 0} {
+          #
+          # Effectivity Id found, try to update it
+          #
+          puts "XXXX"
+          puts "XXXX Effectivity Id $ImportInfo(EffectivityID) found, try to update it"
+          puts "XXXX"
+        } else {
+          #
+          # Try to create the EffectivityID
+          #
+          set GDE_Status [::ITK::CFM_effectivity_create $ImportInfo(EffectivityID)]
+          puts "XXXX GDE_Status $GDE_Status"
+          if {[llength $GDE_Status] == 2 && [lindex $GDE_Status 0] == 0} {
+            puts "XXXX"
+            puts "XXXX Effectivity Id $ImportInfo(EffectivityID) created"
+            puts "XXXX"
+          }
+        }
+        #
+        # now we update the Effectivity Ranges for the created/found EffectivityID
+        #
+        if {[llength $GDE_Status] == 2 && [lindex $GDE_Status 0] == 0} {
+          set GDE_ObjectTag [lindex $GDE_Status 1]
+          puts "XXXX"
+          puts "XXXX Try to update the Effectivity Ranges"
+          puts "XXXX"
+          if {$ImportInfo(EndDate) eq ""} {
+            set RangeStatus [::ITK::CFM_effectivity_set_date_ranges $GDE_ObjectTag 1 $ImportInfo(StartDate)]
+          } else {
+            set RangeStatus [::ITK::CFM_effectivity_set_date_ranges $GDE_ObjectTag 1 $ImportInfo(StartDate) $ImportInfo(EndDate)]
+          }
+        } else {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "ERROR: Effectivity Id Error"
+        }
+      } elseif {[llength $FormStatus] == 2 && [lindex $FormStatus 0] != 0} {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::updateTC_Object ::ITK::OBJECT_set_attribute_value-error: [tpco_formatHEX16 [lindex $FormStatus 1]]"
+      }
+    }
+    tpwrite  "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::updateTC_Object Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         JS., 20081119
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectId         object key
+  # \param          BatchJobStatus   end status f the import batch job  
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc cleanUp {Function ObjectId BatchJobStatus AdditionalInfo args} {
+    variable ImportInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::cleanUp Starts with $Function $ObjectId $BatchJobStatus $AdditionalInfo"
+    set Status "OK"
+
+    array unset ImportInfo
+
+    tpwrite  "::T4S::GENERIC::CUSTOM::OBJECT::IMPORT::cleanUp Returns $Status"
+    return $Status
+  }
+}

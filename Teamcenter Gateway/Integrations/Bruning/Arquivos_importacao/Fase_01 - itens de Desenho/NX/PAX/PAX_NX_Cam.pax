@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Palette xmlns="http://www.ugsolutions.com/Schemas/2001/UGPalettes" schemaVersion="1.0">
+
+    <Presentation name="Manufacturing Templates" bitmap="sheet_and_block.bmp" FileNewTab="Manufacturing" application="All" UsesMasterModel="Yes" Environment="Managed"/>
+
+    <PaletteEntry id="d1A">
+        <References/>
+        <Presentation name="General Setup ASCII" description="NX CAM General Setup with ASCII libraries">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_ENGLISH_DIR}mill_planar_assy.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/mill_planar_assy_inch/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_teamcenter_ascii_library.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;GENERAL</LibraryClassPath>
+            <Units>English</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d2A">
+        <References/>
+        <Presentation name="General Setup ASCII" description="NX CAM General Setup with ASCII libraries">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_ENGLISH_DIR}mill_planar_assy.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/mill_planar_assy_metric/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_teamcenter_ascii_library.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;GENERAL</LibraryClassPath>
+            <Units>Metric</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d1M">
+        <References/>
+        <Presentation name="General Setup MRL" description="NX CAM General Setup with MRL libraries">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_METRIC_DIR}mill_planar_assy.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/mill_planar_assy_inch/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_part_planner_mrl.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;GENERAL</LibraryClassPath>
+            <Units>English</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d2M">
+        <References/>
+        <Presentation name="General Setup MRL" description="NX CAM General Setup with MRL libraries">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_METRIC_DIR}mill_planar_assy.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/mill_planar_assy_metric/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_part_planner_mrl.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;GENERAL</LibraryClassPath>
+            <Units>Metric</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d3">
+        <References/>
+        <Presentation name="Die Mold (Essentials)" description="CAM Essentials Die Mold Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_ENGLISH_DIR}diemold_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/DieMold_Express_inch/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>English</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d4">
+        <References/>
+        <Presentation name="Die Mold (Essentials)" description="CAM Essentials Die Mold Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_METRIC_DIR}diemold_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/DieMold_Express_metric/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>Metric</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d5">
+        <References/>
+        <Presentation name="Turning (Essentials)" description="CAM Essentials Turning Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_ENGLISH_DIR}turning_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/Turning_Express_inch/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>English</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d6">
+        <References/>
+        <Presentation name="Turning (Essentials)" description="CAM Essentials Turning Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_METRIC_DIR}turning_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/Turning_Express_metric/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>Metric</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d7">
+        <References/>
+        <Presentation name="Machinery (Essentials)" description="CAM Essentials Machinery Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_ENGLISH_DIR}machinery_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/Machinery_Express_inch/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>English</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d8">
+        <References/>
+        <Presentation name="Machinery (Essentials)" description="CAM Essentials Machinery Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_METRIC_DIR}machinery_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/Machinery_Express_metric/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>Metric</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d9">
+        <References/>
+        <Presentation name="Multi-Axis (Essentials)" description="CAM Essentials Multi-Axis Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_ENGLISH_DIR}multiaxis_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/MultiAxis_Express_inch/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>English</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d10">
+        <References/>
+        <Presentation name="Multi-Axis (Essentials)" description="CAM Essentials Multi-Axis Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_METRIC_DIR}multiaxis_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/MultiAxis_Express_metric/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>Metric</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d11">
+        <References/>
+        <Presentation name="Mill Turn (Essentials)" description="CAM Essentials Mill Turn Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_ENGLISH_DIR}millturn_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/MillTurn_Express_inch/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>English</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d12">
+        <References/>
+        <Presentation name="Mill Turn (Essentials)" description="CAM Essentials Mill Turn Setup">
+            <PreviewImage type="UGPart" location="${UGII_CAM_TEMPLATE_PART_METRIC_DIR}millturn_express.jpg"/>
+        </Presentation>
+        <ObjectData class="CamTemplate">
+            <Filename>@DB/MillTurn_Express_metric/A</Filename>
+            <Configuration>${UGII_CAM_CONFIG_DIR}cam_express_part_planner.dat</Configuration>
+            <LibraryClassPath>SETUP_TEMPLATE;Express</LibraryClassPath>
+            <Units>Metric</Units>
+            <UsesMasterModel>Yes</UsesMasterModel>
+            <ItemType>MENCMachining</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+
+ </Palette>

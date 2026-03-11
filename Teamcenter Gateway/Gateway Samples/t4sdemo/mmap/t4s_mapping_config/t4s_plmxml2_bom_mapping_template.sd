@@ -1,0 +1,406 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project: T4S
+# @file    t4s_plmxml_bom_mapping_template.sd
+# @brief   This is a template file for a bill of material mapping
+#          based on a PLMXML file of a CC-Object. It now uses the
+#          new XML Connector.
+#
+# @author         J.S., 20051201; D.H., 20100801
+#
+# @bug 20051208-JS: Using of the loglevels updated
+# @bug 20060208-JS: Additional examples to get ItemType ItemRevisionType and
+# _last_release_status included
+##
+##
+####################################################
+# Bill of Material Mapping
+##
+####################################################
+
+namespace eval ::T4S::PLMXML2::BOM::CUSTOM::MAPPING {
+    namespace export plmxml_data2sap_billOfMaterial
+
+    variable Status
+    variable Info
+
+    # ---------------------------------------------------------------------
+    ##
+    # Method:
+    # ::T4S::PLMXML2::BOM::CUSTOM::MAPPING::plmxml_data2sap_billOfMaterial
+    # @brief
+    #
+    #
+    # @author         J.S., 20051201
+    # @return
+    #
+    #
+    #
+    ##
+    proc plmxml_data2sap_billOfMaterial {TransactionId Document args} {
+        # Import tplet, tpwith, etc
+        namespace import ::T4X::OBJECTS::*
+
+        variable Info
+        set ::errorCode "NONE"
+        set ::errorInfo ""
+
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PLMXML2::BOM::CUSTOM::MAPPING::plmxml_data2sap_billOfMaterial Starts"
+        #
+        if {[array exists Info]} {
+            catch {unset Info}
+        }
+        set Info(Level) 0
+        set Info(ItemIndex)          "1"
+        set Info(OperationIndex)     "1"
+        set Info(SequenceIndex)      "0"
+        set Info(ComponentIndex)     "0"
+        set Info(LastSequenceIndex)  "0"
+        set Info(PlantId)            ""
+        #
+        set Info(ValidFrom)      [clock format [clock seconds] -format "%Y%m%d"]
+        set Info(ValidTo)        "99991231"
+        #
+        #
+        #
+
+        # Get the BOM header
+        tplet BomHeader $Document findHeader "MEProductContext"
+
+        # Check for null reference
+        if {$BomHeader eq "null"} {
+            set ::errorInfo "Could not find BOM header"
+            set Status "ERROR"
+            return $Status
+        }
+
+        # Send the BOM Structure to the log down to the third level. -maxLevel 0
+        # means to dump just this object, the BOM header in this case.
+        tpwith $BomHeader dump -maxLevel 3
+
+        # Navigates as before but searches for subType="MEPlantContext" and ends
+        # up at a WorkAreaOccurrence
+        tplet PlantHeader $Document findHeader "MEPlantContext"
+
+        # Send the entire PLANT Structure to the log
+        tpwith $PlantHeader dump
+
+        #
+        set Info(PlantId) "1000"
+        #
+        set Status "UNKNOWN"
+        #
+        # Here we have to map the bomdata
+        #
+        set Status [PLMXML_Data2SAP_BomHeader $TransactionId $BomHeader]
+        if {$Status eq "OK"} {
+            set Status [PLMXML_Data2SAP_BomPosition $TransactionId $BomHeader]
+        }
+
+        #
+        #
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PLMXML2::BOM::CUSTOM::MAPPING::plmxml_data2sap_billOfMaterial returns $Status"
+        return $Status
+    }
+
+    # ---------------------------------------------------------------------
+    ##
+    # Method:
+    # ::T4S::PLMXML2::BOM::CUSTOM::MAPPING::PLMXML_Data2SAP_BomHeader
+    # @brief
+    #
+    #
+    # @author         J.S., 20051201
+    # @return
+    #
+    #
+    #
+    ##
+    proc PLMXML_Data2SAP_BomHeader {TransactionId BomHeader args} {
+
+        variable Info
+        set ::errorCode "NONE"
+        set ::errorInfo ""
+        set Status "OK"
+
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PLMXML2::BOM::CUSTOM::MAPPING::PLMXML_Data2SAP_BomHeader starts"
+        set Index 1
+        #
+        set Plant          $Info(PlantId)
+        set GroupCounter   ""
+        set TaskListGroup  ""
+        set ChangeNumber   ""
+        set ValidFrom      $Info(ValidFrom)
+        set ValidTo        $Info(ValidTo)
+        set MaterialNumber ""
+
+        # Get the instance, a ProductRevision (ItemRevision in TC parlance)
+        tplet ItemRevision $BomHeader resolveInstancedURI
+
+        # Navigate to the master (PLMXML attribute masterRef), a Product (Item in
+        # TC parlance, NOT the master form)
+        tplet Item $ItemRevision resolveMasterURI
+
+        # Get the master form
+        tplet MasterForm $BomHeader getMasterForm
+
+        #
+        # Get the ItemType, ItemRevType
+        #
+        tplet ItemType $Item getSubType
+        tplet ItemRevisionType $ItemRevision getSubType
+
+        # Examples for reading out UserData/UserValue
+        tplet LastReleaseStatus $MasterForm getUserDataValue LastReleaseStatus \
+            -dataType FormAttributes -default ""
+        tplet user_data_1 $MasterForm getUserDataValue user_data_1 -dataType FormAttributes -default ""
+
+        tplet MaterialNumber $Item getProductId
+        tplet Info(TaskDescription) $Item getName
+
+        #puts "XXXXXXXXX LastReleaseStatus $LastReleaseStatus"
+
+        #
+        # MATERIALTASKALLOCATION -> Material task list assignment in CREATE-BAPI
+        # for routings
+        #
+        set ::SAPDat(Bom:BomHeader:MaterialNumber)       $MaterialNumber ; # Material number
+        set ::SAPDat(Bom:BomHeader:Plant)                $Plant          ; # Plant
+        set ::SAPDat(Bom:BomHeader:BomAlternative)       "1"
+        set ::SAPDat(Bom:BomHeader:BomUsage)             "1"
+        set ::SAPDat(Bom:BomHeader:BomAlternativeText)   ""
+        set ::SAPDat(Bom:BomHeader:BomText)              ""
+        set ::SAPDat(Bom:BomHeader:BomState)             ""
+        set ::SAPDat(Bom:BomHeader:BomApplication)       "PP01"
+        set ::SAPDat(Bom:BomHeader:BomAction)            "5" ; # Start display transaction 1+2=CS11 3=CS12 4=CS13 5=CS03
+        set ::SAPDat(Bom:BomHeader:ChangeNumber)         $ChangeNumber   ; # Change number
+
+        set ::SAPDat(Bom:BomHeader:BomValidFrom)         $ValidFrom      ; # Valid-from date
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PLMXML2::BOM::CUSTOM::MAPPING::PLMXML_Data2SAP_BomHeader Return $Status"
+        return $Status
+    }
+
+    # ---------------------------------------------------------------------
+    ##
+    # Method:
+    # ::T4S::PLMXML2::BOM::CUSTOM::MAPPING::PLMXML_Data2SAP_BomPosition
+    # @brief
+    # @author         J.S., 20051201
+    # @return
+    #
+    #
+    #
+    ##
+    proc PLMXML_Data2SAP_BomPosition {TransactionId BomHeader args} {
+
+        global errorCode
+        global errorInfo
+        set errorCode "NONE"
+        set errorInfo ""
+
+        set Status "OK"
+
+        variable BomPositionInfo
+
+        set PositionIndex    1
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PLMXML2::BOM::CUSTOM::MAPPING::PLMXML_Data2SAP_BomPosition Starts"
+        # Collect the bom lines by recursively iterating through the BOM
+        # structure not deeper than four levels. -maxLevel 0 means don't return
+        # any BOM lines as 0 stands for the BOM header.
+        tplet BomLines $BomHeader getBomLines -maxLevel 4
+
+        foreach BomLine $BomLines {
+
+            # Get the instance, a ProductRevision element (ItemRevision in TC
+            # parlance)
+            tplet ItemRevision $BomLine resolveInstancedURI
+
+            # Navigate to the master (PLMXML attribute masterRef), a Product
+            # (Item in TC parlance)
+            tplet Item $ItemRevision resolveMasterURI
+
+            tplet MasterForm $BomLine getMasterForm
+
+            # Get SequenceNumber from the Occurrence/UserData/UserValue element
+            tplet ObjectSequence $BomLine getUserDataValue -default "" SequenceNumber
+
+            # Get Quantity from the Occurrence/UserData/UserValue element
+            tplet Quantity $BomLine getUserDataValue -default 1 Quantity
+
+            #
+            # Get the ItemType, ItenRevType and LastReleaseStatus from the
+            # selected object
+            #
+            tplet ItemType $Item getSubType
+            tplet ItemRevisionType $ItemRevision getSubType
+
+            #puts "ItemType = $ItemType"
+            #puts "ItemRevisionType = $ItemRevisionType"
+
+            #
+            # Example for reading attributes from a IRM form
+            #
+            # Examples for reading out UserData/UserValue
+            tplet LastReleaseStatus $MasterForm getUserDataValue LastReleaseStatus \
+                -dataType FormAttributes -default ""
+            tplet user_data_1 $MasterForm getUserDataValue user_data_1 -dataType FormAttributes -default ""
+            # NOTE that UserData is the name of the PLMXML element and should not
+            # be confused with the user_data_1, user_data_2, etc attributes
+            # defined in the Teamcenter data model.
+
+            set Position $ObjectSequence
+            set PositionType   "L"
+            tplet MaterialNumber $Item getProductId
+            tplet Description $Item getName
+            set SortField      ""
+
+            # get quantity information for position
+            set Decimal [string first "." $Quantity]
+            if {$Decimal ne "\-1"} {
+                set Quantity [string range $Quantity 0 [expr {$Decimal - 1}]]
+            }
+            #
+            # initialize the data structure array for a BOM line
+            #
+            ::TPSAP::BOM::initPositionStructure $PositionIndex
+
+            set ::SAPDat(Bom:Position:CADPO:$PositionIndex)       "X"
+            set ::SAPDat(Bom:Position:IDNRK:$PositionIndex)       $MaterialNumber
+            set ::SAPDat(Bom:Position:MENGE:$PositionIndex)       $Quantity
+            set ::SAPDat(Bom:Position:POSNR:$PositionIndex)       $Position
+            set ::SAPDat(Bom:Position:POSTP:$PositionIndex)       $PositionType
+            set ::SAPDat(Bom:Position:SORTF:$PositionIndex)       $SortField
+            incr PositionIndex
+        }
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PLMXML2::BOM::CUSTOM::MAPPING::PLMXML_Data2SAP_BomPosition returns $Status"
+        return $Status
+    }
+
+    proc PrintMethodExamples {Object {count -1}} {
+        # ;) Get meta data for the object as a Tcl array
+        ::T4X::OBJECTS::tpdescribe $Object description
+
+        # ;) Extract keys of the form "method N example" where N stands for a
+        # sequential
+        # number counting the methods (it starts with 0 so add 1 to get the
+        # count).
+        # Sort the keys by the sequential number. Keys are tcl lists (as opposed
+        # to
+        # SUBKEY::SUBKEY::etc) so the keys can be sorted using lsort -index
+        set keys [lsort -integer -index 1 [array names description "method * example"]]
+        foreach key $keys {
+            if {$count == 0} {
+                break
+            }
+            incr count -1
+            puts $description($key)
+        }
+    }
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PLMXML2::BOM::MAPPING::SAP_BillOfMaterial2PLMXML_Data
+  # @brief 
+  # @author         J.S., 20060212
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc SAP_BillOfMaterial2PLMXML_Data {TransactionId PlmXmlString TransferStatus} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PLMXML2::BOM::CUSTOM::MAPPING::SAP_BillOfMaterial2PLMXML_Data Starts with $TransferStatus"
+    set StatusList {}
+    set Status "OK"
+    #
+    # get Form tag for the update of the attributes
+    #
+    if {[info exists ::T4S_Defaults(TestConfig)]} {
+      set FormType "SAP2GroupInfo"
+    } else {
+      set FormType "SAPGroupInfo"
+    }
+    set Doc [xdom parse $PlmXmlString]
+    set Root [$Doc documentElement]  
+    set FormNode ""
+    foreach Node [$Doc getElementsByTagName "Form"] {
+      if {[$Node hasAttribute subType] && [$Node getAttribute subType] eq $FormType} {
+        set FormNode $Node
+        break;
+      }
+    }
+    if {[string length $FormNode] > 0} {
+      #
+      # Update FormAttribute Value
+      #
+      if {[info exists ::T4S_Defaults(TestConfig)]} {
+        set GroupCounterAttribute "SAP2GroupCounter"
+      } else {
+        set GroupCounterAttribute "groupCounter"
+      }
+      foreach Node [$FormNode getElementsByTagName "UserValue"] {
+        if {[$Node hasAttribute title]} {
+          set NodeAttributeName [$Node getAttribute title]
+          if {$NodeAttributeName eq $GroupCounterAttribute} {
+            $Node setAttribute value $TransferStatus
+            break;
+          }
+        }
+      }
+      set FormId     [$FormNode getAttribute "id"]
+      set FormXmlTag [string trim [$FormNode asXML]]
+      #
+      # get current date and time for PLMXML update
+      #
+      set Date [clock format [clock seconds] -format "%Y-%m-%d"]
+      set Time [clock format [clock seconds] -format "%H:%H:%S"]
+      #
+      # Build PLMXML string for database update
+      #
+      set NewPLMXML     "<?xml version=\"1.0\" encoding=\"utf-8\"?> \n"
+      append  NewPLMXML "<PLMXML xmlns=\"http://www.plmxml.org/Schemas/PLMXMLSchema\"\n"
+      append  NewPLMXML " schemaVersion=\"5.1\" date=\"$Date\" time=\"$Time\" author=\"T4S BOM Transfer\">\n"
+      if {[info exists ::T4S_Defaults(TestConfig)]} {
+        append  NewPLMXML "<Header id=\"id1\" traverseRootRefs=\"#$FormId\" transferContext=\"SAP2TransferMode_Import_SAP\"></Header>\n"
+      } else {
+        append  NewPLMXML "<Header id=\"id1\" traverseRootRefs=\"#$FormId\" transferContext=\"CR_Import_SAP\"></Header>\n"
+      }
+      append  NewPLMXML "$FormXmlTag\n"
+      append  NewPLMXML "</PLMXML>\n"
+      if {$TransferStatus eq "CREATED" || $TransferStatus eq "CHANGED" || $TransferStatus eq "CHANGED" || $TransferStatus eq "UPDATED_WITH_ERROR"} {
+        lappend StatusList "OK"
+      } else {
+        lappend StatusList SKIPPED
+      }
+      lappend StatusList $NewPLMXML
+    } else {
+      set FormId ""
+      set Date [clock format [clock seconds] -format "%Y-%m-%d"]
+      set Time [clock format [clock seconds] -format "%H:%H:%S"]
+      #
+      # Build PLMXML string for database update
+      #
+      set NewPLMXML     "<?xml version=\"1.0\" encoding=\"utf-8\"?> \n"
+      append  NewPLMXML "<PLMXML xmlns=\"http://www.plmxml.org/Schemas/PLMXMLSchema\"\n"
+      append  NewPLMXML " schemaVersion=\"6\" date=\"$Date\" time=\"$Time\" author=\"T4S BOM Transfer\">\n"
+      if {[info exists ::T4S_Defaults(TestConfig)]} {
+        append  NewPLMXML "<Header id=\"id1\" traverseRootRefs=\"#$FormId\" transferContext=\"SAP2TransferMode_Import_SAP\"></Header>\n"
+      } else {
+        append  NewPLMXML "<Header id=\"id1\" traverseRootRefs=\"#$FormId\" transferContext=\"CR_Import_SAP\"></Header>\n"
+      }
+      append  NewPLMXML "</PLMXML>\n"
+      lappend StatusList SKIPPED
+      lappend StatusList $NewPLMXML
+    }
+    #
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PLMXML2::BOM::CUSTOM::MAPPING::SAP_BillOfMaterial2PLMXML_Data Returns $Status"
+    return $StatusList
+  }
+
+}

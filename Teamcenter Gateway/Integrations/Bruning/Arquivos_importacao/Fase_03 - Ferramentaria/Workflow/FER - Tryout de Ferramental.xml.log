@@ -1,0 +1,62 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\3\tcserver.exe2a3446e2.syslog
+LOG-FileName is:  FER - Tryout de Ferramental.xml.log
+XML-FileName is:  FER - Tryout de Ferramental.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [SMPAwQpDZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Tryout de Ferramental" does not have a master value.
++++ Object [SgHAwQpDZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Criar Book Ferramental" does not have a master value.
++++ Object [SoIAwQpDZ14QYA] of type [EPMDoTaskTemplate]: The property "fnd0Instructions" of object "EPMDoTaskTemplate Revisar Cadastro do MAP" does not have a master value.
++++ Object [SYEAwQpDZ14QYA] of type [EPMDoTaskTemplate]: Property "fnd0Instructions" on object "EPMDoTaskTemplate Requisito de Aprovação" does not have translation in "pt_BR".
++++ Object [SQOAwQpDZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0DecisionSetLOV" of object "EPMReviewTaskTemplate Validação de Ferramental" does not have a master value.
++++ Object [SQOAwQpDZ14QYA] of type [EPMReviewTaskTemplate]: The property "fnd0Instructions" of object "EPMReviewTaskTemplate Validação de Ferramental" does not have a master value.
++++ Object [SwCAwQpDZ14QYA] of type [EPMSelectSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMSelectSignoffTaskTemplate select-signoff-team" does not have translation in "pt_BR".
++++ Object [QlBAAAWQZ14QYA] of type [Role]: Property "role_name" on object "Role Consulta" does not have translation in "pt_BR".
++++ Object [wZLAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista Senior" does not have translation in "pt_BR".
++++ Object [g9HAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista" does not have translation in "pt_BR".
++++ Object [gxBAQscNZ14QYA] of type [Role]: Property "role_name" on object "Role Supervisor" does not have translation in "pt_BR".
++++ Object [Q1LAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Tecnico" does not have translation in "pt_BR".
++++ Object [Q$DAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Estagiario" does not have translation in "pt_BR".
++++ Object [T8GAAAkvZ14QYA] of type [Role]: Property "role_name" on object "Role Aprovadores" does not have translation in "pt_BR".
++++ Object [QCBAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Desenhista" does not have translation in "pt_BR".
++++ Object [hoMAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista Senior de Desenho" does not have translation in "pt_BR".
++++ Object [wHLAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista de Desenho" does not have translation in "pt_BR".
++++ Object [w9MAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista de P&D" does not have translation in "pt_BR".
++++ Object [gWPAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Supervisor de P&D" does not have translation in "pt_BR".
++++ Object [RFNAAAitZ14QYA] of type [Role]: Property "role_name" on object "Role Analista Senior de P&D" does not have translation in "pt_BR".
++++ Object [S0DAwQpDZ14QYA] of type [EPMPerformSignoffTaskTemplate]: Property "fnd0Instructions" on object "EPMPerformSignoffTaskTemplate perform-signoffs" does not have translation in "pt_BR".
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 13 
+ TCObject:: EPMBRHandler                                       Count:: 5 
+ TCObject:: EPMBusinessRule                                    Count:: 5 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 3 
+ TCObject:: EPMHandler                                         Count:: 6 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 1 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 1 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 1 
+ TCObject:: EPMSignoffProfile                                  Count:: 1 
+ TCObject:: EPMTaskTemplate                                    Count:: 1 
+ TCObject:: Group                                              Count:: 20 
+ TCObject:: Role                                               Count:: 13 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: Organisation                                       Count:: 20 
+ Element:: Role                                               Count:: 13 
+ Element:: WorkflowAction                                     Count:: 13 
+ Element:: WorkflowBusinessRule                               Count:: 5 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 5 
+ Element:: WorkflowHandler                                    Count:: 6 
+ Element:: WorkflowSignoffProfile                             Count:: 1 
+ Element:: WorkflowTemplate                                   Count:: 7 
+///// Teamcenter Export Summary END: /////
+
+

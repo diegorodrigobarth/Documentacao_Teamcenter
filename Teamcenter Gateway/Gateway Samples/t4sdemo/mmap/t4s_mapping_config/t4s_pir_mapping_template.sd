@@ -1,0 +1,309 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Purchse Info Record Mapping
+# See list of possible settings at the end of this file
+#
+##
+# Project:       T4S
+# @file           t4s_pir_mapping_template.sd
+#
+##
+
+namespace eval ::T4S::PIR::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_PIR
+  namespace export SAP_PIR2TC_Object
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PIR::CUSTOM::MAPPING::TC_Object2SAP_PIR
+  # @brief          Customer specific purchase info record function template
+  #
+  # @author         J.K., 20100502
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc TC_Object2SAP_PIR {TransactionId ItemType ItemRevisionType args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PIR::CUSTOM::MAPPING::TC_Object2SAP_PIR starts with $ItemType"
+    #
+    # Check for part type - appeals for manufacturer parts only
+    # 
+    if {$ItemRevisionType == $::T4S_Defaults(ManufacturerPartType)} {
+      #
+      # Call ManufacturerPart specific mapping function
+      #
+      set rc [TC_Object2SAP_PIR_ManufacturerPart $TransactionId $ItemType $ItemRevisionType $args]
+      if { $rc ne "OK" } {
+        return $rc
+      }
+    } 
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PIR::CUSTOM::MAPPING::TC_Object2SAP_PIR Returns"
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PIR::CUSTOM::MAPPING::TC_Object2SAP_PIR_ManufacturerPart
+  # @brief          Customer specific purchase info record mapping function template to map manufacturer part data to PIR in SAP
+  #
+  # @author         J.K., 20100502
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc TC_Object2SAP_PIR_ManufacturerPart {TransactionId ItemType ItemRevisionType args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PIR::CUSTOM::MAPPING::TC_Object2SAP_PIR_ManufacturerPart starts with $ItemType"
+    
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ItemRevComplete: '$ItemRevComplete' ++++++++++"
+  
+    # define the strings to get the field values
+    set ManufacturerPartForm  "$ItemRevisionType:$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPartForm: - '$ManufacturerPartForm' ++++++++++"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPartMatNr: - '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPartForm "SAPMatNo"]' ++++++++++"  
+    
+    set ManufacturerPart $Item
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPart: '$ManufacturerPart' ++++++++++" 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerVendorPartNr: '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPart "vendor_part_num"]' ++++++++++" 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerVendorPartName: '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPart "object_name"]' ++++++++++" 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerVendorPartId: '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPart "item_id"]' ++++++++++" 
+    
+    set ManufacturerPartRev $ItemRev
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPartRev: '$ManufacturerPartRev' ++++++++++"     
+        
+    set CommercialPartForm "$Item:commercialparts:$::T4S_Defaults(CommercialPartType):$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ CommercialPartForm: '$CommercialPartForm' ++++++++++"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ CommercialPartMatNr: [::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SAPMatNo"] ++++++++++"  
+              
+    set Vendor "$Item:vendors:Vendor"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Vendor: '$Vendor' ++++++++++"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ VendorId: '[::T4X::TC::MAPPING::FieldMapping $Vendor "item_id"]' ++++++++++"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ PurchaseInfoRec: '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPartForm "SentMMToSAP"]' ++++++++++"  
+   
+    #
+    # in our closed loop scenarion we us the fnd0OriginalLocationCode to store the PurchInfoRec Id
+    #
+    set PurchInfoRec "[string toupper [::T4X::TC::MAPPING::FieldMapping $ManufacturerPart fnd0OriginalLocationCode]]"
+
+    #::TPSAP::VENDOR::initPurchaseInfoRecordData
+
+    # pir will be created for the material master no of the commercialpart 
+    set MatNr     [string toupper [::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SAPMatNo"]]
+    set VendorNo [::T4X::TC::MAPPING::FieldMapping $Vendor fnd0OriginalLocationCode]
+    if {[string length $VendorNo] == 0} {
+      set VendorNo "TP-[::T4X::TC::MAPPING::FieldMapping $Vendor item_id]"
+    }
+       
+    # if the number is not in the internal format the procedure ::TPSAP::VENDOR::getInfoRecordInfo doesnt recognice its existence
+    set ::SAPDat(PurchaseInfoRecord:BasicData:MatNr)        [::TPSAP::MM::getInternalMaterialNumber $MatNr] 
+    set ::SAPDat(PurchaseInfoRecord:BasicData:VendorNo)     [::TPSAP::VENDOR::getInternalNumber $VendorNo]  
+    set ::SAPDat(PurchaseInfoRecord:BasicData:PurchInfoRec) $PurchInfoRec 
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ VendorId: '$::SAPDat(PurchaseInfoRecord:BasicData:VendorNo)' ++++++++++"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ MatNr: '$::SAPDat(PurchaseInfoRecord:BasicData:MatNr)' ++++++++++"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ PurchInfoRec: '$::SAPDat(PurchaseInfoRecord:BasicData:PurchInfoRec)' ++++++++++"  
+    
+    set ::SAPDat(PurchaseInfoRecord:BasicData:VendorMatNr)    [string toupper [::T4X::TC::MAPPING::FieldMapping $ManufacturerPartForm "SAPMatNo"]]
+    set ::SAPDat(PurchaseInfoRecord:BasicData:VendorMatGroup) $::T4S_Defaults(VendorPartMatGroup)
+      
+    if {[info exists ::T4S_Defaults(PurchasingOrg)] && [info exists ::T4S_Defaults(VendorPlant)]} {
+      set ::SAPDat(PurchaseInfoRecord:BasicData:PurchasingOrg) $::T4S_Defaults(PurchasingOrg)
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ PurchasingOrg: '$::SAPDat(PurchaseInfoRecord:BasicData:PurchasingOrg)' ++++++++++"        
+
+      set ::SAPDat(PurchaseInfoRecord:BasicData:Plant)         $::T4S_Defaults(VendorPlant)
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Plant: '$::SAPDat(PurchaseInfoRecord:BasicData:Plant)' ++++++++++"  
+    }
+
+      
+    # will be set only if the purchOrg is set too, otherwise the entry field for the data doesnt exist
+    if {[info exists ::T4S_Defaults(PurchasingGroup)]} {
+      set ::SAPDat(PurchaseInfoRecord:PurchaseOrgData:PurchasingGroup) $::T4S_Defaults(PurchasingGroup)
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ PurchasingGroup: '$::SAPDat(PurchaseInfoRecord:PurchaseOrgData:PurchasingGroup)' ++++++++++"  
+    }
+      
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ VendorMatNr: '$::SAPDat(PurchaseInfoRecord:BasicData:VendorMatNr)' ++++++++++"   
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ VendorMatGroup: '$::SAPDat(PurchaseInfoRecord:BasicData:VendorMatGroup)' ++++++++++"        
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PIR::CUSTOM::MAPPING::TC_Object2SAP_PIR_ManufacturerPart Returns"
+
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PIR::CUSTOM::MAPPING::SAP_PIR2TC_Object
+  # @brief          Customer specific purchase info record mapping function template to map data of SAP PIR to the manufacturer part in TC
+  # @author         J.K., 20100502
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc SAP_PIR2TC_Object {TransactionId Status PurchaseInfoRecordNo args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PIR::CUSTOM::MAPPING::SAP_PIR2TC_Object starts with $FunctionName $Status $PurchaseInfoRecordNo"  
+    
+    set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+
+    set ItemType       [string trim $ItemType]
+    set Item           "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster     "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set VendorPartForm "$ItemRevisionType:$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "*** ItemRevisionType: '$ItemRevisionType' ***"
+     
+    # storing target differs depending on item type  
+    set ReverseMappingForm ""
+    set SAPUser            ""
+    if {$ItemRevisionType == $::T4S_Defaults(ManufacturerPartType)} {
+      set ReverseMappingForm $VendorPartForm
+      
+      set Vendor "$Item:vendors:Vendor"
+      set VendorId  "TP-[string toupper [::T4X::TC::MAPPING::FieldMapping $Vendor "item_id"]]"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ VendorId: '$VendorId' ($Vendor)++++++++++"    
+      
+      # read the creates/changed PIR and get the creator name
+      set PIRInfo [::TPSAP::VENDOR::InfoRecordGetList $VendorId "" $PurchaseInfoRecordNo]   
+      if {[lindex $PIRInfo 0] eq "OK"} {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ User: '$::sap_result_array(INFORECORD_GENERAL:CREATED_BY:1)' ++++++++++"    
+        set SAPUser $::sap_result_array(INFORECORD_GENERAL:CREATED_BY:1)
+      }
+    } else {
+      set ReverseMappingForm $ItemRevMaster
+    }
+
+    # setting the status and date time stamp to SentMMToSAP
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ReverseMappingForm SentMMToSAP  "$Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    } else {     
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ReverseMappingForm SentMMToSAP  "[string trim $PurchaseInfoRecordNo]"
+      if {[string length $SAPUser] > 0} {
+        # check pref T4S_PurchseInfoRecordFieldMapping2items_tag:ManufacturerPart for object_desc
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $Item object_desc  "Transferred by [string trim $SAPUser]"
+      }
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $Item fnd0OriginalLocationCode  $PurchaseInfoRecordNo
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PIR::CUSTOM::MAPPING::SAP_PIR2TC_Object Returns"
+    return "OK"
+  }
+
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PIR::CUSTOM::MAPPING::callCustomerRuleHandler
+  # @brief     Customer specific material master RuleHandler function template
+  #
+  # @author         JS., 20050401
+  # @return           EPM_nogo or EPM_go
+  #
+  #
+  # 
+  ##
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PIR::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $Action $RuleName $ItemType $ItemRevisionType"
+    set Decision "EPM_nogo"
+    set Status "OK"
+
+    if {[string toupper $RuleName] eq "CHECK_DESCRIPTION"} {
+      set Decision "EPM_go"
+    } elseif {[string toupper $RuleName] eq "TEST_LW"} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "--------- user rule TEST_LW called ----------------------"
+      set Decision "EPM_go"
+    } elseif {[string toupper $RuleName] eq "CHECK_EXISTS"} {
+      if {[string length $::SAPDat(PurchaseInfoRecord:BasicData:MatNr)] > 0 && [string length $::SAPDat(PurchaseInfoRecord:BasicData:VendorNo)] > 0} {
+        if {[::TPSAP::VENDOR::getInfoRecordInfo] eq "OK"} {
+          set Decision "EPM_go"
+        } else {
+          #
+          # here you can add your error message for the portal
+          #
+        }
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PIR::CUSTOM::MAPPING::callCustomerRuleHandler Returns $Decision"
+    return $Decision
+  }  
+}
+
+#  Examples for possible settings for PIR:
+#
+#::SAPDat(PurchaseInfoRecord:BasicData:VendorNo)
+#::SAPDat(PurchaseInfoRecord:BasicData:MatNr)
+#::SAPDat(PurchaseInfoRecord:BasicData:PurchasingOrg)
+#::SAPDat(PurchaseInfoRecord:BasicData:Plant)
+#::SAPDat(PurchaseInfoRecord:BasicData:PurchInfoRec)
+#::SAPDat(PurchaseInfoRecord:BasicData:Type_Normal)
+#::SAPDat(PurchaseInfoRecord:BasicData:Type_Subcontracting)
+#::SAPDat(PurchaseInfoRecord:BasicData:Type_Pipeline)
+#::SAPDat(PurchaseInfoRecord:BasicData:Type_Consignment)
+#  
+#::SAPDat(PurchaseInfoRecord:BasicData:Reminder1)
+#::SAPDat(PurchaseInfoRecord:BasicData:CertificateCategory)    
+#::SAPDat(PurchaseInfoRecord:BasicData:Reminder2)    
+#::SAPDat(PurchaseInfoRecord:BasicData:Certificate)    
+#::SAPDat(PurchaseInfoRecord:BasicData:Reminder3)    
+#::SAPDat(PurchaseInfoRecord:BasicData:CertificateValidTo)    
+#::SAPDat(PurchaseInfoRecord:BasicData:VendorMatNr)    
+#::SAPDat(PurchaseInfoRecord:BasicData:CityOfOrigin)
+#::SAPDat(PurchaseInfoRecord:BasicData:VendorSubrange)
+#::SAPDat(PurchaseInfoRecord:BasicData:Region)
+#::SAPDat(PurchaseInfoRecord:BasicData:VSRSortNo)
+#::SAPDat(PurchaseInfoRecord:BasicData:Number)
+#::SAPDat(PurchaseInfoRecord:BasicData:VendorMatGroup)
+#::SAPDat(PurchaseInfoRecord:BasicData:Manufacturer)
+#::SAPDat(PurchaseInfoRecord:BasicData:Salesperson)
+#::SAPDat(PurchaseInfoRecord:BasicData:Telephone)
+#::SAPDat(PurchaseInfoRecord:BasicData:AvailableFrom)
+#::SAPDat(PurchaseInfoRecord:BasicData:ReturnAgmt)
+#::SAPDat(PurchaseInfoRecord:BasicData:AvailableTo)
+#::SAPDat(PurchaseInfoRecord:BasicData:PriorVendor)
+#::SAPDat(PurchaseInfoRecord:BasicData:RegularVendor)
+#::SAPDat(PurchaseInfoRecord:BasicData:OrderUnit)
+#::SAPDat(PurchaseInfoRecord:BasicData:ConversionZ)
+#::SAPDat(PurchaseInfoRecord:BasicData:ConversionN)
+#::SAPDat(PurchaseInfoRecord:BasicData:VarOrderUnit)
+#
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:PlannedDeliveryTime)
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:PurchaseGroup)
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:StandardQty)
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:RemShelfLife)    
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:RemShelfLifeUnit)
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:NetPrice)
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:NetPriceCurrenceKey)    
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:PriceUnit)
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:OrderPriceUnit)    
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:ConversionZ)
+#::SAPDat(PurchaseInfoRecord:PurchaseOrgData:ConversionN)
+#
+

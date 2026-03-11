@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2001 Electronic Data Systems Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_errors.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<!--  SAP                                            - Error Codes 212000 - 212999 -->
+<errors module="sap" error_base="212000">
+<error id="0">Error interno en la comunicación en el módulo T4X '%1$'</error>
+<error id="1">T4S: fallo al iniciar la sesión de SAP. Mensaje de SAP: %1$</error>
+<error id="2">No se halla disponible ninguna licencia de la Puerta de entrada a Teamcenter (T4S/T4S4/T4O/T4EA)</error>
+
+<error id="4">Error desconocido en la transacción</error>
+<error id="5">T4S: no se especificó ningún dato sobre el inicio de sesión en SAP</error>
+<error id="6">T4S: error en la transferencia de los datos de SAP</error>
+<error id="7">T4X: el valor nuevo de un atributo del formulario ha sido truncado para lograr la longitud del atributo</error>
+<error id="8">T4X: error en la línea de configuración: %1$</error>
+  
+<error id="9">T4X: tipo de clase de objeto no compatible</error>
+<error id="10">T4X: modo no compatible</error>
+<error id="11">T4X: se especificó un argumento de puntero nulo no válido</error>
+<error id="12">T4X: argumento de flujo de trabajo no válido =%1$ valor=%2$</error>
+<error id="13">T4X: no se puede adjuntar la regla de revisión temporal al destino. Revisión: %1$</error>
+<error id="14">T4X: no se admite la configuración de la efectividad de la regla de revisión (%1$)</error>
+<error id="15">%1$: no se puede seguir la referencia especificada (%2$) a la regla de revisión temporal.</error>
+<error id="16">T4X: no se puede seguir la relación ni la referencia especificada (%1$) en el objeto destino (%2$).</error>
+
+<!-- ################################################# -->
+<error id="19">Error interno en la comunicación. Motivo: %1$ fallo en la autenticación, valide la configuración de la autenticación.</error>
+<error id="20">Error interno en la comunicación. Motivo: %1$ no se logró conectar con el socio de la comunicación. Detalles: %2$</error>
+<error id="21">Error en la comunicación interna. Motivo: se venció el lapso de tiempo en la comunicación con el sistema externo.</error>
+<error id="22">%1$: se detectó un estatus de transferencia no válido (%2$).</error>
+<error id="23">%1$: no se admite la función de menú configurada o seleccionada.</error>
+<!-- T4X_MODULE_ERROR for module based messages -  used to bypass Internationalisation -->
+<error id="25">%1$(%2$): %3$</error>
+<!-- T4X_SYSTEM_ERROR for system based messages - used to bypass Internationalisation -->
+<error id="26">%1$: %2$</error>
+
+<!-- ################################################# -->
+<error id="30">Fallo al verificar las reglas de negocio en el campo obligatorio (%1$).</error>
+<error id="31">Fallo al verificar la existencia de las reglas de negocio correspondientes a (%1$).</error>
+
+<error id="40">%1$: no se puede llamar a la función %2$, la función no está registrada o no está disponible.</error>
+
+
+<!-- ################################################# -->
+<!-- ## New messages for generic transfer ############ -->
+<!-- ################################################# -->
+<error id="100">%1$ no es una conexión válida</error>
+<error id="101">No se especificó ningún dato sobre el inicio de sesión %1$</error>
+<error id="102">%1 $: fallo en el inicio de sesión. Motivo: %2$</error>
+
+<error id="103">%1$: fallo en la actualización de %2$.</error>
+
+<error id="105">%1$: no se ha satisfecho la actualización %2$ de las reglas de negocio %3$. Motivo: %4$</error>
+<error id="106">%1$: no se configuró el tipo de objeto de Teamcenter %2$ correspondiente a la transferencia de %3$</error>
+<error id="107">%1$: aviso: no se encontró ningún objeto de transferencia correspondiente a la transferencia %2$.</error>
+
+<!-- ################################################# -->
+<error id="110">Fallo al importar el objeto externo (%1$). Motivo: %2$</error>
+<error id="111">Fallo al crear el trabajo por lotes. Motivo: no se logró comunicar con el servicio por lotes.</error>
+<error id="112">Fallo al crear el trabajo por lotes. Motivo: el servicio por lotes se encontraba desactivado.</error>
+<error id="113">La conexión EA activa no concuerda con la acción que intentó.</error>
+<error id="114">No hay ninguna conexión EA activa o preferente.</error>
+
+
+
+<!-- ################################################# -->
+<error id="200">T4S: fallo al actualizar el maestro de materiales de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="201">T4S: no se han satisfecho las reglas de negocio con respecto a la actualización del maestro de materiales de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="202">T4S: el tipo de objeto de Teamcenter %1$ no está configurado para la transferencia al maestro de materiales de SAP</error>
+<error id="203">T4S: no hay ninguna conexión válida con SAP</error>
+<error id="204">T4S: no se encontró ningún maestro de materiales válido de SAP</error>
+<error id="205">T4S: no se definió el RTP del maestro de materiales de SAP</error>
+<error id="300">T4S: fallo al actualizar el Registro de información documental de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="301">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización del Registro de información documental de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="302">T4S: error en la regla de revisión correspondiente al manipulador del Registro de información documental</error>
+<error id="303">T4S: no se encontró ninguna revisión correspondiente a la regla de revisión; se pasó por alto el ítem</error>
+<error id="304">T4S: no se configuró el tipo de objeto de Teamcenter %1$ correspondiente a la transferencia al Registro de información documental de SAP</error>
+<error id="400">T4S: fallo al actualizar la lista de materiales de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="401">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización de la lista de materiales de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="403">T4S: no se configuró el tipo de objeto de Teamcenter %1$ correspondiente a la transferencia a la Lista de materiales de SAP</error>
+
+<error id="405">%2$: fallo al actualizar %1$. Motivo: la lista de materiales de Teamcenter correspondiente a %3$ está vacía, por lo tanto, se canceló la transferencia.</error>
+<error id="406">%1$: fallo al actualizar %2$. Motivo: la lista de materiales de Teamcenter correspondiente a %3$(%4$) tiene líneas de BOM que no están configuradas, por lo tanto, se canceló la transferencia.</error>
+<error id="407">%1$: no se encontró ningún objeto destino relacionado con la transferencia de BOM basada en la regla de variantes, por lo tanto, se interrumpió la transferencia.</error>
+<error id="408">T4X: la BOM tiene más de un contexto de configurador de productos conflictivo asignado a uno de los encabezados de BOM padre, por lo tanto, la transferencia fue anulada.</error>
+
+<error id="410">T4S: fallo al actualizar la lista de materiales de órdenes de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="411">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización de la lista de materiales de órdenes de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="413">T4S: no se configuró el tipo de objeto %1$ de Teamcenter correspondiente a la transferencia a la Lista de materiales de órdenes de SAP</error>
+<error id="420">T4S: fallo al actualizar la Lista de materiales de equipos de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="421">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización de la lista de materiales de equipos de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="423">T4S: no se configuró el tipo de objeto %1$ de Teamcenter correspondiente a la transferencia a la Lista de materiales de equipos de SAP</error>
+<error id="500">T4S: fallo al actualizar el maestro de cambios de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="501">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización del maestro de cambios de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="502">T4S: no se configuró el tipo de objeto de Teamcenter %1$ correspondiente a la transferencia al maestro de cambios de SAP</error>
+<error id="540">T4S: fallo al actualizar el maestro de equipos de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="541">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización del maestro de equipos de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="542">T4S: no se configuró el tipo de objeto de Teamcenter %1$ correspondiente a la transferencia al maestro de equipos de SAP.</error>
+<error id="560">T4S: fallo al actualizar la ubicación funcional de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="561">T4S: no se han satisfecho las reglas de negocio correspondientes a la ubicación funcional de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="562">T4S: no se configuró el tipo de objeto de Teamcenter %1$ correspondiente a la transferencia a la Ubicación funcional de SAP.</error>
+<error id="563">T4S: fallo al actualizar el Registro de información de compras de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="564">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización del registro de información de compras de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="565">T4S: no se configuró el tipo de objeto de Teamcenter %1$ correspondiente a la transferencia al registro de información de compras de SAP</error>
+<error id="570">T4S: fallo al actualizar el Proveedor externo de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="571">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización del Proveedor externo de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="572">T4S: no se configuró el tipo de objeto de Teamcenter %1$ correspondiente a la transferencia al Proveedor externo de SAP</error>
+<error id="575">T4S: fallo al actualizar el objeto genérico de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="576">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización del objeto genérico de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="580">T4S: fallo al actualizar la lista de materiales genérica de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="581">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización de la lista de materiales genérica de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="585">T4S: fallo al actualizar el lote de materiales de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="586">T4S: no se han satisfecho las reglas de negocio correspondientes a la actualización del lote de materiales de SAP %1$. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="701">T4S: fallo al exportar el objeto AI. Motivo: %1$</error>
+<error id="702">T4S: fallo al importar el objeto AI. Motivo: %1$</error>
+<error id="704">T4S: no se han satisfecho las reglas de negocio correspondientes a la ruta de SAP. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="707">T4S: fallo al exportar la orden de producción. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="708">T4X: fallo al crear el objeto AI (Interfaz de la aplicación). Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="709">T4S: fallo al agregar el formulario. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="710">T4S: fallo al exportar la ruta. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="711">T4S: fallo al importar la ruta. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="712">T4S: fallo al exportar la lista de materiales. Si desea obtener más detalles, consulte los archivos de registro.</error>
+<error id="720">T4S: no es un tipo compatible. Debe ser Orden de producción, Ruta o Lista de materiales</error>
+<error id="721">T4X: fallo al exportar el objeto AI (Interfaz de la aplicación).  Motivo: no se encontró el objeto Petición sincrónica</error>
+<error id="722">T4X: fallo al exportar el objeto AI (Interfaz de la aplicación). Motivo: no se encontró el archivo plmxml para exportar</error>
+<error id="723">T4X: fallo al exportar el objeto AI (Interfaz de la aplicación).  Motivo: no se encontró el nombre del volumen del archivo que se exportará</error>
+<error id="724">T4X: fallo al exportar el objeto AI (Interfaz de la aplicación).  Motivo: no se encontró la variable de entorno TEMP</error>
+<error id="725">T4X: fallo al exportar el objeto AI (Interfaz de la aplicación).  Motivo: el nombre de la ruta de exportación y del archivo es demasiado largo</error>
+<error id="726">T4X: fallo al exportar el objeto AI (Interfaz de la aplicación).  Motivo: exportación del archivo plmxml correcta</error>
+<error id="727">T4X: fallo al exportar el objeto AI (Interfaz de la aplicación).  Motivo: no se modificó el estatus en el objeto de petición de sincronización a 'Completado'.</error>
+<error id="728">T4X: fallo al importar el objeto AI (Interfaz de la aplicación). Motivo: no se pudo procesar la petición de publicación</error>
+<error id="729">T4X: fallo al importar el objeto AI (Interfaz de la aplicación). Motivo: No se pudo desbloquear el objeto petición</error>
+<error id="730">T4X: fallo al importar el objeto AI (Interfaz de la aplicación). Motivo: no se agregó el archivo plmxml al objeto de petición</error>
+<error id="731">T4X: fallo al importar el objeto AI (Interfaz de la aplicación). Motivo: no se pudo guardar el archivo importado</error>
+<error id="732">T4X: fallo al importar el objeto AI (Interfaz de la aplicación). Motivo: no se pudo importar el archivo plmxml</error>
+<error id="733">T4X: fallo al importar el objeto AI (Interfaz de la aplicación). Motivo: no hay ninguna ruta ni nombre de archivo correspondiente al archivo plmxml</error>
+<error id="734">T4X: fallo al importar el objeto AI (Interfaz de la aplicación). Motivo: no se pudo bloquear el objeto Interfaz de la aplicación para modificarlo</error>
+<error id="735">T4X: fallo al importar el objeto AI (Interfaz de la aplicación).  Motivo: no se pudo crear el objeto Petición de publicación</error>
+<error id="736">T4X: fallo al crear el objeto AI (Interfaz de la aplicación). Motivo: no se creó ni se encontró un objeto Interfaz de la aplicación del tipo %1$</error>
+<error id="737">T4X: fallo al crear el objeto AI (Interfaz de la aplicación). Motivo: no se especificó ningún valor correspondiente al argumento del manipulador: %1$</error>
+<error id="738">T4X: fallo al crear el objeto AI (Interfaz de la aplicación).  Motivo: no se puede agregar una Petición a la Interfaz de la aplicación existente</error>
+<error id="739">T4S: no se pudo exportar la Lista de materiales.</error>
+<error id="740">T4S: no se pudo exportar la orden de producción.</error>
+<error id="741">T4S: fallo al exportar la orden de producción. Motivo: se pueden procesar mediante este flujo de trabajo solamente los objetos de tipo Interfaz de la aplicación</error>
+<error id="742">T4S: fallo al importar la ruta. Motivo: no se puede realizar la importación de los datos de SAP porque no se completó satisfactoriamente la transferencia a SAP</error>
+<error id="743">T4X: se pueden procesar mediante este flujo de trabajo solamente los objetos de tipo Interfaz de la aplicación</error>
+<error id="744">T4X: error en la función ITK; consulte el archivo de registro %1$</error>
+<error id="745">T4S: no se satisfacen las reglas de negocio correspondientes a Ruta de SAP. Motivo: el contexto de colaboración no tiene ningún formulario de tipo %1$</error>
+<error id="746">T4X: se pueden procesar mediante este flujo de trabajo solamente los objetos de tipo Contexto de colaboración</error>
+<error id="800">T4X: no hay memoria suficiente para la asignación</error>
+<error id="801">T4X: la función ITK aprobó una marca de entrada nula</error>
+<error id="802">T4S: el objeto TC no es un tipo de clase &quot;ítem&quot;</error>
+<error id="803">T4S: el objeto TC no es un tipo de clase &quot;Revisión de ítem&quot;</error>
+<error id="804">T4S: el objeto TC no es un tipo de clase &quot;Conjunto de datos&quot;</error>
+<error id="805">T4S: el objeto TC no es un tipo de clase &quot;Revisión de la vista de BOM&quot;</error>
+<error id="806">T4S: el objeto TC no es un tipo de clase &quot;Formulario&quot;</error>
+<error id="807">T4S: el objeto %1$ está desprotegido y no se pudo modificar</error>
+<error id="808">T4S: no se pudo modificar el objeto %1$ porque faltaba un permiso de escritura</error>
+<error id="809">T4S: no se pudo modificar el objeto %1$</error>
+<error id="810">T4S: ya existe el objeto con el Id %1$. No se puede modificar el objeto</error>
+<error id="811">T4S: no se cambiará el nombre del objeto %1$ porque no contiene la pieza '%2$' del Id del ítem antiguo</error>
+<error id="820">T4S: el atributo de la línea de BOM no tiene un tipo definido</error>
+<error id="821">T4S: el atributo de la línea de BOM no es de tipo cadena</error>
+<error id="822">T4S: el atributo de la línea de BOM no es del tipo marca</error>
+<error id="850">T4S: no se encontró el símbolo UOM %1$ </error>
+<error id="851">T4S: error en la traducción del campo %1$, configuración regional %2$: la longitud del estatus %3$ no concuerda con la longitud del valor %4$</error>
+<error id="860">%1$: se alcanzó el número máximo de validaciones de Id de ítem, pero no se encontró ningún número libre. </error>
+<error id="861">%1$: no se adjuntó ninguna regla de nomenclatura al tipo de ítem %2$</error>
+<error id="862">T4X: error interno en el módulo IDGEN %1$</error>
+
+<error id="870">%1$: no se encontró ninguna implementación de la consulta del usuario (%2$) en el mapeo</error>
+</errors>
+</textsrv>

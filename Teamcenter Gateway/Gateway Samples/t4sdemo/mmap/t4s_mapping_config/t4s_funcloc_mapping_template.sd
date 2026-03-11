@@ -1,0 +1,293 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Functional Location Mapping
+#                See list of possible settings at the end of this file
+#
+# \file          t4s_funcloc_mapping_template.sd
+# \pre           For the Functional Location (FUNCLOC) transfer
+#                the following preference are used:
+#                  T4S_FunctionalLocationTypeList
+#                  T4S_FunctionalLocationMapping4<ItemRevisionType>
+#                  T4S_FunctionalLocationMapping2<ItemRevisionType>
+#                  T4S_FunctionalLocationFieldMapping2<RelationInformation>
+#
+
+namespace eval ::T4S::FUNCLOC::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_FuncLoc
+  namespace export SAP_FuncLoc2TC_Object
+  namespace export callCustomerRuleHandler
+
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::FUNCLOC::CUSTOM::MAPPING::TC_Object2SAP_FuncLoc
+  # \brief          Customer specific Functional Location mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         kh, 25.10.2005
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_FuncLoc {TransactionId ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::FUNCLOC::CUSTOM::MAPPING::TC_Object2SAP_FuncLoc starts"
+
+    #set ::SAPDat(FUNCLOC:PARAMETER:FUNCLOC)        "" ; # Functional Location ID; Must not be empty!
+    set ItemID                                      [string toupper [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:items_tag:$ItemType" "item_id"]]
+    set FuncLocID                                   [string toupper [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAP2FuncNo"]]
+    #
+    # In the case of a transaction that is based on a valid functional location id (like DISPLAY) this function returns with ERROR, 
+    # if the functional location id is empty.
+    #
+    if {$::TcData(GatewayMode) eq "Portal" && ($::TcData(Portal:Action) eq "DISPLAY" || $::TcData(Portal:Action) eq "PSB")} {
+        if {$FuncLocID eq "" } {
+           ::T4X::CORE::storeMessage2 MAPPING "Please specify SAP FuncLoc ID!" ERROR
+           return "ERROR" 
+        }
+    }
+
+    if {$FuncLocID eq "" } {
+      # Functional location requires a special format for the ID.
+      # In order to create different Func Loc IDs, use the current second as last two characters:
+      set T4S_time_sec                              [clock format [clock seconds] -format "%S"]
+      set T4S_time_day                              [clock format [clock seconds] -format "%j"]
+      set T4S_time_pm_am                            [clock format [clock seconds] -format "%p"]
+      set FuncLocID                                 "TPFL-${T4S_time_day}-${T4S_time_pm_am}-$T4S_time_sec"
+    }
+    set ::SAPDat(FUNCLOC:PARAMETER:FUNCLOC)         $FuncLocID
+    set ::SAPDat(FUNCLOC:DATA_GENERAL:DESCRIPT)     [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAP2Description"]
+    if {[string length $::SAPDat(FUNCLOC:DATA_GENERAL:DESCRIPT)] == 0} {
+      set ::SAPDat(FUNCLOC:DATA_GENERAL:DESCRIPT)     [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "object_name"]
+    }
+
+    set ::SAPDat(FUNCLOC:DATA_SPECIFIC:CATEGORY)    $::T4S_Defaults(FuncLoc_Category)   ;# Functional location category
+    set ::SAPDat(FUNCLOC:DATA_SPECIFIC:STRIND)      $::T4S_Defaults(FuncLoc_Struct_Ind) ;# Functional location structure indicator
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::FUNCLOC::CUSTOM::MAPPING::TC_Object2SAP_FuncLoc returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::FUNCLOC::CUSTOM::MAPPING::SAP_FuncLoc2TC_Object
+  # \brief          Customer specific functional location reverse mapping function template
+  # \author         J.S., 20040502
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          FuncLocNumber SAP functional location number in the internal format
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_FuncLoc2TC_Object {TransactionId ItemType ItemRevisionType Status FuncLocNumber args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set MappingStatus "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::FUNCLOC::CUSTOM::MAPPING::SAP_FuncLoc2TC_Object starts with $TransactionId $Status $FuncLocNumber"
+    set ExternalFuncLocNumber [::TPSAP::FUNCLOC::getExternalNumber $FuncLocNumber]
+
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute FunctionalLocation "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master" SAP2SentFUNCToSAP $Status
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute FunctionalLocation "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master" SAP2FuncNo $ExternalFuncLocNumber
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute FunctionalLocation "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master" SAP2SentFUNCToSAP [clock format [clock seconds] -format "%Y-%m-%d %R"]
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::FUNCLOC::CUSTOM::MAPPING::SAP_FuncLoc2TC_Object returns $Status"
+    return $MappingStatus
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::FUNCLOC::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief          Customer specific functional location RuleHandler function template
+  #
+  # \author         kh, 25.10.2005
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  #
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments 
+  #                 named "-user_rule". If the argument is not specified the value 
+  #                 is "Default"
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {Function Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    set Decision "EPM_nogo"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::FUNCLOC::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $ItemType $ItemRevisionType"
+
+    # Here you can add your test conditions (see the other mapping files for examples):
+    set Decision "EPM_go"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::FUNCLOC::CUSTOM::MAPPING::callCustomerRuleHandler returns $Decision"
+    return $Decision
+  }
+}
+
+#  Examples for possible settings for Functional Location:
+#
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:AUTHGRP) "" ; # Technical object authorization group
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:OBJECTTYPE) "" ; # Type of Technical Object
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:INVENTORY) "" ; # Inventory number
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:OBJ_SIZE) "" ; # Size/dimension
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:OBJ_WEIGHT) "" ; # Weight of object
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:UNIT_OF_WT) "" ; # Unit of weight
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:UNIT_ISO) "" ; # ISO code for unit of measurement
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:ACQDATE) "" ; # Acquisition date
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:ACQUISVAL) "" ; # Acquisition value
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:CURRENCY) "" ; # Currency Key
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:CURR_ISO) "" ; # ISO currency code
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:MANFACTURE) "" ; # Manufacturer of asset
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:MANCOUNTRY) "" ; # Country of manufacture
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:COUNTR_ISO) "" ; # Country ISO code
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:MANSERNO) "" ; # Manufacturer serial number
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:MANMODEL) "" ; # Manufacturer model number
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:CONSTYEAR) "" ; # Year of construction
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:CONSTMONTH) "" ; # Month of construction
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:START_FROM) "" ; # Start-up Date of the Technical Object
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:PLANPLANT) "" ; # Maintenance Planning Plant
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:CONSTTYPE) "" ; # Construction type material of the object
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:MANPARNO) "" ; # Manufacturer part number
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:PLANGROUP) "" ; # Planner Group for Customer Service and Plant Maintenance
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:CATPROFILE) "" ; # Catalog Profile
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:WORK_CTR) "" ; # Object ID of the Work Center
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:DESCRIPT) "" ; # Description of technical object
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:ABCINDIC) "" ; # ABC indicator for technical object
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:SORTFIELD) "" ; # Sort field
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:MAINTPLANT) "" ; # Maintenance plant
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:MAINTLOC) "" ; # Asset location
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:MAINTROOM) "" ; # Room
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:PLSECTN) "" ; # Plant section
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:PP_WKCTR) "" ; # Object ID of PP work center
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:BUS_AREA) "" ; # Business Area
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:COSTCENTER) "" ; # Cost Center
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:WBS_ELEM) "" ; # Work breakdown structure element (WBS element)
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:COMP_CODE) "" ; # Company Code
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:ASSET_NO) "" ; # Main asset number
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:SUB_NUMBER) "" ; # Asset sub-number
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:STANDORDER) "" ; # Standing order number
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:SETTLORDER) "" ; # Settlement order
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:SALES_ORG) "" ; # Sales organization
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:DISTR_CHAN) "" ; # Distribution channel
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:DIVISION) "" ; # Division
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:SALES_OFF) "" ; # Sales office
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:SALES_GRP) "" ; # Sales group
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:READ_CRDAT) "" ; # Date on which the record was created
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:READ_CRNAM) "" ; # Name of Person who Created the Object
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:READ_CHDAT) "" ; # Last changed on
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:READ_CHNAM) "" ; # Name of person who changed object
+#     set ::SAPDat(FUNCLOC:DATA_GENERAL:READ_ADRNR) "" ; # Address number
+#     #
+#     # DATA_GENERALX->BAPI_ITOBX
+#     #
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:AUTHGRP) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:OBJECTTYPE) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:INVENTORY) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:OBJ_SIZE) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:OBJ_WEIGHT) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:UNIT_OF_WT) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:UNIT_ISO) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:ACQDATE) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:ACQUISVAL) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:CURRENCY) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:CURR_ISO) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:MANFACTURE) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:MANCOUNTRY) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:COUNTR_ISO) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:MANSERNO) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:MANMODEL) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:CONSTYEAR) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:CONSTMONTH) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:START_FROM) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:PLANPLANT) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:CONSTTYPE) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:MANPARNO) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:PLANGROUP) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:CATPROFILE) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:WORK_CTR) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:DESCRIPT) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:ABCINDIC) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:SORTFIELD) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:MAINTPLANT) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:MAINTLOC) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:MAINTROOM) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:PLSECTN) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:PP_WKCTR) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:BUS_AREA) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:COSTCENTER) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:WBS_ELEM) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:COMP_CODE) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:ASSET_NO) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:SUB_NUMBER) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:STANDORDER) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:SETTLORDER) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:SALES_ORG) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:DISTR_CHAN) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:DIVISION) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:SALES_OFF) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:SALES_GRP) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:READ_CRDAT) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:READ_CRNAM) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:READ_CHDAT) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:READ_CHNAM) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_GENERALX:READ_ADRNR) "" ; # Updated information in related user data field
+#     #
+#     # DATA_SPECIFIC->BAPI_ITOB_FL_ONLY
+#     #
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFIC:STRIND) "" ; # Functional location structure indicator
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFIC:CATEGORY) "" ; # Functional location category
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFIC:SUPFLOC) "" ; # Superior functional location
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFIC:EQINSTALL) "" ; # Installation of equipment allowed at the functional location
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFIC:EQSINGLE) "" ; # Single equipment installation at functional location
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFIC:POSNR) "" ; # Position in superior technical object
+#     #
+#     # DATA_SPECIFICX->BAPI_ITOB_FL_ONLYX
+#     #
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFICX:FUNCLOC) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFICX:LABEL_SYST) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFICX:STRIND) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFICX:CATEGORY) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFICX:SUPFLOC) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFICX:EQINSTALL) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFICX:EQSINGLE) "" ; # Updated information in related user data field
+#     set ::SAPDat(FUNCLOC:DATA_SPECIFICX:POSNR) "" ; # Updated information in related user data field

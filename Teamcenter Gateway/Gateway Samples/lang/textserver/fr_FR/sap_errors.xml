@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2001 Electronic Data Systems Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_errors.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<!--  SAP                                            - Error Codes 212000 - 212999 -->
+<errors module="sap" error_base="212000">
+<error id="0">Erreur de communication interne dans module T4X '%1$'</error>
+<error id="1">T4S: Echec de connexion SAP. Message SAP: %1$</error>
+<error id="2">Pas de licence Teamcenter Gateway disponible (T4S/T4S4/T4O/T4EA)</error>
+
+<error id="4">Erreur de transaction inconnue</error>
+<error id="5">T4S: Pas de données de connexion SAP spécifiées</error>
+<error id="6">T4S: Erreur de transfert de données SAP</error>
+<error id="7">T4X: La nouvelle valeur d'un attribut d'objet a été tronquée à la longueur de l'attribut</error>
+<error id="8">T4X: Erreur à la ligne de configuration: %1$</error>
+  
+<error id="9">T4X: TypeClasseObjet non pris en charge</error>
+<error id="10">T4X: Mode non pris en charge</error>
+<error id="11">T4X: L'argument de pointeur spécifié est vide</error>
+<error id="12">T4X: Argument workflow non valable =%1$ valeur=%2$</error>
+<error id="13">T4X: Impossible d'attacher une règle de révision temporaire à la cible. Raison: %1$</error>
+<error id="14">T4X: Configuration d'effectivité de règle de révision non prise en charge (%1$)</error>
+<error id="15">%1$: Impossible de suivre la référence spécifiée (%2$) vers la règle de révision temporaire.</error>
+<error id="16">T4X: Impossible de suivre la relation ou référence spécifiée (%1$) jusqu'à l'objet cible (%2$).</error>
+
+<!-- ################################################# -->
+<error id="19">Erreur de communication interne. Raison: échec d'authentification de %1$, veuillez valider la configuration d'authentification.</error>
+<error id="20">Erreur de communication interne. Raison: partenaire de communication %1$ non atteint. Détails: %2$</error>
+<error id="21">Erreur de communication interne. Raison: délai d'attente expiré pour la communication avec le système externe.</error>
+<error id="22">%1$: Statut de transfert non valable (%2$) détecté.</error>
+<error id="23">%1$: Fonction de menu sélectionnée/configurée non prise en charge.</error>
+<!-- T4X_MODULE_ERROR for module based messages -  used to bypass Internationalisation -->
+<error id="25">%1$(%2$): %3$</error>
+<!-- T4X_SYSTEM_ERROR for system based messages - used to bypass Internationalisation -->
+<error id="26">%1$: %2$</error>
+
+<!-- ################################################# -->
+<error id="30">Echec de vérification des règles de gestion pour le champ obligatoire (%1$).</error>
+<error id="31">Echec de vérification des règles de gestion pour existence (%1$).</error>
+
+<error id="40">%1$: Impossible d'appeler la fonction %2$, la fonction n'est pas enregistrée/disponible.</error>
+
+
+<!-- ################################################# -->
+<!-- ## New messages for generic transfer ############ -->
+<!-- ################################################# -->
+<error id="100">Aucune connexion %1$ valide</error>
+<error id="101">Aucune donnée de connexion %1$ spécifiée</error>
+<error id="102">%1$: Echec de la connexion. Raison: %2$</error>
+
+<error id="103">%1$: Echec de mise à jour de %2$.</error>
+
+<error id="105">%1$: Les règles de gestion de la mise à jour de %2$ pour %3$ ne sont pas réunies. Raison: %4$</error>
+<error id="106">%1$: Type d'objet Teamcenter %2$ non configuré pour transfert %3$</error>
+<error id="107">%1$: Attention: Aucun objet de transfert trouvé pour le transfert %2$.</error>
+
+<!-- ################################################# -->
+<error id="110">Echec d'importation d'objet externe (%1$). Raison: %2$</error>
+<error id="111">Echec de création de travail batch. Raison: Service batch non atteint.</error>
+<error id="112">Echec de création de travail batch. Raison: Service batch désactivé.</error>
+<error id="113">La connexion EA active ne correspond pas à l'action voulue.</error>
+<error id="114">Pas de connexion EA active/préférée.</error>
+
+
+
+<!-- ################################################# -->
+<error id="200">T4S: Echec de mise à jour de master de matériau SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="201">T4S: Les règles de gestion de mise à jour de master de matériau SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="202">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert de master de matériau SAP</error>
+<error id="203">T4S: Pas de connexion SAP valable</error>
+<error id="204">T4S: Pas de master de matériau SAP valable</error>
+<error id="205">T4S: Propriété Runtime pour master de matériau SAP non défini</error>
+<error id="300">T4S: Echec de mise à jour d'enregistrement d'infos de document SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="301">T4S: Les règles de gestion de mise à jour d'enregistrement d'infos de document SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="302">T4S: Erreur de règle de révision dans fonction d'enregistrement d'infos sur document</error>
+<error id="303">T4S: Aucune révision pour la règle de révision spécifiée; l'article a été ignoré</error>
+<error id="304">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert d'enregistrement Infos sur document SAP</error>
+<error id="400">T4S: Echec de mise à jour de Nomenclature SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="401">T4S: Les règles de gestion de mise à jour de Nomenclature SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="403">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert de Nomenclature SAP</error>
+
+<error id="405">%1$: Echec de mise à jour de %2$. Raison: La Nomenclature Teamcenter pour %3$ est vide, le transfert a donc été annulé</error>
+<error id="406">%1$: Echec de mise à jour de %2$. Raison: La Nomenclature Teamcenter pour %3$(%4$) a déconfiguré des lignes de Nomenclature, le transfert a donc été annulé</error>
+<error id="407">%1$: Aucun objet cible lié n'a été trouvé pour le transfert de Nomenclature avec règle de variante, le transfert a été annulé </error>
+<error id="408">T4X: La Nomenclature a plusieurs contextes de configurateur de produit en conflit affectés à l’un des en-têtes de la Nomenclature parent, le transfert a donc été abandonné</error>
+
+<error id="410">T4S: Echec de mise à jour de Nomenclature d'ordre SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="411">T4S: Les règles de gestion de mise à jour de Nomenclature d'ordre SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="413">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert de Nomenclature d'ordre SAP</error>
+<error id="420">T4S: Echec de mise à jour de Nomenclature d'équipement SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="421">T4S: Les règles de gestion de mise à jour de Nomenclature d'équipement SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="423">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert de Nomenclature d'équipement SAP</error>
+<error id="500">T4S: Echec de mise à jour de master de modification SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="501">T4S: Les règles de gestion de mise à jour de master de modification SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="502">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert de master de modification SAP</error>
+<error id="540">T4S: Echec de mise à jour de master d'équipement SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="541">T4S: Les règles de gestion de mise à jour de master d'équipement SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="542">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert de master d'équipement SAP</error>
+<error id="560">T4S: Echec de mise à jour d'emplacement fonctionnel SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="561">T4S: Les règles de gestion de mise à jour d'emplacement fonctionnel SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="562">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert d'emplacement fonctionnel SAP</error>
+<error id="563">T4S: Echec de mise à jour d'enregistrement des infos d'achat SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="564">T4S: Les règles de gestion de mise à jour d'enregistrement d'infos d'achat SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="565">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert d'enregistrement des infos d'achat SAP</error>
+<error id="570">T4S: Echec de mise à jour de fournisseur SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="571">T4S: Les règles de gestion de mise à jour de fournisseur SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="572">T4S: Type d'objet Teamcenter %1$ non configuré pour transfert de fournisseur SAP</error>
+<error id="575">T4S: Echec de mise à jour d'objet générique SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="576">T4S: Les règles de gestion de mise à jour d'objet générique SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="580">T4S: Echec de mise à jour de Nomenclature générique SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="581">T4S: Les règles de gestion de mise à jour de Nomenclature générique SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="585">T4S: Echec de mise à jour de batch de matériau SAP. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="586">T4S: Les règles de gestion de mise à jour de batch de matériau SAP pour %1$ ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="701">T4S: Echec d'exportation d'objet AI. Raison: %1$</error>
+<error id="702">T4S: Echec d'importation d'objet AI. Raison: %1$</error>
+<error id="704">T4S: Les règles de gestion pour routage SAP ne sont pas respectées. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="707">T4S: Echec d'exportation de l'ordre de production. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="708">T4X: Echec de création d'objets AI. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="709">T4S: Echec d'ajout de formulaire. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="710">T4S: Echec d'exportation de routage. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="711">T4S: Echec d'importation de routage. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="712">T4S: Echec d'exportation de Nomenclature. Pour plus de détails, consultez les fichiers journaux.</error>
+<error id="720">T4S: Type non pris en charge. Doit être Ordre de production, Routage ou Nomenclature</error>
+<error id="721">T4X: Echec d'exportation d'objet AI. Raison: Objet de requête de synchro introuvable</error>
+<error id="722">T4X: Echec d'exportation d'objet AI. Raison: Fichier PLMXML à exporter introuvable</error>
+<error id="723">T4X: Echec d'exportation d'objet AI. Raison: Nom de volume du fichier à exporter introuvable</error>
+<error id="724">T4X: Echec d'exportation d'objet AI. Raison: Variable d'environnement TEMP introuvable</error>
+<error id="725">T4X: Echec d'exportation d'objet AI. Raison: Chemin + nom de fichier exporté trop long</error>
+<error id="726">T4X: Echec d'exportation d'objet AI. Raison: Echec d'exportation de fichier PLMXML</error>
+<error id="727">T4X: Echec d'exportation d'objet AI. Raison: Impossible de changer le statut de l'objet requête de synchro en 'Achevé'</error>
+<error id="728">T4X: Echec d'importation d'objet AI. Raison: Impossible de traiter la requête de publication</error>
+<error id="729">T4X: Echec d'importation d'objet AI. Raison: Impossible de déverrouiller l'objet requête</error>
+<error id="730">T4X: Echec d'importation d'objet AI. Raison: Impossible d'ajouter le fichier PLMXML à l'objet requête</error>
+<error id="731">T4X: Echec d'importation d'objet AI. Raison: Impossible de sauvegarder le fichier importé</error>
+<error id="732">T4X: Echec d'importation d'objet AI. Raison: Impossible d'importer le fichier PLMXML</error>
+<error id="733">T4X: Echec d'importation d'objet AI. Raison: Pas de chemin et de nom de fichier pour fichier PLMXML</error>
+<error id="734">T4X: Echec d'importation d'objet AI. Raison: Impossible de verrouiller l'objet AI pour modification</error>
+<error id="735">T4X: Echec d'importation d'objet AI. Raison: Impossible de créer l'objet requête de publication</error>
+<error id="736">T4X: Echec de création d'objet AI. Raison: Impossible de créer ou de trouver un objet AI de type %1$</error>
+<error id="737">T4X: Echec de création d'objet AI. Raison: Aucune valeur spécifiée pour argument de fonction: %1$</error>
+<error id="738">T4X: Echec de création d'objet AI. Raison: Impossible d'ajouter la requête à l'objet AI existant</error>
+<error id="739">T4S: Exportation de Nomenclature non réussie</error>
+<error id="740">T4S: Exportation d'ordre de production non réussie</error>
+<error id="741">T4S: Echec d'exportation d'ordre de production. Raison: seuls des objets de type Interface d'application peuvent être traités par ce Traitement (Workflow)</error>
+<error id="742">T4S: Echec d'importation de routage. Raison: Impossible d'effectuer l'importation des données SAP car le transfert vers SAP n'a pas réussi</error>
+<error id="743">T4X: Seuls des objets de type Interface d'application peuvent être traités par ce Traitement (Workflow)</error>
+<error id="744">T4X: Erreur dans la fonction ITK; consultez le fichier journal %1$</error>
+<error id="745">T4S: Les règles de gestion pour le routage SAP ne sont pas satisfaites. Raison: CC n'a pas de formulaire de type %1$</error>
+<error id="746">T4X: Seuls des objets de type Contexte de collaboration peuvent être traités par ce Traitement (Workflow)</error>
+<error id="800">T4X: Pas assez de mémoire pour l'allocation</error>
+<error id="801">T4X: Fonction ITK a transmis une balise d'entrée NULL</error>
+<error id="802">T4S: L'objet TC n'est pas de type de classe &quot;Article&quot;</error>
+<error id="803">T4S: L'objet TC n'est pas de type de classe &quot;RévisionArticle&quot;</error>
+<error id="804">T4S: L'objet TC n'est pas de type de classe &quot;Jeu de données&quot;</error>
+<error id="805">T4S: L'objet TC n'est pas de type de classe &quot;Révision Vue de Nomenclature&quot;</error>
+<error id="806">T4S: L'objet TC n'est pas de type de classe &quot;Formulaire&quot;</error>
+<error id="807">T4S: L'objet %1$ est bloqué et n'a pas été modifié</error>
+<error id="808">T4S: L'objet %1$ n'a pas été modifié en raison de droits d'écriture manquants</error>
+<error id="809">T4S: L'objet %1$ n'a pas pu être modifié</error>
+<error id="810">T4S: L'objet dont l'ID est %1$ existe déjà. Impossible de modifier l'objet</error>
+<error id="811">T4S: L'objet %1$ ne sera PAS renommé car son nom ne contient pas: '%2$' de l'ancien ID d'article</error>
+<error id="820">T4S: L'attribut de ligne de Nomenclature n'est pas du type défini</error>
+<error id="821">T4S: L'attribut de ligne de Nomenclature n'est pas du type chaîne</error>
+<error id="822">T4S: L'attribut de ligne de Nomenclature n'est pas du type balise</error>
+<error id="850">T4S: Le symbole UOM %1$ est introuvable</error>
+<error id="851">T4S: Erreur de conversion pour le champ %1$, paramètre régional %2$: la longueur du statut %3$ ne correspond pas à la longueur de valeur %4$</error>
+<error id="860">%1$: Le nombre maxi de validations d'ID d'article est atteint, plus de numéro disponible</error>
+<error id="861">%1$: Pas de règle de dénomination attachée au type d'article %2$</error>
+<error id="862">T4X: Erreur interne dans le module IDGEN %1$</error>
+
+<error id="870">%1$: Pas de mise en oeuvre trouvée pour la requête utilisateur (%2$) dans la correspondance</error>
+</errors>
+</textsrv>

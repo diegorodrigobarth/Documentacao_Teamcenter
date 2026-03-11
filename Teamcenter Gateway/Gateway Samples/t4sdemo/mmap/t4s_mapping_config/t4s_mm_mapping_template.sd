@@ -1,0 +1,1949 @@
+##
+#===================================================
+# \copyright     2014-2021
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         Mapping file for T4S material master transfer
+#                See list of possible settings at the end of this file
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred 
+#                and additional information about the current transaction. 
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n 
+#                SAP attributes can be read from \c ::SAPDat using function \c ::T4S::TC::MAPPING::SAPFieldMapping.\n
+#                SAP attributes can be written to \c ::SAPDat with \c set \c ::SAPDat(<key>) \c value.\n 
+#
+# \pre           For the material master transfer the following preferences are used:
+#                \li \c T4S_MaterialMasterTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_MaterialMasterMapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_MaterialMasterMapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_MaterialMasterFieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+# \author        M.L., 20130403
+#
+#
+
+namespace eval ::T4S::MM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_MaterialMaster
+  namespace export SAP_MaterialMaster2TC_Object
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster
+  # \brief          Customer specific material master mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         J.S., 20040903
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_MaterialMaster {TransactionId ItemType ItemRevisionType args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster starts with $ItemType"
+    #
+    # Check for part type
+    # 
+    if {$ItemRevisionType == $::T4S_Defaults(CommercialPartType)} {
+      #
+      # Call CommercialPart specific mapping function
+      #
+      set rc [TC_Object2SAP_MaterialMaster_CommercialPart $TransactionId $ItemType $ItemRevisionType $args]
+      if { $rc ne "OK" } {
+        return $rc
+      }
+    } elseif {$ItemRevisionType == $::T4S_Defaults(ManufacturerPartType)} {
+      #
+      # Call ManufacturerPart specific mapping function
+      #
+      set rc [TC_Object2SAP_MaterialMaster_ManufacturerPart $TransactionId $ItemType $ItemRevisionType $args]
+      if { $rc ne "OK" } {
+        return $rc
+      }
+    } else {
+      #
+      # Standard MM transfer mapping function
+      #
+      set rc [TC_Object2SAP_MaterialMaster_Standard $TransactionId $ItemType $ItemRevisionType $args]
+      if { $rc ne "OK" } {
+        return $rc
+      }
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster Returns"
+    #::T4X::CORE::storeUserMessage "ERROR" "919002" ""
+    #::T4X::CORE::storeUserMessage "ERROR" "919003" "Text1" "Text2" "Text3"
+    #::T4X::CORE::storeUserMessage "ERROR" "919004" "Text1" "Text2" "Text3" "Text4" "Text5"
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_Standard
+  # \brief          Customer specific material master mapping function template for standard parts
+  #
+  # \note           The material plant will be taken from the item revision master form field "sap2Plant"  
+  #                 if the value equals  "" the default setting of the variable ::T4S_Defaults(PlantId), if any given, will be used for plant
+  #                 No plant will be set if neither sap2Plant nor ::T4S_Defaults(PlantId) is set
+  #                 
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         KH, 20091216
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_MaterialMaster_Standard {TransactionId ItemType ItemRevisionType args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_Standard starts with $ItemType"
+    
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ItemRevComplete: '$ItemRevComplete' ++++++++++"
+  
+    #
+    # Standard MM Transfer
+    #
+    set ::SAPDat(Material:HeadData:MATERIAL)     [string toupper [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SAPMatNo"]]
+    set SendToSap                                [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SentMMToSAP"]
+    
+    # Set the Industry sector and Material type to the default values (defined in file t4s_mapping_config.sd):
+    set ::SAPDat(Material:HeadData:IND_SECTOR)        $::T4S_Defaults(Industry)
+    set ::SAPDat(Material:HeadData:MATL_TYPE)         $::T4S_Defaults(SAPMaterialType)     
+    
+    # This field is good for testing because it is not constrained in most SAP systems:
+    set ::SAPDat(Material:MaraData:OLD_MAT_NO)     [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SAP2OldMatNo"]
+      
+    # For RevLevel Testing
+    set T4S_ECN                                    [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SAPChangeNo"]
+    set T4S_RevLev                                 [::T4X::TC::MAPPING::FieldMapping $ItemRev "item_revision_id"]
+    set ::SAPDat(Material:Parameter:CHANGE_NO)            $T4S_ECN
+    set ::SAPDat(Material:Parameter:REVISION_LEVEL_NEW)   $T4S_RevLev
+    set ::SAPDat(Material:HeadData:SALES_VIEW)            "X"
+
+    # Set the views for this SAP Material Master:
+    set ::SAPDat(Material:HeadData:BASIC_VIEW)        "X" ;# Basic Data View
+
+    set ::SAPDat(Material:MaraData:CAD_ID)            "X" ;# CAD indicator
+
+    set ItemUnitOfMeasure     [string toupper [::T4X::TC::MAPPING::FieldMapping $Item "ItemUnitOfMeasure"]]
+    #
+    # In addition it is necessary to remove the Teamcenter template prefix in this case "SAP2" (used by the T4S Demo feature)
+    # In the case that there are more than one prefix used during the UOM definition, the following line needs to be repeated 
+    # for each used Teamcenter feature definition.
+    #
+    # If UOMs are defined in lower case letters (m, kg...), they have to be converted before sending them to SAP!
+    # 
+    if {[string match -nocase "SAP2*" $ItemUnitOfMeasure]} {
+      set ItemUnitOfMeasure     [string range $ItemUnitOfMeasure 4 end]
+    }
+    if {$ItemUnitOfMeasure eq ""} {
+      set ItemUnitOfMeasure   $::T4S_Defaults(BaseUnit)   ;# Default value
+    }
+
+    # 
+    # Workaround for issue with using PC during the transfer is logged in in English to the SAP system 
+    # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+    # 
+    if {$ItemUnitOfMeasure eq "PC"} {
+      if {$::TcData(GatewayMode) eq "Portal"} {
+        if {$::TcData(Portal:Action) eq "CREATE_HID" || $::TcData(Portal:Action) eq "CHANGE_HID"} {
+          set ItemUnitOfMeasure ST ;# "ST" is the abbreviation for the German word "Stück" (pieces)
+          # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+        }
+      } elseif {$::TcData(GatewayMode) eq "Workflow"} {
+        set ItemUnitOfMeasure ST ;# "ST" is the abbreviation for the German word "Stück" (pieces)
+        # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+      }
+    }
+
+    # Either set "BASE_UOM" or "BASE_UOM_ISO" (or both consistently):
+    set ::SAPDat(Material:MaraData:BASE_UOM)       $ItemUnitOfMeasure
+    #set ::SAPDat(Material:MaraData:BASE_UOM_ISO)   ""
+
+    # Set the plant if specified in master form
+    set Plant [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "sap2Plant"]
+    if {$Plant ne ""} {
+      set ::SAPDat(Material:HeadData:QUALITY_VIEW)  "X" ; # Quality Management View
+      set ::SAPDat(Material:MarcData:PLANT)         $Plant
+    } else {
+      if {[info exists ::T4S_Defaults(PlantId)]} {
+          set ::SAPDat(Material:HeadData:QUALITY_VIEW)  "X" ; # Quality Management View
+          set ::SAPDat(Material:MarcData:PLANT)         $::T4S_Defaults(PlantId)
+      }
+    }
+    
+    #
+    # L10N Example Demo (works only with the SAP2_T4S_Item from the t4sdemo feature)
+    #
+    set PropName "sap2MultiLangDesc"
+    set ListOfLocales [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "${PropName}:L10N_list"]
+    if {[llength $ListOfLocales] > 0} {
+      foreach Locale $ListOfLocales {
+        set LanguageIso ""
+        set LocalizedValue    [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "${PropName}:L10N_${Locale}"]
+        set TranslationStatus [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "${PropName}:L10N_${Locale}_Status"]
+        tpwrite "Property \"${PropName}\", Locale \"${Locale}\": \"${LocalizedValue}\", Status: \"${TranslationStatus}\""
+        # other actions like transfer to SAP longtext…
+        if {$TranslationStatus eq "Approved" || $TranslationStatus eq "Master"} {
+          switch -exact -- $Locale {
+            en_US {
+              set LanguageIso "EN"
+            }
+            de_DE {
+              set LanguageIso "DE"
+            }
+            fr_FR {
+              set LanguageIso "FR"
+            }
+            it_IT {
+              set LanguageIso "IT"
+            }
+          }
+        }
+        if {[string length $LanguageIso] > 0} {
+          set LangIndex [llength [array names ::SAPDat Material:MaktData:LANGU_ISO:*]]
+          if {[string length $::SAPDat(Material:MaktData:MATL_DESC:$LangIndex)] > 0} {
+            incr LangIndex
+          }
+          set ::SAPDat(Material:MaktData:LANGU_ISO:$LangIndex)    $LanguageIso
+          set ::SAPDat(Material:MaktData:MATL_DESC:$LangIndex)    $LocalizedValue
+        }
+      }
+    } else {
+      #
+      # Set the MM description:
+      set MM_Desc  [::T4X::TC::MAPPING::FieldMapping $Item "object_name"]     
+      set ::SAPDat(Material:MaktData:LANGU_ISO:1)    "EN"
+      set ::SAPDat(Material:MaktData:MATL_DESC:1)    "EN: $MM_Desc"
+      set ::SAPDat(Material:MaktData:LANGU_ISO:2)    "DE"
+      set ::SAPDat(Material:MaktData:MATL_DESC:2)    "DE: $MM_Desc"
+      set ::SAPDat(Material:MaktData:LANGU_ISO:3)    "FR"
+      set ::SAPDat(Material:MaktData:MATL_DESC:3)    "FR: $MM_Desc"
+    }
+
+    #
+    # SAP classification based on Teamcenter classification
+    # including sample of MultiTransfer for INSPECTIONCTRL
+    #
+    if {[info exists ::T4S_Defaults(MMClassification)] && [string tolower $::T4S_Defaults(MMClassification)] eq "advanced"} {
+      mapAdvancedClassification $ItemRevisionType
+    } else {
+      mapBasicClassification $ItemRevisionType
+    }
+    #
+    # end of Classification example
+    #
+
+    # Example for a popup error message:
+    if {($::TcData(GatewayMode) eq "Portal") && ($::TcData(Portal:Action) eq "CHANGE_HID") && ($::SAPDat(Material:HeadData:MATERIAL) eq "")} {
+      # I.e. you pressed "Change direct" in the T4S GUI and the attribute SentMMToSap is empty
+      ::T4X::CORE::storeMessage2 MAPPING "With this ItemRevision, no Material Master has been created yet" ERROR
+      return "ERROR"
+    }
+
+    #extractVariantProfileInformation $TransactionId $ItemType $ItemRevisionType
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_Standard Returns"
+
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_CommercialPart
+  # \brief          Customer specific material master mapping function template for commercial parts
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         KH, 20091216
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_MaterialMaster_CommercialPart {TransactionId ItemType ItemRevisionType args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_CommercialPart starts with $ItemType"
+    
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ItemRevComplete: '$ItemRevComplete' ++++++++++"
+  
+    set CommercialPartForm  "$ItemRevisionType:$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ CommercialPartForm: '$CommercialPartForm' ++++++++++"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ CommercialPartMatNr: '[::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SAPMatNo"]' ++++++++++"
+    
+    #set ManufacturerPart "$Item:vendorparts:ManufacturerPart"
+    set ManufacturerPart "$ItemRev:vendorparts:ManufacturerPart"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPart: '$ManufacturerPart' ++++++++++" 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerVendorPartNr: '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPart "vendor_part_num"]' ++++++++++" 
+    
+    
+    set ManufacturerPartRevForm "$ItemRev:vendorparts:ManufacturerPart:revision_list:ManufacturerPart Revision:$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPartRevForm: '$ManufacturerPartRevForm' ++++++++++" 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPartRevMatNr: '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPartRevForm "SAPMatNo"]' ++++++++++"
+      
+    #set Vendor "$Item:vendors:Vendor"
+    set Vendor "$ItemRev:vendors:Vendor"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Vendor: '$Vendor' ++++++++++"        
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ VendorId: 'TP-[::T4X::TC::MAPPING::FieldMapping $Vendor "item_id"]' ++++++++++"        
+                  
+    set SendToSap                                [::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SentMMToSAP"]
+
+    set ::SAPDat(Material:HeadData:IND_SECTOR)   $::T4S_Defaults(Industry)
+    set ::SAPDat(Material:HeadData:MATL_TYPE)    $::T4S_Defaults(Commercial_MM_Type)
+    
+    # material number
+    set ::SAPDat(Material:HeadData:MATERIAL)     [string toupper [::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SAPMatNo"]]
+    
+    # Mfr part profile
+    set ::SAPDat(Material:MaraData:MANUF_PROF) $::T4S_Defaults(MfrPartProfile)
+    # Material group
+    set ::SAPDat(Material:MaraData:MATL_GROUP) $::T4S_Defaults(VendorPartMatGroup)
+    # Manufacturer number = vendor id
+    set ::SAPDat(Material:MaraData:MFR_NO) "TP-[string toupper [::T4X::TC::MAPPING::FieldMapping $Vendor "item_id"]]"
+    # Purchasing group
+    set ::SAPDat(Material:MarcData:PUR_GROUP) $::T4S_Defaults(PurchasingGroup)
+    # Plant
+    set ::SAPDat(Material:MarcData:PLANT) $::T4S_Defaults(VendorPlant)
+    # Manufacturer part number = manufacturer part number TC
+    set ::SAPDat(Material:MaraData:MANU_MAT) "[string toupper [::T4X::TC::MAPPING::FieldMapping $ManufacturerPart "vendor_part_num"]]"     
+    
+    set ::SAPDat(Material:HeadData:PURCHASE_VIEW)     "X" ; # Purchasing View
+
+
+
+    set ::SAPDat(Material:MaraData:CAD_ID)            "X" ;# CAD indicator
+
+    set ItemUnitOfMeasure     [string toupper [::T4X::TC::MAPPING::FieldMapping $Item "ItemUnitOfMeasure"]]
+    #
+    # In addition it is necessary to remove the Teamcenter template prefix in this case "SAP2" (used by the T4S Demo feature)
+    # In the case that there are more than one prefix used during the UOM definition, the following line needs to be repeated 
+    # for each used Teamcenter feature definition.
+    #
+    # If UOMs are defined in lower case letters (m, kg...), they have to be converted before sending them to SAP!
+    # 
+    if {[string match -nocase "SAP2*" $ItemUnitOfMeasure]} {
+      set ItemUnitOfMeasure     [string range $ItemUnitOfMeasure 4 end]
+    }
+    if {$ItemUnitOfMeasure eq ""} {
+      set ItemUnitOfMeasure   $::T4S_Defaults(BaseUnit)   ;# Default value
+    }
+
+    # 
+    # Workaround for issue with using PC during the transfer is logged in in English to the SAP system 
+    # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+    # 
+    if {$ItemUnitOfMeasure eq "PC"} {
+      if {$::TcData(GatewayMode) eq "Portal"} {
+        if {$::TcData(Portal:Action) eq "CREATE_HID" || $::TcData(Portal:Action) eq "CHANGE_HID"} {
+          set ItemUnitOfMeasure ST ;# "ST" is the abbreviation for the German word "Stück" (pieces)
+          # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+        }
+      } elseif {$::TcData(GatewayMode) eq "Workflow"} {
+        set ItemUnitOfMeasure ST ;# "ST" is the abbreviation for the German word "Stück" (pieces)
+        # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+      }
+    }
+
+    # Either set "BASE_UOM" or "BASE_UOM_ISO" (or both consistently):
+    set ::SAPDat(Material:MaraData:BASE_UOM)       $ItemUnitOfMeasure
+    #set ::SAPDat(Material:MaraData:BASE_UOM_ISO)   ""
+
+    #
+    # Set the MM description:
+    set MM_Desc  [::T4X::TC::MAPPING::FieldMapping $Item "object_name"]     
+    set ::SAPDat(Material:MaktData:LANGU_ISO:1)    "EN"
+    set ::SAPDat(Material:MaktData:MATL_DESC:1)    "EN: $MM_Desc"
+    set ::SAPDat(Material:MaktData:LANGU_ISO:2)    "DE"
+    set ::SAPDat(Material:MaktData:MATL_DESC:2)    "DE: $MM_Desc"
+    set ::SAPDat(Material:MaktData:LANGU_ISO:3)    "FR"
+    set ::SAPDat(Material:MaktData:MATL_DESC:3)    "FR: $MM_Desc"
+    
+    # AMPL Update Start    
+    set IntCommPartSapNo [::TPSAP::MM::getInternalMaterialNumber [string toupper [::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SAPMatNo"]]]
+    set vendorNo         "TP-[string toupper [::T4X::TC::MAPPING::FieldMapping $Vendor "item_id"]]" 
+    
+    if {[string trim $IntCommPartSapNo] ne ""} {
+      set ManuPartRevFormList [::T4X::TC::MAPPING::findObjectList $ManufacturerPartRevForm "SAPMatNo"]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManuPartRevFormList: $ManuPartRevFormList ++++++++++" 
+      if {[lindex $ManuPartRevFormList 0] eq "OK" && [llength $ManuPartRevFormList] > 1} {
+        # read the current lines in ampl
+        set ::SAPDat(AMPL:PARAMETER:I_BMATN) $IntCommPartSapNo
+        set readAMPL [::TPSAP::VENDOR::readAMPL]
+        set currAMPLLinesNo [llength [array names "::AMPLResultDat" "XXAMPL:EMATN:*"]]         
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "existing AMPLLinesNo: $currAMPLLinesNo ($readAMPL)" 
+        set manuPartsNo [expr {[llength $ManuPartRevFormList] - 1}]
+        for {set indx 1} {$indx <= $manuPartsNo} {incr indx} {
+          set ManuPartRevForm [lindex $ManuPartRevFormList $indx]     
+          set ManuMatNo [::T4X::TC::MAPPING::getObjectAttributeValue $ManuPartRevForm $ManufacturerPartRevForm "SAPMatNo"]      
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManuPartRevForm SAPMatNo: $ManuMatNo ++++++++++"      
+
+          set ::SAPDat(AMPL:YYAMPL:BMATN:$indx) $IntCommPartSapNo
+          set ::SAPDat(AMPL:YYAMPL:EMATN:$indx) [::TPSAP::MM::getInternalMaterialNumber [string toupper [lindex $ManuMatNo 1]]]
+          set ::SAPDat(AMPL:YYAMPL:MFRNR:$indx) $vendorNo
+          set ::SAPDat(AMPL:YYAMPL:AMPNR:$indx) [string range "0000$indx" [expr {[string length "0000$indx"] - 5}] end]
+          set ::SAPDat(AMPL:YYAMPL:DATUV:$indx) [clock format [clock seconds] -format "%Y%m%d"]
+          set ::SAPDat(AMPL:YYAMPL:DATUB:$indx) "9999[clock format [clock seconds] -format "%m%d"]"
+          set ::SAPDat(AMPL:YYAMPL:ERDAT:$indx) [clock format [clock seconds] -format "%Y%m%d"]
+          set ::SAPDat(AMPL:YYAMPL:ERNAM:$indx) [::TPSAP::getSAPUser]
+          set ::SAPDat(AMPL:YYAMPL:REOAM:$indx) " "   
+        
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "---------- UpdateAMPL: $indx $::SAPDat(AMPL:YYAMPL:BMATN:$indx) ++++++++++"  
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "---------- UpdateAMPL: $indx $::SAPDat(AMPL:YYAMPL:EMATN:$indx) ++++++++++"  
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "---------- UpdateAMPL: $indx $::SAPDat(AMPL:YYAMPL:MFRNR:$indx) ++++++++++"  
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "---------- UpdateAMPL: $indx $::SAPDat(AMPL:YYAMPL:DATUB:$indx) ++++++++++"  
+        }
+        
+        # for all lines that are too much set the delete flag
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Manuparts <> AMPLLines: $manuPartsNo <> $currAMPLLinesNo ++++++++++"      
+        if {$manuPartsNo < $currAMPLLinesNo} {
+          for {set indx [expr {$manuPartsNo + 1}]} {$indx <= $currAMPLLinesNo} {incr indx} {
+            set ::SAPDat(AMPL:YYAMPL:BMATN:$indx) $::AMPLResultDat(XXAMPL:BMATN:$indx)
+            set ::SAPDat(AMPL:YYAMPL:EMATN:$indx) $::AMPLResultDat(XXAMPL:EMATN:$indx)
+            set ::SAPDat(AMPL:YYAMPL:MFRNR:$indx) $::AMPLResultDat(XXAMPL:MFRNR:$indx)
+            set ::SAPDat(AMPL:YYAMPL:AMPNR:$indx) $::AMPLResultDat(XXAMPL:AMPNR:$indx)
+            set ::SAPDat(AMPL:YYAMPL:DATUV:$indx) $::AMPLResultDat(XXAMPL:DATUV:$indx)
+            set ::SAPDat(AMPL:YYAMPL:DATUB:$indx) $::AMPLResultDat(XXAMPL:DATUB:$indx)
+            set ::SAPDat(AMPL:YYAMPL:ERDAT:$indx) $::AMPLResultDat(XXAMPL:ERDAT:$indx)
+            set ::SAPDat(AMPL:YYAMPL:ERNAM:$indx) $::AMPLResultDat(XXAMPL:ERNAM:$indx)
+            set ::SAPDat(AMPL:YYAMPL:REOAM:$indx) "X"      
+
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "---------- UpdateAMPL: $indx $::SAPDat(AMPL:YYAMPL:BMATN:$indx) ++++++++++"  
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "---------- UpdateAMPL: $indx $::SAPDat(AMPL:YYAMPL:EMATN:$indx) ++++++++++"  
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "---------- UpdateAMPL: $indx $::SAPDat(AMPL:YYAMPL:MFRNR:$indx) ++++++++++"  
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "---------- UpdateAMPL: $indx $::SAPDat(AMPL:YYAMPL:REOAM:$indx) ++++++++++"  
+          }
+        }
+    
+        set ::SAPDat(Material:Parameter:UpdateAMPL) "TRUE"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ UpdateAMPL: 'TRUE' ++++++++++"  
+      }
+    }
+    # AMPL Update End
+    
+    # Example for a popup error message:
+    if {($::TcData(GatewayMode) eq "Portal") && ($::TcData(Portal:Action) eq "CHANGE_HID") && ($::SAPDat(Material:HeadData:MATERIAL) eq "")} {
+      # I.e. you pressed "Change direct" in the T4S GUI and the attribute SentMMToSap is empty
+      ::T4X::CORE::storeMessage2 MAPPING "With this ItemRevision, no Material Master has been created yet" ERROR
+      return "ERROR"
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_CommercialPart Returns"
+
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_ManufacturerPart
+  # \brief          Customer specific material master mapping function template for manufacturer parts
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         KH, 20091216
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_MaterialMaster_ManufacturerPart {TransactionId ItemType ItemRevisionType args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_ManufacturerPart starts with $ItemType"
+    
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set ItemRevComplete      "[::T4X::TC::MAPPING::FieldMapping $Item "item_id"]-[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "item_revision_id"]"  ;# Any separator
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ItemRevComplete: '$ItemRevComplete' ++++++++++"
+  
+    set ManufacturerPartForm  "$ItemRevisionType:$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPartForm: - '$ManufacturerPartForm' ++++++++++"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPartMatNr: - '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPartForm "SAPMatNo"]' ++++++++++"  
+    
+    set ManufacturerPart $Item
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerPart: '$ManufacturerPart' ++++++++++" 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerVendorPartNr: '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPart "vendor_part_num"]' ++++++++++" 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ ManufacturerVendorPartName: '[::T4X::TC::MAPPING::FieldMapping $ManufacturerPart "object_name"]' ++++++++++" 
+    
+    #set CommercialPartForm "$Item:commercialparts:CommercialPart:revision_list:$::T4S_Defaults(CommercialPartType):$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ CommercialPartForm: '$CommercialPartForm' ++++++++++"  
+    #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ CommercialPartMatNr: [::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SAPMatNo"] ++++++++++"  
+
+    set CommercialPartForm "$Item:commercialparts:$::T4S_Defaults(CommercialPartType):$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ CommercialPartForm: '$CommercialPartForm' ++++++++++"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ CommercialPartMatNr: [::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SAPMatNo"] ++++++++++"  
+    
+          
+    set Vendor "$Item:vendors:Vendor"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Vendor: '$Vendor' ++++++++++"  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ VendorId: '[::T4X::TC::MAPPING::FieldMapping $Vendor "item_id"]' ++++++++++"  
+
+    set SendToSap                                [::T4X::TC::MAPPING::FieldMapping $ManufacturerPartForm "SentMMToSAP"]
+
+    set ::SAPDat(Material:HeadData:IND_SECTOR)   $::T4S_Defaults(Industry)
+    set ::SAPDat(Material:HeadData:MATL_TYPE)    $::T4S_Defaults(Manufacturer_MM_Type)
+    
+    set ::SAPDat(Material:HeadData:MATERIAL)     [string toupper [::T4X::TC::MAPPING::FieldMapping $ManufacturerPartForm "SAPMatNo"]]
+
+    # Manufacturer part number = vendor part number
+    set ::SAPDat(Material:MaraData:MANU_MAT) "[string toupper [::T4X::TC::MAPPING::FieldMapping $ManufacturerPart "vendor_part_num"]]"
+    # Manufacturer number = vendor id
+    set ::SAPDat(Material:MaraData:MFR_NO) "TP-[string toupper [::T4X::TC::MAPPING::FieldMapping $Vendor "item_id"]]"      
+    # Number of firm's own (internal) inventory-managed material = number from before created commercialPart
+    set ::SAPDat(Material:MaraData:INV_MAT_NO) [::TPSAP::MM::getInternalMaterialNumber [string toupper [::T4X::TC::MAPPING::FieldMapping $CommercialPartForm "SAPMatNo"]]]
+
+    # Material group                       
+    set ::SAPDat(Material:MaraData:MATL_GROUP) $::T4S_Defaults(VendorPartMatGroup)
+
+    set ::SAPDat(Material:HeadData:PURCHASE_VIEW)     "X" ; # Purchasing View
+
+    set ::SAPDat(Material:MaraData:CAD_ID)            "X" ;# CAD indicator
+
+    set ItemUnitOfMeasure     [string toupper [::T4X::TC::MAPPING::FieldMapping $Item ItemUnitOfMeasure]]
+    #
+    # In addition it is necessary to remove the Teamcenter template prefix in this case "SAP2" (used by the T4S Demo feature)
+    # In the case that there are more than one prefix used during the UOM definition, the following line needs to be repeated 
+    # for each used Teamcenter feature definition.
+    #
+    # If UOMs are defined in lower case letters (m, kg...), they have to be converted before sending them to SAP!
+    # 
+    if {[string match -nocase "SAP2*" $ItemUnitOfMeasure]} {
+      set ItemUnitOfMeasure     [string range $ItemUnitOfMeasure 4 end]
+    }
+    if {$ItemUnitOfMeasure eq ""} {
+      set ItemUnitOfMeasure   $::T4S_Defaults(BaseUnit)   ;# Default value
+    }
+
+    # 
+    # Workaround for issue with using PC during the transfer is logged in in English to the SAP system 
+    # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+    # 
+    if {$ItemUnitOfMeasure eq "PC"} {
+      if {$::TcData(GatewayMode) eq "Portal"} {
+        if {$::TcData(Portal:Action) eq "CREATE_HID" || $::TcData(Portal:Action) eq "CHANGE_HID"} {
+          set ItemUnitOfMeasure ST ;# "ST" is the abbreviation for the German word "Stück" (pieces)
+          # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+        }
+      } elseif {$::TcData(GatewayMode) eq "Workflow"} {
+        set ItemUnitOfMeasure ST ;# "ST" is the abbreviation for the German word "Stück" (pieces)
+        # Although SAP shows the UOM "PC" it does not accept that value, but "ST"
+      }
+    }
+
+    # Either set "BASE_UOM" or "BASE_UOM_ISO" (or both consistently):
+    set ::SAPDat(Material:MaraData:BASE_UOM)       $ItemUnitOfMeasure
+    #set ::SAPDat(Material:MaraData:BASE_UOM_ISO)   ""
+
+    #
+    # Set the MM description:
+    set MM_Desc  [::T4X::TC::MAPPING::FieldMapping $Item "object_name"]     
+    set ::SAPDat(Material:MaktData:LANGU_ISO:1)    "EN"
+    set ::SAPDat(Material:MaktData:MATL_DESC:1)    "EN: $MM_Desc"
+    set ::SAPDat(Material:MaktData:LANGU_ISO:2)    "DE"
+    set ::SAPDat(Material:MaktData:MATL_DESC:2)    "DE: $MM_Desc"
+    set ::SAPDat(Material:MaktData:LANGU_ISO:3)    "FR"
+    set ::SAPDat(Material:MaktData:MATL_DESC:3)    "FR: $MM_Desc"
+    
+
+    # Example for a popup error message:
+    if {($::TcData(GatewayMode) eq "Portal") && ($::TcData(Portal:Action) eq "CHANGE_HID") && ($::SAPDat(Material:HeadData:MATERIAL) eq "")} {
+      # I.e. you pressed "Change direct" in the T4S GUI and the attribute SentMMToSap is empty
+      ::T4X::CORE::storeMessage2 MAPPING "With this ItemRevision, no Material Master has been created yet" ERROR
+      return "ERROR"
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster_ManufacturerPart Returns"
+
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::addNameValueStringRow2List
+  # \brief          Sample implementation that adds a new line to a defined NameValueList table attribute
+  #
+  # \author         J.S., 20161020
+  #
+  # \param          Relation relation string to the table property 
+  #                 e.g. ItemRevision:items_tag:Item:IMAN_master_form:Item Master
+  # \param          TableProperty property name in the data-model
+  #  
+  # \param          Name 
+  # \param          Value
+  #
+  # \return        none
+  #
+  #
+  proc addNameValueStringRow2List {Relation TableProperty Name Value} {
+    # 
+    # create internal mapping buffer to store the table row properties
+    #
+    ::T4X::TC::MAPPING::createReverseMappingTableObject $Relation $TableProperty Fnd0NameValueString
+    #
+    # copy the existing table rows to mapping buffer without changing the row properties
+    #
+    set NumberOfTableRows     [::T4X::TC::MAPPING::FieldMapping $Relation "$TableProperty:NumberOfRows"]
+    for {set i 0} {$i < $NumberOfTableRows} {incr i} {
+      set RowTag1  [::T4X::TC::MAPPING::FieldMapping $Relation "$TableProperty:$i:object_tag"]
+      set TableRow [::T4X::TC::MAPPING::addReverseMappingTableObjectRow $Relation $TableProperty $RowTag1]
+    }
+    #
+    # add an 2nd new row to the buffer, in this case a non-existing one
+    #
+    set TableRow [::T4X::TC::MAPPING::addReverseMappingTableObjectRow $Relation $TableProperty NULLTAG]
+    ::T4X::TC::MAPPING::storeReverseMappingTableRowObjectAttribute $Relation $TableProperty $TableRow fnd0Name $Name
+    ::T4X::TC::MAPPING::storeReverseMappingTableRowObjectAttribute $Relation $TableProperty $TableRow fnd0Value $Value
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::SAP_MaterialMaster2TC_Object
+  # \brief          Customer specific material master reverse mapping function template
+  # \author         J.S., 20040502
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          MaterialNumber SAP material master number in the internal format
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_MaterialMaster2TC_Object {TransactionId Status MaterialNumber args} {
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set FunctionName "[lindex [info level 0] 0]"
+    set MappingStatus "OK"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::SAP_MaterialMaster2TC_Object starts with $FunctionName $Status $MaterialNumber"
+    # The parameter MaterialNumber is always in the internal format that you need for asking SAP for more data.
+    # For storing in TC, the external format is recommended (cut leading zeros...):
+    set ExternalMaterialNumber [::TPSAP::MM::getExternalMaterialNumber $MaterialNumber]
+
+    set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+
+    set ItemType       [string trim $ItemType]
+    set ItemMaster     "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    set VendorPartForm "$ItemRevisionType:$::T4S_Defaults(VendorPart_Relation):$::T4S_Defaults(VendorPart_Form)"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "*** ItemRevisionType: '$ItemRevisionType' ***"
+    
+    set ReverseMappingForm ""
+    if {$ItemRevisionType == $::T4S_Defaults(CommercialPartType) || $ItemRevisionType == $::T4S_Defaults(ManufacturerPartType)} {
+      set ReverseMappingForm $VendorPartForm
+    } else {
+      set ReverseMappingForm $ItemRevMaster
+    }
+
+    # Reverse mapping examples:
+    # Rename TC Item ID to SAP MM ID:
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster "$ItemRevisionType:items_tag:$ItemType" item_id $MaterialNumber
+    # Store SAP MM ID into the TC attribute SAPMatNo (which is in the ItemRev Master):
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SAPMatNo $ExternalMaterialNumber
+    # Store a current time stamp into the attribute SentMMToSAP (which is in the ItemRev Master):
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SentMMToSAP  [clock format [clock seconds] -format "%Y-%m-%d %R"]
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster user_data_1  [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber MATERIALDESCRIPTION:MATL_DESC:1]
+    # Get the string "MATERIALDESCRIPTION:MATL_DESC:1" with the test script sap_get_materialdata.tcl
+    # Note that the examples here are for SAP 4.7 and higher; it looks different in SAP 4.6
+
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ReverseMappingForm SentMMToSAP  "$Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    } elseif {$Status eq "RESERVED"} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ReverseMappingForm SAPMatNoReserved "R"
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ReverseMappingForm SentMMToSAP  [clock format [clock seconds] -format "%Y-%m-%d %R"]
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ReverseMappingForm SAPMatNo $ExternalMaterialNumber        
+    } else {     
+      # different handling for vendorParts
+      if {$ItemRevisionType == $::T4S_Defaults(CommercialPartType) || $ItemRevisionType == $::T4S_Defaults(ManufacturerPartType)} {
+        #
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $VendorPartForm SAPMatNoReserved ""
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $VendorPartForm SAPMatNo $ExternalMaterialNumber
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value: SAPMatNo - '$ExternalMaterialNumber' ++++++++++"
+          
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $VendorPartForm SentMMToSAP  [clock format [clock seconds] -format "%Y-%m-%d %R"]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value: SentMMToSAP - '[clock format [clock seconds] -format "%Y-%m-%d %R"]' ++++++++++"
+          
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevisionType object_desc "Transfered ItemRev at [clock format [clock seconds] -format "%Y-%m-%d %R"]"  
+        #
+      } else {
+        #
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SAPMatNoReserved ""
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SentMMToSAP  [clock format [clock seconds] -format "%Y-%m-%d %R"]
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SAPMatNo $ExternalMaterialNumber
+        set RevMapVal   [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:OLD_MAT_NO]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value: '$RevMapVal' ++++++++++"
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SAP2OldMatNo $RevMapVal
+        set RevMapVal   [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:BASE_UOM]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value: '$RevMapVal' ++++++++++"
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SAP2Unit $RevMapVal
+        #
+        if {$ItemType eq "SAP2T4S_AttrItem"} {
+          # DIVISION-ItemRevAttribute - item revision attribute mapping test
+          set RevMapVal   [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:DIVISION]
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "++++++++++ Reverse mapping value: '$RevMapVal' ++++++++++"
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevisionType SAP2Division $RevMapVal
+          
+          addNameValueStringRow2List $ItemRevisionType sap2AttributeList [clock format [clock seconds] -format "%Y-%m-%d %R"] $Status
+        }
+      }
+      # If one of the additional transactions failed, do something else:
+      if {$Status eq "UPDATED_WITH_ERROR"} {
+        #
+      }
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::SAP_MaterialMaster2TC_Object Returns $MappingStatus"
+    return $MappingStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::ctrlBeforeMultiTransferLoop
+  # \brief          Customer specific mapping function to control the
+  #                 MultiTransferLoop. This function is called before
+  #                 every transfer within such a loop. It can be used
+  #                 to perform any action in between two transfers
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          args Not used
+  #
+  # \author         kh, 20131211
+  #
+  # \return         Status to control the loop (OK (=continue), SKIPPED (=skip this transfer) or ERROR (=stop loop))
+  #
+  #
+  proc ctrlBeforeMultiTransferLoop { TransactionId TransferIndex args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::ctrlAfterMultiTransferLoop
+  # \brief          Customer specific mapping function to control the
+  #                 MultiTransferLoop. This function is called after
+  #                 every transfer within such a loop. It can be used
+  #                 to perform any action in between two transfers or
+  #                 to cancel the loop by modified the returned status.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          TransferStatus The status of the previously performed transfer
+  # \param          args Not used
+  #
+  # \author         kh, 20131211
+  #
+  # \return         Status of the transfer
+  #
+  #
+  proc ctrlAfterMultiTransferLoop { TransactionId TransferIndex TransferStatus args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex< and TransferStatus >$TransferStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $TransferStatus] "$FunctionName finished with >$TransferStatus<"
+    #
+    return $TransferStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::ctrlAfterMultiTransferLoop_ContinueOnError
+  # \brief          Customer specific mapping function to control, if the
+  #                 MultiTransferLoop should continue even if there was
+  #                 an error in the previous transfer during the loop.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          TransferStatus The status of the previously performed transfer
+  # \param          args Not used
+  #
+  # \author         kh, 20140204
+  #
+  # \return         TRUE -> Loop will continue in case of an ERROR; FALSE -> Loop will stop in case of an ERROR (default)
+  #
+  #
+  proc ctrlAfterMultiTransferLoop_ContinueOnError { TransactionId TransferIndex TransferStatus args } {
+    #
+    set rc "FALSE"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex< and TransferStatus >$TransferStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::extractVariantProfileInformation
+  # @brief     Sample code to define the needed information for the creation
+  #                 of a variant configuration profile including the needed
+  #                 Variant Class
+  #
+  # @author         J.S., 20090407
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc extractVariantProfileInformation {TransactionId ItemType ItemRevisionType args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::extractVariantProfileInformation starts with $ItemType"
+    #
+    # How to define a variant configuration
+    #
+    set NumberOfOptions  [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "NumberOfOptions"]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::extractVariantProfileInformation nrOfOpt - $NumberOfOptions"
+    if {$NumberOfOptions > 0} {
+      set ::SAPDat(Material:HeadData:MATL_TYPE)         "KMAT"
+      set LogIndex 0
+      #
+      set ::SAPDat(Material:Parameter:UpdateConfigurationProfile) TRUE
+      set ClassNumber "TP-JS-CLASS-$::SAPDat(Material:HeadData:MATERIAL)"
+      #
+      set hasModule [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "has_module"]
+      #
+      # init Class data
+      #
+      array unset ::SAPDat Class:*
+      #
+      set ::SAPDat(Class:PARAMETER:CLASSNUM)            $ClassNumber
+      set ::SAPDat(Class:PARAMETER:CLASSTYPE)           "300"
+      set ::SAPDat(Class:PARAMETER:CLASSNUMNEW)         $ClassNumber
+      set ::SAPDat(Class:PARAMETER:CLASSTYPENEW)        "300"
+      set ::SAPDat(Class:PARAMETER:KEYDATE)             [clock format [clock seconds] -format "%Y%m%d"]
+      #
+      ::TPSAP::MM::initConfigProfilData
+      #
+      set ::SAPDat(ConfigProfil:PARAMETER:CHANGE_NO)                 ""
+      #
+      set ::SAPDat(ConfigProfil:CON_PRO_ATTRIBUTES:C_PROFILE:1)      "T4S-PROFILE"
+      set ::SAPDat(ConfigProfil:CON_PRO_ATTRIBUTES:CLASSTYPE:1)      "300"
+      set ::SAPDat(ConfigProfil:CON_PRO_ATTRIBUTES:PRIO:1)           "01"
+      #
+      set ::SAPDat(Class:CLASSDESCRIPTIONS:LANGU:1)     "DE"
+      set ::SAPDat(Class:CLASSDESCRIPTIONS:CATCHWORD:1) "Variant Class for $::SAPDat(Material:HeadData:MATERIAL)"
+      set ::SAPDat(Class:CLASSDESCRIPTIONS:LANGU:2)     "EN"
+      set ::SAPDat(Class:CLASSDESCRIPTIONS:CATCHWORD:2) "Variant Class for $::SAPDat(Material:HeadData:MATERIAL)"
+      #
+      for {set OptionIndex 0} {$OptionIndex < $NumberOfOptions} {incr OptionIndex} {
+        set OptionType [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "variant_option_type:$OptionIndex"]
+        set OptionName [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "variant_option_name:$OptionIndex"]
+        set OptionDesc [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "variant_option_desc:$OptionIndex"]
+        set NoOfValues [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "variant_option_no_of_values:$OptionIndex"]
+        puts "NoOfValues == $NoOfValues"
+        #
+        # how to define the class for a configuration profile
+        #
+        set ::SAPDat(Class:CLASSCHARACTERISTICS:NAME_CHAR:[expr {$OptionIndex +1}]) $OptionName
+        #
+        # init Charact data
+        #
+        array unset ::SAPDat Charact:*
+        #
+        set ::SAPDat(Charact:PARAMETER:CHARACTNAME)          $OptionName
+        set ::SAPDat(Charact:PARAMETER:KEYDATE)              [clock format [clock seconds] -format "%Y%m%d"]
+        set ::SAPDat(Charact:CHARACTDESCR:LANGUAGE_ISO:1)    "EN"
+        set ::SAPDat(Charact:CHARACTDESCR:LANGUAGE_INT:1)    "E"
+        set ::SAPDat(Charact:CHARACTDESCR:DESCRIPTION:1)     $OptionDesc
+        set ::SAPDat(Charact:CHARACTDETAIL:CHARACT_NAME)     $OptionName
+        set ::SAPDat(Charact:CHARACTDETAIL:STATUS)           "1"
+        if {$hasModule == 1} {
+          if {$OptionType eq "STRING" || $OptionType eq "INT"} {
+            set ::SAPDat(Charact:CHARACTDETAIL:DATA_TYPE)        "CHAR"
+            set ::SAPDat(Charact:CHARACTDETAIL:LENGTH)           10
+            set ::SAPDat(Charact:CHARACTDETAIL:CASE_SENSITIV)    " "; # X case sensitiv
+            set ::SAPDat(Charact:CHARACTDETAIL:ENTRY_REQUIRED)   "X"; # X Entry required, " " no entry required
+            set ::SAPDat(Charact:CHARACTDETAIL:NO_ENTRY)         " "; # Read only
+            set ::SAPDat(Charact:CHARACTDETAIL:VALUE_ASSIGNMENT) "S"; # M multi valued, S single value, R Single-value restrictable, N Multiple-value restrictable
+   	    		for {set ValueIndex 0} {$ValueIndex < $NoOfValues} {incr ValueIndex} {
+              set Value [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "variant_option_value:$OptionIndex:$ValueIndex"]
+   	    		  set Index [expr {$ValueIndex + 1}]
+              set ::SAPDat(Charact:CHARACTVALUESDESCR:DESCRIPTION:$Index) $Value
+              set ::SAPDat(Charact:CHARACTVALUESDESCR:VALUE_CHAR:$Index)  $Value
+              set ::SAPDat(Charact:CHARACTVALUESDESCR:LANGUAGE_ISO:$Index) "DE"
+              set ::SAPDat(Charact:CHARACTVALUESDESCR:LANGUAGE_INT:$Index) "D"
+              set ::SAPDat(Charact:CHARACTVALUESCHAR:VALUE_CHAR:$Index) $Value
+   	    		}
+          } else {
+            #
+            # this has to be modified for NUM, DATE and CURR
+            #
+            set ::SAPDat(Charact:CHARACTDETAIL:DATA_TYPE)        "CHAR"
+            set ::SAPDat(Charact:CHARACTDETAIL:LENGTH)           10
+            set ::SAPDat(Charact:CHARACTDETAIL:CASE_SENSITIV)    " "; # X case sensitiv
+            set ::SAPDat(Charact:CHARACTDETAIL:ENTRY_REQUIRED)   "X"; # X Entry required, " " no entry required
+            set ::SAPDat(Charact:CHARACTDETAIL:NO_ENTRY)         " "; # Read only
+            set ::SAPDat(Charact:CHARACTDETAIL:VALUE_ASSIGNMENT) "S"; # M multi valued, S single value
+   	    		for {set ValueIndex 0} {$ValueIndex < $NoOfValues} {incr ValueIndex} {
+              set Value [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "variant_option_value:$OptionIndex:$ValueIndex"]
+   	    		  set Index [expr {$ValueIndex + 1}]
+              set ::SAPDat(Charact:CHARACTVALUESDESCR:DESCRIPTION:$Index) $Value
+              set ::SAPDat(Charact:CHARACTVALUESDESCR:VALUE_CHAR:$Index)  $Value
+              set ::SAPDat(Charact:CHARACTVALUESDESCR:LANGUAGE_ISO:$Index) "DE"
+              set ::SAPDat(Charact:CHARACTVALUESDESCR:LANGUAGE_INT:$Index) "D"
+              set ::SAPDat(Charact:CHARACTVALUESCHAR:VALUE_CHAR:$Index) $Value
+   	    		}
+          }
+        } else {
+          set ::SAPDat(Charact:CHARACTDETAIL:DATA_TYPE)        "CHAR"
+       		set ::SAPDat(Charact:CHARACTDETAIL:LENGTH)           10
+ 	    		set ::SAPDat(Charact:CHARACTDETAIL:CASE_SENSITIV)    " "; # X case sensitiv
+          set ::SAPDat(Charact:CHARACTDETAIL:ENTRY_REQUIRED)   "X"; # X Entry required, " " no entry required
+          set ::SAPDat(Charact:CHARACTDETAIL:NO_ENTRY)         " "; # Read only
+          set ::SAPDat(Charact:CHARACTDETAIL:VALUE_ASSIGNMENT) "S"; # M multi valued, S single value
+          #
+ 	    		for {set ValueIndex 0} {$ValueIndex < $NoOfValues} {incr ValueIndex} {
+            set Value [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "variant_option_value:$OptionIndex:$ValueIndex"]
+ 	    		  set Index [expr {$ValueIndex + 1}]
+            set ::SAPDat(Charact:CHARACTVALUESDESCR:DESCRIPTION:$Index) $Value
+            set ::SAPDat(Charact:CHARACTVALUESDESCR:VALUE_CHAR:$Index)  $Value
+            set ::SAPDat(Charact:CHARACTVALUESDESCR:LANGUAGE_ISO:$Index) "DE"
+            set ::SAPDat(Charact:CHARACTVALUESDESCR:LANGUAGE_INT:$Index) "D"
+            set ::SAPDat(Charact:CHARACTVALUESCHAR:VALUE_CHAR:$Index) $Value
+ 	    		}
+        }
+        incr LogIndex
+        ::T4X::TRANSLOG::printInterfaceTableInfo $TransactionId $::T4X::TRANSLOG::StructId(Mapping).99.$LogIndex.0.0.0 Charact PARAMETER "::SAPDat"
+        incr LogIndex
+        ::T4X::TRANSLOG::printInterfaceTableInfo $TransactionId $::T4X::TRANSLOG::StructId(Mapping).99.$LogIndex.0.0.0 Charact CHARACTDESCR "::SAPDat"
+        incr LogIndex
+        ::T4X::TRANSLOG::printInterfaceTableInfo $TransactionId $::T4X::TRANSLOG::StructId(Mapping).99.$LogIndex.0.0.0 Charact CHARACTDETAIL "::SAPDat"
+        incr LogIndex
+        ::T4X::TRANSLOG::printInterfaceTableInfo $TransactionId $::T4X::TRANSLOG::StructId(Mapping).99.$LogIndex.0.0.0 Charact CHARACTVALUESCHAR "::SAPDat"
+        incr LogIndex
+        ::T4X::TRANSLOG::printInterfaceTableInfo $TransactionId $::T4X::TRANSLOG::StructId(Mapping).99.$LogIndex.0.0.0 Charact CHARACTVALUESDESCR "::SAPDat"
+        ::T4S::storeSAPDat2MultiTransferCache Charact
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::extractVariantProfileInformation Returns"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::getMaterialMasterInfo
+  # \brief          Customer specific Mapping function for the get MaterialMaster infos
+  #
+  # \author         J.S., 20090909
+  # \param          MaterialNumber
+  # \param          args not used
+  # \return         list of status and material number
+  #
+  #
+  proc getMaterialMasterInfo {MaterialNumber args} {
+
+    ##
+    # getMaterialMaster Info
+    ##
+    if {[info exists ::SAPDat(Material:MarcData:PLANT)]} {
+      set Status [::TPSAP::MM::getAllMaterialMasterInfos $MaterialNumber $::SAPDat(Material:MarcData:PLANT)]
+    } else {
+      set Status [::TPSAP::MM::getAllMaterialMasterInfos $MaterialNumber]
+    }
+    lappend Status $MaterialNumber
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::callCustomerRuleHandler
+  #
+  # \brief          Customer specific material master RuleHandler function template
+  #
+  # \author         J.S., 20050401
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  #
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments 
+  #                 named "-user_rule". If the argument is not specified the value 
+  #                 is "Default"
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $Action $RuleName $ItemType $ItemRevisionType"
+    set Decision "EPM_nogo"
+    set Status "OK"
+
+    if {[string toupper $RuleName] eq "CHECK_DESCRIPTION"} {
+      if {[string length $::SAPDat(Material:MaktData:MATL_DESC:1)] > 0} {
+        set Decision "EPM_go"
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    } elseif {[string toupper $RuleName] eq "TEST_LW"} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "--------- user rule TEST_LW called ----------------------"
+      set Decision "EPM_go"
+    } elseif {[string toupper $RuleName] eq "CHECK_EXISTS"} {
+      if {[string length $::SAPDat(Material:HeadData:MATERIAL)] > 0} {
+        if {[::TPSAP::MM::getMaterialMasterInfo $::SAPDat(Material:HeadData:MATERIAL)] eq "OK"} {
+          set Decision "EPM_go"
+        } else {
+          #
+          # here you can add your error message for the portal
+          #
+        }
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::MM::CUSTOM::MAPPING::callCustomerRuleHandler Returns $Decision"
+    return $Decision
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::getIdentifierDetails
+  # \brief          Prepares an identifier dict based on the given ID string and the ICO type (CST or ICS)
+  #
+  # \param          strIdentifier Key Identifier ob the underlying TC class or property
+  #
+  # \return         Identifier dict with the following keys: Namespace, Id, Type and Version
+  #
+  proc getIdentifierDetails { strIdentifier } {
+    #
+    ::PL4X::LOG::ENTER "starts with strIdentifier = >$strIdentifier<"
+    #
+    set dictIdentifier [dict create]
+    #
+    #
+    set lstIdentifier  [split $strIdentifier "#"]
+    #
+    # CST and irdi's
+    #
+    dict set dictIdentifier "Namespace" [lindex $lstIdentifier 0]
+    dict set dictIdentifier "Id"        [lindex [split [lindex $lstIdentifier 1] - ] end]
+    dict set dictIdentifier "Type"      [lindex [split [lindex $lstIdentifier 1] - ] 0]
+    dict set dictIdentifier "Version"   [lindex $lstIdentifier end]
+    #
+    #
+    ::PL4X::LOG::LEAVE "finished with >$dictIdentifier<"
+    #
+    return $dictIdentifier
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::drilldown
+  # \brief          Fetch property list from dictionary
+  #
+  # \param          Property Dict
+  #
+  # \return         Property List
+  #
+  proc drilldown { Property } {
+    set plist {}
+    set PValue [dict get $Property Value]
+    if {[dict exists $PValue Properties]} {
+      foreach prop [dict get $PValue Properties] {
+        set plist [concat $plist [drilldown $prop]]
+      }
+    } else {
+      lappend plist [dict create PropertyName [dict get $Property ID] PropertyValue [dict get $Property Value] PropertyType string]
+    }
+    return $plist
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::prepareCstIcoDict
+  # \brief          Prepares an ICO dict with all available CST assignments based on the given assignment json payload and the Class-UID
+  #
+  # \param          jsonPayload Contains the object class assignment data
+  # \param          PropRecUID The assigned class UID
+  #
+  # \return         ICO dict
+  #
+  proc prepareCstIcoDict { jsonPayload PropRecUID } {
+    #
+    ::PL4X::LOG::ENTER "starts with PropRecUID >$PropRecUID<"
+    #
+    # The yajl parser converts boolean true and false to 1 and 0 which we does not help here. So we use the "old" json parser in this case...
+    #
+    #set PayloadDict [::yajl::json2dict $jsonPayload]
+    set PayloadDict [::json::json2dict $jsonPayload]
+    #
+    set ResultDict [dict get $PayloadDict Result]
+    #
+    set Classifications {}
+    #
+    foreach elementDict $ResultDict {
+      #
+      set ObjectDefinitionsDict [dict get $elementDict ObjectDefinitions]
+      #
+      foreach ObjectDefinition $ObjectDefinitionsDict {
+        #
+        if { [dict get $ObjectDefinition PropertyRecordUID] == $PropRecUID } {
+          #
+          set Classification [dict create ClassDefinition [dict get $ObjectDefinition ClassDefinition]]
+          set PropertyListFrom [dict get $ObjectDefinition Properties]
+          set PropertyListTo {}
+          foreach Property $PropertyListFrom {
+            set PropertyListTo [concat $PropertyListTo [drilldown $Property]]
+          }
+          dict set Classification Properties $PropertyListTo
+          lappend Classifications $Classification
+        }
+      }
+    }
+    #
+    ::PL4X::LOG::LEAVE
+    #
+    return [dict create Classifications $Classifications]
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::mapObjectClassificationInformation
+  # \brief          Customer specific mapObjectClassificationInformation for a single ICO based on the advanced Classification
+  #                 
+  #
+  # \param          ClassId Name of the class-id that should be mapped
+  # \param          usePrefix prefix used for the class name and the propertie names
+  #
+  # \return         none
+  #
+  #
+  proc mapObjectClassificationInformation {ClassId {usePrefix {}}} {
+    #
+    # CST classification
+    #
+    set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    set objectClassificationList [::T4X::TC::MAPPING::findObjectList $ItemRevisionType:Cls0ClassifiedBy:* fnd0objectId]
+    #
+    if {[lindex $objectClassificationList 0] eq "OK"} {
+      #
+      foreach objectClassification [lrange $objectClassificationList 1 end] {
+        #
+        set fnd0objectId [lindex [::T4X::TC::MAPPING::getObjectAttributeValue $objectClassification $ItemRevisionType:Cls0ClassifiedBy:* "fnd0objectId"] 1]
+        set JsonPayload  [lindex [::T4X::TC::MAPPING::getObjectAttributeValue $objectClassification $ItemRevisionType:Cls0ClassifiedBy:* "ClsObjectJsonResponse"] 1]
+        set IcoDict [prepareCstIcoDict $JsonPayload $fnd0objectId]
+        set Classifications [dict get $IcoDict Classifications]
+        #
+        foreach objectClassification $Classifications {
+          #
+          set classDefintion [dict get $objectClassification "ClassDefinition"]
+          set classDefintionDict [getIdentifierDetails $classDefintion]
+          
+          if {[dict get $classDefintionDict Id] eq $ClassId} {
+            #
+      # adapt the "${usePrefix}$ClassId" class-id if needed
+      #
+            set Status   [::TPSAP::CLASS::selectClassificationDefinition ${usePrefix}$ClassId "001" "" "" "" "1"]
+            set propertiesList [dict get $objectClassification "Properties"]
+            #
+            set ListOfProperties [list]
+            set Index 0
+            foreach property $propertiesList {
+              #
+              set propertiesIRDI [dict get $property "PropertyName"]
+              #
+              set keyDict [getIdentifierDetails $propertiesIRDI]
+              set propertyId [dict get $keyDict Id]
+              #if {$propertyId eq "T-COLOR" || $propertyId eq "T-COATS" || $propertyId eq "T-OTHER"} {
+                incr Index
+                #
+                set propertyValue [dict get $property "PropertyValue"]
+                set propertyType  [dict get $property "PropertyType"]
+                #
+                # workaround to detect that the value is a multi value
+                #
+                set valueIsMultiValue false
+                set icoDefinition "Cst0[dict get $classDefintionDict Namespace]#[dict get $classDefintionDict Id]#[dict get $classDefintionDict Version]"
+                set tcDataValue   [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:Cls0ClassifiedBy:$icoDefinition" "cst0$propertiesIRDI"];
+                #
+                if {[llength [split $tcDataValue "\n"]] > 1} {
+                  set valueIsMultiValue true
+                }
+                #
+                set valueList {}
+                #
+                if { $propertyType eq "string" } {
+                  if { $valueIsMultiValue == true } {
+                  #
+                  # open to define solution for multiple value
+                  #
+#                    foreach value $propertyValue {
+#                      dict set valueDict value:string $value
+#                      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue $Index $propertyId "" "" "000" $propertyValue ""]
+#                    }
+                  } else {
+            #
+          # handling single value for multi value property 
+          #
+          if {[string index $propertyValue 0] eq {\{} } {
+                      set propertyValue [lindex $propertyValue 0]
+          }
+                    #
+               # adapt the "${usePrefix}$propertyId" property-id if needed
+                    #
+                    set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue $Index ${usePrefix}$propertyId "" "" "000" $propertyValue ""]
+                  }
+                }
+              #}
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::mapBasicClassification
+  # \brief          Map object classification based on the TC Basic Classification
+  #                 
+  # \param          ItemRevisionType 
+  #
+  # \return         none
+  #
+  #
+  proc mapBasicClassification {ItemRevisionType} {
+    set classification_type [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "sap2useClassification"]
+    if {$classification_type eq "single"} {
+      #
+      # Example for single SAP classification
+      #      
+      # Read the attribute value for the attribute ID 3002 and lov value 3000 and 3001 of the ClassId "PC01-001":
+      set ClassAttributeId "3002"
+      set TOTHER [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:PC01-001" "ClassAttributeValue:$ClassAttributeId"]
+      set ClassAttributeId "3000"
+      set TCOATS [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:PC01-001" "ClassAttributeLovValue:$ClassAttributeId"]
+      set ClassAttributeId "3001"
+      set TCOLOR [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:PC01-001" "ClassAttributeLovValue:$ClassAttributeId"]
+      
+      set ::SAPDat(Material:Parameter:UpdateClassification)     "TRUE"
+
+      set Status   [::TPSAP::CLASS::selectClassificationDefinition "PC01" "001" "" "" "" "1"]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "1" "T-COLOR" "" "" "000" $TCOLOR ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "2" "T-COATS" "" "" "000" $TCOATS ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "3" "T-OTHER" $TOTHER "" "000" "" ""]
+    } elseif { $classification_type eq "multiple"} {
+      #
+      # Example for multiple SAP classification
+      #      
+      #      
+      # Read the attribute value for the attribute ID 3002 and lov value 3000 and 3001 of the ClassId "PC01-001":
+      set ClassAttributeId "3002"
+      set TOTHER [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:PC01-001" "ClassAttributeValue:$ClassAttributeId"]
+      set ClassAttributeId "3000"
+      set TCOATS [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:PC01-001" "ClassAttributeLovValue:$ClassAttributeId"]
+      set ClassAttributeId "3001"
+      set TCOLOR [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:PC01-001" "ClassAttributeLovValue:$ClassAttributeId"]
+      
+      #      
+      # Read the attribute value for the attribute ID 3003 to 3008 of the ClassId "T4S_DEMO":
+      set ClassAttributeId "3003"
+      set TP_LE_1 [string trimleft [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:T4S_DEMO" "ClassAttributeValue:$ClassAttributeId"] "0"]
+      set ClassAttributeId "3004"
+      set TP_LE_2 [string trimleft [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:T4S_DEMO" "ClassAttributeValue:$ClassAttributeId"] "0"]
+      set ClassAttributeId "3005"
+      set TP_LE_3 [string trimleft [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:T4S_DEMO" "ClassAttributeValue:$ClassAttributeId"] "0"]
+      set ClassAttributeId "3006"
+      set TP_WI_1 [string trimleft [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:T4S_DEMO" "ClassAttributeValue:$ClassAttributeId"] "0"]
+      set ClassAttributeId "3007"
+      set TP_WI_2 [string trimleft [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:T4S_DEMO" "ClassAttributeValue:$ClassAttributeId"] "0"]
+      set ClassAttributeId "3008"                                                                                                                      
+      set TP_WI_3 [string trimleft [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_classification:T4S_DEMO" "ClassAttributeValue:$ClassAttributeId"] "0"]
+      #
+      # Control Params...
+      #
+      set ::SAPDat(Material:Parameter:UpdateClassification)           "TRUE"
+      set ::SAPDat(Material:Parameter:UpdateMatInspctrlReplica)       "TRUE"
+      #
+      # This is necessary even for a single MM-Transfer if the
+      # UpdateClassification or UpdateMatInspctrlReplica is used as MutliTransfer....
+      #
+      ::T4S::storeSAPDat2MultiTransferCache Material
+      #
+      # Start MultiTransfer for ObjectClassification
+      #
+      set Status   [::TPSAP::CLASS::selectClassificationDefinition "PC01" "001" "" "" "" "1"]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "1" "T-COLOR" "" "" "000" $TCOLOR ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "2" "T-COATS" "" "" "000" $TCOATS ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "3" "T-OTHER" $TOTHER "" "000" "" ""]
+      #
+      ::T4S::storeObjectClassification2MultiTransferCache
+      #
+      set Status   [::TPSAP::CLASS::selectClassificationDefinition "T4S_DEMO" "001" "" "" "" "1"]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "1" "TP_LE_1" $TP_LE_1 "" "000" "" ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "2" "TP_LE_2" $TP_LE_2 "" "000" "" ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "3" "TP_LE_3" $TP_LE_3 "" "000" "" ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "4" "TP_WI_1" $TP_WI_1 "" "000" "" ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "5" "TP_WI_2" $TP_WI_2 "" "000" "" ""]
+      set Status   [::TPSAP::CLASS::storeObjectClassificationStringValue "6" "TP_WI_3" $TP_WI_3 "" "000" "" ""]
+      #
+      ::T4S::storeObjectClassification2MultiTransferCache
+      #
+      # Start MultiTransfer for INSPECTIONCTRL
+      #
+      set ::SAPDat(Material:INSPECTIONCTRL:FUNCTION:1)                "009"
+      set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1)                "01"
+      set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1)                   "1000"
+      set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_WITH_TSK_LIST:1)  "X"
+      set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) "X"
+      set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1)    "06" ; # mandatory field
+      #
+      ::T4S::storeInspectionSetup2MultiTransferCache
+      #
+      set ::SAPDat(Material:INSPECTIONCTRL:FUNCTION:1)                "009"
+      set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1)                "02"
+      set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1)                   "1000"
+      set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_WITH_TSK_LIST:1)  "X"
+      set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) "X"
+      set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1)    "06" ; # mandatory field
+      #
+      ::T4S::storeInspectionSetup2MultiTransferCache
+    }
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::MAPPING::mapAdvancedClassification
+  # \brief          Map object classification based on the TC Advanced Classification
+  #                 
+  # \param          ItemRevisionType 
+  #
+  # \return         none
+  #
+  #
+  proc mapAdvancedClassification {ItemRevisionType} {
+    set classification_type [::T4X::TC::MAPPING::FieldMapping "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "sap2useClassification"]
+
+    if {$classification_type eq "single"} {
+      #
+      # Example for single SAP classification
+      #      
+      mapObjectClassificationInformation 000100 SISA_STS_
+      set ::SAPDat(Material:Parameter:UpdateClassification)     "TRUE"
+    } elseif { $classification_type eq "multiple"} {
+      #
+      # Example for multiple SAP classification
+      #      
+      # Control Params...
+      #
+      set ::SAPDat(Material:Parameter:UpdateClassification)           "TRUE"
+      set ::SAPDat(Material:Parameter:UpdateMatInspctrlReplica)       "TRUE"
+      #
+      # This is necessary even for a single MM-Transfer if the
+      # UpdateClassification or UpdateMatInspctrlReplica is used as MutliTransfer....
+      #
+      ::T4S::storeSAPDat2MultiTransferCache Material
+      #
+      # Start MultiTransfer for ObjectClassification
+      #
+      mapObjectClassificationInformation 000100 SISA_STS_
+      #
+      ::T4S::storeObjectClassification2MultiTransferCache
+      #
+      mapObjectClassificationInformation 000101 SISA_STS_
+      #
+      ::T4S::storeObjectClassification2MultiTransferCache
+      #
+      # Start MultiTransfer for INSPECTIONCTRL
+      #
+      set ::SAPDat(Material:INSPECTIONCTRL:FUNCTION:1)                "009"
+      set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1)                "01"
+      set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1)                   "1000"
+      set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_WITH_TSK_LIST:1)  "X"
+      set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) "X"
+      set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1)    "06" ; # mandatory field
+      #
+      ::T4S::storeInspectionSetup2MultiTransferCache
+      #
+      set ::SAPDat(Material:INSPECTIONCTRL:FUNCTION:1)                "009"
+      set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1)                "02"
+      set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1)                   "1000"
+      set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_WITH_TSK_LIST:1)  "X"
+      set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) "X"
+      set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1)    "06" ; # mandatory field
+      #
+      ::T4S::storeInspectionSetup2MultiTransferCache
+    }
+  }
+}
+#
+namespace eval ::T4S::MM::CUSTOM {
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::MM::CUSTOM::additionalUpdates4MaterialMaster
+  #
+  # \brief          Function can be used to define additional customer specific
+  #                 updates on the after the material master was transfered.
+  #
+  # \author         J.S., 20090909
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          MaterialNumber
+  #
+  # \return         SKIPPED, OK or ERROR in the case on an error
+  #
+  #
+  proc additionalUpdates4MaterialMaster {TransactionId MaterialNumber} {
+    set Status "SKIPPED"
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId "INFO" "additionalUpdates4MaterialMaster starts with MaterialNumber $MaterialNumber"
+    #
+    # Now we start a customer specific additional update function for a material master
+    #
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId "INFO" "additionalUpdates4MaterialMaster returns with Status $Status"
+    return $Status
+  }
+
+}
+#
+# Examples for possible settings for MM:
+#
+#Material Master header segment with control information (HEAD data structure)
+#set ::SAPDat(Material:HeadData:MATERIAL) "" ; # Material number
+#set ::SAPDat(Material:HeadData:IND_SECTOR) "" ; # Industry sector
+#set ::SAPDat(Material:HeadData:MATL_TYPE) "" ; # Material type
+#set ::SAPDat(Material:HeadData:BASIC_VIEW) "" ; # Basic Data View
+#set ::SAPDat(Material:HeadData:SALES_VIEW) "" ; # Sales View
+#set ::SAPDat(Material:HeadData:PURCHASE_VIEW) "" ; # Purchasing View
+#set ::SAPDat(Material:HeadData:MRP_VIEW) "" ; # Material Requirements Planning (MRP) View
+#set ::SAPDat(Material:HeadData:FORECAST_VIEW) "" ; # Forecasting View
+#set ::SAPDat(Material:HeadData:WORK_SCHED_VIEW) "" ; # Work Scheduling View
+#set ::SAPDat(Material:HeadData:PRT_VIEW) "" ; # Production Resources/Tools (PRT) View
+#set ::SAPDat(Material:HeadData:STORAGE_VIEW) "" ; # Storage View
+#set ::SAPDat(Material:HeadData:WAREHOUSE_VIEW) "" ; # Warehouse Management View
+#set ::SAPDat(Material:HeadData:QUALITY_VIEW) "" ; # Quality Management View
+#set ::SAPDat(Material:HeadData:ACCOUNT_VIEW) "" ; # Accounting View
+#set ::SAPDat(Material:HeadData:COST_VIEW) "" ; # Costing View
+#set ::SAPDat(Material:HeadData:INP_FLD_CHECK) "" ; # Response if Fields Are Inactive
+#set ::SAPDat(Material:HeadData:MATERIAL_EXTERNAL) "" ; # Long material number (future development) for MATERIAL field
+#set ::SAPDat(Material:HeadData:MATERIAL_GUID) "" ; # External GUID (future development) for MATERIAL field
+#set ::SAPDat(Material:HeadData:MATERIAL_VERSION) "" ; # Version number (future development) for MATERIAL field
+#
+#SAP client specific material data (MARA data structure)
+#set ::SAPDat(Material:MaraData:DEL_FLAG) "" ; # Flag Material for Deletion at Client Level
+#set ::SAPDat(Material:MaraData:MATL_GROUP) "" ; # Material group
+#set ::SAPDat(Material:MaraData:OLD_MAT_NO) "" ; # Old material number
+#set ::SAPDat(Material:MaraData:BASE_UOM) "" ; # Base unit of measure
+#set ::SAPDat(Material:MaraData:BASE_UOM_ISO) "" ; # Base unit of measure in ISO code
+#set ::SAPDat(Material:MaraData:PO_UNIT) "" ; # Order unit
+#set ::SAPDat(Material:MaraData:PO_UNIT_ISO) "" ; # Order unit in ISO code
+#set ::SAPDat(Material:MaraData:DOCUMENT) "" ; # Document number (without document management system)
+#set ::SAPDat(Material:MaraData:DOC_TYPE) "" ; # Document type (without Document Management system)
+#set ::SAPDat(Material:MaraData:DOC_VERS) "" ; # Document version (without Document Management system)
+#set ::SAPDat(Material:MaraData:DOC_FORMAT) "" ; # Page format of document (without Document Management system)
+#set ::SAPDat(Material:MaraData:DOC_CHG_NO) "" ; # Document change number (without document management system)
+#set ::SAPDat(Material:MaraData:PAGE_NO) "" ; # Page number of document (without Document Management system)
+#set ::SAPDat(Material:MaraData:NO_SHEETS) "" ; # Number of sheets (without Document Management system)
+#set ::SAPDat(Material:MaraData:PROD_MEMO) "" ; # Production/inspection memo
+#set ::SAPDat(Material:MaraData:PAGEFORMAT) "" ; # Page Format of Production Memo
+#set ::SAPDat(Material:MaraData:SIZE_DIM) "" ; # Size/dimensions
+#set ::SAPDat(Material:MaraData:BASIC_MATL) "" ; # Basic Material
+#set ::SAPDat(Material:MaraData:STD_DESCR) "" ; # Industry Standard Description (such as ANSI or ISO)
+#set ::SAPDat(Material:MaraData:DSN_OFFICE) "" ; # Laboratory/design office
+#set ::SAPDat(Material:MaraData:PUR_VALKEY) "" ; # Purchasing value key
+#set ::SAPDat(Material:MaraData:NET_WEIGHT) "" ; # Net weight
+#set ::SAPDat(Material:MaraData:UNIT_OF_WT) "" ; # Weight Unit
+#set ::SAPDat(Material:MaraData:UNIT_OF_WT_ISO) "" ; # Unit of weight in ISO code
+#set ::SAPDat(Material:MaraData:CONTAINER) "" ; # Container requirements
+#set ::SAPDat(Material:MaraData:STOR_CONDS) "" ; # Storage conditions
+#set ::SAPDat(Material:MaraData:TEMP_CONDS) "" ; # Temperature conditions indicator
+#set ::SAPDat(Material:MaraData:TRANS_GRP) "" ; # Transportation group
+#set ::SAPDat(Material:MaraData:HAZ_MAT_NO) "" ; # Hazardous material number
+#set ::SAPDat(Material:MaraData:DIVISION) "" ; # Division
+#set ::SAPDat(Material:MaraData:COMPETITOR) "" ; # Competitor
+#set ::SAPDat(Material:MaraData:QTY_GR_GI) "" ; # Quantity: Number of GR/GI slips to be printed
+#set ::SAPDat(Material:MaraData:PROC_RULE) "" ; # Procurement rule
+#set ::SAPDat(Material:MaraData:SUP_SOURCE) "" ; # Source of Supply
+#set ::SAPDat(Material:MaraData:SEASON) "" ; # Season category
+#set ::SAPDat(Material:MaraData:LABEL_TYPE) "" ; # Label type
+#set ::SAPDat(Material:MaraData:LABEL_FORM) "" ; # Label form
+#set ::SAPDat(Material:MaraData:PROD_HIER) "" ; # Product hierarchy
+#set ::SAPDat(Material:MaraData:CAD_ID) "" ; # CAD indicator
+#set ::SAPDat(Material:MaraData:ALLOWED_WT) "" ; # Allowed packaging weight
+#set ::SAPDat(Material:MaraData:PACK_WT_UN) "" ; # Unit of weight (allowed packaging weight)
+#set ::SAPDat(Material:MaraData:PACK_WT_UN_ISO) "" ; # Unit of weight (allowed packaging weight) in ISO code
+#set ::SAPDat(Material:MaraData:ALLWD_VOL) "" ; # Allowed packaging volume
+#set ::SAPDat(Material:MaraData:PACK_VO_UN) "" ; # Volume unit (allowed packaging volume)
+#set ::SAPDat(Material:MaraData:PACK_VO_UN_ISO) "" ; # Volume unit (allowed packaging volume) in ISO code
+#set ::SAPDat(Material:MaraData:WT_TOL_LT) "" ; # Excess Weight Tolerance for Handling unit
+#set ::SAPDat(Material:MaraData:VOL_TOL_LT) "" ; # Excess Volume Tolerance of the Handling Unit
+#set ::SAPDat(Material:MaraData:VAR_ORD_UN) "" ; # Variable order unit active
+#set ::SAPDat(Material:MaraData:BATCH_MGMT) "" ; # Batch management requirement indicator
+#set ::SAPDat(Material:MaraData:SH_MAT_TYP) "" ; # Packaging Material Type
+#set ::SAPDat(Material:MaraData:FILL_LEVEL) "" ; # Maximum level (by volume)
+#set ::SAPDat(Material:MaraData:STACK_FACT) "" ; # Stacking factor
+#set ::SAPDat(Material:MaraData:MAT_GRP_SM) "" ; # Material Group: Packaging Materials
+#set ::SAPDat(Material:MaraData:AUTHORITYGROUP) "" ; # Authorization group
+#set ::SAPDat(Material:MaraData:QM_PROCMNT) "" ; # QM in Procurement is Active
+#set ::SAPDat(Material:MaraData:CATPROFILE) "" ; # Catalog Profile
+#set ::SAPDat(Material:MaraData:MINREMLIFE) "" ; # Minimum remaining shelf life
+#set ::SAPDat(Material:MaraData:SHELF_LIFE) "" ; # Total shelf life
+#set ::SAPDat(Material:MaraData:STOR_PCT) "" ; # Storage percentage
+#set ::SAPDat(Material:MaraData:PUR_STATUS) "" ; # Cross-Plant Material Status
+#set ::SAPDat(Material:MaraData:SAL_STATUS) "" ; # Cross-distribution-chain material status
+#set ::SAPDat(Material:MaraData:PVALIDFROM) "" ; # Date from which the cross-plant material status is valid
+#set ::SAPDat(Material:MaraData:SVALIDFROM) "" ; # Date from which the X-distr.-chain material status is valid
+#set ::SAPDat(Material:MaraData:ENVT_RLVT) "" ; # Indicator: Environmentally relevant
+#set ::SAPDat(Material:MaraData:PROD_ALLOC) "" ; # Product allocation determination procedure
+#set ::SAPDat(Material:MaraData:QUAL_DIK) "" ; # Material qualifies for discount in kind
+#set ::SAPDat(Material:MaraData:MANU_MAT) "" ; # Manufacturer part number
+#set ::SAPDat(Material:MaraData:MFR_NO) "" ; # Manufacturer number
+#set ::SAPDat(Material:MaraData:INV_MAT_NO) "" ; # Number of firm's own (internal) inventory-managed material
+#set ::SAPDat(Material:MaraData:MANUF_PROF) "" ; # Mfr part profile
+#set ::SAPDat(Material:MaraData:HAZMATPROF) "" ; # Dangerous goods indicator profile
+#set ::SAPDat(Material:MaraData:HIGH_VISC) "" ; # Indicator: Highly viscous
+#set ::SAPDat(Material:MaraData:LOOSEORLIQ) "" ; # Indicator: In bulk/liquid
+#set ::SAPDat(Material:MaraData:CLOSED_BOX) "" ; # Packaging Material is Closed Packaging
+#set ::SAPDat(Material:MaraData:APPD_B_REC) "" ; # Indicator: Approved batch record required
+#set ::SAPDat(Material:MaraData:MATCMPLLVL) "" ; # Material completion level
+#set ::SAPDat(Material:MaraData:PAR_EFF) "" ; # Assign effectivity parameter values/ override change numbers
+#set ::SAPDat(Material:MaraData:ROUND_UP_RULE_EXPIRATION_DATE) "" ; # Rounding rule for calculation of SLED
+#set ::SAPDat(Material:MaraData:PERIOD_IND_EXPIRATION_DATE) "" ; # Period indicator for shelf life expiration date
+#set ::SAPDat(Material:MaraData:PROD_COMPOSITION_ON_PACKAGING) "" ; # Indicator: Product composition printed on packaging
+#set ::SAPDat(Material:MaraData:ITEM_CAT) "" ; # General item category group
+#set ::SAPDat(Material:MaraData:HAZ_MAT_NO_EXTERNAL) "" ; # Long material number (future development) for HAZ_M field
+#set ::SAPDat(Material:MaraData:HAZ_MAT_NO_GUID) "" ; # External GUID (future development) for HAZ_MAT_NO field
+#set ::SAPDat(Material:MaraData:HAZ_MAT_NO_VERSION) "" ; # Version number (future development) for HAZ_MAT_NO field
+#set ::SAPDat(Material:MaraData:INV_MAT_NO_EXTERNAL) "" ; # Long material number (future development) for INV_M field
+#set ::SAPDat(Material:MaraData:INV_MAT_NO_GUID) "" ; # External GUID (future development) for INV_MAT_NO field
+#set ::SAPDat(Material:MaraData:INV_MAT_NO_VERSION) "" ; # Version number (future development) for INV_MAT_NO field
+#set ::SAPDat(Material:MaraData:MATERIAL_FIXED) "" ; # Material is locked
+#set ::SAPDat(Material:MaraData:CM_RELEVANCE_FLAG)
+#set ::SAPDat(Material:MaraData:SLED_BBD) "" ; # New Field for SAP 4.7
+#set ::SAPDat(Material:MaraData:GTIN_VARIANT) "" ; # New Field for SAP 4.7
+#set ::SAPDat(Material:MaraData:SERIALIZATION_LEVEL) "" ; # New Field for SAP 4.7
+#set ::SAPDat(Material:MaraData:PL_REF_MAT) "" ; # New Field for SAP 4.7
+#set ::SAPDat(Material:MaraData:EXTMATLGRP) "" ; # New Field for SAP 4.7
+#set ::SAPDat(Material:MaraData:UOMUSAGE) "" ; # New Field for SAP 4.7
+#
+#SAP plant specific material data (MARC data structure)
+#set ::SAPDat(Material:MarcData:PLANT) "" ; # Plant
+#set ::SAPDat(Material:MarcData:DEL_FLAG) "" ; # Flag Material for Deletion at Plant Level
+#set ::SAPDat(Material:MarcData:ABC_ID) "" ; # ABC indicator
+#set ::SAPDat(Material:MarcData:CRIT_PART) "" ; # Indicator: Critical part
+#set ::SAPDat(Material:MarcData:PUR_GROUP) "" ; # Purchasing group
+#set ::SAPDat(Material:MarcData:ISSUE_UNIT) "" ; # Unit of issue
+#set ::SAPDat(Material:MarcData:ISSUE_UNIT_ISO) "" ; # Unit of issue in ISO code
+#set ::SAPDat(Material:MarcData:MRPPROFILE) "" ; # Material: MRP profile
+#set ::SAPDat(Material:MarcData:MRP_TYPE) "" ; # MRP type
+#set ::SAPDat(Material:MarcData:MRP_CTRLER) "" ; # MRP controller
+#set ::SAPDat(Material:MarcData:PLND_DELRY) "" ; # Planned delivery time in days
+#set ::SAPDat(Material:MarcData:GR_PR_TIME) "" ; # Goods receipt processing time in days
+#set ::SAPDat(Material:MarcData:PERIOD_IND) "" ; # Period indicator
+#set ::SAPDat(Material:MarcData:ASSY_SCRAP) "" ; # Assembly scrap in percent
+#set ::SAPDat(Material:MarcData:LOTSIZEKEY) "" ; # Lot size (materials planning)
+#set ::SAPDat(Material:MarcData:PROC_TYPE) "" ; # Procurement Type
+#set ::SAPDat(Material:MarcData:SPPROCTYPE) "" ; # Special procurement type
+#set ::SAPDat(Material:MarcData:REORDER_PT) "" ; # Reorder point
+#set ::SAPDat(Material:MarcData:SAFETY_STK) "" ; # Safety stock
+#set ::SAPDat(Material:MarcData:MINLOTSIZE) "" ; # Minimum lot size
+#set ::SAPDat(Material:MarcData:MAXLOTSIZE) "" ; # Maximum lot size
+#set ::SAPDat(Material:MarcData:FIXED_LOT) "" ; # Fixed lot size
+#set ::SAPDat(Material:MarcData:ROUND_VAL) "" ; # Rounding value for purchase order quantity
+#set ::SAPDat(Material:MarcData:MAX_STOCK) "" ; # Maximum stock level
+#set ::SAPDat(Material:MarcData:ORD_COSTS) "" ; # Ordering costs (BAPI interfaces)
+#set ::SAPDat(Material:MarcData:DEP_REQ_ID) "" ; # Dependent requirements ind. for individual and coll. reqmts
+#set ::SAPDat(Material:MarcData:STOR_COSTS) "" ; # Storage costs indicator
+#set ::SAPDat(Material:MarcData:ALT_BOM_ID) "" ; # Method for Selecting Alternative Bills of Material
+#set ::SAPDat(Material:MarcData:DISCONTINU) "" ; # Discontinuation indicator
+#set ::SAPDat(Material:MarcData:EFF_O_DAY) "" ; # Effective-Out Date
+#set ::SAPDat(Material:MarcData:FOLLOW_UP) "" ; # Follow-up material
+#set ::SAPDat(Material:MarcData:GRP_REQMTS) "" ; # Indicator for Requirements Grouping
+#set ::SAPDat(Material:MarcData:MIXED_MRP) "" ; # Mixed MRP indicator
+#set ::SAPDat(Material:MarcData:SM_KEY) "" ; # Scheduling Margin Key for Floats
+#set ::SAPDat(Material:MarcData:BACKFLUSH) "" ; # Indicator: Backflush
+#set ::SAPDat(Material:MarcData:PRODUCTION_SCHEDULER) "" ; # Production scheduler
+#set ::SAPDat(Material:MarcData:PROC_TIME) "" ; # Processing time
+#set ::SAPDat(Material:MarcData:SETUPTIME) "" ; # Setup and teardown time
+#set ::SAPDat(Material:MarcData:INTEROP) "" ; # Interoperation time
+#set ::SAPDat(Material:MarcData:BASE_QTY) "" ; # Base quantity
+#set ::SAPDat(Material:MarcData:INHSEPRODT) "" ; # In-house production time
+#set ::SAPDat(Material:MarcData:STGEPERIOD) "" ; # Maximum storage period
+#set ::SAPDat(Material:MarcData:STGE_PD_UN) "" ; # Unit for maximum storage period
+#set ::SAPDat(Material:MarcData:STGE_PD_UN_ISO) "" ; # Unit for the maximum storage period in ISO code
+#set ::SAPDat(Material:MarcData:OVER_TOL) "" ; # Overdelivery tolerance limit
+#set ::SAPDat(Material:MarcData:UNLIMITED) "" ; # Indicator: Unlimited overdelivery allowed
+#set ::SAPDat(Material:MarcData:UNDER_TOL) "" ; # Underdelivery tolerance limit
+#set ::SAPDat(Material:MarcData:REPLENTIME) "" ; # Total replenishment lead time (in workdays)
+#set ::SAPDat(Material:MarcData:REPLACE_PT) "" ; # Replacement part
+#set ::SAPDat(Material:MarcData:IND_POST_TO_INSP_STOCK) "" ; # Post to Inspection Stock
+#set ::SAPDat(Material:MarcData:CTRL_KEY) "" ; # Control Key for Quality Management in Procurement
+#set ::SAPDat(Material:MarcData:DOC_REQD) "" ; # Documentation required indicator
+#set ::SAPDat(Material:MarcData:LOADINGGRP) "" ; # Loading group
+#set ::SAPDat(Material:MarcData:BATCH_MGMT) "" ; # Batch management requirement indicator
+#set ::SAPDat(Material:MarcData:QUOTAUSAGE) "" ; # Quota arrangement usage
+#set ::SAPDat(Material:MarcData:SERV_LEVEL) "" ; # Service level
+#set ::SAPDat(Material:MarcData:SPLIT_IND) "" ; # Splitting Indicator
+#set ::SAPDat(Material:MarcData:AVAILCHECK) "" ; # Checking group for availability check
+#set ::SAPDat(Material:MarcData:FY_VARIANT) "" ; # Fiscal year variant
+#set ::SAPDat(Material:MarcData:CORR_FACT) "" ; # Indicator: take correction factors into account
+#set ::SAPDat(Material:MarcData:SETUP_TIME) "" ; # Shipping setup time
+#set ::SAPDat(Material:MarcData:BASE_QTY_PLAN) "" ; # Base quantity for capacity planning in shipping
+#set ::SAPDat(Material:MarcData:SHIP_PROC_TIME) "" ; # Shipping processing time
+#set ::SAPDat(Material:MarcData:SUP_SOURCE) "" ; # Source of Supply
+#set ::SAPDat(Material:MarcData:AUTO_P_ORD) "" ; # Indicator: "automatic purchase order allowed"
+#set ::SAPDat(Material:MarcData:SOURCELIST) "" ; # Indicator: Source list requirement
+#set ::SAPDat(Material:MarcData:COMM_CODE) "" ; # Commodity code / Import code number for foreign trade
+#set ::SAPDat(Material:MarcData:COUNTRYORI) "" ; # Country of origin of the material
+#set ::SAPDat(Material:MarcData:COUNTRYORI_ISO) "" ; # Material's country of origin in ISO code
+#set ::SAPDat(Material:MarcData:REGIONORIG) "" ; # Region of origin of material (non-preferential origin)
+#set ::SAPDat(Material:MarcData:COMM_CO_UN) "" ; # Unit of measure for commodity code (foreign trade)
+#set ::SAPDat(Material:MarcData:COMM_CO_UN_ISO) "" ; # Unit of measure for commodity code (for. trade) in ISO code
+#set ::SAPDat(Material:MarcData:EXPIMPGRP) "" ; # Export/import material group
+#set ::SAPDat(Material:MarcData:PROFIT_CTR) "" ; # Profit center
+#set ::SAPDat(Material:MarcData:PPC_PL_CAL) "" ; # PPC planning calendar
+#set ::SAPDat(Material:MarcData:REP_MANUF) "" ; # Ind.: Repetitive mfg allowed
+#set ::SAPDat(Material:MarcData:PL_TI_FNCE) "" ; # Planning time fence
+#set ::SAPDat(Material:MarcData:CONSUMMODE) "" ; # Consumption mode
+#set ::SAPDat(Material:MarcData:BWD_CONS) "" ; # Consumption period: backward
+#set ::SAPDat(Material:MarcData:FWD_CONS) "" ; # Consumption period: forward
+#set ::SAPDat(Material:MarcData:ALTERNATIVE_BOM) "" ; # Alternative BOM
+#set ::SAPDat(Material:MarcData:BOM_USAGE) "" ; # BOM usage
+#set ::SAPDat(Material:MarcData:PLANLISTGRP) "" ; # Key for task list group
+#set ::SAPDat(Material:MarcData:PLANLISTCNT) "" ; # Group counter
+#set ::SAPDat(Material:MarcData:LOT_SIZE) "" ; # Costing lot size
+#set ::SAPDat(Material:MarcData:SPECPROCTY) "" ; # Special Procurement Type for Costing
+#set ::SAPDat(Material:MarcData:PROD_UNIT) "" ; # Production unit
+#set ::SAPDat(Material:MarcData:PROD_UNIT_ISO) "" ; # Production Unit in ISO Code
+#set ::SAPDat(Material:MarcData:ISS_ST_LOC) "" ; # Issue Storage Location
+#set ::SAPDat(Material:MarcData:MRP_GROUP) "" ; # MRP Group
+#set ::SAPDat(Material:MarcData:COMP_SCRAP) "" ; # Component scrap in percent
+#set ::SAPDat(Material:MarcData:CERT_TYPE) "" ; # Certificate Type
+#set ::SAPDat(Material:MarcData:CYCLE_TIME) "" ; # Cycle time
+#set ::SAPDat(Material:MarcData:COVPROFILE) "" ; # Range of coverage profile
+#set ::SAPDat(Material:MarcData:CC_PH_INV) "" ; # Physical inventory indicator for cycle counting
+#set ::SAPDat(Material:MarcData:VARIANCE_KEY) "" ; # Variance key
+#set ::SAPDat(Material:MarcData:SERNO_PROF) "" ; # Serial Number Profile
+#set ::SAPDat(Material:MarcData:REPMANPROF) "" ; # Repetitive manufacturing profile
+#set ::SAPDat(Material:MarcData:NEG_STOCKS) "" ; # Negative stocks allowed in plant
+#set ::SAPDat(Material:MarcData:QM_RGMTS) "" ; # Required QM System for Vendor
+#set ::SAPDat(Material:MarcData:PLNG_CYCLE) "" ; # Planning cycle
+#set ::SAPDat(Material:MarcData:ROUND_PROF) "" ; # Rounding profile
+#set ::SAPDat(Material:MarcData:REFMATCONS) "" ; # Reference material for consumption
+#set ::SAPDat(Material:MarcData:D_TO_REF_M) "" ; # To date of the material to be copied for consumption
+#set ::SAPDat(Material:MarcData:MULT_REF_M) "" ; # Multiplier for reference material for consumption
+#set ::SAPDat(Material:MarcData:AUTO_RESET) "" ; # Reset forecast model automatically
+#set ::SAPDat(Material:MarcData:EX_CERT_ID) "" ; # Exemption certificate: Indicator for legal control
+#set ::SAPDat(Material:MarcData:EX_CERT_NO_NEW) "" ; # Exemption certificate number for legal control
+#set ::SAPDat(Material:MarcData:EX_CERT_DT) "" ; # Exemption certificate: Issue date of exemption certificate
+#set ::SAPDat(Material:MarcData:MILIT_ID) "" ; # Indicator: Military goods
+#set ::SAPDat(Material:MarcData:INSP_INT) "" ; # Interval until next recurring inspection
+#set ::SAPDat(Material:MarcData:CO_PRODUCT) "" ; # Indicator: Material can be co-product
+#set ::SAPDat(Material:MarcData:PLAN_STRGP) "" ; # Planning strategy group
+#set ::SAPDat(Material:MarcData:SLOC_EXPRC) "" ; # Default storage location for external procurement
+#set ::SAPDat(Material:MarcData:BULK_MAT) "" ; # Indicator: bulk material
+#set ::SAPDat(Material:MarcData:CC_FIXED) "" ; # CC indicator is fixed
+#set ::SAPDat(Material:MarcData:DETERM_GRP) "" ; # Stock determination group
+#set ::SAPDat(Material:MarcData:QM_AUTHGRP) "" ; # Material Authorization Group for Activities in QM
+#set ::SAPDat(Material:MarcData:TASK_LIST_TYPE) "" ; # Task list type
+#set ::SAPDat(Material:MarcData:PUR_STATUS) "" ; # Plant-Specific Material Status
+#set ::SAPDat(Material:MarcData:PRODPROF) "" ; # Production scheduling profile
+#set ::SAPDat(Material:MarcData:SAFTY_T_ID) "" ; # Safety time indicator (with or without safety time)
+#set ::SAPDat(Material:MarcData:SAFETYTIME) "" ; # Safety time (in workdays)
+#set ::SAPDat(Material:MarcData:PLORD_CTRL) "" ; # Action control: planned order processing
+#set ::SAPDat(Material:MarcData:BATCHENTRY) "" ; # Determination of batch entry in the production/process order
+#set ::SAPDat(Material:MarcData:PVALIDFROM) "" ; # Date from which the plant-specific material status is valid
+#set ::SAPDat(Material:MarcData:MATFRGTGRP) "" ; # Material freight group
+#set ::SAPDat(Material:MarcData:PRODVERSCS) "" ; # Production version to be costed
+#set ::SAPDat(Material:MarcData:MAT_CFOP) "" ; # Material CFOP category
+#set ::SAPDat(Material:MarcData:EU_LIST_NO) "" ; # CAP: Number of CAP products list
+#set ::SAPDat(Material:MarcData:EU_MAT_GRP) "" ; # Common Agricultural Policy: CAP products group-Foreign Trade
+#set ::SAPDat(Material:MarcData:CAS_NO) "" ; # CAS number for pharmaceutical products in foreign trade
+#set ::SAPDat(Material:MarcData:PRODCOM_NO) "" ; # Production statistics: PRODCOM number for foreign trade
+#set ::SAPDat(Material:MarcData:CTRL_CODE) "" ; # Control code for consumption taxes in foreign trade
+#set ::SAPDat(Material:MarcData:JIT_RELVT) "" ; # Indicator: Item relevant to JIT delivery schedules
+#set ::SAPDat(Material:MarcData:MAT_GRP_TRANS) "" ; # Group of materials for transition matrix
+#set ::SAPDat(Material:MarcData:HANDLG_GRP) "" ; # Logistics handling group for workload calculation
+#set ::SAPDat(Material:MarcData:SUPPLY_AREA) "" ; # Proposed Supply Area in Material Master Record
+#set ::SAPDat(Material:MarcData:FAIR_SHARE_RULE) "" ; # Fair share rule
+#set ::SAPDat(Material:MarcData:PUSH_DISTRIB) "" ; # Indicator: push distribution
+#set ::SAPDat(Material:MarcData:DEPLOY_HORIZ) "" ; # Deployment horizon in days
+#set ::SAPDat(Material:MarcData:MIN_LOT_SIZE) "" ; # Minimum lot size for Supply Demand Match
+#set ::SAPDat(Material:MarcData:MAX_LOT_SIZE) "" ; # Maximum lot size for Supply Demand Match
+#set ::SAPDat(Material:MarcData:FIX_LOT_SIZE) "" ; # Fixed lot size for Supply Demand Match
+#set ::SAPDat(Material:MarcData:LOT_INCREMENT) "" ; # Lot size increment for Supply Demand Match
+#set ::SAPDat(Material:MarcData:PROD_CONV_TYPE) "" ; # Conversion types for production figures
+#set ::SAPDat(Material:MarcData:DISTR_PROF) "" ; # Distribution profile of material in plant
+#set ::SAPDat(Material:MarcData:PERIOD_PROFILE_SAFETY_TIME) "" ; # Period profile for safety time
+#set ::SAPDat(Material:MarcData:FXD_PRICE) "" ; # Fixed-price co-product
+#set ::SAPDat(Material:MarcData:AVAIL_CHECK_ALL_PROJ_SEGMENTS) "" ; # Indicator for cross-project material
+#set ::SAPDat(Material:MarcData:OVERALLPRF) "" ; # Overall profile for order change management
+#set ::SAPDat(Material:MarcData:MRP_RELEVANCY_DEP_REQUIREMENTS) "" ; # MRP relevancy for dependent requirements
+#set ::SAPDat(Material:MarcData:MIN_SAFETY_STK) "" ; # Minimum Safety Stock
+#set ::SAPDat(Material:MarcData:NO_COSTING) "" ; # No Costing
+#set ::SAPDat(Material:MarcData:UNIT_GROUP) "" ; # Unit of measure group
+#set ::SAPDat(Material:MarcData:FOLLOW_UP_EXTERNAL) "" ; # Long material number (future development) for FOLLO field
+#set ::SAPDat(Material:MarcData:FOLLOW_UP_GUID) "" ; # External GUID (future development) for FOLLOW_UP field
+#set ::SAPDat(Material:MarcData:FOLLOW_UP_VERSION) "" ; # Version number (future development) for FOLLOW_UP field
+#set ::SAPDat(Material:MarcData:REFMATCONS_EXTERNAL) "" ; # Long material number (future development) for REFMA field
+#set ::SAPDat(Material:MarcData:REFMATCONS_GUID) "" ; # External GUID (future development) for REFMATCONS field
+#set ::SAPDat(Material:MarcData:REFMATCONS_VERSION) "" ; # Version number (future development) for REFMATCONS field
+#
+#SAP material short text (MAKT data structure)
+#set ::SAPDat(Material:MaktData:DEL_FLAG:1) "" ; # Delete Data Record (in Repeat Tables)
+#set ::SAPDat(Material:MaktData:LANGU:1) "" ; # Language key
+#set ::SAPDat(Material:MaktData:LANGU_ISO:1) "" ; # Language according to ISO 639
+#set ::SAPDat(Material:MaktData:MATL_DESC:1) "" ; # Material description
+#
+#SAP material long text (MLTX data structure)
+#set ::SAPDat(Material:MltxData:APPLOBJECT:1) "" ; # Texts: application object
+#set ::SAPDat(Material:MltxData:TEXT_NAME:1) "" ; # Name
+#set ::SAPDat(Material:MltxData:TEXT_ID:1) "" ; # Text ID
+#set ::SAPDat(Material:MltxData:LANGU:1) "" ; # Language key
+#set ::SAPDat(Material:MltxData:LANGU_ISO:1) "" ; # Language according to ISO
+#set ::SAPDat(Material:MltxData:FORMAT_COL:1) "" ; # Tag column
+#set ::SAPDat(Material:MltxData:TEXT_LINE:1) "" ; # Text line
+#set ::SAPDat(Material:MltxData:DEL_FLAG:1) "" ; # Delete Data Record (in Repeat Tables)
+#
+#SAP material units of measurement (MARM data structure)
+#set ::SAPDat(Material:MarmData:ALT_UNIT:1) "" ; # Alternative unit of measure for stockkeeping unit
+#set ::SAPDat(Material:MarmData:ALT_UNIT_ISO:1) "" ; # Alternative unit of measure to stockkeeping unit in ISO code
+#set ::SAPDat(Material:MarmData:NUMERATOR:1) "" ; # Numerator for Conversion to Base Units of Measure
+#set ::SAPDat(Material:MarmData:DENOMINATR:1) "" ; # Denominator for conversion to base units of measure
+#set ::SAPDat(Material:MarmData:EAN_UPC:1) "" ; # International Article Number (EAN/UPC)
+#set ::SAPDat(Material:MarmData:EAN_CAT:1) "" ; # Category of International Article Number (EAN)
+#set ::SAPDat(Material:MarmData:LENGTH:1) "" ; # Length
+#set ::SAPDat(Material:MarmData:WIDTH:1) "" ; # Width
+#set ::SAPDat(Material:MarmData:HEIGHT:1) "" ; # Height
+#set ::SAPDat(Material:MarmData:UNIT_DIM:1) "" ; # Unit of dimension for length/width/height
+#set ::SAPDat(Material:MarmData:UNIT_DIM_ISO:1) "" ; # Unit for length/breadth/height in ISO code
+#set ::SAPDat(Material:MarmData:VOLUME:1) "" ; # Volume
+#set ::SAPDat(Material:MarmData:VOLUMEUNIT:1) "" ; # Volume unit
+#set ::SAPDat(Material:MarmData:VOLUMEUNIT_ISO:1) "" ; # Volume unit in ISO code
+#set ::SAPDat(Material:MarmData:GROSS_WT:1) "" ; # Gross weight
+#set ::SAPDat(Material:MarmData:UNIT_OF_WT:1) "" ; # Weight Unit
+#set ::SAPDat(Material:MarmData:UNIT_OF_WT_ISO:1) "" ; # Unit of weight in ISO code
+#set ::SAPDat(Material:MarmData:SUB_UOM:1) "" ; # Lower Level Unit of Measure in a Packing Hierarchy
+#set ::SAPDat(Material:MarmData:SUB_UOM_ISO:1) "" ; # Lower Level Unit of Measure in ISO Code
+#
+#SAP material Accounting Data (MBEW data structure)
+#set ::SAPDat(Material:MbewData:COMMPRICE1) "" ; # Valuation price based on commercial law: level 1
+#set ::SAPDat(Material:MbewData:COMMPRICE2) "" ; # Valuation price based on commercial law: level 2
+#set ::SAPDat(Material:MbewData:COMMPRICE3) "" ; # Valuation price based on commercial law: level 3
+#set ::SAPDat(Material:MbewData:DEL_FLAG) "" ; # Deletion flag for all material data of a valuation type
+#set ::SAPDat(Material:MbewData:DEVAL_IND) "" ; # Lowest value: devaluation indicator
+#set ::SAPDat(Material:MbewData:FUTURE_PR) "" ; # Future price
+#set ::SAPDat(Material:MbewData:IN_HOUSE) "" ; # Produced in-house
+#set ::SAPDat(Material:MbewData:LIFO_FIFO) "" ; # LIFO/FIFO-Relevant
+#set ::SAPDat(Material:MbewData:MATL_USAGE) "" ; # Usage of the material
+#set ::SAPDat(Material:MbewData:MAT_ORIGIN) "" ; # Origin of the material
+#set ::SAPDat(Material:MbewData:ML_ACTIVE) "" ; # Material ledger activated at material level
+#set ::SAPDat(Material:MbewData:ML_SETTLE) "" ; # Material price determination: Control
+#set ::SAPDat(Material:MbewData:MOVING_PR) "" ; # Moving average price/periodic unit price
+#set ::SAPDat(Material:MbewData:MOV_PR_PP) "" ; # Moving average price/periodic unit price in previous period
+#set ::SAPDat(Material:MbewData:MOV_PR_PY) "" ; # Moving average price/periodic unit price in previous year
+#set ::SAPDat(Material:MbewData:ORIG_GROUP) "" ; # Origin group as subdivision of cost element
+#set ::SAPDat(Material:MbewData:ORIG_MAT) "" ; # Material-related origin
+#set ::SAPDat(Material:MbewData:OVERHEAD_GRP) "" ; # Costing overhead group
+#set ::SAPDat(Material:MbewData:PLNDPRDATE1) "" ; # Date from which future planned price 1 is valid
+#set ::SAPDat(Material:MbewData:PLNDPRDATE2) "" ; # Date from which future planned price 2 is valid
+#set ::SAPDat(Material:MbewData:PLNDPRDATE3) "" ; # Date from which future planned price 3 is valid
+#set ::SAPDat(Material:MbewData:PLNDPRICE1) "" ; # Future planned price 1
+#set ::SAPDat(Material:MbewData:PLNDPRICE2) "" ; # Future planned price 2
+#set ::SAPDat(Material:MbewData:PLNDPRICE3) "" ; # Future planned price 3
+#set ::SAPDat(Material:MbewData:PLND_PRICE) "" ; # Future planned price
+#set ::SAPDat(Material:MbewData:POOLNUMBER) "" ; # Pool number for LIFO valuation
+#set ::SAPDat(Material:MbewData:PRICE_CTRL) "" ; # Price control indicator
+#set ::SAPDat(Material:MbewData:PRICE_UNIT) "" ; # Price Unit
+#set ::SAPDat(Material:MbewData:PR_CTRL_PP) "" ; # Price control indicator in previous period
+#set ::SAPDat(Material:MbewData:PR_CTRL_PY) "" ; # Price control indicator in previous year
+#set ::SAPDat(Material:MbewData:PR_UNIT_PP) "" ; # Price unit of previous period
+#set ::SAPDat(Material:MbewData:PR_UNIT_PY) "" ; # Price unit of previous year
+#set ::SAPDat(Material:MbewData:QTY_STRUCT) "" ; # Material is costed with quantity structure
+#set ::SAPDat(Material:MbewData:STD_PRICE) "" ; # Standard price
+#set ::SAPDat(Material:MbewData:STD_PR_PP) "" ; # Standard price in previous period
+#set ::SAPDat(Material:MbewData:STD_PR_PY) "" ; # Standard price in previous year
+#set ::SAPDat(Material:MbewData:TAXPRICE_1) "" ; # Valuation price based on tax law: level 1
+#set ::SAPDat(Material:MbewData:TAXPRICE_2) "" ; # Valuation price based on tax law: level 2
+#set ::SAPDat(Material:MbewData:TAXPRICE_3) "" ; # Valuation price based on tax law: level 3
+#set ::SAPDat(Material:MbewData:TAX_CML_UN) "" ; # Price unit for valuation prices based on tax/commercial law
+#set ::SAPDat(Material:MbewData:VALID_FROM) "" ; # Date as of which the price is valid
+#set ::SAPDat(Material:MbewData:VAL_AREA) "" ; # Valuation area
+#set ::SAPDat(Material:MbewData:VAL_CAT) "" ; # Valuation category
+#set ::SAPDat(Material:MbewData:VAL_CLASS) "" ; # Valuation class
+#set ::SAPDat(Material:MbewData:VAL_TYPE) "" ; # Valuation type
+#set ::SAPDat(Material:MbewData:VCLASS_PP) "" ; # Valuation class in previous period
+#set ::SAPDat(Material:MbewData:VCLASS_PY) "" ; # Valuation class in previous year
+#set ::SAPDat(Material:MbewData:VM_P_STOCK) "" ; # Valuation class for project stock
+#set ::SAPDat(Material:MbewData:VM_SO_STK) "" ; # Valuation class for sales order stock
+#
+#SAP material Sales data (MVKE data structure)
+#set ::SAPDat(Material: MvkeData:SALES_ORG) "" ; # Sales organization
+#set ::SAPDat(Material: MvkeData:DISTR_CHAN) "" ; # Distribution Channel
+#set ::SAPDat(Material:MvkeData:SALES_UNIT) "" ; # Sales unit
+#set ::SAPDat(Material:MvkeData:SAL_STATUS) "" ; # Distribution chain specific material status
+#set ::SAPDat(Material:MvkeData:VALID_FROM) "" ; # Date from which the distribution chain specific material status is valid
+#set ::SAPDat(Material:MvkeData:DELYG_PLNT) "" ; # Delivering Plant (Own or External)
+#set ::SAPDat(Material:MvkeData:MIN_ORDER) "" ; # Minimum order quantity in base unit of measure
+#set ::SAPDat(Material:MvkeData:MIN_DELY) "" ; # Minimum delivery quantity in delivery note processing
+#set ::SAPDat(Material:MvkeData:DELY_UNIT) "" ; # Delivery unit
+#set ::SAPDat(Material:MvkeData:DELY_UOM) "" ; # Unit of measure of delivery unit
+#set ::SAPDat(Material:MvkeData:DELY_UOM_ISO) "" ; # Unit of measure for delivery unit in ISO code
+#set ::SAPDat(Material:MvkeData:PRODH) "" ; # Product hierarchy
+#
+#Define the Inspection Control of the MaterialMaster:
+#set ::SAPDat(Material:Parameter:UpdateMatInspctrlReplica) "TRUE"
+#set ::SAPDat(Material:INSPECTIONCTRL:FUNCTION:1)      "009"
+#set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1)      "01"
+#set ::SAPDat(Material:INSPECTIONCTRL:MATERIAL:1)      ""
+#set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1)         ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_WITH_TSK_LIST:1) "X"
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_SPEC_MATSPEC:1) " "
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_SPEC_CONFIG:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_SPEC_BATCH:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_AUTO_ASSIGN:1) "X"
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_BY_CHARAC:1) "X"
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_POST_TO_INSP_STOCK:1) "X"
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_AUTOMATIC_UD:1) "X"
+#set ::SAPDat(Material:INSPECTIONCTRL:SAMPLING_PROCEDURE:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:DYN_MODIF_RULE:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:INSP_PERCENTAGE:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_100_PERCENT_INSPECTION:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_SKIPS_ALLOWED:1) "X"
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_MANUAL_SAMPLE:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_MANUAL_SAMPLE_CALC:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_SINGLE_UNITS_POSSIBLE:1) "X"
+#set ::SAPDat(Material:INSPECTIONCTRL:AVE_INSP_DURATION:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:CONTR_INSP_LOT_CREATE:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1) "06"
+#set ::SAPDat(Material:INSPECTIONCTRL:ALLOWED_SCRAP_SHARE:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_SPECIAL_QM_ORDER:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:QM_ORDERID:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) "X"
+#set ::SAPDat(Material:INSPECTIONCTRL:PREFERRED_INSPTYPE:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE_DELETE:1) ""
+#set ::SAPDat(Material:INSPECTIONCTRL:IND_HU_INSPECTION:1) ""
+#
+# For the Mapping from SAP to Teamcenter the function getAllMaterialMasterInfos
+# provides access to the following SAP data of a Material Master:
+#
+# MATL_DESC      -> Material short description
+# OLD_MAT_NO     -> Old (obsolete) material number
+# MATL_TYPE      -> Material type
+# IND_SECTOR     -> Industry sector
+# DIVISION       -> Division
+# MATL_GROUP     -> Material group
+# PROD_HIER      -> Product hierarchy
+# BASIC_MATL     -> Basic material, short writing
+# STD_DESCR      -> Standard description
+# LAB_DESIGN     -> Labor/office
+# PROD_MEMO      -> Production/inspection memo
+# PAGEFORMAT     -> Page format
+# CONTAINER      -> Container
+# STOR_CONDS     -> Storage conditions
+# TEMP_CONDS     -> Temperature conditions
+# BASE_UOM       -> Base unit of measure
+# EAN_UPC        -> EAN/UPC
+# EAN_CAT        -> EAN category
+# SIZE_DIM       -> Size/dimensions
+# GROSS_WT       -> Gross weight
+# NET_WEIGHT     -> Net weight
+# UNIT_OF_WT     -> Unit for gross/net weight
+# VOLUME         -> Volume
+# VOLUMEUNIT     -> Unit of volume
+# LENGTH         -> Length
+# WIDTH          -> Width
+# HEIGHT         -> Height
+# UNIT_DIM       -> Unit of measure of the dimensions
+# MANU_MAT       -> Material no from the manufacturer
+# MFR_NO         -> Manufacturer Id
+# BASE_UOM       -> Basic unit of measure
+# BASE_UOM_ISO   -> ISO base unit of measure
+# UNIT_OF_WT_ISO -> ISO unit for gross/net weight
+# VOLUMEUNIT_ISO -> ISO unit of volume
+# UNIT_DIM_ISO   -> ISO unit of length
+# CREATED_ON     -> Created (date)
+# CREATED_BY     -> Created by (SAP user name)
+# LAST_CHNGE     -> Last modified (date)
+# CHANGED_BY     -> Last modified by (SAP user name)
+# MATL_CAT       -> Material category
+# EMPTIESBOM     ->
+# BASIC_MATL_NEW -> Basic material, long writing

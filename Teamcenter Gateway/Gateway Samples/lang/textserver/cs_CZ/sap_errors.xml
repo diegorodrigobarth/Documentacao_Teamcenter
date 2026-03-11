@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2001 Electronic Data Systems Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_errors.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<!--  SAP                                            - Error Codes 212000 - 212999 -->
+<errors module="sap" error_base="212000">
+<error id="0">Chyba interní komunikace v T4X modulu '%1$'</error>
+<error id="1">T4S: SAP přihlášení se nezdařilo. SAP zpráva: %1$</error>
+<error id="2">Není k dispozici licence Teamcenter Gateway (T4S/T4S4/T4O/T4EA)</error>
+
+<error id="4">Neznámá chyba transakce</error>
+<error id="5">T4S: Žádná určená data přihlášení SAP</error>
+<error id="6">T4S: Chyba přenosu dat SAP</error>
+<error id="7">T4X: Nová hodnota atributu objektu byla zkrácena na délku atributu</error>
+<error id="8">T4X: Chyba v řádku konfigurace: %1$</error>
+  
+<error id="9">T4X: ObjectClassType není podporován</error>
+<error id="10">T4X: Režim není podporován</error>
+<error id="11">T4X: Určen neplatný argument null ukazatele</error>
+<error id="12">T4X: Neplatný argument pracovního postupu = %1$ hodnota = %2$</error>
+<error id="13">T4X: K cíli není možné připojit dočasné pravidlo revize. Důvod: %1$</error>
+<error id="14">T4X: Nepodporovaná konfigurace účinnosti pravidla revize (%1$)</error>
+<error id="15">%1$: Není možné následovat určenou referenci (%2$) k dočasnému pravidlu revize.</error>
+<error id="16">T4X: Není možné sledovat zadanou relaci nebo referenci (%1$) k cílovému objektu (%2$).</error>
+
+<!-- ################################################# -->
+<error id="19">Chyba vnitřní komunikace. Důvod: %1$ ověření se nezdařilo, zkontrolujte konfiguraci ověření.</error>
+<error id="20">Chyba vnitřní komunikace. Důvod: %2$ komunikační partner nebyl dosažen. Podrobnosti: %2$</error>
+<error id="21">Chyba vnitřní komunikace. Důvod: Komunikace s externím systémem vypršela.</error>
+<error id="22">%1$: Byl detekován neplatný stav přenosu (%2$).</error>
+<error id="23">%1$: Vybraná/konfigurovaná funkce nabídky není podporována.</error>
+<!-- T4X_MODULE_ERROR for module based messages -  used to bypass Internationalisation -->
+<error id="25">%1$(%2$): %3$</error>
+<!-- T4X_SYSTEM_ERROR for system based messages - used to bypass Internationalisation -->
+<error id="26">%1$: %2$</error>
+
+<!-- ################################################# -->
+<error id="30">Pravidla procesu pro kontrolu povinného pole (%1$) se nezdařila.</error>
+<error id="31">Pravidla procesu pro kontrolu existence (%1$) se nezdařila.</error>
+
+<error id="40">%1$: Není možné zavolat funkci %2$, funkce není registrována nebo je nedostupná.</error>
+
+
+<!-- ################################################# -->
+<!-- ## New messages for generic transfer ############ -->
+<!-- ################################################# -->
+<error id="100">Žádné platné propojení %1$</error>
+<error id="101">Žádná přihlašovací data %1$ určena</error>
+<error id="102">%1$: přihlášení se nezdařilo. Důvod: %2$</error>
+
+<error id="103">%1$: Aktualizace %2$ se nezdařila.</error>
+
+<error id="105">%1$: Pravidla procesu aktualizace %2$ pro %3$ nejsou splněna. Důvod: %4$</error>
+<error id="106">%4$: Typ objektu Teamcenteru %2$ není konfigurován pro přenos %3$</error>
+<error id="107">%1$: Upozornění: Pro přenos %2$ nebyl nalezen žádný objekt přenosu.</error>
+
+<!-- ################################################# -->
+<error id="110">Import externího objektu (%1$) se nezdařil. Důvod: %2$</error>
+<error id="111">Tvorba dávkové operace se nezdařila. Důvod: Služba dávky nedosažena.</error>
+<error id="112">Tvorba dávkové operace se nezdařila. Důvod: Služba dávky byla zakázána.</error>
+<error id="113">Aktivní EA propojení se neshoduje se zamýšlenou akcí.</error>
+<error id="114">Žádné aktivní/preferované EA propojení.</error>
+
+
+
+<!-- ################################################# -->
+<error id="200">T4S:Aktualizace hlavního materiálu SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="201">T4S: Pravidla procesu aktualizace hlavního materiálu SAP pro %1$ nejsou splněna, Další informace naleznete v souborech protokolů.</error>
+<error id="202">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos hlavního materiálu SAP</error>
+<error id="203">T4S: Žádné platné SAP propojení</error>
+<error id="204">T4S: Nenalezen žádný platný hlavní materiál SAP</error>
+<error id="205">T4S: Vlastnost runtime pro hlavní materiál SAP není definována</error>
+<error id="300">T4S: Aktualizace záznamu informace dokumentu SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="301">T4S: Pravidla procesu aktualizace záznamu informace dokumentu SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="302">T4S: Chyba pravidla revize v ovladači záznamu informace dokumentu</error>
+<error id="303">T4S: Nenalezena žádná revize pro určené pravidlo revize; položka byla ignorována</error>
+<error id="304">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos záznamu informace dokumentu SAP</error>
+<error id="400">T4S: Aktualizace rozpisky SAP se nezdařila. Další podrobnosti naleznete v souborech protokolů.</error>
+<error id="401">T4S: Pravidla procesu aktualizace rozpisky SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="403">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos rozpisky SAP</error>
+
+<error id="405">%1$: Aktualizace %2$ se nezdařila. Důvod: Rozpiska Teamcenteru pro %3$ je prázdná, takže přenos byl zrušen</error>
+<error id="406">%1$: Aktualizace %2$ se nezdařila. Důvod: Rozpiska Teamcenteru pro %3$(%4$) nekonfigurovala řádky rozpisky, takže přenos byl zrušen</error>
+<error id="407">%1$: Nebyl nalezen žádný související cílový objekt pro pravidlo varianty přenosu rozpisky, proto byl přenos přerušen.</error>
+<error id="408">T4X: Rozpiska má více než jeden konfliktní kontext konfigurátoru výrobku přiřazený k jednomu ze záhlaví nadřazené rozpisky, takže přenos byl zrušen</error>
+
+<error id="410">T4S: Aktualizace rozpisky objednávky SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="411">T4S: Pravidla procesu aktualizace rozpisky objednávky SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="413">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos rozpisky objednávky SAP</error>
+<error id="420">T4S: Aktualizace rozpisky vybavení SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="421">T4S: Pravidla procesu aktualizace rozpisky vybavení SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="423">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos rozpisky vybavení SAP</error>
+<error id="500">T4S: Aktualizace hlavní změny SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="501">T4S: Pravidla procesu aktualizace hlavní změny SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="502">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos hlavní změny SAP</error>
+<error id="540">T4S: Aktualizace hlavního vybavení SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="541">T4S: Pravidla procesu aktualizace hlavního vybavení SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="542">T4S:Typ objektu Temacenteru %1$ není konfigurován pro přenos hlavního vybavení SAP</error>
+<error id="560">T4S: Aktualizace funkčního umístění SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="561">T4S: Pravidla procesu aktualizace funkčního umístění SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="562">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos funkčního umístění SAP</error>
+<error id="563">T4S: Aktualizace záznamu informace nákupu SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="564">T4S: Pravidla procesu aktualizace záznamu informace nákupu SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="565">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos záznamu informace nákupu SAP</error>
+<error id="570">T4S: Aktualizace prodejce SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="571">T4S: Pravidla procesu aktualizace prodejce SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="572">T4S: Typ objektu Teamcenteru %1$ není konfigurován pro přenos prodejce SAP</error>
+<error id="575">T4S: Aktualizace obecného objektu SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="576">T4S: Pravidla procesu aktualizace obecného objektu SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="580">T4S: Aktualizace obecného rozpisu SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="581">T4S: Pravidla procesu aktualizace obecného rozpisu SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="585">T4S: Aktualizace dávky materiálu SAP se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="586">T4S: Pravidla procesu aktualizace dávky materiálu SAP pro %1$ nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="701">T4S: Export objektu AI se nezdařil. Důvod: %1$</error>
+<error id="702">T4S: Import objektu AI se nezdařil. Důvod: %1$</error>
+<error id="704">T4S: Pravidla procesu pro směrování SAP nejsou splněna. Další informace naleznete v souborech protokolů.</error>
+<error id="707">T4S: Export výrobní objednávky se nezdařil. Další informace naleznete v souborech protokolů.</error>
+<error id="708">T4X: Tvorba objektu AI se nezdařila. Další informace naleznete v souborech protokolů.</error>
+<error id="709">T4S: Přidání formuláře se nezdařilo. Další informace naleznete v souborech protokolů.</error>
+<error id="710">T4S: Export směrování se nezdařil. Další informace naleznete v souborech protokolů.</error>
+<error id="711">T4S: Import směrování se nezdařil. Další informace naleznete v souborech protokolů.</error>
+<error id="712">T4S: Export rozpisky se nezdařil. Další informace naleznete v souborech protokolů.</error>
+<error id="720">T4S: Nepodporovaný typ. Měl by být výrobní objednávka, směrování nebo rozpiska</error>
+<error id="721">T4X: Export objektu AI se nezdařil. Důvod: Nebylo možné najít objekt požadavku synchronizace.</error>
+<error id="722">T4X: Export objektu AI se nezdařil. Důvod: Nebylo možné najít soubor plmxml k exportu.</error>
+<error id="723">T4X: Export objektu AI se nezdařil. Důvod: Nebylo možné najít název objemu souboru k exportu.</error>
+<error id="724">T4X: Export objektu AI se nezdařil. Důvod: Proměnná prostředí TEMP nebyla nalezena.</error>
+<error id="725">T4X: Export objektu AI se nezdařil. Důvod: Cesta exportu a název souboru jsou příliš dlouhé.</error>
+<error id="726">T4X: Export objektu AI se nezdařil. Důvod: Export souboru plmxml nebyl úspěšný.</error>
+<error id="727">T4X: Export objektu AI se nezdařil. Důvod: Nebylo možné změnit stav objektu požadavku synchronizace na 'Dokončeno'.</error>
+<error id="728">T4X: Import objektu AI se nezdařil. Důvod: Nebylo možné zpracovat požadavek publikování.</error>
+<error id="729">T4X: Import objektu AI se nezdařil. Důvod: Nebylo možné odemknout objekt požadavku.</error>
+<error id="730">T4X: Import objektu AI se nezdařil. Důvod: Nebylo možné přidat soubor plmxml do objektu požadavku.</error>
+<error id="731">T4X: Import objektu AI se nezdařil. Důvod: Nebylo možné uložit importovaný soubor.</error>
+<error id="732">T4X: Import objektu AI se nezdařil. Důvod: Nebylo možné importovat soubor plmxml.</error>
+<error id="733">T4X: Import objektu AI se nezdařil. Důvod: Chybí cesta a název souboru u souboru plmxml.</error>
+<error id="734">T4X: Import objektu AI se nezdařil. Důvod: Nebylo možné zamknout objekt AI vůči změnám.</error>
+<error id="735">T4X: Import objektu AI se nezdařil. Důvod: Nebylo možné vytvořit objekt požadavku publikování.</error>
+<error id="736">T4X: Tvorba objektu AI se nezdařila. Důvod: Nebylo možné vytvořit nebo najít objekt AI typu %1$.</error>
+<error id="737">T4X: Tvorba objektu AI se nezdařila. Důvod: Nebyla určena žádná hodnota pro argument ovladače: %1$.</error>
+<error id="738">T4X: Tvorba objektu AI se nezdařila. Důvod: Není možné přidat požadavek do existujícího objektu AI.</error>
+<error id="739">T4S: Export rozpisky nebyl úspěšný</error>
+<error id="740">T4S: Export výrobní objednávky nebyl úspěšný</error>
+<error id="741">T4S: Export výrobní objednávky se nezdařil. Důvod: Tímto pracovním postupem je možné zpracovat pouze objekty typu rozhraní aplikace</error>
+<error id="742">T4S: Import směrování se nezdařil. Důvod: Není možné provést import dat SAP, protože přenos na SAP nebyl úspěšný</error>
+<error id="743">T4X: Pomocí tohoto pracovního postupu je možné zpracovat pouze objekty typu Rozhraní aplikace.</error>
+<error id="744">T4x: Chyba ve funkci ITK; viz soubor protokolu %1$.</error>
+<error id="745">T4S: Pravidla procesu pro směrování SAP nejsou splněna. Důvod: CC nemá formulář typu %1$</error>
+<error id="746">T4X: Pomocí tohoto pracovního postupu je možné zpracovat pouze objekty typu Kontext spolupráce.</error>
+<error id="800">T4X: Není dost paměti k přidělení.</error>
+<error id="801">T4X: Funkce ITK předala štítek NULL</error>
+<error id="802">T4S: Objekt TC není typu třídy &quot;Položka&quot;</error>
+<error id="803">T4S: Objekt TC není typu třídy &quot;ItemRevision&quot;</error>
+<error id="804">T4S: Objekt TC není typu třídy &quot;Dataset&quot;</error>
+<error id="805">T4S: Objekt TC není typu třídy &quot;Revize pohledu BOMView&quot;</error>
+<error id="806">T4S: Objekt TC není typu třídy &quot;Formulář&quot;</error>
+<error id="807">T4S: Objekt %1$ je rezervován a není možné jej upravit</error>
+<error id="808">T4S: Objekt %1$ není možné upravit z důvodu chybějícího oprávnění k zápisu</error>
+<error id="809">T4S: Objekt %1$ není možné upravit</error>
+<error id="810">T4S: Objekt s ID %1$ již existuje. Není možné změnit objekt</error>
+<error id="811">T4S: Objekt %1$ nebude přejmenován, protože jeho název neobsahuje součást '%2$' starého ItemId</error>
+<error id="820">T4S: Atribut řádku rozpisky není definovaného typu</error>
+<error id="821">T4S: Atribut řádku rozpisky není řetězce typu</error>
+<error id="822">T4S: Atribut řádku rozpisky není štítku typu</error>
+<error id="850">T4S: Značka UOM %1$ není možné najít</error>
+<error id="851">T4S: Chyba překladu pro pole %1$, národní prostředí %2$: délka statusu %3$ se neshoduje s délkou hodnoty %4$</error>
+<error id="860">%1$: Maximální počet ověření platnosti id položky dosažen, nenalezeno žádné volné číslo</error>
+<error id="861">%1$: K typu položky %2$ není připojeno žádné pravidlo pojmenování</error>
+<error id="862">T4X: Interní chyba v modulu IDGEN %1$</error>
+
+<error id="870">%1$: Pro uživatelský dotaz (%2$) nebyla v mapování nalezena žádná implementace.</error>
+</errors>
+</textsrv>

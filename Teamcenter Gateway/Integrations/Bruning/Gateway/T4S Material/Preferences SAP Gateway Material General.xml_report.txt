@@ -1,0 +1,10 @@
+The value instance of preference "T4S_MaterialMasterDisplayableTypeList" has been updated.
+
+The value instance of preference "T4S_MaterialMasterTypeList" has been updated.
+
+A total of 2 preferences has been imported successfully!
+
+------------------------------------------------------
+All requested preferences have been imported.
+------------------------------------------------------
+

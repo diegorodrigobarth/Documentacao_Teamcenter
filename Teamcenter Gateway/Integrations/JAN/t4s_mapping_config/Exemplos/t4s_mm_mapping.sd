@@ -1,0 +1,186 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for T4S material master transfer
+#
+# \details       The namespace contains the custom specific part of a T4S material master transfer:
+#                \li Procedure \b TC_Object2SAP_MaterialMaster maps Teamcenter attributes to SAP attributes (so called \c mapping). 
+#                \li Procedure \b SAP_MaterialMaster2TC_Object maps SAP attributes back to Teamcenter attributes (so called \c reverse \c mapping). 
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred 
+#                and additional information about the current transaction. 
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n 
+#                SAP attributes can be read from \c ::SAPDat using function \c ::T4S::TC::MAPPING::SAPFieldMapping.\n
+#                SAP attributes can be written to \c ::SAPDat with \c set \c ::SAPDat(<key>) \c value.\n 
+#
+# \pre           For the material master transfer the following preferences are used:
+#                \li \c T4S_MaterialMasterTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_MaterialMasterMapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_MaterialMasterMapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_MaterialMasterFieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::MM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_MaterialMaster
+  namespace export SAP_MaterialMaster2TC_Object
+  variable GlobalItemType
+  variable OrcamentoType
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster
+  ##
+  #
+  # \brief         Customer specific mapping function to define the material master to be transferred to SAP 
+  #
+  # \details       The procedure maps the following Teamcenter attributes to SAP attributes:
+  #                \n \c object_name -> \c SAP \c Description
+  #                \n \c user_data_1 -> \c SAP \c Id
+  #                \n \c user_data_1 -> \c SAP \c Old \c material \c number
+  #                \n and some default values defined in \c t4s_mapping_config.sd. 
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         args Not used
+  #
+  # \return        Return code used by the following transfer function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will continue with the next transfer step
+  #                \n \c REVERSEMAPPINGONLY -> T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                \n \c SKIPPED            -> T4S will skip the transfer to SAP
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc TC_Object2SAP_MaterialMaster {TransactionId ItemType ItemRevisionType args} {
+    variable GlobalItemType
+	variable OrcamentoType
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+	
+	#Define GlobalItemType variable
+    set GlobalItemType $ItemType
+
+    # Define some relation name strings
+    set Item                 $ItemRevisionType:items_tag:$ItemType
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+  
+	if {$GlobalItemType eq "BR4Produto"} {
+		set rc [::T4S::MM::CUSTOM::PRODUTO::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+	} elseif {$GlobalItemType eq "BR4Orcamento"} {
+		set OrcamentoType      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4_tiposolicitacao];
+		if {$OrcamentoType eq "Materia prima"} {
+			set rc [::T4S::MM::CUSTOM::MATERIAPRIMA::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+		} elseif {$OrcamentoType eq "Remessa"} {
+			set rc [::T4S::MM::CUSTOM::REMESSA::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+		} elseif {$OrcamentoType eq "Industrializacao"} {
+			set rc [::T4S::MM::CUSTOM::INDUSTRIALIZACAO::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+		} elseif {$OrcamentoType eq "Tintas"} {
+			set rc [::T4S::MM::CUSTOM::TINTAS::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+		} elseif {$OrcamentoType eq "Madeira" || $OrcamentoType eq "Descartavel" } {
+			set rc [::T4S::MM::CUSTOM::EMBALAGEM::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+		}
+	} elseif {$GlobalItemType eq "BR4Ferramenta"} {
+		set rc [::T4S::MM::CUSTOM::FERRAMENTA::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+	} elseif {$GlobalItemType eq "BR4Prototipo"} {
+		set rc [::T4S::MM::CUSTOM::PROTOTIPO::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+	} elseif {$GlobalItemType eq "BR4Embalagem"} {
+		set rc [::T4S::MM::CUSTOM::EMBALAGEMINTCOMPRADA::TC_Object2SAP_MaterialMaster $TransactionId $ItemType $ItemRevisionType $args]
+	}
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+	
+    return $rc
+  }
+    
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::MAPPING::SAP_MaterialMaster2TC_Object
+  ##
+  #
+  # \brief         Customer specific reverse mapping function for the T4S material master transfer
+  #
+  # \details       The procedure maps the following SAP attributes back to Teamcenter attributes: 
+  #                \n \c SAP \c Id -> \c user_data_1
+  #                \n \c SAP \c Old \c material \c number -> \c user_data_2
+  #                \n \c T4S \c transfer \c status -> \c item_comment  
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         Status SAP transfer status. 
+  #                The following values are valid:
+  #                \n \c SKIPPED                   -> the transfer was skipped
+  #                \n \c ERROR                     -> the transfer was stopped by an error
+  #                \n \c UNKNOWN                   -> the transfer was stopped by an unknown error
+  #                \n \c UPDATED_WITH_ERROR        -> the transfer was stopped by an minor error in one of the additional transfer steps
+  #                \n \c CREATED, \c CHANGED, \c UPDATED -> and some other values are used for a successful transfer
+  # \param         ObjectKey SAP Id of material master
+  # \param         args Not used
+  #
+  # \return        Return code used by the following Tc object update function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will update the Tc object based on the reverse mapping preferences and the reverse mapping buffer
+  #                \n \c SKIPPED            -> T4S will skip the TcData object
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc SAP_MaterialMaster2TC_Object {TransactionId Status ObjectKey args} {
+    variable GlobalItemType
+	variable OrcamentoType
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+	
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+	if {$GlobalItemType eq "BR4Produto"} {
+		set rc [::T4S::MM::CUSTOM::PRODUTO::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+	} elseif {$GlobalItemType eq "BR4Orcamento"} {
+		if {$OrcamentoType eq "Materia prima"} {
+			set rc [::T4S::MM::CUSTOM::MATERIAPRIMA::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+		} elseif {$OrcamentoType eq "Remessa"} {
+			set rc [::T4S::MM::CUSTOM::REMESSA::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+		} elseif {$OrcamentoType eq "Industrializacao"} {
+			set rc [::T4S::MM::CUSTOM::INDUSTRIALIZACAO::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+		} elseif {$OrcamentoType eq "Tintas"} {
+			set rc [::T4S::MM::CUSTOM::TINTAS::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+		} elseif {$OrcamentoType eq "Madeira" || $OrcamentoType eq "Descartavel" } {
+			set rc [::T4S::MM::CUSTOM::EMBALAGEM::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+		}
+	} elseif {$GlobalItemType eq "BR4Ferramenta"} {
+		set rc [::T4S::MM::CUSTOM::FERRAMENTA::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+	} elseif {$GlobalItemType eq "BR4Prototipo"} {
+		set rc [::T4S::MM::CUSTOM::PROTOTIPO::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+	} elseif {$GlobalItemType eq "BR4Embalagem"} {
+		set rc [::T4S::MM::CUSTOM::EMBALAGEMINTCOMPRADA::SAP_MaterialMaster2TC_Object $TransactionId $Status $ObjectKey $args]
+	}
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+}

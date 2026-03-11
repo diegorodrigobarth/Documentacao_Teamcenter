@@ -1,0 +1,420 @@
+#
+#===================================================
+# copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+##
+#
+# \brief         Mapping namespace for T4S material master transfer
+#
+# \details       The namespace contains the custom specific part of a T4S material master transfer:
+#                \li Procedure \b TC_Object2SAP_MaterialMaster maps Teamcenter attributes to SAP attributes (so called \c mapping). 
+#                \li Procedure \b SAP_MaterialMaster2TC_Object maps SAP attributes back to Teamcenter attributes (so called \c reverse \c mapping). 
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c ::TcData is used.
+#                It contains specific attributes of the Teamcenter object to be transferred 
+#                and additional information about the current transaction. 
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c ::TcData with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c ::TcData with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n 
+#                SAP attributes can be read from \c ::SAPDat using function \c ::T4S::TC::MAPPING::SAPFieldMapping.\n
+#                SAP attributes can be written to \c ::SAPDat with \c set \c ::SAPDat(<key>) \c value.\n 
+#
+# \pre           For the material master transfer the following preferences are used:
+#                \li \c T4S_MaterialMasterTypeList : list of allowed Teamcenter object types
+#                \li \c T4S_MaterialMasterMapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_MaterialMasterMapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_MaterialMasterFieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+# ------------------------------------------------------------------------------------------------------ 
+
+namespace eval ::T4S::MM::CUSTOM::PRODUTO {
+  namespace export TC_Object2SAP_MaterialMaster
+  namespace export SAP_MaterialMaster2TC_Object
+  variable codigointernoSAP
+  variable materialliberado
+  variable PrecoPlanejadoSAP
+
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::MAPPING::TC_Object2SAP_MaterialMaster
+  ##
+  #
+  # \brief         Customer specific mapping function to define the material master to be transferred to SAP 
+  #
+  # \details       The procedure maps the following Teamcenter attributes to SAP attributes:
+  #                \n \c object_name -> \c SAP \c Description
+  #                \n \c user_data_1 -> \c SAP \c Id
+  #                \n \c user_data_1 -> \c SAP \c Old \c material \c number
+  #                \n and some default values defined in \c t4s_mapping_config.sd. 
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         ItemType Teamcenter item type
+  # \param         ItemRevisionType Teamcenter item revision type
+  # \param         args Not used
+  #
+  # \return        Return code used by the following transfer function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will continue with the next transfer step
+  #                \n \c REVERSEMAPPINGONLY -> T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                \n \c SKIPPED            -> T4S will skip the transfer to SAP
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc TC_Object2SAP_MaterialMaster {TransactionId ItemType ItemRevisionType args} {
+  
+	variable codigointernoSAP
+	set codigointernoSAP ""
+	variable materialliberado
+	set materialliberado	""
+	variable PrecoPlanejadoSAP
+	set PrecoPlanejadoSAP ""
+	
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+
+    # Write information to session log
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $ItemType, $ItemRevisionType"
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Iniciando Mapping para $ItemRevisionType atraves da $FunctionName"
+  
+    # Define some relation name strings
+    set Item                 $ItemRevisionType:items_tag:$ItemType
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+	
+	set SAPId             [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Gateway_1];
+	if {$ItemRevisionType eq "BR4ProdutoRevision" && $SAPId ne "" } {
+	    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "chamando a funcao executeQuery4verificamaterial para verificar status do material do tipo $ItemType"
+		executeQuery4verificamaterial $SAPId
+		if {$materialliberado eq "Liberado"} {
+			set rc "SKIPPED"
+		}	
+	}
+      
+    # Read some attributes from Teamcenter object
+    
+	if {$ItemRevisionType eq "BR4ProdutoRevision"} {
+	
+		set SAPAtribuicodigo  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4atribuicaocodigo];
+        set SAPDesc           [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]; 
+        set SAPOldMatNo       [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id];  
+        set SAPId	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Codigoreferencia]; 
+        set SAPSetoratividade [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Setoratividade];
+        set SAPStatus "02";
+        set SAPPeso	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Peso];
+        set SAPLote	          [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Lote];
+        set Propriedade	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4propriedade];
+		set SAPCliente		  [::T4X::TC::MAPPING::FieldMapping $Item    br4Cliente];
+		set SAPFamilia        [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Familiaprodutos];
+		set SAPCentrolucro    [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Centrolucro];
+		
+		# Seta valor padrao caso estiver em branco
+		if {$SAPCliente eq ""} {
+		set SAPCliente "OUTROS"
+		}
+		
+		if {$SAPFamilia eq ""} {
+		set SAPFamilia "DIVERSOS"
+		}
+		
+		#Determina a utilizacao
+		set Utilizacao	   [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Utilizacao];
+		#set NovaUtilizacao [string range $Utilizacao 0 [string first "-" $Utilizacao]-2]
+		set SAPUtilizacao $Utilizacao
+		
+		#Determina a Origem
+		set Origem	      [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Origemmaterial];
+        #set Novaorigem [string range $Origem 0 [string first "-" $Origem]-2]
+		set SAPOrigem $Origem
+		
+        #Determina Grupo de Mercadoria
+        set GrpMercadoria		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Grupomercadorias];
+        set NovoGrpMercadoria [string range $GrpMercadoria 0 [string first "-" $GrpMercadoria]-1]
+        set SAPGrpmercadorias $NovoGrpMercadoria;   # Grupo de Mercadoria
+        
+        #Determina o Deposito para Cadastro	
+        set Deposito		  [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Deposito];
+        puts $Deposito
+        set NovoDeposito [string range $Deposito 0 [string first "-" $Deposito]-1]
+        set SAPDeposito $NovoDeposito;   # Deposito
+        
+		#Determina o tipo do Material
+        set SAPModelo		  [::T4X::TC::MAPPING::FieldMapping $Item br4Modelointegracao];   # Modelo para cadastro
+        set TipoMaterial [string range $SAPModelo 0 [string first "-" $SAPModelo]-1]
+		set SAPTipoMaterial $TipoMaterial;
+		
+		#Determina Classe do Material
+        if {($SAPTipoMaterial eq "ZFE1")} {
+		 set ClasseAvaliacao "1011"
+		} elseif {$SAPTipoMaterial eq "ZFE2"} {
+		 set ClasseAvaliacao "1021"
+	    } else {
+		 set ClasseAvaliacao ""
+		}
+		
+        set T4STransferStatus [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Gateway_3];  # it is empty if item was never transferred before
+        
+        # Store data to the data exchange array ::SAPDat
+        #
+        set ::SAPDat(Material:HeadData:BASIC_VIEW)     "X" ;# Basic Data View
+        set ::SAPDat(Material:HeadData:IND_SECTOR)     $::T4S_Defaults(Industry) 
+		if {($SAPAtribuicodigo eq "Interno")} {
+		set ::SAPDat(Material:HeadData:MATL_TYPE)      "ZHA2"
+		::TPSAP::MM::setMaterialMaster_by_Reference TEST true "000000000008000338" $::T4S_Defaults(Plant)
+		
+		set existecodigo [::T4X::TC::MAPPING::FieldMapping $ItemRev br4Gateway_1]
+			if {($existecodigo ne "")} {
+				set ::SAPDat(Material:HeadData:MATERIAL)       $existecodigo
+			}
+			
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN ":: Atribuicao de codigo Interna c/ codigo $existecodigo ::"
+		} elseif {($SAPAtribuicodigo eq "Externo")} {
+		set ::SAPDat(Material:HeadData:MATL_TYPE)      "ZHA1"
+		::TPSAP::MM::setMaterialMaster_by_Reference TEST true $SAPModelo $::T4S_Defaults(Plant)
+        set ::SAPDat(Material:HeadData:MATERIAL)       $SAPId
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN ":: Atribuicao de codigo Externa::"
+        }
+		
+        set ::SAPDat(Material:MaktData:LANGU_ISO:1)    $::T4S_Defaults(Language)  
+        set ::SAPDat(Material:MaktData:MATL_DESC:1)    [string range $SAPDesc 0 39]
+
+        set ::SAPDat(Material:MaraData:CAD_ID)         "X" ;# CAD indicator
+        set ::SAPDat(Material:MaraData:BASE_UOM)       $::T4S_Defaults(BaseUnit)
+        set ::SAPDat(Material:MaraData:OLD_MAT_NO)     $SAPOldMatNo
+        
+        if {($SAPGrpmercadorias ne "")} {
+        set ::SAPDat(Material:MaraData:MATL_GROUP)     $SAPGrpmercadorias
+        }
+        
+        if {($SAPSetoratividade ne "")} {
+        set ::SAPDat(Material:MaraData:DIVISION)       $SAPSetoratividade
+        }
+        
+        set ::SAPDat(Material:MaraData:PUR_STATUS)     $SAPStatus
+        set ::SAPDat(Material:MaraData:NET_WEIGHT)     $SAPPeso
+        set ::SAPDat(Material:MaraData:GROSS_WEIGHT)   $SAPPeso
+		set ::SAPDat(Material:MarcData:PROFIT_CTR)     $SAPCentrolucro
+		######
+		# Maintain Custom FieldsS
+		######
+	
+		set Index "1" 
+		set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+		set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+		set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+		
+		set ExtensionInString [format "%40s%-40s%-35s" $::SAPDat(Material:HeadData:MATERIAL) $SAPFamilia $SAPCliente]
+		set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+		set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+		
+		set ExtensionInXString [format "%${intMatNrLen}s%1s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X" "X"]
+		set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+		set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+	
+		#######
+		
+        set ::SAPDat(Material:MarcData:ISS_ST_LOC)     $SAPDeposito
+        set ::SAPDat(Material:MarcData:LOT_SIZE)       $SAPLote
+        
+        set ::SAPDat(Material:MbewData:VAL_AREA)       $::T4S_Defaults(Plant) 
+        
+        if {($SAPUtilizacao ne "")} {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     $SAPUtilizacao
+        } else {
+        set ::SAPDat(Material:MbewData:MATL_USAGE)     "1"
+        }
+            
+        if {($SAPOrigem ne "")} {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     $SAPOrigem
+        } else {
+        set ::SAPDat(Material:MbewData:MAT_ORIGIN)     "0"
+        }
+		
+		if {$ClasseAvaliacao ne ""} {
+		set ::SAPDat(Material:MbewData:VAL_CLASS)	   $ClasseAvaliacao
+		} 
+        		
+        set ::SAPDat(Material:MbewData:ORIG_MAT)       "X"
+        set ::SAPDat(Material:MbewData:PRICE_UNIT)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PY)     "1"
+        set ::SAPDat(Material:MbewData:PR_UNIT_PP)     "1"
+        
+
+        if {($SAPDeposito ne "")} {
+        ::T4S::storeSAPDat2MultiTransferCache Material
+        set ::SAPDat(Material:MardData:PLANT)     	   $::T4S_Defaults(Plant) 
+        set ::SAPDat(Material:MardData:LGORT)     	   $SAPDeposito
+        set ::SAPDat(Material:MardData:STGE_LOC)       $SAPDeposito
+        set ::SAPDat(Material:MarcData:STGE_LOC)       $SAPDeposito
+		}
+		
+		::T4S::storeSAPDat2MultiTransferCache Material
+		
+	}    
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+    
+  # ------------------------------------------------------------------------------------------------------
+  # Method:        ::T4S::MM::CUSTOM::MAPPING::SAP_MaterialMaster2TC_Object
+  ##
+  #
+  # \brief         Customer specific reverse mapping function for the T4S material master transfer
+  #
+  # \details       The procedure maps the following SAP attributes back to Teamcenter attributes: 
+  #                \n \c SAP \c Id -> \c user_data_1
+  #                \n \c SAP \c Old \c material \c number -> \c user_data_2
+  #                \n \c T4S \c transfer \c status -> \c item_comment  
+  #
+  # \param         TransactionId Unique ID for the transfer transaction
+  # \param         Status SAP transfer status. 
+  #                The following values are valid:
+  #                \n \c SKIPPED                   -> the transfer was skipped
+  #                \n \c ERROR                     -> the transfer was stopped by an error
+  #                \n \c UNKNOWN                   -> the transfer was stopped by an unknown error
+  #                \n \c UPDATED_WITH_ERROR        -> the transfer was stopped by an minor error in one of the additional transfer steps
+  #                \n \c CREATED, \c CHANGED, \c UPDATED -> and some other values are used for a successful transfer
+  # \param         ObjectKey SAP Id of material master
+  # \param         args Not used
+  #
+  # \return        Return code used by the following Tc object update function. 
+  #                The following values are valid:
+  #                \n \c OK                 -> T4S will update the Tc object based on the reverse mapping preferences and the reverse mapping buffer
+  #                \n \c SKIPPED            -> T4S will skip the TcData object
+  #                \n \c ERROR              -> T4S will stop transfer and raise an error
+  #
+  # ------------------------------------------------------------------------------------------------------
+  
+  proc SAP_MaterialMaster2TC_Object {TransactionId Status ObjectKey args} {
+
+
+	variable codigointernoSAP
+	variable PrecoPlanejadoSAP
+	
+    # Reset some internal variables
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+  
+    # Define default return code
+    set rc "OK"
+
+    # Store procedure name in variable
+    set FunctionName "[lindex [info level 0] 0]"
+    
+    # Write information to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    # Define some relation name strings
+    set ItemRevisionType     $::TcData(ItemInfo:TypeName)
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+
+    # Return in case of prohibited action
+    foreach data [array names ::SAPDat "CtrlParam:ProhibitedAction"] {
+      set rc "SKIPPED"
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+      return $rc
+    }
+    
+    # Read some attributes from SAP object and define transfer status string
+    # Store data to Teamcenter and write information to session log
+    #
+    # The parameter ObjectKey is always in the internal format that you need for asking SAP for more data.
+    # For storing in TC, the external format is recommended (cut leading zeros...):
+	
+        set SAPId       [::TPSAP::MM::getExternalMaterialNumber $ObjectKey]
+        set SAPOldMatNo [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $ObjectKey CLIENTDATA:OLD_MAT_NO]
+        set ItemComment [string trim [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster item_comment]]
+        set listComment [split $ItemComment "\n"]
+        
+        if {[llength $listComment] > 1 && [string length [lindex $listComment 1]] > 0} {
+          set T4STransferStatusMM [lindex $listComment 1]
+        } else {
+          set T4STransferStatusMM ""
+        }
+        
+        if {($Status eq "ERROR") || ($Status eq "UNKNOWN") || ($Status eq "SKIPPED")} {
+          set T4STransferStatus "MM transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+          #
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4Gateway_3': '$T4STransferStatus' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_3 $T4STransferStatus
+        #
+        } else {
+          if {$Status eq "UPDATED_WITH_ERROR"} {
+            set T4STransferStatus "MM transfer $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+          } else {
+            set T4STransferStatus "MM transferred to $::T4S::SapInfo(SapSystem) at [clock format [clock seconds] -format "%Y-%m-%d %R"]\n$T4STransferStatusMM"
+          }
+          #
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4Gateway_1': '$SAPId' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_1 $SAPId
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4Codigoreferencia': '$SAPOldMatNo' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Codigoreferencia $SAPOldMatNo
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "++++++++++ Reverse mapping value 'br4Gateway_3': '$T4STransferStatus' ++++++++++"  
+          ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRev br4Gateway_3 $T4STransferStatus
+    }
+
+    # Write return code to session log
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+    
+    return $rc
+  }
+  proc executeQuery4verificamaterial {SAPId args} {
+	
+	variable materialliberado
+	 
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::QUERY::CUSTOM::MAPPING::Verificando se o material $SAPId esta liberado"
+
+    set Status "OK"
+    set ::SAPDat(ReadTable:PARAMETER:QUERY_TABLE) "MARA"
+    set ::SAPDat(ReadTable:PARAMETER:DELIMITER)   "|"
+    set ::SAPDat(ReadTable:PARAMETER:NO_DATA)     ""
+    # Filter
+    set ::SAPDat(ReadTable:OPTIONS:TEXT:1) "MATNR LIKE '%$SAPId%'"
+	#set ::SAPDat(ReadTable:OPTIONS:TEXT:2) "and (MSTAE = '03')"
+    # Selected Data
+    set ::SAPDat(ReadTable:FIELDS:FIELDNAME:1) "MATNR"
+	set ::SAPDat(ReadTable:FIELDS:FIELDNAME:2) "MSTAE"
+    #
+    # SAP call
+ 
+	set rc [::TPSAP::MISCELLANEOUS::RfcReadTable]
+    foreach elem [lsort -dictionary [array names ::MiscResultDat]] {
+		set Index [lindex [split $elem :] end]
+		set Row [expr $Index - 1]	
+	    set retornoSAP [split $::MiscResultDat($elem) "|"]
+		tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "Consulta executada com status $rc"	  
+		if {$rc ne "ERROR" } {			#llength $retornoSAP] == 1 && 		
+			set lovValueMaterial [string trim [lindex $retornoSAP 0]] 
+			set lovValueStatus   [string trim [lindex $retornoSAP 1]]			
+			
+			if {($lovValueMaterial eq $SAPId) && ($lovValueStatus ne "06")} {
+				set materialliberado "Liberado"
+				tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "O material $lovValueMaterial possui o status $lovValueStatus"
+			}
+		}
+	}
+	  
+    return $Status
+  } 
+
+}

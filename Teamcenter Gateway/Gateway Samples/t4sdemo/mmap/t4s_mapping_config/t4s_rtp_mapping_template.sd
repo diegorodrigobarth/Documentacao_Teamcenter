@@ -1,0 +1,99 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_rtp_mapping_template.sd
+#
+# @bug 20071002-JS: Updated for supporting T4S 7.0.0
+##
+
+
+namespace eval ::T4S::RTP::CUSTOM::MAPPING {
+  namespace export getMaterialReadParameters
+  namespace export getMaterialMasterRuntimeProperty
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::RTP::CUSTOM::MAPPING::getMaterialReadParameters
+  # @brief 
+  # @author         J.S., 20040502
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc getMaterialReadParameters {TcObjectType AttributeList args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    tpwrite -logchannel "tmp/rtp.log" "::T4S::RTP::CUSTOM::MAPPING::getMaterialReadParameters starts with $TcObjectType $AttributeList"
+
+    set ::T4S::RTP::ReadMaterialParameters(MaterialNumber) ""
+    set ::T4S::RTP::ReadMaterialParameters(Plant)          ""
+    set ::T4S::RTP::ReadMaterialParameters(CompanyCode)    ""
+    set ::T4S::RTP::ReadMaterialParameters(ValuationArea)  ""
+    set ::T4S::RTP::ReadMaterialParameters(ValuationType)  ""
+
+    set MaterialNumber ""
+    set Plant          ""
+    set CompanyCode    ""
+    set ValuationArea  ""
+    set ValuationType  ""
+
+    foreach {HexAttributeName HexValue} $AttributeList {
+      set AttributeName   [tpco_formatHEX16 $HexAttributeName]
+      set AttributeValue  [tpco_formatHEX16 $HexValue]
+      tpwrite -logchannel "tmp/rtp.log" "##### Attribute $AttributeName = $AttributeValue"
+      switch -exact -- $AttributeName {
+        {items_tag:Item:item_id}                             {set MaterialNumber $AttributeValue}
+        {IMAN_master_form_rev:SAP2_T4S_Item Revision Master:SAPMatNo}     {set MaterialNumber $AttributeValue}
+        {IMAN_master_form_rev:SAP2T4S_AttrItemRevision Master:SAPMatNo}   {set MaterialNumber $AttributeValue}
+        {IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master:SAPMatNo}  {set MaterialNumber $AttributeValue}
+        {IMAN_master_form_rev:ItemRevision Master:SAPMatNo}  {set MaterialNumber $AttributeValue}
+      }
+    }
+
+    set ::T4S::RTP::ReadMaterialParameters(MaterialNumber) $MaterialNumber
+    set ::T4S::RTP::ReadMaterialParameters(Plant)          $Plant
+    set ::T4S::RTP::ReadMaterialParameters(CompanyCode)    $CompanyCode
+    set ::T4S::RTP::ReadMaterialParameters(ValuationArea)  $ValuationArea
+    set ::T4S::RTP::ReadMaterialParameters(ValuationType)  $ValuationType
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::RTP::CUSTOM::MAPPING::getMaterialReadParameters returns $::T4S::RTP::ReadMaterialParameters(MaterialNumber) $::T4S::RTP::ReadMaterialParameters(Plant)"
+    return OK
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::RTP::CUSTOM::MAPPING::getMaterialMasterRuntimeProperty
+  # @brief 
+  # @author         J.S., 20071127
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc getMaterialMasterRuntimeProperty {MaterialNumber ValueTag args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    tpwrite -logchannel "tmp/rtp.log" "::T4S::RTP::CUSTOM::MAPPING::getMaterialMasterRuntimeProperty starts with $MaterialNumber [string toupper [string trim $ValueTag]]"
+    set ::StatusInfo(RuntimePropertyValue) "UNKNOWN"
+
+    switch -exact -- [string toupper $ValueTag] {
+      {sap2RtpBasicMat}       {set ::StatusInfo(RuntimePropertyValue) [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:BASIC_MATL]}
+      {sap2RtpMatlDesc}       {set ::StatusInfo(RuntimePropertyValue) [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber MATERIALDESCRIPTION:MATL_DESC:1]}
+      {sap2RtpMMSieDim}       {set ::StatusInfo(RuntimePropertyValue) [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:SIZE_DIM]}
+      {SAP BASIC MATERIAL}    {set ::StatusInfo(RuntimePropertyValue) [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:BASIC_MATL]}
+      {SAP MATL DESC}         {set ::StatusInfo(RuntimePropertyValue) [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber MATERIALDESCRIPTION:MATL_DESC:1]}
+      {SAP MM SIZE}           {set ::StatusInfo(RuntimePropertyValue) [::T4S::TC::MAPPING::SAPFieldMapping MaterialMaster $MaterialNumber CLIENTDATA:SIZE_DIM]}
+      default                 {set ::StatusInfo(RuntimePropertyValue) "Unknown Property Mapping"}
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::RTP::CUSTOM::MAPPING::getMaterialMasterRuntimeProperty Returns $::StatusInfo(RuntimePropertyValue)"
+    return OK
+  }
+}

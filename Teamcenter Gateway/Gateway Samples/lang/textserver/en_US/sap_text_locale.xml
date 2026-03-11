@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="windows-1252" standalone="yes"?>
+<!--
+===============================================================================
+                Copyright (c) 2003-2005 UGS Corporation
+                   Unpublished - All Rights Reserved
+===============================================================================
+File description:
+
+            Filename:   sap_text_locale.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+
+ -->
+<textsrv filename="sap_text_locale.xml">
+
+<key id="T4S_MaterialMaster">SAP Material Master</key>
+<key id="T4S_DocumentInfoRecord">SAP Document Info Record</key>
+<key id="T4S_DocumentStructure">SAP Document Structure</key>
+<key id="T4S_BillOfMaterial">SAP Bill of Material</key>
+<key id="T4S_OrderBillOfMaterial">SAP Order Bill of Material</key>
+<key id="T4S_EquipmentBillOfMaterial">SAP Equipment Bill of Material</key>
+<key id="T4S_ChangeMaster">SAP Change Master</key>
+<key id="T4S_EquipmentMaster">SAP Equipment Master</key>
+<key id="T4S_FunctionalLocation">SAP Functional Location</key>
+<key id="T4S_PurchaseInfoRecord">SAP Purchase Info Record</key>
+<key id="T4S_Vendor">SAP Vendor</key>
+<key id="T4S_GenericObject">SAP Generic Object</key>
+<key id="T4S_GenericBOM">SAP Generic BOM</key>
+<key id="T4S_MaterialBatch">SAP Material Batch</key>
+<key id="T4S_Routing">SAP Routing</key>
+<key id="T4S_ReferenceOperationSet">SAP Reference Operation Set</key>
+<key id="T4S_InspectionPlan">SAP Inspection Plan</key>
+<key id="T4S_ProductionOrder">SAP Production Order</key>
+<key id="T4S_Scheduler">SAP Scheduler</key>
+<key id="T4S_iPPENode">SAP iPPE Node</key>
+<key id="T4S_VariantClass">SAP Variant Class</key>
+<key id="T4S_VariantCharacteristic">SAP Variant Characteristic</key>
+<key id="T4S_VariantValueRestriction">SAP Variant Class Value Restriction</key>
+<key id="T4S_WBS_BillOfMaterial">SAP Work Breakdown Structure Bill of Material</key>
+<key id="T4S_FunctionalLocationBillOfMaterial">SAP Functional Location Bill of Material</key>
+<key id="T4S_Transferkey">T4S: SAP Data transfer key</key>
+<key id="T4S_ConnectedSystem">T4S: You are connected to SAP system: </key>
+<key id="T4S_System">SAP</key>
+<key id="T4S_ApplicationName">Teamcenter Gateway for SAP Business Suite and S/4HANA</key>
+<key id="T4S4_ApplicationName">Teamcenter Gateway for SAP S/4HANA</key>
+
+<key id="T4ST_System">SAP</key>
+  
+<key id="T4O_Item">Oracle EBS Item</key>
+<key id="T4O_BillOfMaterial">Oracle EBS Bill of Material</key>
+<key id="T4O_ChangeOrder">Oracle EBS Change Order</key>
+<key id="T4O_GenericObject">Oracle EBS Generic Object</key>
+<key id="T4O_GenericBOM">Oracle EBS Generic BOM</key>
+<key id="T4O_Transferkey">T4O: Oracle EBS Data transfer key</key>
+<key id="T4O_ConnectedSystem">T4O: You are connected to Oracle EBS system: </key>
+<key id="T4O_System">Oracle EBS</key>
+<key id="T4O_ApplicationName">Teamcenter Gateway for Oracle EBS</key>
+
+<key id="T4O_invalid_login_credentials">T4O: Wrong EBS user, password or responsibility!</key>
+<key id="T4O_no_active_system">T4O: No active EBS system available!</key>
+<key id="T4O_no_access_string">T4O: No EBS AccessString available. Please verify your t4o_mapping_conf.sd!</key>
+<key id="T4O_no_EBS_login_data">T4O: No EBS login data specified!</key>
+<key id="T4O_invalid_responsibility">T4O: User does not have the given responsibility!</key>
+<key id="T4O_invalid_language">T4O: Language is not valid!</key>
+
+
+<key id="T4EA_GenericObject">EA Generic Object</key>
+<key id="T4EA_GenericBOM">EA Generic BOM</key>
+<key id="T4EA_System">EA</key>
+<key id="T4EA_Transferkey">T4EA: Data transfer key</key>
+<key id="T4EA_ConnectedSystem">T4EA: You are connected to EA system: </key>
+<key id="T4EA_ApplicationName">Teamcenter Gateway for Enterprise Applications</key>
+
+<key id="T4X_UnknownRuleError">Unknown business rules error</key>
+<key id="T4X_UnknownServiceError">Unknown application service error</key>
+<key id="T4X_GetTcDataModule">Teamcenter Gateway Data Extraction Module</key>
+
+<key id="T4X_RuleEntryIsNull">Invalid RuleEntryTag</key>
+<key id="T4X_NoEffectivityFound">Status doesn't contain any effectivity</key>
+<key id="T4X_NoEffectivityUnitExists">Effectivity doesn't contain an unit</key>
+<key id="T4X_NoEffectivityEndItemExists">Effectivity doesn't contain an end item</key>
+<key id="T4X_NoEffectivityDateExists">Effectivity doesn't contain any date</key>
+<key id="T4X_CreateRelationFailure">Relation creation failed</key>
+<key id="T4X_CopyRuleFailure">Copy of the revision rule failed</key>
+<key id="T4X_RelationTypeNotFound">Relation type not found</key>
+<key id="T4X_CredentialAliasNotFound">Credential Alias not found</key>
+
+
+</textsrv>

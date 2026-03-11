@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+=======================================================================
+Copyright 2012.
+Siemens Product Lifecycle Management Software Inc.
+All Rights Reserved.
+=======================================================================
+     Filename: Form.xml
+
+    Style sheet rendering for Form properties.
+=======================================================================
+-->
+<rendering>
+    <header>
+        <content>
+            <image source="type"/>
+            <property name="owning_user"/>
+            <inject type="dataset" src="Ads1OwningProgram" />
+            <property name="last_mod_date"/>
+            <property name="release_status_list" renderingHint="overflow"/>
+            <property name="object_type"/>
+            <property name= "item_revision"/>
+        </content>
+    </header>
+        <page title="GERAL" titleKey="GERAL" >
+            <section title= "DADOS GERAIS DA VIABILIDADE">
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_peca_codigo" />
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_peca_descricao" />
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_revisao_desenho" />
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_volume_ano" />
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f3e1_data_entrega" />
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f3e1_data_viabilidade" />
+            <property name="object_name" />
+            <property name="object_desc" />
+            <property name="object_type" />
+            </section>
+            <separator/>
+            <property name="data_file" />
+            <separator/>
+            <section title= "RESPONSAVEIS PELA ANALISE">
+            <property name="owning_user" renderingHint="objectlink" modifiable="false" />
+            <property name="owning_group" renderingHint="objectlink" modifiable="false" />
+            <property name="last_mod_user" />
+            </section>
+    </page>
+    <page title="General" titleKey="VIABILIDADE DE DIMENSIONAL" >
+
+    <section title= "AVALIACAO DE RISCO - RISCK MITIGATION">
+            <label text="1 - O produto DEVE estar suficientemente definido para possibilitar o estudo de viabilidade tecnica de dimensional." />
+            <label text="2 - Todas as caracteristicas dimensionais podem ser controladas? Se (NAO) anexar as suas consideracoes na pasta ANEXOS." />
+            <label text="3 - O produto necessita de algum tipo de tratativa especial antes de iniciar o dimensional? (Ex. Estabilizar Temperatura)? Se (SIM) anexar as suas consideracoes na pasta ANEXOS." />
+            <label text="4 - A frequencia de medicao pode ser atendida com os recursos atuais do laboratorio? Se (NAO) anexar a estrategia e explicacoes na pasta ANEXOS." />
+            <label text="5 - Podem existir caracteristicas, materiais ou processos para os quais simplificacao / modificacao podem diminuir custos e/ou resultar em melhoria de qualidade. Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="6 - Durante a producao, havera necessidade de medicao no laboratorio dimensional?. Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS." />            
+    </section>
+    
+    	<section title="ENGENHARIA DE PROCESSO" >
+            <tableProperty name="br4Viabilidadedim" >
+		    <property name="br4Tbviabcodmatvenda"/>                
+            <property name="br4Tbviabcodmat" />
+            <property name="br4Tbviabprocesso" />            
+            <property name="br4Tbviabcaractmedida" />
+            <property name="br4Tbviabfreqcontrole" />
+			<property name="br4Tbviabobserveng" />
+		    </tableProperty>
+		</section>
+		
+		 <section title= "LABORATORIO DIMENSIONAL">
+            <tableProperty name="br4Viabilidadedim">
+            <property name="br4Tbviabcodmat" />
+			<property name="br4Tbviabct" />
+			<property name="br4Tbviabtempooper" />
+            <property name="br4Tbviabsetup" />
+            <property name="br4Tbviabobservesp" />
+		    </tableProperty>
+		</section>
+		
+		<section title="INVESTIMENTOS EM DIMENSIONAL - LABORATORIO DIMENSIONAL" >
+		    <label text="7 - Caso exista a necessidade de investimento, deverao ser listados todos os investimentos na tabela abaixo:" />
+		    <label text="IMPORTANTE: Se for comprado custo informado deve ser com impostos." />
+		    <label text="IMPORTANTE: Se requer orcamento interno, solicitar analise e orcamento para area de Cotacao de Ferramental da Engenharia de Estamparia (caso necessario)." />
+            <tableProperty name="br4Investdim" >
+            <property name="br4Tbvbinvestdescricao" />
+            <property name="br4Tbvbinvestquantidade" />
+            <property name="br4Tbvbinvestcustounit" />
+            <property name="br4Tbvbinvestcustototal" />   
+            <property name="br4Tbvbinvestobservesp" />            
+            <property name="br4Tbvbinvestct" />            
+		    </tableProperty>
+	    </section>
+ 
+    </page>
+    <page title = "ANEXOS">
+       <section titleKey="Arquivos" collapsed="true" >
+            <objectSet source="BR4Pastadiversos.Dataset" defaultdisplay="listDisplay" sortby="object_string" sortdirection="ascending" >
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="ref_list"/>
+                    <property name="object_type"/>
+                    <property name="relation" modifiable="true"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="ref_list"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command commandId="Dma1Delete" titleKey="deletar"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>
+    </page>                
+</rendering>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

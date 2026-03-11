@@ -1,0 +1,43 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            IMPORT          
+****************************
+Server Hostname :  SRVTCCORP-PRD
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\2\tcserver.execc82392.syslog
+LOG-FileName is:  PHASE_OUT.xml.log
+XML-FileName is:  PHASE_OUT.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_import
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+Workflow Template Import Mode: No Overwrite
+Warning: ReleaseStatus Finalizado not found in Teamcenter, needs to be imported independently
+
+
+
+
+///// Teamcenter Import Summary BEGIN: Processed the following PLMXML Elements
+  Element:: UserData                                           Count:: 52 
+  Element:: WorkflowBusinessRule                               Count:: 70 
+  Element:: WorkflowBusinessRuleHandler                        Count:: 70 
+  Element:: WorkflowHandler                                    Count:: 38 
+  Element:: WorkflowTemplate                                   Count:: 54 
+///// Teamcenter Import Summary: Processed the following Teamcenter Objects
+ TCObject:: EPMAddStatusTaskTemplate                           Count:: 1 
+ TCObject:: EPMBRHandler                                       Count:: 70 
+ TCObject:: EPMBusinessRule                                    Count:: 70 
+ TCObject:: EPMConditionTaskTemplate                           Count:: 11 
+ TCObject:: EPMDoTaskTemplate                                  Count:: 21 
+ TCObject:: EPMHandler                                         Count:: 38 
+ TCObject:: EPMOrTaskTemplate                                  Count:: 12 
+ TCObject:: EPMPerformSignoffTaskTemplate                      Count:: 1 
+ TCObject:: EPMReviewTaskTemplate                              Count:: 1 
+ TCObject:: EPMSelectSignoffTaskTemplate                       Count:: 1 
+ TCObject:: EPMTaskTemplate                                    Count:: 6 
+///// Teamcenter Import Summary END: /////
+
+

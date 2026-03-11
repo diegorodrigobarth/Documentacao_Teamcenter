@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Palette xmlns="http://www.ugsolutions.com/Schemas/2001/UGPalettes" schemaVersion="1.0">
+
+    <Presentation name="Line Designer Templates" bitmap="sheet_and_block.bmp" FileNewTab="Line Designer Workareas" application="All" UsesMasterModel="No" Environment="Managed"/>
+
+   
+<PaletteEntry id="d17">
+        <References/>
+        <Presentation name="Local_Bruning" description="NX Line Designer Local">
+            <PreviewImage type="UGPart" location="linedesigner_line_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Designer_Part_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Local</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d18">
+        <References/>
+        <Presentation name="Planta_Bruning" description="NX Line Designer Planta">
+            <PreviewImage type="UGPart" location="linedesigner_line_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Designer_Part_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Planta</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+
+<PaletteEntry id="d19">
+        <References/>
+        <Presentation name="Area_Bruning" description="NX Line Designer Area">
+            <PreviewImage type="UGPart" location="linedesigner_line_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Designer_Part_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Area</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d20">
+        <References/>
+        <Presentation name="Departamento_Bruning" description="NX Line Designer Departamento">
+            <PreviewImage type="UGPart" location="linedesigner_line_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Designer_Part_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Departamento</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+    <PaletteEntry id="d21">
+        <References/>
+        <Presentation name="Linha_Bruning" description="NX Line Designer Linha">
+            <PreviewImage type="UGPart" location="linedesigner_line_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Designer_Part_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Linha</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+
+    <PaletteEntry id="d22">
+        <References/>
+        <Presentation name="Estacao_Bruning" description="NX Line Designer Estacao">
+            <PreviewImage type="UGPart" location="linedesigner_station_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Designer_Part_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Estacao</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+
+</Palette>

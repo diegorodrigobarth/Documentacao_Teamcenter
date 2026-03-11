@@ -1,0 +1,751 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Project:       T4S
+# \file          t4s_project_item_structure_import_template.sd
+# \brief         Customer specific namespace template for the project item BOMview based on a SAP Project object (Project Definition, WBS or Network)
+#                Tc item import/update.
+#
+# \author        J.S., 20131121
+#
+#
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportBOMCodeProxy "T4S_IMPORT_PROJECT_ITEM_STRUCTURE"                        \
+                                                              "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob"      \
+                                                              "::T4S::ZPTC::verifyZTableIdStatus"                        \
+                                                              "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::getImportStructureInfo" \
+                                                              "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectObject" \
+                                                              "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTC_ProjectObject" \
+                                                              "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTCBOMview_Object" \
+                                                              "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTCBOMview_Object" \
+                                                              "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::getCurrentTcStructureInfo"    \
+                                                              "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::importStructure2TeamcenterStructure"        \
+                                                              "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::updateTC_ProjectObject"        \
+                                                              "::T4S::ZPTC::Set_ZPTC_Status"                             \
+                                                              "NONE" "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::cleanUp" "T4S"]    
+if {$Status ne "OK"} {tpwrite -mtype DEBUG "::T4X::BATCHJOB::IMPORT::CreateImportBOMCodeProxy T4S_IMPORT_PROJECT_ITEM_STRUCTURE - $Status"}
+
+
+namespace eval ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT {
+  namespace export SAP_ProjectStructureMapping2TC_ProjectObject
+  namespace export getImportStructureInfo
+  namespace export getCurrentTcStructureInfo
+  namespace export importStructure2TeamcenterStructure
+
+  namespace export selectTCBOMview_Object
+  namespace export createTCBOMview_Object
+
+  namespace export selectTC_ProjectObject
+  namespace export createTC_ProjectObject
+  namespace export updateTC_ProjectObject
+  #
+  #
+  variable ImportStructure
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::getImportStructureInfo
+  # \brief          Reads the SAP project structure or sub-structure before the corresponding Teamcenter structure is 
+  #                 updated. 
+  # \details        The function support the following two different ways to share the structure information of the 
+  #                 SAP project: 
+  #                 \li As a list of items as part of the return value 
+  #                 \li As the content of the name-space variable ImportStructure
+  #
+  # \author         J.S., 20131126
+  #
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return         Status of the action (OK or ERROR) and optional list of SAP item list.
+  #
+  #
+  proc getImportStructureInfo {ObjectKeyDict AdditionalInfo args} {
+
+    variable ImportStructure
+    
+    set FunctionName "[lindex [info level 0] 0]"
+
+    array unset ImportStructure
+    
+    set ProjectId      [dict get $ObjectKeyDict PROJECT_DEFINITION] 
+    ##
+    # Read the Project Structure
+    ##
+    set StatusDict [::TPSAP::PROJECT::getProjectInfo2 $ProjectId]
+    #
+    if { [dict get $StatusDict Status] eq "OK"} {
+      set LevelString 0
+      set LineIndex 0
+      #
+      set ImportStructure(PROJECT_DEFINITION:DESCRIPTION) $::ProjectInfoResultDat(E_PROJECT_DEFINITION:DESCRIPTION)
+      #
+      foreach elem [::PL4X::CORE::sortIndexedInterfaceTable [array names ::ProjectInfoResultDat E_WBS_HIERARCHIE_TABLE:UP:*]] {
+        if {[string length $::ProjectInfoResultDat($elem)] == 0} {
+          set Index [lindex [split $elem :] end]
+          incr LineIndex
+          dict set ImportStructure($LevelString:$LineIndex) WBS_ELEMENT $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:WBS_ELEMENT:$Index)
+          dict set ImportStructure($LevelString:$LineIndex) PROJECT_ITEM "PI-WBS-$::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:WBS_ELEMENT:$Index)"
+          dict set ImportStructure($LevelString:$LineIndex) DOWN $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:DOWN:$Index)
+          dict set ImportStructure($LevelString:$LineIndex) RIGHT $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:RIGHT:$Index)
+          dict set ImportStructure($LevelString:$LineIndex) LEFT $::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:LEFT:$Index)
+          if {$::ProjectInfoResultDat(E_WBS_HIERARCHIE_TABLE:WBS_ELEMENT:$Index) eq $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ELEMENT:$Index)} {
+            dict set ImportStructure($LevelString:$LineIndex) DESCRIPTION $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:DESCRIPTION:$Index)
+          }
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "INTERN: getImportStructureInfo-> $ImportStructure($LevelString:$LineIndex) : $ImportStructure($LevelString:$LineIndex)"
+        }
+      }
+      #
+      return "OK"
+      #
+    } else {
+      return "ERROR"
+    }
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::getCurrentTcStructureInfo
+  # \brief          Reads the corresponding Teamcenter structure that is synchronized with SAP project information 
+  #                 retrieved by the getImportStructureInfo function. 
+  #
+  # \details        The function support the following two different ways to share the structure information of the 
+  #                 Teamcenter BOM view structure: 
+  #                 \li As a list of items as part of the return value 
+  #                 \li As the content of the name-space variable TcViewInfo
+  #
+  # \author         J.S., 20131126
+  # \param          BomViewTag     
+  # \param          AdditionalInfo additional information  
+  # \return         Status of the action (OK or ERROR) and optional list of Tc item list.
+  #
+  #
+  proc getCurrentTcStructureInfo {BomViewTag AdditionalInfo args} {
+
+    variable TcViewInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::iPPE::NODES::CUSTOM::IMPORT::getCurrentTcStructureInfo Start"
+    set Status "UNKNOWN"
+    
+    array unset TcViewInfo
+    #
+    # read project item structure
+    #
+    set StructureDataStatus [::ITK::getObjectData $BomViewTag T4S PROJECT_ITEM ProjectItemStructure ProjectItem]
+    if {[::ITK::isITK_ok $StructureDataStatus]} {
+      ::T4X::TC::MAPPING::printIndexTcData TEST_MAPPING
+      if {[llength [array names ::TcData *:ItemInfo]] > 0} {
+        set Status "OK"
+        foreach StructureElement [lsort -dictionary [array names ::TcData *:ItemInfo:ImanPosition]] {
+          set StructureIndex [lindex [split $StructureElement :] 0]
+          if {$::TcData($StructureIndex:ItemInfo:ImanPosition) != "Header"} {
+            #
+            # Initialize Bom Position Info
+            #
+            set ItemRevisionType $::TcData($StructureIndex:ItemInfo:TypeName)
+            regsub -all "Revision" $ItemRevisionType {} ItemType
+            set ItemType [string trim $ItemType]
+            #
+            dict set TcViewInfo($StructureIndex) item_id         [::T4X::TC::MAPPING::IndexedFieldMapping $StructureIndex "BOMLine" "bl_item_item_id"]
+            dict set TcViewInfo($StructureIndex) bl_sequence_no  [::T4X::TC::MAPPING::IndexedFieldMapping $StructureIndex "BOMLine" "bl_sequence_no"]
+            dict set TcViewInfo($StructureIndex) bl_quantity     [::T4X::TC::MAPPING::IndexedFieldMapping $StructureIndex "BOMLine" "bl_quantity"]
+            dict set TcViewInfo($StructureIndex) BOMLINETAG      $::TcData($StructureIndex:ItemInfo:BomLineTag)
+            dict set TcViewInfo($StructureIndex) BOMWINDOWTAG    $::TcData($StructureIndex:ItemInfo:BomWindowTag)
+            #
+          }
+        }
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "::T4S::iPPE::NODES::CUSTOM::IMPORT::getCurrentTcStructureInfo Returns $Status"
+    return [list $Status]
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::importStructure2TeamcenterStructure
+  # \brief          The importStructure2TeamcenterStructure function uses the result of the getImportStructureInfo and getCurrentTcStructureInfo
+  #                 as an input to update the Teamcenter structure so that after the update it has the same content as the corresponding SAP project
+  #                 object structure.
+  #
+  # \author         js, 20061128
+  # \param          BomViewTag     
+  # \param          CurrentTcBomList     Teamcenter BOM lines data
+  # \param          SAPProjectItemList   SAP BOM lines data
+  # \param          AdditionalInfo       additional information    
+  # \return         Status of the action (OK or ERROR)
+  #
+  #
+  proc importStructure2TeamcenterStructure {BomViewTag CurrentTcBomList SAPProjectItemList AdditionalInfo args} {
+
+    variable ImportStructure
+    variable TcViewInfo
+
+    set FunctionName "[lindex [info level 0] 0]"
+    set MessageInfoPrefix    "T4S-INFO"
+    set MessageErrorPrefix   "T4S-ERROR"
+    set MessageSuccessPrefix "T4S-SUCCESS"
+    set LogChannelName       "tmp/import_sap_project_item_structure.log"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "${MessageInfoPrefix}: importStructure2TeamcenterStructure starts ..."
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructure starts ..."
+
+    set TcWindowTag $::TcData(0:ItemInfo:BomWindowTag)
+    #
+    # first we have to remove all not needed positions from the TcBOM
+    #
+    set MaxTcBomLineIndex [llength [array names TcViewInfo]]
+    set PatternString "^0:\[\[:digit:\]\]+\$"
+    set MaxStructureNodeIndex [llength [array names ImportStructure -regexp $PatternString]]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructurePatternString : $PatternString"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructureImportStructure: [array names ImportStructure -regexp $PatternString]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructureImportStructure: [array names ImportStructure]"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructureMaxTcBomLineIndex = $MaxTcBomLineIndex; MaxStructureNodeIndex =$MaxStructureNodeIndex"
+    #
+    for {set TcBomLineIndex 1; set LineFound false} {$TcBomLineIndex <= $MaxTcBomLineIndex} {incr TcBomLineIndex; set LineFound "FALSE"} {
+      #
+      set TcNodeId [dict get $TcViewInfo($TcBomLineIndex) item_id]
+
+      for {set LineIndex 1} {$LineIndex <= $MaxStructureNodeIndex} {incr LineIndex} {
+        set LevelString "0:$LineIndex"
+        if {[info exists ImportStructure($LevelString)]} {
+          if {[dict exists $ImportStructure($LevelString) PROJECT_ITEM]} {
+            set SapNodeId [dict get $ImportStructure($LevelString) PROJECT_ITEM]
+          } elseif {[dict exists $ImportStructure($LevelString) WBS_ELEMENT]} {
+            set SapNodeId [dict get $ImportStructure($LevelString) WBS_ELEMENT]
+          } else {
+            set SapNodeId {}
+          }
+          if {[string equal $TcNodeId $SapNodeId]} {
+            set LineFound true
+            break;
+          }
+        }
+      }
+      if {$LineFound == false} {
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->Delete TcBomLine $TcNodeId for bom view"
+        set CutInfo [::ITK::BOM_line_cut [dict get $TcViewInfo($TcBomLineIndex) BOMLINETAG]]
+        if {![::ITK::isITK_ok $CutInfo]} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->Delete TcBomLine $TcNodeId failed"
+        }
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN+CONSOLE "${MessageInfoPrefix}: importStructure2TeamcenterStructure MaxTcBomLineIndex = $MaxTcBomLineIndex; MaxStructureNodeIndex =$MaxStructureNodeIndex"
+    #
+    # Now we resequence the bomlines and add the missing items
+    #
+    for {set LineIndex 1; set LastFoundLine 0} {$LineIndex <= $MaxStructureNodeIndex} {incr LineIndex; set LastFoundLine 0} {
+      #
+      set LevelString "0:$LineIndex"
+      if {[info exists ImportStructure($LevelString)]} {
+        if {[dict exists $ImportStructure($LevelString) PROJECT_ITEM]} {
+          set SapNodeId [dict get $ImportStructure($LevelString) PROJECT_ITEM]
+        } elseif {[dict exists $ImportStructure($LevelString) WBS_ELEMENT]} {
+          set SapNodeId [dict get $ImportStructure($LevelString) WBS_ELEMENT]
+        } else {
+          set SapNodeId {}
+        }
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->ImportStructure($LevelString) $ImportStructure($LevelString)"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->SapNodeId $SapNodeId"
+        #
+        #
+        set SapPositionNo    $LineIndex
+        set SapQuantity      1
+        #
+        for {set TcBomLineIndex 1; set LineFound false} {$TcBomLineIndex <= $MaxTcBomLineIndex} {incr TcBomLineIndex; set LineFound false} {
+          #
+          if {[info exists TcViewInfo($TcBomLineIndex)]} {
+            set TcNodeId       [dict get $TcViewInfo($TcBomLineIndex) item_id]
+            set bl_sequence_no [dict get $TcViewInfo($TcBomLineIndex) bl_sequence_no]
+            set bl_quantity    [dict get $TcViewInfo($TcBomLineIndex) bl_quantity]
+            set TcLineTag      [dict get $TcViewInfo($TcBomLineIndex) BOMLINETAG]
+            #set TcWindowTag    [dict get TcViewInfo($TcBomLineIndex) BOMWINDOWTAG]
+            #
+            if {[string length $TcNodeId] == 0} {
+              tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->Missing MaterialNumber in line $TcBomLineIndex "
+              return "ERROR"
+            }
+            if {[string equal $TcNodeId $SapNodeId]} {
+              #
+              # transform tcl floating to PSE floating format
+              #
+              #regsub -all {\.} $SapQuantity "," bl_quantity
+              set UpdateInfo [::ITK::BOMLINE_update_occurrence_notes $TcLineTag bl_quantity $bl_quantity]
+              if {![::ITK::isITK_ok $UpdateInfo]} {
+                tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->BOMLINE_update_occurrence_notes TcBomLine $TcNodeId failed"
+              }
+              set SapQuantity 0
+            }
+          }
+        }
+        #
+        if {($SapQuantity > 0) && ($LastFoundLine > 0)} {
+          set TcPositionNo [dict get TcViewInfo($LastFoundLine) bl_sequence_no]; # find number
+          set TcQuantity   [dict get TcViewInfo($LastFoundLine) bl_quantity] ; # Component quantity (BTCI)
+          set TcLineTag    [dict get TcViewInfo($LastFoundLine) BOMLINETAG]
+          #
+          #
+          # transform tcl floating to PSE floating format
+          #
+          regsub -all {\.} [expr {$SapQuantity + $TcQuantity}] "," bl_quantity
+          set UpdateInfo [::ITK::BOMLINE_update_occurrence_notes $TcLineTag bl_sequence_no $SapPositionNo bl_quantity $bl_quantity]
+          if {![::ITK::isITK_ok $UpdateInfo]} {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->BOMLINE_update_occurrence_notes TcBomLine $TcNodeId failed"
+          }
+        } elseif {($SapQuantity > 0) && ($LastFoundLine == 0)} {
+          #
+          set ItemRevisionTag ""
+          #
+          # Try to find the missing ItemRevision
+          #
+          set ItemStatus [::ITK::ITEM_exists "item_id" $SapNodeId]
+          puts "ItemStatus $ItemStatus"
+          if {[::ITK::isITK_ok $ItemStatus] && [lindex $ItemStatus 1] == 1} {
+            tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG "${MessageInfoPrefix}: importStructure2TeamcenterStructure->ItemId already exists"
+
+            if {[info exists ::env(TC_BUILD_DATE)]} {
+              if {[string index $::env(TC_BUILD_DATE) 0] eq "8"} {
+                #
+                # Workaround for Tc83 select object, because for some reason it is not working if the object_type is specified
+                #
+                set ItemStatus [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object LATEST "item_id" $SapNodeId]
+              } else {
+                set ItemStatus [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object LATEST "item_id" $SapNodeId object_type "SAP2WBS_Element"]
+              }
+            } else {
+              set ItemStatus [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object LATEST "item_id" $SapNodeId object_type "SAP2WBS_Element"]
+            }
+            if {[lindex $ItemStatus 0] == "OK" && [llength $ItemStatus] == 2} {
+              set ItemRevisionTag [lindex $ItemStatus 1]
+            }
+          } else {
+            set ItemStatus [createTC_ProjectObject $FunctionName $ImportStructure($LevelString) $AdditionalInfo]
+            if {[lindex $ItemStatus 0] == "OK"} {
+              set ItemRevisionTag [lindex $ItemStatus 1]
+            }
+          }
+          #
+          if {[string length $ItemRevisionTag] == 0} {
+            #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageErrorPrefix}: importStructure2TeamcenterStructure->Create New TcBomLine >>for>> $SapPositionNo $SapNodeId $SapQuantity failed (Tc object not found!)"
+          } else {
+            #
+            #tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->Create New TcBomLine >>for>> $SapPositionNo $SapNodeId $SapQuantity"
+            #
+            # transform tcl floating to PSE floating format
+            #
+            #regsub -all {\.} $SapQuantity "," bl_quantity
+            set bl_quantity 1
+            #set UpdateInfo [::ITK::BOMLINE_addbomline_occurrence_notes_with_window $BomViewTag $TcWindowTag $ItemRevisionTag bl_sequence_no $SapPositionNo bl_quantity $bl_quantity]
+            set UpdateInfo [::ITK::BOMLINE_addbomline_occurrence_notes_with_window $BomViewTag $TcWindowTag $ItemRevisionTag bl_sequence_no $SapPositionNo bl_quantity $bl_quantity]
+            if {[::ITK::isITK_ok $UpdateInfo]} {
+              set LineFound true
+              set TcLineTag [lindex $UpdateInfo 1]
+            } else {
+              tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->BOMLINE_addbomline_occurrence_notes_with_window TcBomLine $TcNodeId failed"
+            }
+          }
+        }
+      }
+    }
+    #
+    # The BOM window needs to be closed after the the structure was updated
+    #
+    set CloseInfo [::ITK::BOM_close_window $TcWindowTag]
+    if {![::ITK::isITK_ok $CloseInfo]} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "${MessageInfoPrefix}: importStructure2TeamcenterStructure->BOM_close_window failed"
+    }
+    
+    tpwrite -logchannel $LogChannelName "${MessageInfoPrefix}: importStructure2TeamcenterStructure returns ... OK"
+    return "OK"
+  }  
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::getTargetRevisionFromList
+  # \brief          Customer specific Mapping function for the selection of the correct IR from a given list of IR's
+  #
+  # \author         J.S., 20060427
+  # \param          ItemRevisionTagList    list with hexed itemRevision tags found by the selectTC_ProjectObject   
+  # \return 
+  #
+  #
+  # 
+  ##
+  proc getTargetRevisionFromList {ItemRevisionTagList args} {
+
+
+    if {[llength $ItemRevisionTagList] == 1} {
+      set Status OK
+      lappend Status [lindex $ItemRevisionTagList 0]
+    } else {
+      #
+      # if get more than one hit, we have to define the update target
+      #
+      set ItemRevisionIdList {}
+      foreach HexItemRevisionTag $ItemRevisionTagList {
+        set ObjectStatus [::ITK::getObjectMetaData $HexItemRevisionTag]
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          set ItemRevisionId [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 3]]
+          lappend ItemRevisionIdList "$ItemRevisionId:$HexItemRevisionTag"
+        }
+      }
+      set ItemRevisionIdList [lsort -dictionary $ItemRevisionIdList]
+      set TargetRevision [lindex $ItemRevisionIdList end]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::getTargetRevisionFromList->TargetRevision $TargetRevision"
+      set Status OK
+      lappend Status [lindex [split $TargetRevision :] end]
+    }
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectObject
+  # \brief          Customer specific select function to identify the corresponding target project item revision.
+  #
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information      
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \li \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_ITEMElementMapping2TC_Object  
+  #                 \li \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_ITEMElementMapping2TC_Object
+  #                 \li \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_ProjectObject (using search query)
+  #                 \li \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_ProjectObject (using ::ITK::ITEM_exists)
+  #                 \li \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \li \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  # 
+  #
+  proc selectTC_ProjectObject {Function ObjectKeyDict AdditionalInfo args} {
+    variable ProjectItemData
+
+    set Status "NOT_FOUND"
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_MODE QUERY] 
+      }
+    }
+    #
+    #set ItemType "Item"
+    set ItemType "SAP2WBS_Element"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectItem Starts with $Function $ObjectKeyDict $AdditionalInfo"
+
+    if {[dict exists $ObjectKeyDict PROJECT_ITEM]} {
+      set ProjectItemId    [dict get $ObjectKeyDict PROJECT_ITEM]        
+    } else {
+      set ProjectItemId    [dict get $ObjectKeyDict PROJECT_DEFINITION]        
+    }
+    #    
+    if {[string length $ProjectItemId] > 0} {
+      if {[string toupper $Mode] eq "QUERY" } {
+        #
+        # Example code sequence for a query based item revision selection selection
+        #
+        #set QueryResult [::ITK::executeQuery "T4S_NETWORK_QUERY" "SAP2NetworkID" $ProjectItemId]
+        
+        # args contain the mode = QUERY and query name, searchField1, searchValue1...serachFieldX, searchValueX
+        set QueryResult [eval "::ITK::executeQuery $QueryString"]        
+        if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectItem->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+          if {[llength [lindex $QueryResult 1]] == 0} {
+            set Status NOT_FOUND
+            lappend Status "ItemRevision not found!"
+          } else {
+            #
+            # if more than one hit, define the update target
+            #
+            set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+          }
+        } elseif {[llength $QueryResult] == 2} {
+          set Status ERROR
+          lappend Status [lindex $QueryResult 1]
+        }
+      } else {
+        #
+        # We check if the Item is already existing
+        #
+        # we are looking for schedule with id = wbselementid
+        #
+        set ItemStatus [::ITK::ITEM_exists "item_id" $ProjectItemId]
+        if {[llength $ItemStatus] == 2 && [lindex $ItemStatus 1] == 1} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectItem->ItemId already exists"
+
+          # if instead of specific revision LATEST is given as input - we get the latest working revision
+          # item_id >item_id< HAS to be given, another attributes are opt. for standard case
+          if {[info exists ::env(TC_BUILD_DATE)]} {
+            if {[string index $::env(TC_BUILD_DATE) 0] eq "8"} {
+              #
+              # Workaround for Tc83 select object, because for some reason it is not working if the object_type is specified
+              #
+              set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object "LATEST" "item_id" $ProjectItemId]
+            } else {
+              set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object "LATEST" "item_id" $ProjectItemId object_type $ItemType]
+            }
+          } else {
+            set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_Object "LATEST" "item_id" $ProjectItemId object_type $ItemType]
+          }
+        } else {
+          # ItemId doesnt exist
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectItem -> INFO: ItemId doesnt exist!"
+          set Status ITEMID_DOESNT_EXIST          
+        }        
+      }
+    } else {
+      # NetworkId is invalid
+      set Status ID_INVALID
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTC_ProjectItem Returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTC_ProjectObject
+  # \brief          Customer specific function for the creation of a Tc project item based on a SAP project object (Project Definition, WBS Element or Network).
+  #
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION or PROJECT_ITEM for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  proc createTC_ProjectObject {Function ObjectKeyDict AdditionalInfo args} {
+    variable ImportStructure
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTC_ProjectObject Starts with $Function $ObjectKeyDict $AdditionalInfo"
+    set Status "ERROR" 
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_MODE QUERY] 
+      }
+    }
+    #    
+    #set ItemType "Item"
+    set ItemType "SAP2WBS_Element"
+    #
+    if {[dict exists $ObjectKeyDict PROJECT_ITEM]} {
+      set ProjectItemId    [dict get $ObjectKeyDict PROJECT_ITEM]        
+    } elseif {[dict exists $ObjectKeyDict WBS_ELEMENT]} {
+      set ProjectItemId    [dict get $ObjectKeyDict WBS_ELEMENT]        
+    } else {
+      set ProjectItemId    [dict get $ObjectKeyDict PROJECT_DEFINITION]        
+    }
+    #
+    # 
+    #
+    if {[dict exists $ObjectKeyDict DESCRIPTION]} {
+      set ProjectDescription    [dict get $ObjectKeyDict DESCRIPTION]        
+    } elseif {[dict exists $ObjectKeyDict WBS_ELEMENT]} {
+      set ProjectDescription    $ProjectItemId
+    } else {
+      #
+      # This is used in the case that we have to create the top level object if it is missing
+      #
+      set ProjectDescription    $ImportStructure(PROJECT_DEFINITION:DESCRIPTION)
+    }
+    #
+    set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::createTC_Object $ProjectItemId $ProjectDescription "A" $ItemType]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTC_ProjectObject Returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::selectTCBOMview_Object
+  # \brief          Customer specific select function to identify the corresponding target BOM view revision.
+  #
+  # \author         JS., 20061128
+  # \param          ItemRevisionTag
+  # \param          AdditionalInfo   additional information   
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \li \c FOUND \c $BomViewRevisionTag -> T4X will continue the import execution with proc \c importStructure2TeamcenterStructure  
+  #                 \li \c OK \c $BomViewRevisionTag -> T4X will continue the import execution with proc \c importStructure2TeamcenterStructure
+  #                 \li \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTCBOMview_Object 
+  #                 \li \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTCBOMview_Object 
+  #                 \li \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \li \c any other return value \c -> T4X treats it as an error, there by customized error returns with info when/why the error occurred are supported
+  # 
+  #
+  proc selectTCBOMview_Object {ItemRevisionTag AdditionalInfo args} {
+    variable ImportStructure
+
+    set Status      "NOT_FOUND"
+    set BomViewName "view"
+    set BomViewStatus [::ITK::ITEM_rev_list_bom_view_revs $ItemRevisionTag]
+    if {[llength $BomViewStatus] == 2 && [lindex $BomViewStatus 0] == 0} {
+      #
+      foreach BomViewTag [lindex $BomViewStatus 1] {
+        set ObjectStatus [::ITK::getObjectMetaData $BomViewTag]
+        tpwrite "ObjectStatus $ObjectStatus"
+        tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+        tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          if {$BomViewName eq "[tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"} {
+            set Status     "OK"
+            lappend Status $BomViewTag
+            break
+          }
+        }
+      }
+    }
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTCBOMview_Object
+  # \brief          Customer specific create function to create the corresponding target BOM view revision.
+  #
+  # \author         JS., 20061128
+  # \param          ItemRevisionTag
+  # \param          AdditionalInfo   additional information    
+  # \return         list of OK and BOmViewTag - success
+  #                 ERROR - failed
+  #
+  #
+  proc createTCBOMview_Object {ItemRevisionTag AdditionalInfo args} {
+    variable ImportStructure
+
+    set Status "ERROR"
+    set BomViewName $::T4S_Defaults(BOMViewName) ; #"view"
+    
+    set ItkStatus [::ITK::PS_find_view_type $BomViewName]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTCBOMview_Object ItkStatus $ItkStatus"
+    if {[llength $ItkStatus] == 2 && [lindex $ItkStatus 0] == 0} {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTCBOMview_Object PS_find_view_type >$BomViewName< found, try to update it ([lindex $ItkStatus 1])"
+      set ObjectTag [lindex $ItkStatus 1]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::createTCBOMview_Object call ::ITK::BOM_create_bom_view_window $ItemRevisionTag $ObjectTag"
+      
+      set BomViewStatus [::ITK::BOM_create_bom_view_window $ItemRevisionTag $ObjectTag]
+      tpwrite "XXXX"
+      tpwrite "XXXX BomViewStatus $BomViewStatus!"
+      tpwrite "XXXX"
+      if {[lindex $BomViewStatus 0] == 0} {
+        ::ITK::BOM_close_window [lindex $BomViewStatus 1]
+      }
+      set BomViewStatus [::ITK::ITEM_rev_list_bom_view_revs $ItemRevisionTag]
+      tpwrite "XXXX BomViewStatus >$BomViewStatus<"
+      if {[llength $BomViewStatus] == 2 && [lindex $BomViewStatus 0] == 0} {
+        #
+        foreach BomViewTag [lindex $BomViewStatus 1] {
+          set ObjectStatus [::ITK::getObjectMetaData $BomViewTag]
+          tpwrite "ObjectStatus $ObjectStatus"
+          tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 0]]"
+          tpwrite "ObjectStatus [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"
+          if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+            if {$BomViewName eq "[tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 1]]"} {
+              set Status "OK"
+              lappend Status $BomViewTag
+              break
+            }
+          }
+        }
+      }
+    }
+    return $Status
+  }   
+  
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::SAP_ProjectStructureMapping2TC_ProjectObject
+  # \brief          Customer specific Mapping function for the import/update of SAP project structure
+  #                 info to a tc item 
+  #
+  # \author         jk, 20120717
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information    
+  # \return         OK
+  #
+  #
+  proc SAP_ProjectStructureMapping2TC_ProjectObject {Function ItemType ItemRevisionType ObjectKeyDict AdditionalInfo args} {
+    variable ImportStructure
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    set Status "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::SAP_ProjectStructureMapping2TC_ProjectObject starts with $Function $ObjectKeyDict"
+
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::SAP_ProjectStructureMapping2TC_ProjectObject Returns $Status"
+    
+    return $Status
+  }    
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::updateTC_ProjectObject
+  # \brief          Customer specific function to start an additional customer specific post-action after the normal update
+  #     
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ItemTag          hexed import item tag
+  # \param          ItemRevisionTag  hexed import item revision tag
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information    
+  # \return         OK or errorMsg
+  #
+  #
+  proc updateTC_ProjectObject {Function ItemTag ItemRevisionTag ItemType ItemRevisionType ObjectKeyDict AdditionalInfo args} {
+    variable ImportStructure
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::updateTC_ProjectObject Starts with $Function $ItemTag $ItemRevisionTag $ItemType $ItemRevisionType $ObjectKeyDict $AdditionalInfo"
+    set Status "OK"    
+    #
+    # nothing to do for update yet
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::updateTC_ProjectObject Returns $Status"
+    
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         JS., 20131121
+  # \param          Function         Import function name, supports using same procedures and same namespace for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          BatchJobStatus   end state of the import batch job
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  proc cleanUp {Function ObjectKeyDict BatchJobStatus AdditionalInfo args} {
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::cleanUp Starts with $Function $ObjectKeyDict $BatchJobStatus $AdditionalInfo"
+    set Status "OK"
+
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_ITEM_STRUCTURE::CUSTOM::IMPORT::cleanUp Returns $Status"
+    return $Status
+  }
+}

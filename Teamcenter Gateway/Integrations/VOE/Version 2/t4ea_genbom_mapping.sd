@@ -1,0 +1,339 @@
+#===================================================
+# \copyright     2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+# Project:       T4EA
+# \file          t4ea_genbom_mapping_BillOfMaterial_demo.sd
+# \brief         Generic bill of material mapping for TargetTypeName BillOfMaterial
+
+namespace eval ::T4EA::GENBOM::CUSTOM::MAPPING {
+  namespace export getTcData
+  namespace export TC_Object2EA_Object
+  namespace export TC_Object2EA_ObjectPosition
+  namespace export performTransfer
+  namespace export getObjectInfo
+  namespace export EA_Object2TC_Object
+  namespace export callCustomerRuleHandler
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific TC data retrieval, optional, can be used to fine-tune TcData content in batch mode
+  #
+  # \param          ObjectTag       hexed PUID of TC object
+  #
+  # \return         OK or UNKNOWN
+  #
+  proc getTcData {ObjectTag args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Status UNKNOWN
+    # the rules can be added here
+    # they are evaluated only for batch jobs
+    # set Status [::ITK::getObjectData $ObjectTag T4EA GENBOM BillOfMaterial Article -unpack_all_bomlines=true -hide_variants_bomlines=true]
+    set Status [::ITK::getObjectData $ObjectTag T4EA GENBOM "BillOfMaterial" ""]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific object mapping function template for TargetTypeName
+  #
+  # \param          TransactionId     TC session id
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+
+    set FunctionName [lindex [info level 0] 0]
+    
+    set Status "OK"
+	
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $ItemType $ItemRevisionType $TargetTypeName"
+	
+	::T4X::TC::MAPPING::printIndexTcData $TransactionId
+	
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRev              $ItemRevisionType
+
+    set TcPositionIndex      0
+    set TcItemID             [::T4X::TC::MAPPING::IndexedFieldMapping "1" $ItemRev "item_id"];
+	#set ItemID               [::T4X::TC::MAPPING::FieldMapping $ItemRev item_id];
+	
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "TcItemID -> $TcItemID"
+
+    set ::T4EA::GENBOM::CUSTOM::MAPPING::BomHeaderInfo $TcItemID
+    
+    # fill dictonary
+    dict set ::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat ID               $TcItemID	
+	
+	
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific object position mapping function template for TargetTypeName
+  #
+  # \param          TransactionId     TC session id
+  # \param          TcPositionIndex   Object Position Index
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  #
+  # \return         OK or ERROR
+  #
+  proc TC_Object2EA_ObjectPosition { TransactionId TargetTypeName TcPositionIndex ItemType ItemRevisionType args } {
+
+    set FunctionName [lindex [info level 0] 0]
+    
+    set Status "OK"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for TcPositionIndex $TcPositionIndex $ItemType $ItemRevisionType $TargetTypeName"
+	
+    
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemRev              $ItemRevisionType
+
+	set HeaderId       [::T4X::TC::MAPPING::IndexedFieldMapping "0" $ItemRev "item_id"];
+	#set FindNo         [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex BOMLine "bl_sequence_no"]
+	set Position       [expr $TcPositionIndex * 10] 
+	#
+	
+	set ItemID         [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex $ItemRev "item_id"];
+    
+    #set Description    [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex $ItemRev "object_name"]
+	#
+	if {[string index $ItemID 0] eq "6"} {
+		set Ghost "YES"	
+	} else {
+		set Ghost "NO"
+	}    
+	#
+	set bl_quantity    [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex BOMLine "bl_quantity"]
+    if {$bl_quantity eq ""} {
+		set bl_pack_count       [::T4X::TC::MAPPING::IndexedFieldMapping $TcPositionIndex BOMLine "bl_pack_count"]
+		if {$bl_pack_count eq ""} {
+			set Quantity "1.00"
+		} else {
+			set Quantity $bl_pack_count
+		}
+	} else {
+		set Quantity $bl_quantity
+	}
+	#
+	set StartDate [clock format [clock seconds] -format "%d/%m/%Y"]
+	#
+	set FinishDate "31/12/9999"
+	
+	# Printing the value of the properties
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ HeaderId:   '$HeaderId' ++++++++++"
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ Position:   '$Position' ++++++++++"
+	#tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ FindNo:     '$FindNo' ++++++++++"
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ ItemID:     '$ItemID' ++++++++++"
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ Ghost:      '$Ghost' ++++++++++"
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ Quantity:   '$Quantity' ++++++++++"
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ StartDate:  '$StartDate' ++++++++++"
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ FinishDate: '$FinishDate' ++++++++++"
+
+	
+	
+	# Assembling Payload
+	set payload "{\n"
+	append payload "\t\"it-codigo\":\"$HeaderId\",\n"
+	append payload "\t\"sequencia\":$Position,\n"
+	append payload "\t\"es-codigo\":\"$ItemID\",\n"
+	append payload "\t\"fantasma\":\"$Ghost\",\n"
+	append payload "\t\"fator-perda\":0,\n"
+	append payload "\t\"proporcao\":100.00,\n"
+	append payload "\t\"quantidade\":$Quantity,\n"
+	append payload "\t\"dat-inicio\":\"$StartDate\",\n"
+	append payload "\t\"dat-termino\":\"$FinishDate\",\n"
+	append payload "\t\"tipo-sobra\":\"Normal\",\n"
+	append payload "\t\"qtidade-pai\":1.00\n"
+	append payload "}"
+	
+	tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "++++++++++ payload: '$payload' ++++++++++"
+
+    # Import the necessary Tcl packages
+    package require http
+    # Set the URL of the web service
+    set url "http://2199asvae12:8280/api/esp/v1/Post-Estrutura"
+    # Set the authorization credentials
+    set username "super"
+    set password "voest@12345"
+    # Set the JSON body
+    set body $payload
+
+    # Set the headers for Basic Authentication and JSON content
+    set headers [list Authorization "Basic [::base64::encode "${username}:${password}"]" Content-Type "application/json"]		
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "headers => $headers"
+
+    # Make the HTTP POST request
+    set token [http::geturl $url -headers $headers -query $body]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "token => $token"
+
+    # Get the response
+    set response [http::data $token]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "response => $response"
+	set Retorno $response
+    # Close the connection
+    http::cleanup $token
+      
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific function to call EA
+  #
+  #
+  # \param          TransactionId   TC session id
+  #
+  # \return         CREATED, UPDATED, ERROR or UNKONWN
+  #
+  proc performTransfer { TransactionId args } {
+
+    set FunctionName [lindex [info level 0] 0]
+  
+    set Status "UPDATED"
+	
+	tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for TransactionId $TransactionId"
+
+    # print dict information
+#    foreach Key [dict keys $::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat] {
+#      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype NOTE "#### ERPInputDat($Key) = [dict get $::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat $Key]"
+#    }
+
+    # # check dict for ID
+    # if {[dict exists $::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat ID]} {
+      # set ItemID [dict get $::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat ID]
+    # } else {
+      # ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId ERROR "Missing ID!"
+      # ::T4X::CORE::storeMessage2 MAPPING "Missing ID!" ERROR
+      # set Status ERROR
+    # }
+
+    # set Operation ProductStructureUpdate
+
+    # # check dict for RevisionID
+    # if {![dict exists $::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat RevisionID]} {
+      # ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId ERROR "Missing RevisionID!"
+      # ::T4X::CORE::storeMessage2 MAPPING "Missing RevisionID!" ERROR
+      # set Status ERROR
+    # }
+    
+    # # check dict for BOM positions
+    # set posInputDat [dict get $::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat Positions]
+    # if {[dict size $posInputDat] eq 0} {
+      # ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId ERROR "No BOM positions!"
+      # ::T4X::CORE::storeMessage2 MAPPING "No BOM positions!" ERROR
+      # set Status ERROR
+    # }
+    
+    # # call web service
+    # if {$Status ne "ERROR" && $Status ne "UNKNOWN"} {
+      # set Status [::T4EA::CUSTOM::SERVICES::DEMOERP::DemoERPService $Operation $::T4EA::GENBOM::CUSTOM::MAPPING::ERPInputDat]
+      # tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype NOTE "$FunctionName $Status"
+      # if {[lindex $Status 0] eq "OK"} {
+        # set Status "UPDATED"
+      # } else {
+        # ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId ERROR "DemoERP call $Operation for item $ItemID failed: [lrange $Status 1 end]"
+        # ::T4X::CORE::storeMessage2 MAPPING "DemoERP call $Operation for item $ItemID failed: [lrange $Status 1 end]" ERROR
+        # set Status ERROR
+      # }
+    # }
+
+    # set ::StatusInfo(TransferStatus) [lindex $Status 0]
+
+    # if {$Status == "UPDATED" || $Status == "CREATED"} {
+      # lappend Status $ItemID
+    # }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns with >$Status<"
+	
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific Mapping function to retrieve the external object information
+  #
+  # \param          TransactionId   TC session id
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  # \return         OK, NOT_FOUND, ERROR OR UNKNOWN
+  #
+  proc getObjectInfo { TransactionId ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    # we do not need to get any info here, since we already have it available...
+    set Status OK
+
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific object reverse mapping function template for TargetTypeName
+  #
+  # \param          TransactionId   TC session id
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       EA object id of the transferred object
+  #
+  #
+  # \return         OK
+  #
+  proc EA_Object2TC_Object { TransactionId Status ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    set ItemRevisionType $::TcData(0:ItemInfo:TypeName)
+
+    #
+    # Reverse mapping for BOMView based transfer
+    #
+    set BomViewType $::TcData(ItemInfo:TypeName)
+    set ItemRevMaster "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master"
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment "BillOfMaterial $BomViewType $Status - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute2 $ItemRevMaster item_comment "BillOfMaterial $BomViewType sent to soapUI - [clock format [clock seconds] -format "%Y-%m-%d %R"]"
+    }
+    
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific object RuleHandler function template
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set Decision "EPM_go"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName $ItemType $ItemRevisionType"
+
+    # Here you can add your test conditions (see the other mapping files for examples):
+    set Decision "EPM_go"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+    return $Decision
+  }
+  
+}

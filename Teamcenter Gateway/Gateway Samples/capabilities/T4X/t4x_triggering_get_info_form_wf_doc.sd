@@ -1,0 +1,56 @@
+#obtain additional information about the current workflow
+if {$::TcData(GatewayMode) ne "Portal"} {
+  # Do not try reading Workflow data in a portal transaction,
+  #  i.e. a transaction started from the Teamcenter menu “T4x Gateway”
+  if {[info exists ::TcData(Workflow:JobTag)]} {
+    set EA_WF_tag  [tpco_formatHEX16 $::TcData(Workflow:JobTag)]
+    if {$EA_WF_tag ne "NULLTAG"} {
+      ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "*******************"
+      if {[info exists ::TcData(Workflow:RootTaskName)]} {
+        set T4X_WF_RootTaskName    [tpco_formatHEX16 $::TcData(Workflow:RootTaskName)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+          "* WF template.......: >$T4X_WF_RootTaskName<"
+      }
+      if {[info exists ::TcData(Workflow:RootTaskTag)]} {
+        set T4X_WF_Tag             [tpco_formatHEX16 $::TcData(Workflow:RootTaskTag)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+          "* WF tag............: >$T4X_WF_Tag<"
+      }
+      if {[info exists ::TcData(Workflow:TaskName)]} {
+        set T4X_WF_TaskName        [tpco_formatHEX16 $::TcData(Workflow:TaskName)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+          "* WF task name......: >$T4X_WF_TaskName<"
+      }
+      if {[info exists ::TcData(Workflow:JobName)]} {
+        set T4X_WF_JobName         [tpco_formatHEX16 $::TcData(Workflow:JobName)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+          "* WF job name.......: >$T4X_WF_JobName<"
+      }
+      if {[info exists ::TcData(Workflow:JobDescription)]} {
+        set T4X_WF_JobDescription [tpco_formatHEX16 $::TcData(Workflow:JobDescription)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+          "* WF job description: >$T4X_WF_JobDescription<"
+      }
+      if {[info exists ::TcData(Workflow:Action)]} {
+        set T4X_WF_Action          [tpco_formatHEX16 $::TcData(Workflow:Action)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+          "* WF action.........: >$T4X_WF_Action<"
+      }
+      if {[info exists ::TcData(Workflow:ReleaseStatus:0)]} {
+        set T4X_ReleaseStatus      [tpco_formatHEX16 $::TcData(Workflow:ReleaseStatus:0)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+          "* WF release status.: >$T4X_ReleaseStatus<"
+      }
+      if {[info exists ::TcData(WorkflowJob:owning_user)]} {
+        set T4X_WF_Job_Owning_User [tpco_formatHEX16 $::TcData(WorkflowJob:owning_user)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+          "* WF job owning user: >$T4X_WF_Job_Owning_User<"
+      }
+      if {[info exists ::TcData(WorkflowJob:owning_user:PersonAttribute:PA9)]} {
+        set T4X_WF_Job_Owner_mail  [tpco_formatHEX16 $::TcData(WorkflowJob:owning_user:PersonAttribute:PA9)]
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO
+           "* WF user's e-mail..: >$T4X_WF_Job_Owner_mail<"
+      }
+    }
+  }
+}

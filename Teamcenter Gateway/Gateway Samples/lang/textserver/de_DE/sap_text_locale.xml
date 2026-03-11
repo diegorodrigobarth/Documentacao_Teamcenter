@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+===============================================================================
+                Copyright (c) 2003-2005 UGS Corporation
+                   Unpublished - All Rights Reserved
+===============================================================================
+File description:
+
+            Filename:   sap_text_locale.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+
+ -->
+<textsrv filename="sap_text_locale.xml">
+
+<key id="T4S_MaterialMaster">SAP Materialstamm</key>
+<key id="T4S_DocumentInfoRecord">SAP Dokument</key>
+<key id="T4S_DocumentStructure">SAP Dokumentenstruktur</key>
+<key id="T4S_BillOfMaterial">SAP Stückliste</key>
+<key id="T4S_OrderBillOfMaterial">SAP Auftragsstückliste</key>
+<key id="T4S_EquipmentBillOfMaterial">SAP Equipmentstückliste</key>
+<key id="T4S_ChangeMaster">SAP Änderungsstamm</key>
+<key id="T4S_EquipmentMaster">SAP Equipmentstamm</key>
+<key id="T4S_FunctionalLocation">SAP Technischer Platz</key>
+<key id="T4S_PurchaseInfoRecord">SAP Einkaufsinfosatz</key>
+<key id="T4S_Vendor">SAP Liferant</key>
+<key id="T4S_GenericObject">Allgemeines SAP Objekt</key>
+<key id="T4S_GenericBOM">Allgemeine SAP Stückliste</key>
+<key id="T4S_MaterialBatch">SAP Material Charge</key>
+<key id="T4S_Routing">SAP Normalarbeitsplan</key>
+<key id="T4S_ReferenceOperationSet">SAP Standardplan</key>
+<key id="T4S_InspectionPlan">SAP Prüfplan</key>
+<key id="T4S_ProductionOrder">SAP Produktionsauftrag</key>
+<key id="T4S_Scheduler">SAP Projekt</key>
+<key id="T4S_iPPENode">SAP iPPE-Knoten</key>
+<key id="T4S_VariantClass">SAP-Variantenklasse</key>
+<key id="T4S_VariantCharacteristic">SAP-Variantenmerkmal</key>
+<key id="T4S_VariantValueRestriction">SAP-Variantenklassen-Werteinschränkung</key>
+<key id="T4S_WBS_BillOfMaterial">SAP-Arbeitsverzweigungs-Strukturstückliste</key>
+<key id="T4S_FunctionalLocationBillOfMaterial">SAP-Technischer Platz-Stückliste</key>
+<key id="T4S_Transferkey">T4S: SAP-Datentransfer-Schlüssel</key>
+<key id="T4S_ConnectedSystem">T4S: Sie sind angemeldet am SAP-System: </key>
+<key id="T4S_System">SAP</key>
+<key id="T4S_ApplicationName">Teamcenter Gateway for SAP Business Suite and S/4HANA</key>
+<key id="T4S4_ApplicationName">Teamcenter Gateway for SAP S/4HANA</key>
+
+<key id="T4ST_System">SAP</key>
+
+<key id="T4O_Item">Oracle EBS-Element</key>
+<key id="T4O_BillOfMaterial">Oracle EBS-Stückliste</key>
+<key id="T4O_ChangeOrder">Oracle EBS-Änderungsreihenfolge</key>
+<key id="T4O_GenericObject">Oracle EBS-Allgemeines Objekt</key>
+<key id="T4O_GenericBOM">Oracle EBS-Allgemeine Stückliste</key>
+<key id="T4O_Transferkey">T4O: Oracle EBS-Datentransfer-Schlüssel</key>
+<key id="T4O_ConnectedSystem">T4O: Sie sind mit dem Oracle EBS-System verbunden: </key>
+<key id="T4O_System">Oracle EBS</key>
+<key id="T4O_ApplicationName">Teamcenter Gateway für Oracle EBS</key>
+
+<key id="T4O_invalid_login_credentials">T4O: Falsche/r/s EBS-Benutzer, Kennwort oder Verantwortung</key>
+<key id="T4O_no_active_system">T4O: Kein aktives EBS-System verfügbar.</key>
+<key id="T4O_no_access_string">T4O: Kein EBS AccessString verfügbar. Prüfen Sie t4o_mapping_conf.sd.</key>
+<key id="T4O_no_EBS_login_data">T4O: Keine EBS-Anmeldedaten angegeben.</key>
+<key id="T4O_invalid_responsibility">T4O: Benutzer besitzt keine Verantwortung.</key>
+<key id="T4O_invalid_language">T4O: Sprache ist ungültig.</key>
+
+
+<key id="T4EA_GenericObject">Allgemeines EA-Objekt</key>
+<key id="T4EA_GenericBOM">Allgemeine EA-Stückliste</key>
+<key id="T4EA_System">EA</key>
+<key id="T4EA_Transferkey">T4EA: Datentransfer-Schlüssel</key>
+<key id="T4EA_ConnectedSystem">T4EA: Sie sind angemeldet am EA-System: </key>
+<key id="T4EA_ApplicationName">Teamcenter Gateway für Enterprise-Anwendungen</key>
+
+<key id="T4X_UnknownRuleError">Unbekannter Geschäftsregeln-Fehler</key>
+<key id="T4X_UnknownServiceError">Unbekannter Anwendungsdienstfehler</key>
+<key id="T4X_GetTcDataModule">Teamcenter Gateway - Datenextraktionsmodul</key>
+
+<key id="T4X_RuleEntryIsNull">Ungültiger Regeleintrags-Tag</key>
+<key id="T4X_NoEffectivityFound">Status enthält keine Gültigkeit</key>
+<key id="T4X_NoEffectivityUnitExists">Gültigkeit hat keine Einheit</key>
+<key id="T4X_NoEffectivityEndItemExists">Gültigkeit enthält kein Endelement</key>
+<key id="T4X_NoEffectivityDateExists">Gültigkeit hat kein Datum</key>
+<key id="T4X_CreateRelationFailure">Erstellen der Beziehung fehlgeschlagen</key>
+<key id="T4X_CopyRuleFailure">Kopieren der Änderungsstandregel ist fehlgeschlagen</key>
+<key id="T4X_RelationTypeNotFound">Beziehungstyp nicht gefunden</key>
+<key id="T4X_CredentialAliasNotFound">Anmeldeinformations-Alias wurde nicht gefunden</key>
+
+
+</textsrv>

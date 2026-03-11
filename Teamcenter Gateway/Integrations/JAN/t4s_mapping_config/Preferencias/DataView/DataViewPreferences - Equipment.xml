@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="SAP Gateway">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2flexhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>items_tag:Jan2janhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+	<preference name="T4S_EquipmentMasterDataViewMapping4Jan2janrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janroh</value>
+        <value>items_tag:Jan2janroh:IMAN_master_form:Jan2janrohMaster</value>
+        <value>items_tag:Bruning:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BruningRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2flexhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flexhalb</value>
+        <value>items_tag:Jan2flexhalb:IMAN_master_form:Jan2flexhalbMaster</value>
+        <value>items_tag:Jan2flexhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2flexrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flexroh</value>
+        <value>items_tag:Jan2flexroh:IMAN_master_form:Jan2flexrohMaster</value>
+        <value>items_tag:Jan2flexroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2ferramentaRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2ferramenta</value>
+        <value>items_tag:Jan2ferramenta:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2ferramenta:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2ferramentaRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2standardRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2standard</value>
+        <value>items_tag:Jan2standard:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2standard:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2standardRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2tercfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercfert</value>
+        <value>items_tag:Jan2tercfert:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2tercfert:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercfertRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2terchalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2terchalb</value>
+        <value>items_tag:Jan2terchalb:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2terchalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2terchalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2tercrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercroh</value>
+        <value>items_tag:Jan2tercroh:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2tercroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>Jan2flexhalbRevision</value>
+        <value>Jan2janhalbRevision</value>
+        <value>Jan2flexrohRevision</value>
+        <value>Jan2janrohRevision</value>
+        <value>Jan2standardRevision</value>
+        <value>Jan2ferramentaRevision</value>
+		<value>Jan2tercfertRevision</value>
+		<value>Jan2terchalbRevision</value>
+		<value>Jan2tercrohRevision</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Palette xmlns="http://www.ugsolutions.com/Schemas/2001/UGPalettes" schemaVersion="1.0">
+
+  <Presentation name="Master Model Templates (Inch)" bitmap="sheet_and_block.bmp" FileNewTab="Model" application="All" UsesMasterModel="No" Environment="Managed"/>
+
+  
+  <PaletteEntry id="d21">
+    <References/>
+    <Presentation name="Model Bruning" description="NX Example with datum CSYS">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/ugii/templates/model_template.jpg"/>
+    </Presentation>
+    <ObjectData class="ModelTemplate">
+        <Filename>@DB/Model_Bruning/A</Filename>
+	<Units>Metric</Units>
+        <ItemType>BR4Produto,BR4Bruning,BR4Standard</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d22">
+    <References/>
+    <Presentation name="Assembly_Bruning" description="NX Example, starts add component">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/ugii/templates/assembly_template.jpg"/>
+    </Presentation>
+    <ObjectData class="AssemblyTemplate">
+        <Filename>@DB/Assembly_Bruning/A</Filename>
+	<Units>Metric</Units>
+        <ItemType>BR4Produto,BR4Bruning,BR4Ferramenta,BR4Gancheira,BR4Infraestrut,BR4Embalagem,BR4Standard</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+
+  <PaletteEntry id="d22">
+    <References/>
+    <Presentation name="CAM" description="NX Example, starts add component">
+      <PreviewImage type="UGPart" location="${UGII_BASE_DIR}/ugii/templates/assembly_template.jpg"/>
+    </Presentation>
+    <ObjectData class="AssemblyTemplate">
+        <Filename>@DB/Assembly_Bruning/A</Filename>
+	<Units>Metric</Units>
+        <ItemType>BR4ProgramaCAM</ItemType>
+        <RelationType>master</RelationType>
+    </ObjectData>
+  </PaletteEntry>
+    
+</Palette>

@@ -1,0 +1,10 @@
+The value instance of preference "TC_BR4CotacaoRevision_release_procedure" will not be updated since it has identical values in the database.
+
+The value instance of preference "TC_Enable_Atratividade" will not be updated since it has identical values in the database.
+
+A total of 3 preferences has been imported successfully!
+
+------------------------------------------------------
+All requested preferences have been imported.
+------------------------------------------------------
+

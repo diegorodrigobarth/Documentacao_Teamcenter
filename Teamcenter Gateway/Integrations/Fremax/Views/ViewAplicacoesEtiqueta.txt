@@ -1,0 +1,32 @@
+CREATE VIEW [dbo].[ViewAplicacoesEtiqueta]
+AS
+SELECT        Produto, strAplicacao_prt, strAplicacao_esp, strAplicacao_ing, strAplicacao_mex, strAplicacao_usa, strAplicacao_can, strAplicacao_todos
+FROM            (
+
+
+SELECT        case when dbo.tbPeca.Kt = 1 then  CAST(CodFremax AS VARCHAR(6)) + 'KTC' else CAST(CodFremax AS VARCHAR(6)) + 'C' end AS Produto, dbo.fnPivotAplicacao(2, CodFremax, 0) AS strAplicacao_prt, dbo.fnPivotAplicacao(1, CodFremax, 0) AS strAplicacao_esp, dbo.fnPivotAplicacao(3, CodFremax, 0) 
+                                                    AS strAplicacao_ing, dbo.fnPivotAplicacao(4, CodFremax, 0) AS strAplicacao_mex, dbo.fnPivotAplicacao(5, CodFremax, 0) AS strAplicacao_usa, dbo.fnPivotAplicacao(6, CodFremax, 0) AS strAplicacao_can, 
+                                                    dbo.fnPivotAplicacao(0, CodFremax, 0) AS strAplicacao_todos
+                          FROM            dbo.tbPeca
+                          WHERE        (CodFremax BETWEEN '800000' AND '909999') AND (Desenvolvida IN (1, 6))
+                          UNION ALL
+                          SELECT         case when tbPeca_1.Kt = 1 then  CAST(CodFremax AS VARCHAR(6)) + 'KTC' else CAST(CodFremax AS VARCHAR(6)) + 'C' end  AS Produto, dbo.fnPivotAplicacao(2, CodFremax, 0) AS strAplicacao_prt, dbo.fnPivotAplicacao(1, CodFremax, 0) AS strAplicacao_esp, dbo.fnPivotAplicacao(3, CodFremax, 0) 
+                                                   AS strAplicacao_ing, dbo.fnPivotAplicacao(4, CodFremax, 0) AS strAplicacao_mex, dbo.fnPivotAplicacao(5, CodFremax, 0) AS strAplicacao_usa, dbo.fnPivotAplicacao(6, CodFremax, 0) AS strAplicacao_can, 
+                                                   dbo.fnPivotAplicacao(0, CodFremax, 0) AS strAplicacao_todos
+                          FROM            dbo.tbPeca AS tbPeca_1
+                          WHERE        (CodFremax BETWEEN '930000' AND '939999') AND (Desenvolvida IN (1, 6))) AS APL
+UNION ALL
+SELECT        Produto, strAplicacao_prt, strAplicacao_esp, strAplicacao_ing, strAplicacao_mex, strAplicacao_usa, strAplicacao_can, strAplicacao_todos
+FROM            (SELECT        '000000000000' + CAST(CodFremax AS VARCHAR(6)) AS Produto, dbo.fnPivotAplicacao(2, CodFremax, 0) AS strAplicacao_prt, dbo.fnPivotAplicacao(1, CodFremax, 0) AS strAplicacao_esp, dbo.fnPivotAplicacao(3, 
+                                                    CodFremax, 0) AS strAplicacao_ing, dbo.fnPivotAplicacao(4, CodFremax, 0) AS strAplicacao_mex, dbo.fnPivotAplicacao(5, CodFremax, 0) AS strAplicacao_usa, dbo.fnPivotAplicacao(6, CodFremax, 0) 
+                                                    AS strAplicacao_can, dbo.fnPivotAplicacao(0, CodFremax, 0) AS strAplicacao_todos
+                          FROM            dbo.tbPeca
+                          WHERE        (CodFremax BETWEEN '800000' AND '909999') AND (Desenvolvida IN (1, 6))
+                          UNION ALL
+                          SELECT        '000000000000' + CAST(CodFremax AS VARCHAR(6)) AS Produto, dbo.fnPivotAplicacao(2, CodFremax, 0) AS strAplicacao_prt, dbo.fnPivotAplicacao(1, CodFremax, 0) AS strAplicacao_esp, dbo.fnPivotAplicacao(3, 
+                                                   CodFremax, 0) AS strAplicacao_ing, dbo.fnPivotAplicacao(4, CodFremax, 0) AS strAplicacao_mex, dbo.fnPivotAplicacao(5, CodFremax, 0) AS strAplicacao_usa, dbo.fnPivotAplicacao(6, CodFremax, 0) 
+                                                   AS strAplicacao_can, dbo.fnPivotAplicacao(0, CodFremax, 0) AS strAplicacao_todos
+                          FROM            dbo.tbPeca AS tbPeca_1
+                          WHERE        (CodFremax BETWEEN '930000' AND '939999') AND (Desenvolvida IN (1, 6))) AS APL
+
+

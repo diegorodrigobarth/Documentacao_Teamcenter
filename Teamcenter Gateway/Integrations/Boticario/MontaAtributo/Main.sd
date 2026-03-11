@@ -1,0 +1,63 @@
+namespace eval ::CUSTOMNAME {
+
+	variable atributtesRead
+
+	proc buildAttribute {ActualObject} {
+		variable atributtesRead
+		
+		::CUSTOMNAME::UTILITIES::Log OK "---[lindex [info level 0] 0]---"
+		set atributtesRead [dict create]
+		set CN_ItemsPreferences [lindex [::ITK::PREF_ask_char_values_at_location "CN_[dict get $ActualObject "type"]" "site"] 1]
+		foreach value $CN_ItemsPreferences {
+			set preferenceValue [encoding convertfrom utf-8 [binary format H* $value]]
+			::CUSTOMNAME::UTILITIES::Log OK $preferenceValue
+			if { [::CUSTOMNAME::UTILITIES::StartsWith "$preferenceValue" "#"] } {
+				::CUSTOMNAME::UTILITIES::Log OK "Commented Attribute -> Attribute=$preferenceValue"
+				continue;
+			}
+			set size 0
+
+			if { [::CUSTOMNAME::UTILITIES::StringContains $preferenceValue "("] } {
+				set size			[string range $preferenceValue [expr {[string first "(" $preferenceValue] + 1}] [expr {[string first ")" $preferenceValue] - 1}]]
+				set preferenceValue [lindex [split $preferenceValue "("] 0]
+				::CUSTOMNAME::UTILITIES::Log OK "Has size -> size=$size"
+			}
+
+			::CUSTOMNAME::TcAttribute::setValues "$preferenceValue" "$ActualObject"
+			if { [::CUSTOMNAME::TcAttribute::CheckStopcondition] } {
+				
+				::CUSTOMNAME::UTILITIES::Log OK "Stop Condition -> Attribute=$preferenceValue"
+				continue
+			}
+			set value [::CUSTOMNAME::TcAttribute::ConcatResult]
+			if { $size > 0 } {
+				set value [string range $value 0 $size]
+			}
+			dict set atributtesRead $preferenceValue $value
+		}
+		return $atributtesRead
+	}
+	
+	proc writeAttribute {atributtesRead} {
+		::CUSTOMNAME::UTILITIES::Log OK "---[lindex [info level 0] 0]---"
+		::CUSTOMNAME::UTILITIES::Log OK "---Atributtes To Update---"
+		foreach key [dict keys $atributtesRead] {
+			::CUSTOMNAME::UTILITIES::Log OK "Atributte=$key Value=[dict get $atributtesRead $key]"
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

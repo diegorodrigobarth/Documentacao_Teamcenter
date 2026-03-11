@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="us-ascii" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2003-2005 UGS Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_text.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<xi:include href="sap_text_locale.xml" parse="xml"/>
+</textsrv>

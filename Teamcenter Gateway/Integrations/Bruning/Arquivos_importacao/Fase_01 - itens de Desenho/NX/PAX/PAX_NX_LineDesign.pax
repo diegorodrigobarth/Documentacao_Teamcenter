@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Palette xmlns="http://www.ugsolutions.com/Schemas/2001/UGPalettes" schemaVersion="1.0">
+
+    <Presentation name="Line Designer Templates" bitmap="sheet_and_block.bmp" FileNewTab="Line Designer" application="All" UsesMasterModel="No" Environment="Managed"/>
+
+    <PaletteEntry id="d1">
+        <References/>
+        <Presentation name="Recurso Bruning" description="NX Line Designer Recurso">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Recursogen</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+	
+	    <PaletteEntry id="d2">
+        <References/>
+        <Presentation name="Equipamento Bruning" description="NX Line Designer Equipamento">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Equipamento</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+	
+	    <PaletteEntry id="d3">
+        <References/>
+        <Presentation name="Cabo Bruning" description="NX Line Designer Cabo">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Cabo</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d4">
+        <References/>
+        <Presentation name="Transportador Bruning" description="NX Line Designer Transportador">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Transportador</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d5">
+        <References/>
+        <Presentation name="Ferramentas Fab. Bruning" description="NX Line Designer Ferramentas">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Ferrfabrica</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d6">
+        <References/>
+        <Presentation name="Base Bruning" description="NX Line Designer Base">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Basefixacao</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d7">
+        <References/>
+        <Presentation name="Maquina Bruning" description="NX Line Designer Maquina">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Maquina</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d8">
+        <References/>
+        <Presentation name="Ferramenta Usi. Bruning" description="NX Line Designer Ferramentas Usi">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Ferrusi</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>
+	
+	    <PaletteEntry id="d9">
+        <References/>
+        <Presentation name="PLC Bruning" description="NX Line Designer PLC">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4PLC</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d10">
+        <References/>
+        <Presentation name="Robo Bruning" description="NX Line Designer Robo">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Robo</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d11">
+        <References/>
+        <Presentation name="Sensor Geral Bruning" description="NX Line Designer Sensor Geral">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Sensorgeral</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d12">
+        <References/>
+        <Presentation name="Sensor Barreira Bruning" description="NX Line Designer Barreira">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Barreira</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d13">
+        <References/>
+        <Presentation name="Sensor Codigo Bruning" description="NX Line Designer Codigo-QR">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Codigobarra</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>	
+	
+	    <PaletteEntry id="d14">
+        <References/>
+        <Presentation name="Sensor Proximidade Bruning" description="NX Line Designer Proximidade">
+            <PreviewImage type="UGPart" location="linedesigner_equipment_template.jpg"/>
+        </Presentation>
+        <ObjectData class="LineDesignerTemplate">
+            <Filename>@DB/Line_Recurso_Bruning/A</Filename>
+            <Units>Metric</Units>
+            <ItemType>BR4Proximidade</ItemType>
+            <RelationType>master</RelationType>
+        </ObjectData>
+    </PaletteEntry>		
+    
+</Palette>

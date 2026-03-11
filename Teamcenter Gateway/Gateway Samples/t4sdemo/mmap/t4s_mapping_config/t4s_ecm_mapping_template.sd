@@ -1,0 +1,303 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Engineering Change Master Mapping
+#                See list of possible settings at the end of this file
+#
+# \file          t4s_ecm_mapping_template.sd
+# \pre           For the Engineering Change Master (ECM) transfer
+#                the following preference are used:
+#                  T4S_ChangeMasterTypeList
+#                  T4S_ChangeMasterMapping4<ItemRevisionType>
+#                  T4S_ChangeMasterMapping2<ItemRevisionType>
+#                  T4S_ChangeMasterFieldMapping2<RelationInformation>
+#
+
+namespace eval ::T4S::ECM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_ChangeMaster
+  namespace export SAP_ChangeMaster2TC_Object
+  namespace export callCustomerRuleHandler
+
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ECM::CUSTOM::MAPPING::TC_Object2SAP_ChangeMaster
+  # \brief          Customer specific Change Master mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         js, 20040903
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_ChangeMaster {TransactionId ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ECM::CUSTOM::MAPPING::TC_Object2SAP_ChangeMaster starts with $ItemType"
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId  INFO  "+++++++++++++++ outputcheck ECM mapping writeCustomMappingLog ++++++++++++++++++++++++++++++"
+
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+
+    # Set the change number (ECM ID):
+    set ::SAPDat(ChangeMaster:HeadData:CHANGE_NO)        [string toupper [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SAPChangeNo"]]
+    #
+    if {$::TcData(GatewayMode) ne "Portal"} {
+      set ::SAPDat(ChangeMaster:HeadData:VALID_FROM)       [clock format [clock seconds] -format "%d.%m.%Y"]
+    }
+    #
+    # Set the valid from date to today (not allowed in the past!):
+    if {$::TcData(GatewayMode) eq "Portal"} {
+      if {($::TcData(Portal:Action) eq "CREATE") || ($::TcData(Portal:Action) eq "CREATE_HID")} {
+        set ::SAPDat(ChangeMaster:HeadData:VALID_FROM)       [clock format [clock seconds] -format "%d.%m.%Y"]
+        set ::SAPDat(ChangeMaster:HeadData:DESCRIPT) "[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType object_name] - Created"
+      } else {
+        set ::SAPDat(ChangeMaster:HeadData:DESCRIPT) "[::T4X::TC::MAPPING::FieldMapping $ItemRevisionType object_name] - Changed"
+      }
+    }
+    #
+    # make sure that internal changenumber format is used for all transactions
+    #
+    if {[string length $::SAPDat(ChangeMaster:HeadData:CHANGE_NO)] > 0} { 
+      set ::SAPDat(ChangeMaster:HeadData:CHANGE_NO) [::TPSAP::ECM::getInternalChangeNumber $::SAPDat(ChangeMaster:HeadData:CHANGE_NO)]
+    }
+    #
+    # Set the ECM status and function (see below for correct usage):
+    set ::SAPDat(ChangeMaster:HeadData:STATUS)           "01"
+    #set ::SAPDat(ChangeMaster:HeadData:FUNCTION)        " "
+
+    # Set the ECM description:
+    set ::SAPDat(ChangeMaster:HeadData:DESCRIPT)         [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType "object_name"]
+
+    # Set the authorization group:
+    if {[info exists ::T4S_Defaults(TestConfig)]} {
+      set ::SAPDat(ChangeMaster:HeadData:AUTH_GROUP)       [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SAP2AuthorisationGroup"]
+    } else {
+      set ::SAPDat(ChangeMaster:HeadData:AUTH_GROUP)       [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "user_data_2"]
+    }
+    # Set the change reason:
+    if {[info exists ::T4S_Defaults(TestConfig)]} {
+      set ::SAPDat(ChangeMaster:HeadData:REASON_CHG)       [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "SAP2ChangeReason"]
+    } else {
+      set ::SAPDat(ChangeMaster:HeadData:REASON_CHG)       [::T4X::TC::MAPPING::FieldMapping $ItemRevMaster "user_data_3"]
+    }
+    # Specify the object types this ECM should be used for:
+    # If nothing is set here, a new ECM may only be used for MM, BOM and DIR;
+    # if something is set here, a new ECM may only be used for the types specified here.
+    #
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_BOM ; # General BOM
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_BOM_CUS ; # Order BOM
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_BOM_DOC ; # DIR structure
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_BOM_EQUI ; # Equipment BOM
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_BOM_LOC ; # Functional Location BOM
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_BOM_MAT ; # Material BOM
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_BOM_PSP ; # WBS BOM
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_BOM_STD ; # Standard BOM
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_CHAR ; # Characteristics
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_CLS ; # Classification
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_CLS_MAINT ; # Characteristics of Class ("Class maintenance")
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_CONF_PROF ; # Configuration Profile
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_DEP ; # Object Dependencies
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_DOC ; # Document
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_HAZMAT ; # Dangerous Goods
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_MAT ; # Material
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_PHRASE ; # Phrase
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_PVS ; # iPPE Process Structure Mode, PVS Variant, PVS Dependency (only activate)
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_PVS_ALT ; # iPPE Process Structure Mode
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_PVS_REL ; # PVS Dependency
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_PVS_VAR ; # PVS Variant
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_SUBSTANCE ; # Specification
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST ; # Task List
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_A ; # General Task List
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_E ; # Equipment Task List
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_M ; # Reference Rate Routing
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_N ; # Routing
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_Q ; # Inspection Plan
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_R ; # Rate Routing
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_S ; # Reference Operation Set
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_T ; # Functional Location Task List
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_TLIST_2 ; # Master Recipe
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_VALID_MATVERS 
+    #::TPSAP::ECM::setObjectTypeStructure OBJECT_VAR_TAB ; # Variant Table
+    
+    #foreach data [array names ::SAPDat ChangeMaster:OBJECT_*] {
+    #  ::T4S::MM::CUSTOM::MAPPING::tp_info $TransactionId "SAPDat($data): '$::SAPDat($data)'"
+    #}
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ECM::CUSTOM::MAPPING::TC_Object2SAP_ChangeMaster returns $Status"
+    return $Status
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ECM::CUSTOM::MAPPING::getChangeMasterInfo
+  # \brief          Customer specific Mapping function to get the ChangeMaster information
+  #
+  # \author         J.S., 20090909
+  # \param          ChangeNumber
+  # \param          args not used
+  # \return         list of status and change number
+  #
+  #
+  proc getChangeMasterInfo {ChangeNumber args} {
+
+    set SAPVERSION [::TPSAP::getReleaseInfo]
+    ##
+    # getChangeMaster Info
+    ##
+    if {$SAPVERSION ne "UNKNOWNRELEASE"} {
+      set Status [::TPSAP::ECM::getChangeMasterInfo $ChangeNumber]
+    } else {
+      set Status "LOGON_ERROR"
+    }
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ECM::MAPPING::SAP_ChangeMaster2TC_Object
+  # \brief          Customer specific change master reverse mapping function template
+  # \author         J.S., 20040502
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          ChangeNumber SAP change master number in the internal format
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_ChangeMaster2TC_Object {TransactionId ItemType ItemRevisionType Status ChangeNumber args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set MappingStatus "OK"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ECM::CUSTOM::MAPPING::SAP_ChangeMaster2TC_Object Starts with >$Status< >$ChangeNumber<"
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId  INFO  "ECM reverse mapping starts with >$Status< >$ChangeNumber<"
+
+    set Item                 "$ItemRevisionType:items_tag:$ItemType"
+    set ItemMaster           "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev              $ItemRevisionType
+    set ItemRevMaster        "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    
+    ::TPSAP::ECM::getChangeMasterInfo $ChangeNumber
+
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN") || ($Status eq "UPDATED_WITH_ERROR")} {
+      if {[info exists ::T4S_Defaults(TestConfig)]} {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute ChangeMaster $ItemRevMaster SAP2SentECMToSAP "ECM $Status"
+      } else {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute ChangeMaster $ItemRevMaster user_data_1 "ECM $Status"
+      }
+    } else {
+      # Get change number details
+      ::TPSAP::ECM::getChangeMasterInfo $ChangeNumber
+
+      set VALID_FROM   [::T4S::TC::MAPPING::SAPFieldMapping ChangeMaster $ChangeNumber VALID_FROM]
+      if {[info exists ::T4S_Defaults(TestConfig)]} {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute ChangeMaster $ItemRevMaster SAP2SentECMToSAP "ECM valid from $VALID_FROM"
+      } else {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute ChangeMaster $ItemRevMaster user_data_1 "ECM valid from $VALID_FROM"
+      }
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute ChangeMaster $ItemRevMaster SAPChangeNo $ChangeNumber
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ECM::CUSTOM::MAPPING::SAP_ChangeMaster2TC_Object returns $MappingStatus"
+    return $MappingStatus
+  }  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::ECM::CUSTOM::MAPPING::callCustomerRuleHandler
+  # \brief          Customer specific change master RuleHandler function template
+  #
+  # \author         JS, 20050505
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  #
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments 
+  #                 named "-user_rule". If the argument is not specified the value 
+  #                 is "Default"
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Decision "EPM_nogo"
+    set Status "OK"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ECM::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $ItemType $ItemRevisionType"
+
+    if {[string toupper $RuleName] eq "CHECK_EXISTS"} {
+      if {[string length $::SAPDat(ChangeMaster:HeadData:CHANGE_NO)] > 0} {
+        if { [::TPSAP::ECM::getChangeMasterInfo $::SAPDat(ChangeMaster:HeadData:CHANGE_NO)] eq "OK"} {
+          set Decision "EPM_go"
+        } else {
+          #
+          # here you can add your error message for the portal
+          #
+        }
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::ECM::CUSTOM::MAPPING::callCustomerRuleHandler returns $Decision"
+    return $Decision
+  }
+}
+
+  #
+  # Initialize SAP ECM Header Info:
+  #
+  # SAP name and meaning of the fields:
+  #{CHANGE_NO}         Change Number (ECM ID)
+  #{STATUS}            Status of an ECM
+  #{AUTH_GROUP}        Authorization group for this ECM
+  #{VALID_FROM}        Valid from date (BTCI)
+  #{DESCRIPT}          ECM short description
+  #{REASON_CHG}        Reason for the change
+  #{DELETION_MARK}     Deletion mark for the ECM
+  #{INDATE_RULE}       Valid from date (BTCI)
+  #{OUTDATE_RULE}      Valid till date (BTCI)
+  #{FUNCTION}          Function of the ECM (' ' without release key, '1' with release key, '2' Change packet, '3' Change unit
+  #{CHANGE_LEADER}     Change leader ID
+  #{EFFECTIVITY_TYPE}  Effectivity type
+  #{OVERRIDING_MARK}   Mark: override is possible
+  #{RANK}              Rank of the ECM (Change management)
+  #{RELEASE_KEY}       Release key for the ECM
+  #{STATUS_PROFILE}    Status schema
+  #{TECH_REL}          Mark: Technical release is done
+  #{BASIC_CHANGE}      Mark: Basic change

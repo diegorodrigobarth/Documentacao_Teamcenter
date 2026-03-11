@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="Bruning Tecnometal (T4S)">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_PartCopyFieldMapping2Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Cria Estrutura para o cenario do Part Copy</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_PartCopyMapping2Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Cria Estrutura para o cenario do Part Copy</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2janhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>Jan2janhalbRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_PartCopyMapping4Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Cria Estrutura para o cenario do Part Copy</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2janhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>items_tag:Jan2janhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_PartCopyTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Cria Estrutura para o cenario do Part Copy</preference_description>
+      <context name="Teamcenter">
+		<value>Jan2janhalbRevision</value>
+		<value>Jan2janrohRevision</value>
+		<value>Jan2JANRevision</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

@@ -1,0 +1,2953 @@
+<?xml version="1.0" encoding="windows-1252"?>
+<preferences version="10.0">
+  <category name="SAP Gateway">
+    <category_description>No description available for this category.</category_description>
+    <preference name="AWC_Dataset.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Description not provided during import.
+[WebDV] Changed to point to the XRT that includes the T4x Data View for Web.
+The default value is Awp0DatasetSummary.</preference_description>
+      <context name="Teamcenter">
+        <value>WebDV_T4S_Dataset_Demo_XRT</value>
+      </context>
+    </preference>
+    <preference name="AWC_SAP2_T4S_Item Revision.showObjectLocation.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>[WebDV] Registration of summary stylesheet for T4S Item Revision for ShowObject Location.</preference_description>
+      <context name="Teamcenter">
+        <value>WebDV_T4S_Demo_XRT</value>
+      </context>
+    </preference>
+    <preference name="AWC_SAP2_T4S_MfgItem Revision.showObjectLocation.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>[WebDV] Registration of summary stylesheet for T4S Resource Revision for ShowObject Location.</preference_description>
+      <context name="Teamcenter">
+        <value>WebDV_T4S_Resource_Demo_XRT</value>
+      </context>
+    </preference>
+    <preference name="AWC_VendorRevision.showObjectLocation.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>[WebDV] Registration of summary stylesheet for Vendor Revision for ShowObject Location. This preference does not exist out-of-the-box.</preference_description>
+      <context name="Teamcenter">
+        <value>WebDV_T4S_Vendor_Demo_XRT</value>
+      </context>
+    </preference>
+    <preference name="MyDemoConditionPreference" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Defines the list of BMIDE conditions that are used to validate if an object should be transferred or not</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2DemoCondition</value>
+      </context>
+    </preference>
+    <preference name="MyDemoConditionPreferencePrefix4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Defines the list of BMIDE conditions that are used to validate if an object should be transferred or not</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2DemoCondition</value>
+      </context>
+    </preference>
+    <preference name="SAP2_T4S_TransActionLog_Rel_relation_primary" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Indicates the list of valid primary object types for the relation SAP2_T4S_TransActionLog_Rel. Format is &lt;Relation Name&gt;_relation_primary=List of valid primary object types.</preference_description>
+      <context name="Teamcenter">
+        <value>ItemRevision</value>
+        <value>Dataset</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This preference defines the list of defined style-sheets defined for the T4S transfer panel</preference_description>
+      <context name="Teamcenter">
+        <value>T4SStylesheetAttributesMaterial</value>
+        <value>T4SStylesheetAttributesDocument4Dataset</value>
+        <value>T4SStylesheetAttributesDocument4ItemRevision</value>
+        <value>T4SStylesheetAttributesBillOfMaterial</value>
+        <value>T4SStylesheetAttributesChange</value>
+        <value>T4SStylesheetAttributesEquipment</value>
+        <value>T4SStylesheetAttributesFunctionalLocation</value>
+        <value>T4SStylesheetAttributesVendor</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesBillOfMaterial.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer target of the target system</preference_description>
+      <context name="Teamcenter">
+        <value>BillOfMaterial</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesChange.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer target of the target system</preference_description>
+      <context name="Teamcenter">
+        <value>Change</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesDocument4Dataset.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer target of the target system</preference_description>
+      <context name="Teamcenter">
+        <value>Document</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesDocument4Dataset.Types" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer source of the source system</preference_description>
+      <context name="Teamcenter">
+        <value>DirectModel</value>
+        <value>UGMASTER</value>
+        <value>MSWord</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesDocument4ItemRevision.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer target of the target system</preference_description>
+      <context name="Teamcenter">
+        <value>Document</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesDocument4ItemRevision.Types" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer source of the source system</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesEquipment.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer target of the target system</preference_description>
+      <context name="Teamcenter">
+        <value>Equipment</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesFunctionalLocation.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer target of the target system</preference_description>
+      <context name="Teamcenter">
+        <value>FunctionalLocation</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesMaterial.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer target of the target system</preference_description>
+      <context name="Teamcenter">
+        <value>Material</value>
+      </context>
+    </preference>
+    <preference name="T4S.AttributesStylesheets.T4SStylesheetAttributesVendor.EaObjectTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference assigns a given style sheet (defined by the corresponding T4S.AttributesStylesheets preference) 
+to a defined transfer target of the target system</preference_description>
+      <context name="Teamcenter">
+        <value>Vendor</value>
+      </context>
+    </preference>
+    <preference name="T4S_BOM4RelationRelatedMappingObject4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_BOM4RelationRelatedMappingObject4SAP2_T4S_Item Revision</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_BOM4RelationRelatedMappingObjectList4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_BOM4RelationRelatedMappingObjectList4SAP2_T4S_Item Revision</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_reference:SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_BOM4RelationTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_BOM4RelationTypeList</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialFieldMapping2Jan2JANRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>SAP Gateway reverse mapping</preference_description>
+      <context name="Teamcenter">
+        <value>Item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialFieldMapping2Jan2flexRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>SAP Gateway reverse mapping</preference_description>
+      <context name="Teamcenter">
+        <value>Item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialFieldMapping2Jan2janhalbRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>SAP Gateway reverse mapping</preference_description>
+      <context name="Teamcenter">
+        <value>Item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialFieldMapping2Jan2terczalbRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>SAP Gateway reverse mapping</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialFieldMapping2Jan2tercznbwRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>SAP Gateway reverse mapping</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialFieldMapping2structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SentBOMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialHeaderMapping4Jan2JANRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM do Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2JAN</value>
+        <value>items_tag:Jan2JAN:IMAN_master_form:Jan2JANMaster</value>
+        <value>items_tag:Jan2JAN:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2JANRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialHeaderMapping4Jan2flexRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM do Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flex</value>
+        <value>items_tag:Jan2flex:IMAN_master_form:Jan2flexMaster</value>
+        <value>items_tag:Jan2flex:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialHeaderMapping4Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM do Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2janhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>items_tag:Jan2janhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialHeaderMapping4Jan2terczalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM do Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2terczalb</value>
+        <value>items_tag:Jan2terczalb:IMAN_master_form:Jan2terczalbMaster</value>
+        <value>items_tag:Jan2terczalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2terczalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialHeaderMapping4Jan2tercznbwRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM do Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercznbw</value>
+        <value>items_tag:Jan2tercznbw:IMAN_master_form:Jan2tercznbwMaster</value>
+        <value>items_tag:Jan2tercznbw:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercznbwRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialHeaderMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialHeaderTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+        <value>Jan2janhalbRevision</value>
+        <value>Jan2flexRevision</value>
+        <value>Jan2tercfertRevision</value>
+        <value>Jan2terchalbRevision</value>
+        <value>Jan2tercrohRevision</value>
+        <value>Jan2ferramentaRevision</value>
+        <value>Jan2JANRevision</value>
+        <value>Jan2terczalbRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialIsBOM" type="Logical" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>[WebDV] Let T4x treat BillOfMaterial as a bill of material kind of target type.</preference_description>
+      <context name="Teamcenter">
+        <value>true</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialLineMapping4Jan2JANRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2JAN</value>
+        <value>items_tag:Jan2JAN:IMAN_master_form:Jan2JANMaster</value>
+        <value>items_tag:Jan2JAN:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2JANRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialLineMapping4Jan2flexRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flex</value>
+        <value>items_tag:Jan2flex:IMAN_master_form:Jan2flexMaster</value>
+        <value>items_tag:Jan2flex:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialLineMapping4Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2janhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>items_tag:Jan2janhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialLineMapping4Jan2terczalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2terczalb</value>
+        <value>items_tag:Jan2terczalb:IMAN_master_form:Jan2terczalbMaster</value>
+        <value>items_tag:Jan2terczalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2terczalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialLineMapping4Jan2tercznbwRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Exportar BOM Prototipo para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercznbw</value>
+        <value>items_tag:Jan2tercznbw:IMAN_master_form:Jan2tercznbwMaster</value>
+        <value>items_tag:Jan2tercznbw:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercznbwRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialLineMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialMapping2MBOM" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialMapping4MBOM" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialMapping4view" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialOccurrenceNotes4MBOM" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+        <value>bl_variant_condition</value>
+        <value>bl_ref_designator</value>
+        <value>SAP2T4S_OccNote</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+        <value>bl_variant_condition</value>
+        <value>bl_ref_designator</value>
+        <value>SAP2T4S_OccNote</value>
+        <value>bl_pack_count</value>
+        <value>SE Assembly Reports</value>
+        <value>jan2deposito</value>
+        <value>bl_Jan2masterRevision_jan2deposito</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialSkipCondition4BOMLine" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Defines a list of BMIDE conditions that are used to verify that a BOMLine should be skipped or not.
+If more than one conditions are defined result of the first matching condition will be used.</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2SkipBOMLine</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialTagetObjectRelation4VariantRule" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Defines the navigation relation between the VariantRule and the BOM Header ItemRevision</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_manifestation:SAP2_T4S_Item Revision</value>
+        <value>IMAN_reference:Cfg0ProductItem:Smc0HasVariantConfigContext:SAP2_T4S_Item:revision_list:SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+        <value>MBOM</value>
+        <value>Jan2janhalbRevision</value>
+        <value>Jan2standardRevision</value>
+        <value>Jan2terchalbRevision</value>
+        <value>Jan2tercrohRevision</value>
+        <value>Jan2ferramentaRevision</value>
+        <value>Jan2JANRevision</value>
+        <value>Jan2terczalbRevision</value>
+        <value>Jan2tercznbwRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_BillOfMaterialUnpackCondition4BOMLine" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>The preference defines a list of the BMIDE condition names which are evaluated and indicate 
+that a BOMLine needs to be unpacked or not. The first condition that is fulfilled will 
+trigger the unpack of the packed BOMLine.</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2UnpackBOMLine</value>
+      </context>
+    </preference>
+    <preference name="T4S_BusinessPartnerFieldMapping2VendorRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_name</value>
+        <value>object_desc</value>
+      </context>
+    </preference>
+    <preference name="T4S_BusinessPartnerFieldMapping2items_tag:Vendor" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_name</value>
+        <value>object_desc</value>
+        <value>supplier_addr</value>
+        <value>supplier_phone</value>
+        <value>fnd0OriginalLocationCode</value>
+      </context>
+    </preference>
+    <preference name="T4S_BusinessPartnerMapping2VendorRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>VendorRevision</value>
+        <value>items_tag:Vendor</value>
+      </context>
+    </preference>
+    <preference name="T4S_BusinessPartnerMapping4VendorRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Vendor</value>
+        <value>vendor_role_info:ManufacturerInfo</value>
+        <value>items_tag:Vendor:#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4S_BusinessPartnerTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>VendorRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterFieldMapping2IMAN_master_form_rev:ChangeNoticeRevision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_desc</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterFieldMapping2IMAN_master_form_rev:SAP2T4SEngChange Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ec_type</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterFieldMapping2IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAPChangeNo</value>
+        <value>SAP2SentECMToSAP</value>
+        <value>SAP2AuthorisationGroup</value>
+        <value>SAP2ChangeReason</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterFieldMapping2IMAN_specification:CMII CR Form" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>department</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterFieldMapping2SAP2T4SEngChange Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_name</value>
+        <value>item_revision_id</value>
+        <value>object_desc</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterFieldMapping2items_tag:SAP2T4SEngChange" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_name</value>
+        <value>item_id</value>
+        <value>object_desc</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterFieldMapping2items_tag:SAP2T4SEngChange:IMAN_master_form:SAP2T4SEngChange Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>serial_number</value>
+        <value>user_data_1</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterMapping2ChangeNoticeRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:ChangeNotice</value>
+        <value>ChangeNoticeRevision</value>
+        <value>IMAN_master_form_rev:ChangeNoticeRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterMapping2SAP2T4SEngChange Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2T4SEngChange</value>
+        <value>items_tag:SAP2T4SEngChange:IMAN_master_form:SAP2T4SEngChange Master</value>
+        <value>SAP2T4SEngChange Revision</value>
+        <value>IMAN_master_form_rev:SAP2T4SEngChange Revision Master</value>
+        <value>IMAN_specification:CMII CR Form</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterMapping2SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterMapping4ChangeNoticeRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:ChangeNotice</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:ChangeNoticeRevision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterMapping4SAP2T4SEngChange Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2T4SEngChange</value>
+        <value>items_tag:SAP2T4SEngChange:#__getAllProperties__#:Properties</value>
+        <value>items_tag:SAP2T4SEngChange:IMAN_master_form:SAP2T4SEngChange Master</value>
+        <value>IMAN_master_form_rev:SAP2T4SEngChange Revision Master</value>
+        <value>IMAN_specification:CMII CR Form</value>
+        <value>#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>items_tag:SAP2_T4S_Item:IMAN_master_form:SAP2_T4S_Item Master</value>
+        <value>items_tag:SAP2_T4S_Item:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4S_ChangeMasterTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+        <value>SAP2T4SEngChange Revision</value>
+        <value>ProblemReportRevision</value>
+        <value>ChangeRequestRevision</value>
+        <value>ChangeNoticeRevision</value>
+        <value>Jan2ecnRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierName4IMAN_specification:MSWord:ref_list/word:ImanFile" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierName4ref_list/JTPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierName4ref_list/Text:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierName4ref_list/UGPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierName4ref_list/excel:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierName4ref_list/word:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierPath4IMAN_specification:MSWord:ref_list/word:ImanFile" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value platform="UNX">/tmp</value>
+        <value platform="WNT">c:/temp</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierPath4ref_list/JTPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value platform="UNX">/tmp</value>
+        <value platform="WNT">c:/temp</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierPath4ref_list/Text:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value platform="UNX">/tmp</value>
+        <value platform="WNT">c:/temp</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierPath4ref_list/UGPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value platform="UNX">/tmp</value>
+        <value platform="WNT">c:/temp</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierPath4ref_list/excel:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value platform="UNX">/tmp</value>
+        <value platform="WNT">c:/temp</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_DataCarrierPath4ref_list/word:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value platform="UNX">/tmp</value>
+        <value platform="WNT">c:/temp</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_FileExtension4IMAN_specification:MSWord:ref_list/word:ImanFile" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DOC</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_FileExtension4ref_list/JTPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>JT</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_FileExtension4ref_list/Text:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>TXT</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_FileExtension4ref_list/UGPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>PRT</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_FileExtension4ref_list/excel:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>XLS</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_FileExtension4ref_list/word:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DOC</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_KproName4IMAN_specification:MSWord:ref_list/word:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_KproName4ref_list/JTPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_KproName4ref_list/Text:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_KproName4ref_list/UGPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_KproName4ref_list/excel:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_KproName4ref_list/word:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_DIR_WorkstationApplication4IMAN_specification:MSWord:ref_list/word:ImanFile" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DOC</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_WorkstationApplication4ref_list/JTPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>JT</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_WorkstationApplication4ref_list/Text:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>INF</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_WorkstationApplication4ref_list/UGPART:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DXF</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_WorkstationApplication4ref_list/excel:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>XLS</value>
+      </context>
+    </preference>
+    <preference name="T4S_DIR_WorkstationApplication4ref_list/word:ImanFile" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DOC</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordDefaultDocumentKey4DirectModel" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DRW</value>
+        <value>001</value>
+        <value>AA</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordDefaultDocumentKey4MSExcel" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>TMS</value>
+        <value>000</value>
+        <value>00</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordDefaultDocumentKey4MSWord" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DOC</value>
+        <value>002</value>
+        <value>00</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordDefaultDocumentKey4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DRW</value>
+        <value>000</value>
+        <value>AA</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordDefaultDocumentKey4Text" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DOC</value>
+        <value>003</value>
+        <value>00</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordDefaultDocumentKey4UGMASTER" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DRW</value>
+        <value>001</value>
+        <value>00</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordFieldMapping2IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2SAPLogin</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordFieldMapping2IMAN_specification:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2SAPLogin</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordFieldMapping2IMAN_specification:T4S_DatasetExtensionForm" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SentDIRToSAP</value>
+        <value>SAP_DirNo</value>
+        <value>SAP_DirPart</value>
+        <value>SAP_DirType</value>
+        <value>SAP_DirVersion</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordFieldMapping2ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SentDIRToSAP</value>
+        <value>SAP_DirNo</value>
+        <value>SAP_DirPart</value>
+        <value>SAP_DirType</value>
+        <value>SAP_DirVersion</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping2DirectModel" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping2MSExcel" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping2MSWord" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping2SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>IMAN_specification:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping2Text" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping2UGMASTER" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping4DirectModel" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:items_tag:SAP2_T4S_MfgItem</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+        <value>ref_list/JTPART:ImanFile</value>
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping4MSExcel" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:items_tag:SAP2_T4S_MfgItem</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+        <value>ref_list/excel:ImanFile</value>
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping4MSWord" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:IMAN_classification:icm0</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:IMAN_classification:icm0</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:items_tag:SAP2_T4S_MfgItem</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+        <value>IMAN_specification:SAP2T4S_AttrItemRevision:IMAN_classification:icm0</value>
+        <value>IMAN_specification:SAP2T4S_AttrItemRevision:IMAN_master_form_rev:SAP2T4S_AttrItemRevision Master</value>
+        <value>IMAN_specification:SAP2T4S_AttrItemRevision:items_tag:SAP2T4S_AttrItem</value>
+        <value>ref_list/word:ImanFile</value>
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>items_tag:SAP2_T4S_Item:IMAN_master_form:SAP2_T4S_Item Master</value>
+        <value>items_tag:SAP2_T4S_Item:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+        <value>IMAN_Rendering:DirectModel:ref_list/JTPART:ImanFile</value>
+        <value>IMAN_specification:UGMASTER:ref_list/Graphics-Interface:ImanFile</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_specification:T4S_DatasetExtensionForm</value>
+        <value>IMAN_specification:MSWord:ref_list/word:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping4Text" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:items_tag:SAP2_T4S_MfgItem</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+        <value>ref_list/Text:ImanFile</value>
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMapping4UGMASTER" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision</value>
+        <value>IMAN_specification:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:items_tag:SAP2_T4S_MfgItem</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision</value>
+        <value>IMAN_specification:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+        <value>ref_list/UGPART:ImanFile</value>
+        <value>ref_list/T4S_DATASET_EXTENSION:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4DirectModel" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/JTPART:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4MSExcel" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/excel:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4MSWord" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/word:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_Rendering:DirectModel:ref_list/JTPART:ImanFile</value>
+        <value>IMAN_specification:UGMASTER:ref_list/Graphics-Interface:ImanFile</value>
+        <value>IMAN_specification:Text:ref_list/Text:ImanFile</value>
+        <value>IMAN_specification:MSWord:ref_list/word:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4TIFF_Drawing" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/TIFF:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4Text" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/Text:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordMappingNamedFileList4UGMASTER" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ref_list/UGPART:ImanFile</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentInfoRecordTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>DirectModel</value>
+        <value>UGMASTER</value>
+        <value>MSWord</value>
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentStructureFieldMapping2structure_revisions:SAP2_T4S_Item Revision:IMAN_specification:T4S_DatasetExtensionForm" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SentDIRToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentStructureMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2_T4S_Item Revision:IMAN_specification:T4S_DatasetExtensionForm</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentStructureMapping4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_DocumentStructureTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialDisplayableTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialFieldMapping2structure_revisions:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>sap2SentBOMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialHeaderMapping4SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_MfgItem</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialHeaderTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_MfgItem Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialLineGetNextLevelCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>My_BMIDE_Condition</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialLineGetNextLevelOccNote" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_sequence_no</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialLineGetNextLevelOccNoteCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>EQUAL</value>
+        <value>20</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialLineGetNextLevelTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialLineMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialMapping4view" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+        <value>bl_variant_condition</value>
+        <value>bl_ref_designator</value>
+        <value>SAP2T4S_OccNote</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquiBillOfMaterialTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2ferramentaRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2ferramenta</value>
+        <value>items_tag:Jan2ferramenta:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2ferramenta:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2ferramentaRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2flexhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flexhalb</value>
+        <value>items_tag:Jan2flexhalb:IMAN_master_form:Jan2flexhalbMaster</value>
+        <value>items_tag:Jan2flexhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2flexrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flexroh</value>
+        <value>items_tag:Jan2flexroh:IMAN_master_form:Jan2flexrohMaster</value>
+        <value>items_tag:Jan2flexroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2flexhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>items_tag:Jan2janhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2janrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janroh</value>
+        <value>items_tag:Jan2janroh:IMAN_master_form:Jan2janrohMaster</value>
+        <value>items_tag:Bruning:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BruningRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2standardRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2standard</value>
+        <value>items_tag:Jan2standard:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2standard:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2standardRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2tercfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercfert</value>
+        <value>items_tag:Jan2tercfert:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2tercfert:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercfertRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2terchalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2terchalb</value>
+        <value>items_tag:Jan2terchalb:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2terchalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2terchalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewMapping4Jan2tercrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercroh</value>
+        <value>items_tag:Jan2tercroh:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2tercroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterDataViewTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>Jan2flexhalbRevision</value>
+        <value>Jan2janhalbRevision</value>
+        <value>Jan2flexrohRevision</value>
+        <value>Jan2janrohRevision</value>
+        <value>Jan2standardRevision</value>
+        <value>Jan2ferramentaRevision</value>
+        <value>Jan2tercfertRevision</value>
+        <value>Jan2terchalbRevision</value>
+        <value>Jan2tercrohRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterFieldMapping2IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2EquiNo</value>
+        <value>SAP2SentEQUIToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterMapping2SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterMapping4SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_MfgItem</value>
+        <value>items_tag:SAP2_T4S_MfgItem:IMAN_master_form:SAP2_T4S_MfgItem Master</value>
+        <value>items_tag:SAP2_T4S_MfgItem:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_EquipmentMasterTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_MfgItem Revision</value>
+        <value>Jan2janhalbRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialDisplayableTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialFieldMapping2structure_revisions:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>sap2SentBOMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialHeaderMapping4SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_MfgItem</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialHeaderTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_MfgItem Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialLineGetNextLevelCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>My_BMIDE_Condition</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialLineGetNextLevelOccNote" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_sequence_no</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialLineGetNextLevelOccNoteCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>EQUAL</value>
+        <value>20</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialLineGetNextLevelTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialLineMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2_T4S_MfgItem Revision:IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialMapping4view" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+        <value>bl_variant_condition</value>
+        <value>bl_ref_designator</value>
+        <value>SAP2T4S_OccNote</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationBillOfMaterialTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationFieldMapping2IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2FuncNo</value>
+        <value>SAP2SentFUNCToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationMapping2SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationMapping4SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_MfgItem</value>
+        <value>items_tag:SAP2_T4S_MfgItem:IMAN_master_form:SAP2_T4S_MfgItem Master</value>
+        <value>items_tag:SAP2_T4S_MfgItem:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_FunctionalLocationTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_MfgItem Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_Gateway_AutoPerform" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This preference defines the objects and actions for which auto perform should be enabled.</preference_description>
+      <context name="Teamcenter">
+        <value>MM_DISPLAY</value>
+        <value>BOM_DISPLAY</value>
+        <value>DIR_DISPLAY</value>
+        <value>ECM_DISPLAY</value>
+        <value>EQUI_DISPLAY</value>
+        <value>FCL_DISPLAY</value>
+      </context>
+    </preference>
+    <preference name="T4S_Gateway_Menu_Explorer_Entries" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This preference defines the sub menu entries of the T4S gateway in My Teamcenter.</preference_description>
+      <context name="Teamcenter">
+        <value>MM_CREATE_HID</value>
+        <value>MM_CHANGE_HID</value>
+        <value>MM_CREATE</value>
+        <value>MM_CHANGE</value>
+        <value>MM_DISPLAY</value>
+        <value>MM_RESERVE</value>
+        <value>MM_LINK</value>
+        <value>MM_PSB</value>
+        <value>BOM_CREATE_HID</value>
+        <value>BOM_CHANGE_HID</value>
+        <value>BOM_CREATE</value>
+        <value>BOM_CHANGE</value>
+        <value>BOM_DISPLAY</value>
+        <value>BOM_PSB</value>
+        <value>DIR_CREATE_HID</value>
+        <value>DIR_CHANGE_HID</value>
+        <value>DIR_CREATE</value>
+        <value>DIR_CHANGE</value>
+        <value>DIR_DISPLAY</value>
+        <value>DIR_LINK</value>
+        <value>DIR_PSB</value>
+        <value>ECM_CREATE_HID</value>
+        <value>ECM_CHANGE_HID</value>
+        <value>ECM_CREATE</value>
+        <value>ECM_CHANGE</value>
+        <value>ECM_DISPLAY</value>
+        <value>ECM_LINK</value>
+        <value>EQUI_CREATE_HID</value>
+        <value>EQUI_CHANGE_HID</value>
+        <value>EQUI_CREATE</value>
+        <value>EQUI_CHANGE</value>
+        <value>EQUI_DISPLAY</value>
+        <value>EQUI_LINK</value>
+        <value>FCL_CREATE_HID</value>
+        <value>FCL_CHANGE_HID</value>
+        <value>FCL_CREATE</value>
+        <value>FCL_CHANGE</value>
+        <value>FCL_DISPLAY</value>
+        <value>FCL_LINK</value>
+        <value>SAPCONNECT</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialFieldMapping2structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SentBOMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialMapping2view" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialMapping4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+        <value>bl_variant_condition</value>
+        <value>bl_ref_designator</value>
+        <value>SAP2T4S_OccNote</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericBillOfMaterialTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericObjFieldMapping2IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAPMatNo</value>
+        <value>SAPMatNoReserved</value>
+        <value>SentMMToSAP</value>
+        <value>SAP2Unit</value>
+        <value>SAP2OldMatNo</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericObjMapping2SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericObjMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>items_tag:SAP2_T4S_Item:IMAN_master_form:SAP2_T4S_Item Master</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_GenericObjTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2ferramentaRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2ferramenta</value>
+        <value>items_tag:Jan2ferramenta:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2ferramenta:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2ferramentaRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2flexhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flexhalb</value>
+        <value>items_tag:Jan2flexhalb:IMAN_master_form:Jan2flexhalbMaster</value>
+        <value>items_tag:Jan2flexhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2flexrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flexroh</value>
+        <value>items_tag:Jan2flexroh:IMAN_master_form:Jan2flexrohMaster</value>
+        <value>items_tag:Jan2flexroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2flexhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>items_tag:Jan2janhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2janrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janroh</value>
+        <value>items_tag:Jan2janroh:IMAN_master_form:Jan2janrohMaster</value>
+        <value>items_tag:Bruning:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BruningRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2standardRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2standard</value>
+        <value>items_tag:Jan2standard:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2standard:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2standardRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2tercfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercfert</value>
+        <value>items_tag:Jan2tercfert:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2tercfert:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercfertRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2terchalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2terchalb</value>
+        <value>items_tag:Jan2terchalb:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2terchalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2terchalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4Jan2tercrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercroh</value>
+        <value>items_tag:Jan2tercroh:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2tercroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>Jan2flexhalbRevision</value>
+        <value>Jan2janhalbRevision</value>
+        <value>Jan2flexrohRevision</value>
+        <value>Jan2janrohRevision</value>
+        <value>Jan2standardRevision</value>
+        <value>Jan2ferramentaRevision</value>
+        <value>Jan2tercfertRevision</value>
+        <value>Jan2terchalbRevision</value>
+        <value>Jan2tercrohRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2CommercialPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_desc</value>
+        <value>vendor_part_num</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2IMAN_master_form_rev:SAP2T4S_AttrItemRevision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAPMatNo</value>
+        <value>SAPMatNoReserved</value>
+        <value>SentMMToSAP</value>
+        <value>SAP2Unit</value>
+        <value>SAP2OldMatNo</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAPMatNo</value>
+        <value>SAPMatNoReserved</value>
+        <value>SentMMToSAP</value>
+        <value>SAP2Unit</value>
+        <value>SAP2OldMatNo</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAPMatNo</value>
+        <value>SAPMatNoReserved</value>
+        <value>SentMMToSAP</value>
+        <value>SAP2Unit</value>
+        <value>SAP2OldMatNo</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2IMAN_specification:T4S_MM_Status" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAPMatNo</value>
+        <value>SentMMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2JANRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2ferramentaRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2flexhalbRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2flexrohRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2janfertRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2janhalbRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2janrohRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2standardRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2tercfertRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2terchalbRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2tercrohRevisionMaster" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2terczalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2Jan2tercznbwRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference TC X SAP</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2ManufacturerPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_desc</value>
+        <value>vendor_part_num</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2SAP2T4S_AttrItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_desc</value>
+        <value>SAP2Division</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_desc</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_desc</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:CommercialPart" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>vendor_part_num</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2JAN" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2JAN</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2ferramenta" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2ferramenta</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2flexhalb" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2flexhalb</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2flexroh" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2flexroh</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2janfert" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2janfert</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2janhalb" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2janhalb</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2janroh" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2janroh</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2standard" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2standard</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2tercfert" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2tercfert</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2terchalb" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2terchalb</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2tercroh" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2tercroh</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>uom_tag</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2terczalb" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2terczalb</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:Jan2tercznbw" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Jan2tercznbw</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:ManufacturerPart" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>vendor_part_num</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:SAP2T4S_AttrItem" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:SAP2_T4S_Item" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterFieldMapping2items_tag:SAP2_T4S_Item:IMAN_master_form:SAP2_T4S_Item Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>user_data_1</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2CommercialPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:CommercialPart</value>
+        <value>CommercialPart Revision</value>
+        <value>IMAN_specification:T4S_MM_Status</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2JANRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2JANRevisionMaster</value>
+        <value>items_tag:Jan2JAN</value>
+        <value>items_tag:Jan2JAN:IMAN_master_form:Jan2JANMaster</value>
+        <value>Jan2JANRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2ferramentaRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2ferramentaRevisionMaster</value>
+        <value>items_tag:Jan2ferramenta</value>
+        <value>items_tag:Jan2ferramenta:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>Jan2ferramentaRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2flexhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2flexhalbRevisionMaster</value>
+        <value>items_tag:Jan2flexhalb</value>
+        <value>items_tag:Jan2flexhalb:IMAN_master_form:Jan2flexhalbMaster</value>
+        <value>Jan2flexhalbRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2flexrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2flexrohRevisionMaster</value>
+        <value>items_tag:Jan2flexroh</value>
+        <value>items_tag:Jan2flexroh:IMAN_master_form:Jan2flexrohMaster</value>
+        <value>Jan2flexrohRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2janfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2janfertRevisionMaster</value>
+        <value>items_tag:Jan2janfert</value>
+        <value>items_tag:Jan2janfert:IMAN_master_form:Jan2janfertMaster</value>
+        <value>Jan2janfertRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2janhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>Jan2janhalbRevision</value>
+        <value>SE Interpart Part Links:Jan2janhalbRevision:#__getAllProperties__#:Properties</value>
+        <value>SE Interpart Part Links:Jan2JANRevision:#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2janrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2janrohRevisionMaster</value>
+        <value>items_tag:Jan2janroh</value>
+        <value>items_tag:Jan2janroh:IMAN_master_form:Jan2janrohMaster</value>
+        <value>Jan2janrohRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2standardRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2standardRevisionMaster</value>
+        <value>items_tag:Jan2standard</value>
+        <value>items_tag:Jan2standard:IMAN_master_form:Jan2standardMaster</value>
+        <value>Jan2standardRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2tercfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2tercfertRevisionMaster</value>
+        <value>items_tag:Jan2tercfert</value>
+        <value>items_tag:Jan2tercfert:IMAN_master_form:Jan2tercfertMaster</value>
+        <value>Jan2tercfertRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2terchalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2terchalbRevisionMaster</value>
+        <value>items_tag:Jan2terchalb</value>
+        <value>items_tag:Jan2terchalb:IMAN_master_form:Jan2terchalbMaster</value>
+        <value>Jan2terchalbRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2tercrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2tercrohRevisionMaster</value>
+        <value>items_tag:Jan2tercroh</value>
+        <value>items_tag:Jan2tercroh:IMAN_master_form:Jan2tercrohMaster</value>
+        <value>Jan2tercrohRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2terczalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2terczalbRevisionMaster</value>
+        <value>items_tag:Jan2terczalb</value>
+        <value>items_tag:Jan2terczalb:IMAN_master_form:Jan2terczalbMaster</value>
+        <value>Jan2terczalbRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2Jan2tercznbwRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para o SAP</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Jan2tercznbwRevisionMaster</value>
+        <value>items_tag:Jan2tercznbw</value>
+        <value>items_tag:Jan2tercznbw:IMAN_master_form:Jan2tercznbwMaster</value>
+        <value>Jan2tercznbwRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2ManufacturerPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:ManufacturerPart</value>
+        <value>ManufacturerPart Revision</value>
+        <value>IMAN_specification:T4S_MM_Status</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2SAP2T4S_AttrItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2T4S_AttrItemRevision Master</value>
+        <value>items_tag:SAP2T4S_AttrItem</value>
+        <value>items_tag:SAP2T4S_AttrItem:IMAN_master_form:SAP2T4S_AttrItem Master</value>
+        <value>SAP2T4S_AttrItemRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>items_tag:SAP2_T4S_Item:IMAN_master_form:SAP2_T4S_Item Master</value>
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping2SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4CommercialPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:CommercialPart:#__getAllProperties__#:Properties</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:T4S_MM_Status</value>
+        <value>items_tag:CommercialPart:vendors:Vendor</value>
+        <value>items_tag:CommercialPart:vendorparts:ManufacturerPart:#__getAllProperties__#:Properties</value>
+        <value>vendorparts:ManufacturerPart Revision:IMAN_specification:T4S_MM_Status</value>
+        <value>vendors:Vendor</value>
+        <value>vendorparts:ManufacturerPart:#__getAllProperties__#:Properties</value>
+        <value>vendorparts:ManufacturerPart:revision_list:ManufacturerPart Revision:IMAN_specification:T4S_MM_Status</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2JANRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2JAN</value>
+        <value>items_tag:Jan2JAN:IMAN_master_form:Jan2JANMaster</value>
+        <value>items_tag:Jan2JAN:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2JANRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2ferramentaRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2ferramenta</value>
+        <value>items_tag:Jan2ferramenta:IMAN_master_form:Jan2ferramentaMaster</value>
+        <value>items_tag:Jan2ferramenta:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2ferramentaRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2flexhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flexhalb</value>
+        <value>items_tag:Jan2flexhalb:IMAN_master_form:Jan2flexhalbMaster</value>
+        <value>items_tag:Jan2flexhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2flexrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2flexroh</value>
+        <value>items_tag:Jan2flexroh:IMAN_master_form:Jan2flexrohMaster</value>
+        <value>items_tag:Jan2flexroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2flexrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2janfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janfert</value>
+        <value>items_tag:Jan2janfert:IMAN_master_form:Jan2janfertMaster</value>
+        <value>items_tag:Jan2janfert:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janfertRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2janhalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janhalb</value>
+        <value>items_tag:Jan2janhalb:IMAN_master_form:Jan2janhalbMaster</value>
+        <value>items_tag:Jan2janhalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janhalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+        <value>SE Interpart Part Links:Jan2janhalb:#__getAllProperties__#:Properties</value>
+        <value>SE Interpart Part Links:Jan2JANRevision:#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2janrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2janroh</value>
+        <value>items_tag:Jan2janroh:IMAN_master_form:Jan2janrohMaster</value>
+        <value>items_tag:Jan2janroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2janrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2standardRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2standard</value>
+        <value>items_tag:Jan2standard:IMAN_master_form:Jan2standardMaster</value>
+        <value>items_tag:Jan2standard:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2standardRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2tercfertRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercfert</value>
+        <value>items_tag:Jan2tercfert:IMAN_master_form:Jan2tercfertMaster</value>
+        <value>items_tag:Jan2tercfert:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercfertRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2terchalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2terchalb</value>
+        <value>items_tag:Jan2terchalb:IMAN_master_form:Jan2terchalbMaster</value>
+        <value>items_tag:Jan2terchalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2terchalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2tercrohRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercroh</value>
+        <value>items_tag:Jan2tercroh:IMAN_master_form:Jan2tercrohMaster</value>
+        <value>items_tag:Jan2tercroh:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercrohRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2terczalbRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2terczalb</value>
+        <value>items_tag:Jan2terczalb:IMAN_master_form:Jan2terczalbMaster</value>
+        <value>items_tag:Jan2terczalb:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2terczalbRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4Jan2tercznbwRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preferencia utilizada para transferir materiais do TC para SAP</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Jan2tercznbw</value>
+        <value>items_tag:Jan2tercznbw:IMAN_master_form:Jan2tercznbwMaster</value>
+        <value>items_tag:Jan2tercznbw:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Jan2tercznbwRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4ManufacturerPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:ManufacturerPart:#__getAllProperties__#:Properties</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_specification:T4S_MM_Status</value>
+        <value>items_tag:ManufacturerPart:commercialparts:CommercialPart:revision_list:CommercialPart Revision:IMAN_specification:T4S_MM_Status</value>
+        <value>items_tag:ManufacturerPart:commercialparts:CommercialPart:revision_list:CommercialPart Revision</value>
+        <value>items_tag:ManufacturerPart:commercialparts:CommercialPart</value>
+        <value>items_tag:ManufacturerPart:commercialparts:CommercialPart Revision:IMAN_specification:T4S_MM_Status</value>
+        <value>items_tag:ManufacturerPart:vendors:Vendor</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4SAP2T4S_AttrItemRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2T4S_AttrItem</value>
+        <value>items_tag:SAP2T4S_AttrItem:IMAN_master_form:SAP2T4S_AttrItem Master</value>
+        <value>items_tag:SAP2T4S_AttrItem:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:SAP2T4S_AttrItemRevision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+        <value>IMAN_specification:UGMASTER</value>
+        <value>IMAN_Rendering:MSWord</value>
+        <value>IMAN_specification:MSWord</value>
+        <value>IMAN_specification:Text</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>items_tag:SAP2_T4S_Item:IMAN_master_form:SAP2_T4S_Item Master</value>
+        <value>items_tag:SAP2_T4S_Item:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+        <value>IMAN_specification:UGMASTER</value>
+        <value>IMAN_Rendering:MSWord</value>
+        <value>IMAN_specification:MSWord</value>
+        <value>IMAN_specification:Text</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterMapping4SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_MfgItem</value>
+        <value>items_tag:SAP2_T4S_MfgItem:IMAN_master_form:SAP2_T4S_MfgItem Master</value>
+        <value>items_tag:SAP2_T4S_MfgItem:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2JANRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2ferramentaRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2flexhalbRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2flexrohRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2janfertRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2janhalbRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2janrohRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2standardRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2tercfertRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2terchalbRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterPropertyListMode4Jan2tercrohRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>0 - process all properties
+1 - use black-list preference ..Property2IgnoreList4.. (e.g. T4S_MaterialMasterProperty2IgnoreList4ItemRevision or T4X_Property2IgnoreList4ItemRevision)
+2 - use white-list preference ..Property2ProcessList4.. (e.g. T4S_MaterialMasterProperty2ProcessList4ItemRevision or T4X_Property2ProcessList4ItemRevision)</preference_description>
+      <context name="Teamcenter">
+        <value>2</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Jan2janfertRevision</value>
+        <value>Jan2janhalbRevision</value>
+        <value>Jan2janrohRevision</value>
+        <value>Jan2tercfertRevision</value>
+        <value>Jan2terchalbRevision</value>
+        <value>Jan2tercrohRevision</value>
+        <value>Jan2standardRevision</value>
+        <value>Jan2ferramentaRevision</value>
+        <value>Jan2JANRevision</value>
+        <value>Jan2terczalbRevision</value>
+        <value>Jan2tercznbwRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMaster_RTP4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>sap2RtpMatlDesc</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMaster_RTP4SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>sap2RtpMatlDesc</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMaster_RTP_Mapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master:SAPMatNo</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMaster_RTP_Mapping4SAP2_T4S_MfgItem Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:SAP2_T4S_MfgItem Revision Master:SAPMatNo</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialDisplayableTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialFieldMapping2structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SentBOMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialHeaderMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialHeaderTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialLineGetNextLevelCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>My_BMIDE_Condition</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialLineGetNextLevelOccNote" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_sequence_no</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialLineGetNextLevelOccNoteCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>EQUAL</value>
+        <value>20</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialLineGetNextLevelTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialLineMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialMapping4view" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_OrderBillOfMaterialOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+        <value>T4S_OccNote</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureDisplayableTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureFieldMapping2structure_revisions:SAP2WBS_Element Revision:IMAN_master_form_rev:SAP2WBS_Element Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>item_comment</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureHeaderMapping4SAP2WBS_Element Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2WBS_Element</value>
+        <value>IMAN_master_form_rev:SAP2WBS_Element Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureHeaderTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2WBS_Element Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureLineGetNextLevelCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>My_BMIDE_Condition</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureLineGetNextLevelOccNote" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_sequence_no</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureLineGetNextLevelOccNoteCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>EQUAL</value>
+        <value>20</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureLineGetNextLevelTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2WBS_Element Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureLineMapping4SAP2WBS_Element Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2WBS_Element</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2WBS_Element Revision:IMAN_master_form_rev:SAP2WBS_Element Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureMapping4view" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+        <value>bl_variant_condition</value>
+        <value>bl_ref_designator</value>
+        <value>SAP2T4S_OccNote</value>
+      </context>
+    </preference>
+    <preference name="T4S_ProjectItemStructureTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_Property2ProcessList4Jan2janfertRevision" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Lista de propriedades que sera submetida a integracao</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+      </context>
+    </preference>
+    <preference name="T4S_PurchaseInfoRecordFieldMapping2IMAN_master_form_rev:ManufacturerPart Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAPMatNo</value>
+        <value>SentMMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_PurchaseInfoRecordFieldMapping2IMAN_specification:T4S_MM_Status" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAPMatNo</value>
+        <value>SentMMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_PurchaseInfoRecordFieldMapping2ManufacturerPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_desc</value>
+        <value>vendor_part_num</value>
+      </context>
+    </preference>
+    <preference name="T4S_PurchaseInfoRecordFieldMapping2items_tag:ManufacturerPart" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>item_id</value>
+        <value>vendor_part_num</value>
+        <value>fnd0OriginalLocationCode</value>
+      </context>
+    </preference>
+    <preference name="T4S_PurchaseInfoRecordMapping2ManufacturerPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:ManufacturerPart Revision Master</value>
+        <value>items_tag:ManufacturerPart</value>
+        <value>items_tag:ManufacturerPart:IMAN_master_form:ManufacturerPart Master</value>
+        <value>ManufacturerPart Revision</value>
+        <value>IMAN_specification:T4S_MM_Status</value>
+        <value>items_tag:ManufacturerPart:commercialparts:CommercialPart Revision:IMAN_specification:T4S_MM_Status</value>
+        <value>items_tag:ManufacturerPart</value>
+      </context>
+    </preference>
+    <preference name="T4S_PurchaseInfoRecordMapping4ManufacturerPart Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:ManufacturerPart</value>
+        <value>items_tag:ManufacturerPart:IMAN_master_form:ManufacturerPart Master</value>
+        <value>items_tag:ManufacturerPart:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:ManufacturerPart Revision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+        <value>IMAN_specification:T4S_MM_Status</value>
+        <value>items_tag:ManufacturerPart:vendors:Vendor:#__getAllProperties__#:Properties</value>
+        <value>items_tag:ManufacturerPart:commercialparts:CommercialPart Revision:IMAN_specification:T4S_MM_Status</value>
+      </context>
+    </preference>
+    <preference name="T4S_PurchaseInfoRecordTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ManufacturerPart Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_SAPLogonSystemClientList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ET5@800</value>
+        <value>ET6@800</value>
+        <value>ET4@800</value>
+        <value>ET3@800</value>
+        <value>ET2@800</value>
+        <value>ET1@800</value>
+      </context>
+    </preference>
+    <preference name="T4S_ScheduleFieldMapping2Schedule" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2NetworkID</value>
+        <value>SAP2ProjectID</value>
+      </context>
+    </preference>
+    <preference name="T4S_ScheduleFieldMapping2ScheduleTask" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2NetworkID</value>
+        <value>SAP2ProjectID</value>
+      </context>
+    </preference>
+    <preference name="T4S_ScheduleMapping2Schedule" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Schedule</value>
+      </context>
+    </preference>
+    <preference name="T4S_ScheduleMapping2ScheduleTask" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>ScheduleTask</value>
+      </context>
+    </preference>
+    <preference name="T4S_ScheduleMapping4Schedule" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4S_ScheduleMapping4ScheduleTask" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>T4S_ScheduleMapping4ScheduleTask</preference_description>
+      <context name="Teamcenter">
+        <value>revision_list:ScheduleTaskRevision:ResourceAssignment:User</value>
+      </context>
+    </preference>
+    <preference name="T4S_ScheduleTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Schedule</value>
+        <value>ScheduleTask</value>
+      </context>
+    </preference>
+    <preference name="T4S_VendorFieldMapping2VendorRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_name</value>
+        <value>object_desc</value>
+      </context>
+    </preference>
+    <preference name="T4S_VendorFieldMapping2items_tag:Vendor" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>object_name</value>
+        <value>object_desc</value>
+        <value>supplier_addr</value>
+        <value>supplier_phone</value>
+        <value>fnd0OriginalLocationCode</value>
+      </context>
+    </preference>
+    <preference name="T4S_VendorMapping2VendorRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>VendorRevision</value>
+        <value>items_tag:Vendor</value>
+      </context>
+    </preference>
+    <preference name="T4S_VendorMapping4VendorRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Vendor</value>
+        <value>vendor_role_info:ManufacturerInfo</value>
+        <value>items_tag:Vendor:#__getAllProperties__#:Properties</value>
+      </context>
+    </preference>
+    <preference name="T4S_VendorTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>VendorRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialDisplayableTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialFieldMapping2structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SentBOMToSAP</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialHeaderMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+        <value>IMAN_reference:SAP2WBS_ElementRevision:IMAN_master_form_rev:SAP2WBS_ElementRevisionMaster</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialHeaderTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialLineGetNextLevelCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>My_BMIDE_Condition</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialLineGetNextLevelOccNote" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_sequence_no</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialLineGetNextLevelOccNoteCondition" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>EQUAL</value>
+        <value>20</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialLineGetNextLevelTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>SAP2_T4S_Item Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialLineMapping4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2_T4S_Item</value>
+        <value>IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:SAP2_T4S_Item Revision:IMAN_master_form_rev:SAP2_T4S_Item Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialMapping4view" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialOccurrenceNotes4view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>bl_has_children</value>
+        <value>bl_rev_view</value>
+        <value>T4S_OccNote</value>
+      </context>
+    </preference>
+    <preference name="T4S_WBS_BillOfMaterialTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_NodeFieldMapping2IMAN_master_form_rev:Part Revision Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>user_data_1</value>
+        <value>user_data_2</value>
+        <value>user_data_3</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_NodeFieldMapping2items_tag:Part:IMAN_master_form:Part Master" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>user_data_1</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_NodeMapping2Part Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>IMAN_master_form_rev:Part Revision Master</value>
+        <value>items_tag:Part</value>
+        <value>items_tag:Part:IMAN_master_form:Part Master</value>
+        <value>Part Revision</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_NodeMapping2SAP2ColorPartRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2ColorPart</value>
+        <value>SAP2ColorPartRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_NodeMapping4Part Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Part</value>
+        <value>items_tag:Part:IMAN_master_form:Part Master</value>
+        <value>items_tag:Part:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:Part Revision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>TC_Is_Represented_By:Design Revision</value>
+        <value>TC_Is_Represented_By:Design Revision:items_tag:Design</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_NodeMapping4SAP2ColorPartRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2ColorPart</value>
+        <value>items_tag:SAP2ColorPart:IMAN_master_form:SAP2ColorPart Master</value>
+        <value>items_tag:SAP2ColorPart:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:SAP2ColorPartRevision Master</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>TC_Is_Represented_By:Design Revision</value>
+        <value>TC_Is_Represented_By:Design Revision:items_tag:Design</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_NodeTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Part Revision</value>
+        <value>SAP2ColorPartRevision</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_StructureHeaderMapping4Part Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Part</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_StructureHeaderMapping4SAP2ColorPartRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2ColorPart</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_StructureLineMapping4Part Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:Part</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_StructureLineMapping4SAP2ColorPartRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:SAP2ColorPart</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_StructureMapping2view" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>structure_revisions:Part Revision:IMAN_master_form_rev:Part Revision Master</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_StructureMapping4view" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>Latest Working</value>
+      </context>
+    </preference>
+    <preference name="T4S_iPPE_StructureTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>view</value>
+      </context>
+    </preference>
+    <preference name="T4S_process_CM_pseudofolder_names4ChangeNoticeRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>CMHasSolutionItem</value>
+        <value>CMHasProblemItem</value>
+      </context>
+    </preference>
+    <preference name="T4S_process_CM_pseudofolder_names4ChangeRequestRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>CMHasSolutionItem</value>
+        <value>CMHasProblemItem</value>
+      </context>
+    </preference>
+    <preference name="T4S_process_CM_pseudofolder_names4ProblemReportRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>CMHasSolutionItem</value>
+        <value>CMHasProblemItem</value>
+      </context>
+    </preference>
+    <preference name="T4S_process_CM_pseudofolder_names4SAP2_T4S_Item Revision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="T4S_process_ECM_pseudofolder_names" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>No description available for this preference</preference_description>
+      <context name="Teamcenter">
+        <value>solution_items/EC_solution_item_rel</value>
+      </context>
+    </preference>
+    <preference name="T4X_IDGEN_TypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Define a list of valid Item Types that will retrieve the number by T4S from SAP. If that preference is not defined, T4S will validate and use the entries of the preference T4S_IDGEN_MaterialMasterTypeList instead. If that is not defined either, it will use T4S_MaterialMasterTypeList. Item Types that are not listed will retrieve the number from Teamcenter naming rules (i.e., they will not use this T4x functionality).</preference_description>
+      <context name="Teamcenter">
+        <value>Jan2janfert</value>
+        <value>Jan2janhalb</value>
+        <value>Jan2janroh</value>
+        <value>Jan2ferramenta</value>
+        <value>Jan2flex</value>
+        <value>Jan2standard</value>
+        <value>Jan2tercfert</value>
+        <value>Jan2terchalb</value>
+        <value>Jan2tercfert</value>
+        <value>Jan2ecn</value>
+        <value>Jan2terczalb</value>
+        <value>Jan2tercznbw</value>
+        <value>Jan2tercroh</value>
+      </context>
+    </preference>
+    <preference name="T4X_IDGEN_max_loop" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>For checking the Teamcenter ID against SAP, it can happen that the given number is already taken. Therefore, the process runs a loop to draw the number. By default, the loop is limited to 10 attempts � if a free number is found earlier, the loop will be discontinued. The loop limit can be changed by setting the preference T4X_IDGEN_max_loop.</preference_description>
+      <context name="Teamcenter">
+        <value>50</value>
+      </context>
+    </preference>
+    <preference name="TC_customization_libraries" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Add custom specific libraries to TC, e.g. T4S</preference_description>
+      <context name="Teamcenter">
+        <value>libt4s</value>
+        <value>libt4x_query</value>
+        <value>libt4x_rtp</value>
+        <value>libt4s_manufacturing</value>
+        <value>libt4x_idgen</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

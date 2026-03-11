@@ -1,0 +1,6972 @@
+﻿471	1.6i 16V ( CA12)
+472	1.6i 16V ( CA4A/CD4A)
+473	1.6i 16V ( CB4W)
+474	1.6i 16V ( CJ) ( 66 KW)
+475	1.6i 16V ( CK) ( 66 KW)
+476	1.6i 16V ( EC13)
+477	1.6i 16V ( EC13) + ABS
+478	1.6i 16V ( ED4-ED7)
+479	1.6i 16V ( ED9)
+480	1.6i 16V ( EJ1)
+481	1.6i 16V ( MB1) LS
+482	1.6i 16V ( NA18)
+483	1.6i 16V ( P10E)
+484	1.6i 16V ( P11E)
+485	1.6i 16V ( Y10)
+486	1.6i 16V / HPE
+487	1.6i 16V (9EJ1)
+488	1.6i 16V Automatic
+489	1.6i 16V GTI
+490	1.6i 16V Twin Spark
+491	1.6i 16V VTEC ( MB1) SR
+492	1.6i 16V VTEC ( EK1) CVT ES
+493	1.6i 16V VTEC ( EK4) VTI
+494	1.6i 16V VTS
+495	1.6i 16V-VTEC ( EE9)
+496	1.6i 16V-VTEC ( EG21) 118 KW
+497	1.6i 16V-VTEC ( EG53-EH95) ESI
+498	1.6i 16V-VTEC ( EG53-EH95) ESI ( + ABS)
+499	1.6i 16V-VTEC ( EG53-EH95) ESI ( - ABS)
+500	1.6i 16V-VTEC ( EG63-/95) VTI
+501	1.6i 16V-VTEC ( EH1) 4WD
+502	1.6i 16V-VTEC ( EH61) 92 KW
+503	1.6i Automatic
+504	1.6i Automatic ( 55 kW)
+505	1.6i Automatic ( 55kW)
+506	1.6i Automatic ( 55kW) + ABS
+507	1.6i C/ABS e S/ABS
+508	1.6i Cabriolet
+509	1.6i CL/GL ( 74 kW)
+510	1.6i GL ( 74 kW)
+511	1.6i Gli
+512	1.6i GT
+513	1.6i Gti
+514	1.6i.e
+515	1.6i.e 16V
+516	1.6i.e.( + ABS)
+517	1.6i/ 16V ( BG)
+518	1.6iN
+519	1.6iN Automatic
+520	1.6iN S.W.
+521	1.6iS
+522	1.6N
+523	1.6N GSi ( 55 KW)
+524	1.6S
+525	1.6SE GSi ( 74 KW)
+526	1.7
+527	1.7 ( B/C574)
+528	1.7 ( B/C574) + ABS
+529	1.7 ( J)
+530	1.7 ( L426)
+531	1.7 ( L42D/N)
+532	1.7 ( SN13/FSN13)
+533	1.7 GTX ( B/C40G-B/C40K)
+534	1.7 TL/GTL ( L481)
+535	1.7 TX/GTX ( B/C408)
+536	1.7-1.9-2.0
+537	1.7/i ( B/C376-B/C37F/L)
+538	1.7/i ( B/C37D/E/N)
+539	1.7/i ( L42F/L)
+540	1.7/i ( solid disc)
+541	1.7/i ( vented disc)
+542	1.7/i TS/GTS/RS/TSE ( L482/484)
+543	1.7/IE / IE 16V
+544	1.7i
+545	1.7i ( L42E)
+546	1.7i 16V
+547	1.7i TS/GTS/TR ( K481/2/4-S481/2)
+548	1.7i Twin Spark
+549	1.7i TXE/RT ( D53C)
+550	1.7i TXE/RT ( D53C) + ABS & Automatic
+551	1.8
+552	1.8 ( - 4WD)
+553	1.8 ( + ABS Bendix/ Bosch)
+554	1.8 ( + ABS)
+555	1.8 ( + powerful braking system)
+556	1.8 ( - Automatic)
+557	1.8 ( 2WD)
+558	1.8 ( 65 KW) + ABS
+559	1.8 ( 82 KW)
+560	1.8 ( A215/217G)
+561	1.8 ( solid disc)
+562	1.8 ( U11)
+563	1.8 ( vented disc)
+564	1.8 ( YH50/60)
+565	1.8 ( YH81)
+566	1.8 ( YN56)
+567	1.8 ( YN85/90)
+568	1.8 - 2.0
+569	1.8 / S ( 54/66 KW)
+570	1.8 16V
+571	1.8 16V ( CB1)
+572	1.8 16V Gsi
+573	1.8 16V SI
+574	1.8 20V TURBO
+575	1.8 20V
+576	SW 1.6
+577	1.8 CS
+578	1.8 GT
+579	1.8 GTE
+580	1.8 i.e. (+ ABS)
+581	1.8 syncro
+582	1.8 syncro ( 4WD)
+583	1.8 Turbo ( U11)
+584	1.8-2.0
+585	1.8/i
+586	1.8/i ( + ABS)
+587	1.8/i ( +solid disc)
+588	1.8/i ( +vented disc)
+589	1.8/i ( AC4/5)
+590	1.8/i ( AN4/5-AK5)
+591	1.8/i ( E32A) + 256mm disc
+592	1.8/i ( E32A) + 266mm disc
+593	1.8/i ( powerful braking system)
+594	1.8/i 4WD
+595	1.8E
+596	1.8E ( 82 KW)
+597	1.8i
+598	1.8i  16V ( BG)
+599	1.8i  Twin Spark
+600	1.8i ( + ABS)
+601	1.8i ( + solid disc)
+602	1.8i ( + vented disc/+ ABS)
+603	1.8i ( 55 kW)
+604	1.8i ( 55 kW) + ABS
+605	1.8i ( 55/66 kW)
+606	1.8i ( 66 kW)
+607	1.8i ( 79/82 kW)
+608	1.8i ( B/C/L538)
+609	1.8i ( B/C/L53Y)
+610	1.8i ( B56A/B)
+611	1.8i ( B56A/B) + ABS
+612	1.8i ( D21A)
+613	1.8i + ABS
+614	1.8i / 16V
+615	1.8i / 16V ( +ABS)
+616	1.8i / 16V ( -ABS)
+161	1.0 - 1.2 solid disc ( K10-KL10)
+162	1.0-1.1
+163	1.0-1.1 ( + SCS)
+164	1.0-1.1 ( Fire/Touring/4WD)
+165	1.0-1.2
+166	1.0/1.3
+167	1.0/1.4
+168	1.0/1.5/1.6
+169	1.0/i ( AA/AB44) + vented disc
+170	1.0>1.6 ( N13)
+171	1.0i
+172	1.0i 12V
+173	1.0i 16V ( K11)
+174	1.0S
+175	1.1
+176	1.1 ( + ABS)
+177	1.1 ( 55)
+178	1.1 ( 55) + ABS
+179	1.1 ( B/C/S 571)
+180	1.1 ( B/C/S 571) early models
+181	1.1 ( BD)
+182	1.1 ( F401)
+183	1.1 ( L421)
+184	1.1 ( R1181)
+185	1.1 - 1.3
+186	1.1 - 1.3 ( DA1)
+187	1.1 - 1.3 - 1.5
+188	1.1 - 1.3 - 1.5 ( 2108-2109)
+189	1.1 - 1.3 - Diesel
+190	1.1 - 1.4
+191	1.1-1.3
+192	1.1-1.3 ( + ABS)
+193	1.1-1.3-1.8D
+194	1.1/i
+195	1.1/i  ( ATE system)
+196	1.1/i  ( Bendix system)
+197	1.1/i XT
+198	1.1i
+199	1.1i  ( ATE system)
+200	1.1i  ( Bendix system)
+201	1.1i sporting
+202	1.2
+203	1.2 ( 60) Selecta
+204	1.2 ( 60/75)
+205	1.2 ( 60/75) + ABS
+206	1.2 ( EC7)
+207	1.2 ( L42S)
+208	1.2 ( option)
+209	1.2 - 1.3 -1.5 - 1.6
+210	1.2 S.W.
+211	1.2- 1.4- Diesel 1.7
+212	1.2-1.6
+213	1.2/i
+214	1.2i
+215	1.2i ( + ABS)
+216	1.2i ( 75)
+217	1.2i 16V
+218	1.2i 16V ( - automatic)
+219	1.2i 16V ( - automatic) ( BAJ)
+220	1.2i 16V CTX ( automatic)
+221	1.3
+222	1.3  Rallye
+223	1.3 ( + ABS)
+224	1.3 ( + powerful braking system)
+225	1.3 ( + SCS)
+226	1.3 ( AC1)
+227	1.3 ( B11)
+228	1.3 ( BD)
+229	1.3 ( N12)
+230	1.3 ( N13)
+231	1.3 ( powerful braking system)
+232	1.3 ( SJ50)
+233	1.3 ( SJ50/51/70/71)
+234	1.3 ( SJ70)
+235	1.3 ( solid disc)
+236	1.3 ( vented disc)
+237	1.3 - 1.4 - 1.5
+238	1.3 - 1.4 - Diesel 1.6
+239	1.3 - 1.5
+240	1.3 - 1.5 - 1.6 ( 2107)
+241	1.3 - 1.5/i ( MU)
+242	1.3 / IE
+243	1.3 16V ( EC8)
+244	1.3 16V ( EG33)
+245	1.3 16V ( EG33) + power steering
+246	1.3 Automatic
+247	1.3 G40
+248	1.3 GT i.e.
+249	1.3 L/GL
+250	1.3 N
+251	1.3 S.W.
+252	1.3 Station Wagon
+253	1.3-1.4
+254	1.3-1.4 ( +SCS)
+255	1.3-1.5
+256	1.3-1.6
+257	1.3-1.6 ( convert. models)
+258	1.3-1.6-1.8
+259	1.3-1.6-2.0-2.3 ( MK III- IV-V)
+260	1.3/ 16V
+261	1.3/1.4
+262	1.3/1.4 ( all models)
+263	1.3/1.4 autom. + estate
+264	1.3/i
+265	1.3/i ( AA/AB/AF/AH35) + vented disc
+266	1.3>1.6 ( B12)
+267	1.3i
+268	1.3i  Rallye
+269	1.3i ( - ABS)
+270	1.3i ( BAJ)
+271	1.3i - 1.5i
+272	1.3i 12V ( CJ)
+273	1.3i 12V ( CK)
+274	1.3i 16V
+275	1.3i 16V ( BA1)
+276	1.3i 16V ( EE101-111)
+277	1.3i 16V ( K11)
+278	1.3i 4WD ( AF35)
+279	1.3i.e. GT/elite
+280	1.3i/ 16V ( BG)
+281	1.3N
+282	1.3N ( option)
+283	1.3N ( powerful braking system)
+284	1.3N Automatic
+285	1.3S
+286	1.4
+287	1.4 ( +  ABS)
+288	1.4 ( + ABS)
+289	1.4 ( + vented disc)
+290	1.4 ( L422)
+291	1.4 ( L423)
+292	1.4 ( L42A/C/R)
+293	1.4 ( N13)
+294	1.4 ( N14)
+295	1.4 ( option)
+296	1.4 - 1.6
+297	1.4 - 1.6 ( + ABS)
+298	1.4 16V
+299	1.4 16V ( EC9-ED2)
+300	1.4 All models + ABS
+301	1.4 Automatic
+302	1.4 Cabrio/Station Wagon
+303	1.4 GT Turbo
+304	1.4 N
+305	1.4 N/S
+306	1.4 S ( powerful braking system)
+307	1.4 S Automatic
+308	1.4 TL/GTL ( B/L48D)
+309	1.4 Turbo
+310	1.4 Turbo ( L425)
+311	1.4 Turbo GT
+312	1.4- 1.6- 2.0 ( solid disc)
+313	1.4-1.6
+314	1.4/ 1.6 ( + ABS)
+315	1.4/1.6
+316	1.4/1.7 ( - ABS)
+317	1.4/i
+318	1.4/i ( + ABS)
+319	1.4/i ( F402/407)
+4035	E46 Sedan
+4036	E46 Coupé
+4	+ABS
+5	ABS
+6	2.5 Hybrid
+7	Zetec 1.8 16v
+8	(-sensor)
+9	(-ABS/-turbodiesel)
+10	Zetec 1.6
+11	(-GTI/GL)
+12	(+ABS)
+13	(+ rear disc)
+14	(+ ABS/ + Auto Level/ - Quadra)
+5503	M235I Coupé
+16	-ABS
+5506	2.8 SRX
+18	(-Syncro)
+19	(-Turbo)
+20	( - Twin Cam)
+21	( - Wagon)
+22	( 127)
+23	( 14in wheels )
+24	( 2101-2103)
+25	( 2D)
+26	( 2WD + 4WD)
+27	( 4cyl)
+28	( 4WD)
+29	( 6 cyl.)
+5474	216I
+31	( Auto trans)
+32	( BJ40/42/43/45/46)
+33	( BM 901/ 902/ 903/ 904)
+34	( C208)
+35	( CA16D)
+5475	218D
+37	( Diam. 180 drum)
+38	( E16/GA16)
+39	( E21)
+40	( E24) CSI
+41	( E28)
+42	( E28) + ABS
+43	( E28) All models
+44	( E28) USA
+45	( E30)
+46	( E30) + ABS
+47	( E30) Cabriolet
+48	( E30) Cabriolet/Touring
+2821	(-SVT)
+50	( E30) Saloon/Touring
+51	( E30) Touring
+52	( E30) Touring/ Cabriolet
+53	( E32) 6cyl
+54	( E32) V8
+55	E34
+4051	E32
+4052	E38
+58	E34 Touring
+59	( E36)
+60	( E36) + ABS
+61	( E36) Cabriolet
+62	( E36) Cabriolet/Coupé
+63	( E36) Compact
+64	( E36) Compact/Coupé
+65	( E36) Coupe
+66	( E36) Coupe/Cabriolet
+67	( E36) Saloon
+68	( E36) Saloon/Cabriolet
+69	( E36) Saloon/Cabriolet/Coupe
+70	( E36) Saloon/Compact
+71	( E36) Saloon/Coupe
+72	( E36) Touring
+73	( E46) Saloon
+74	( FJ40/43/45)
+75	( Gasoline)
+76	( Isuzu Axle)
+77	( ll/lll Series)
+78	( Marea)
+79	( PE) Pick-up
+80	( R107)
+81	( R113)
+82	( R170)
+83	( Regata)
+84	( right hand drive)
+85	( right hand drive) 1.0 - 1.2 - 1.3N
+86	( RWD)
+87	( solid disc)
+88	( std trans)
+89	( std wheel)
+90	T202
+91	( T210) S.W.( wheelbase 283cm)
+92	( T210) S.W.TDI ( wheelbase 283 cm)
+93	( T210) Station Wagon
+94	( Tempra)
+95	( typ 1)
+96	( typ 2)
+97	( UF) Pick-up
+98	( USA models)
+99	( USA)
+100	( vented disc)
+101	( W108)
+102	(W109)
+103	( W111)
+104	( W114)
+105	( W115)
+106	( W115) 3.0
+107	( W116)
+108	( W123)
+109	( W123) Turbodiesel
+110	( W124)
+111	( W124) 16V
+112	( W124) 2WD
+113	( W124) 6 Door
+114	( W124) Cabriolet
+115	( W124) Cabriolet/Coupe
+116	( W124) Coupé
+117	( W124) Long Wheelbase
+118	( W124) S.W.Long Wheelbase
+119	( W124) S.W.Special Body
+120	( W124) Station Wagon
+121	( W124) Station Wagon 2WD
+122	( W124) Turbodiesel
+123	( W124) Turbodiesel S.W.
+124	( W124) vented disc
+125	( W126)
+126	( W140)
+127	( W140) 2.8
+128	(W140) 3.2
+129	( W140) Turbodiesel
+130	( W201) 1.8/ 2.0
+131	( W201) 2.3
+132	( W201) 2.3-16
+133	( W201) 2.5-16
+134	( W201) 2.6
+135	( W201) Diesel 2.0/ 2.5
+136	( W201) Turbodiesel 2.5
+137	( W202)
+138	( W202) GR/H/I/P Applications
+139	( W210)
+140	( W210) TDI
+141	+ ABS (all models)
+142	+ rear disc
+143	+ rear drum
+144	SW 1.8i 16V
+145	0.9
+146	0.9 - 1.0 - 1.1
+147	0.9-1.1
+148	0.9-1.2
+149	0.95-1.1
+150	0.95/ 1.1
+151	0.9i - 1.1i
+152	1
+153	1.0
+154	1.0 ( + ABS)
+155	1.0 ( G10/20)
+156	1.0 ( HC)
+157	1.0 ( MB11) heavy duty version
+158	1.0 ( N12)
+159	1.0 ( SJ40/41)
+160	1.0 - 1.2
+2822	Sedan 4 cyl.(+ rear disc)
+2823	Sedan 4 cyl.
+4066	2.0 HDi 90
+4070	W204
+4071	S204
+4298	C208
+4533	4.7 Limited
+5476	220D
+5508	S ALL4; exc JCW
+1	Sallon (-ABS)
+320	1.4/i RTI/ S ( C573-57B/J/T/Y)
+321	1.4/i.e.
+322	1.4/i.e. ( + ABS)
+323	1.4i
+324	1.4i ( - ABS )
+325	1.4i ( + ABS)
+326	1.4i ( + vented disc)
+327	1.4i ( +ABS)
+328	1.4i ( - ABS)
+329	1.4i ( 55 KW)
+330	1.4i ( 69 KW)
+331	1.4i 12V
+332	1.4i 12V ( - ABS)
+333	1.4i 16V
+334	1.4i 16V ( +ABS)
+335	1.4i 16V ( EJ9)
+336	1.4i 16V ( MA8) 66 KW
+337	1.4i 16V ( MA8) 66 KW ( + ABS)
+338	1.4i 16V GTi
+339	1.4i 16V SI
+340	1.4i 16V SI ( + ABS)
+341	1.4i 16V Twin Spark
+342	1.4i Automatic
+343	1.4i Cabriolet
+344	1.4i S.W.
+345	1.4iN
+346	1.4iN Sport
+347	1.4iS
+348	1.4iS ( powerful braking system)
+349	1.4iS Automatic
+350	1.4iSE
+351	1.4iSE ( 60 KW)
+352	1.4N
+353	1.4S ( powerful braking system)
+354	1.5
+355	1.5 ( + powerful braking system)
+356	1.5 ( AF) ( solid disc)
+357	1.5 ( AF) ( vented disc)
+358	1.5 ( AN) ( solid disc)
+359	1.5 ( AN) ( vented disc)
+360	1.5 ( B11)
+361	1.5 ( BD)
+362	1.5 ( HJ)
+363	1.5 ( N12)
+364	1.5 ( solid disc)
+365	1.5 ( vented disc) ( AH-AK)
+366	1.5 - 1.6
+367	1.5 / IE
+368	1.5 4WD ( AR)
+369	1.5 turbo ( N12)
+370	1.5 ( 2109)
+371	1.5/1.6
+372	1.5/1.6/Diesel 1.9
+373	1.5/LX 16V
+374	1.5i
+375	1.5i 12V
+376	1.5i 16V ( BA1)
+377	1.5i 16V ( BA1) + ABS
+378	1.5i 16V ( BG)
+379	1.5i 16V ( EJ2)
+380	1.5i 16V GLX/GTX
+381	1.5i 16V VTEC ( EK3)
+382	1.5i 16V VTEC-E ( MA9) 66 KW ( + ABS)
+383	1.5i 16V VTEC-E ( MA9) 66 KW)
+384	1.5i 16V/ VTEC-E ( EG43-EG85)
+385	1.5i GL ( 55KW)
+386	1.5R/1.6R
+387	1.6L
+388	1.6 ( Automatic)
+389	1.6 ( + ABS)
+390	1.6 ( + powerful braking system)
+391	1.6 ( 1313/17/27)
+392	1.6 ( 55 KW) + ABS
+393	1.6 ( 90)
+394	1.6 ( AC2)
+395	1.6 ( AN3)
+396	1.6 ( AV)
+397	1.6 ( B11)
+398	1.6 ( K11T)
+399	1.6 ( N12)
+400	1.6 ( T12)
+401	1.6 ( T72)
+402	1.6 ( vented disc)
+403	1.6 - 1.8
+404	1.6 - 1.8 ( + ABS)
+405	1.6 - 1.9 - 2.0
+406	1.6 - Diesel
+407	1.6 16V ( AE92)
+408	1.6 16V ( W10)
+409	1.6 4WD ( PNN13)
+410	1.6 CTi/Gti
+411	1.6 DOHC ( EN13/REN13)
+412	1.6 GSI/GTE
+413	1.6 Gti
+414	1.6 N
+415	1.6 N automatic
+416	1.6 S/SI
+417	1.6 Selecta
+418	1.6 Station Wagon
+419	1.6 TS ( R1323)
+420	1.6 Variant
+421	1.6-2.0
+422	1.6/1.5
+423	1.6/1.7 ( solid disc)
+424	1.6/GT/i.e.
+425	1.6/i
+426	1.6/i ( + ABS)
+427	1.6/i ( + vented disc)
+428	1.6/i ( B12/N13)
+429	1.6/i (powerful braking system)
+430	1.6/i 16V ( AE92)
+431	1.6/i 16V ( HW)
+432	1.6/i.e.
+433	1.6/i.e. ( + ABS)
+434	1.65 ( R1271)
+435	1.6i
+436	1.6i 16V/ HPE
+437	1.6i  Rallye
+438	1.6i ( + ABS)
+439	1.6i ( + vented disc)
+440	1.6i ( - ABS)
+441	1.6i ( 51 KW)
+442	1.6i ( 55 kW)
+443	1.6i ( 55 kW) + ABS
+444	1.6i ( 65 KW)
+445	1.6i ( 73/74 KW)
+446	1.6i ( 74 kW) / GT
+447	1.6i ( 76kW) Xsi
+448	1.6i ( B12) Eur.appl.
+449	1.6i ( B12/N13)
+450	1.6i ( BAOF/BAOS)
+451	1.6i ( BAOL)
+452	1.6i ( BG)
+453	1.6i ( BW)
+454	1.6i ( GLi/GTi)
+455	1.6i ( N14)
+456	1.6i / 1.8i 16V
+457	1.6i 16V-VTEC ( EE8)
+458	1.6i 16V
+459	1.6i 16V ( +ABS)
+460	1.6i 16V (100)
+461	1.6i 16V / Wagon ( 13in wheels)
+462	1.6i 16V / Wagon ( 14in wheels)
+463	1.6i 16V ( AE101-111)
+464	1.6i 16V ( AE92)
+465	1.6i 16V ( AE95)
+466	1.6i 16V ( AT190)
+467	1.6i 16V ( AT190) + powerful braking system
+468	1.6i 16V ( B12/N13)
+469	1.6i 16V ( B13)
+470	1.6i 16V ( BC)
+617	1.8i / GT
+618	1.8i 16V
+619	1.8i 16V ( 83KW )
+620	1.8i 16V ( 96 KW)
+621	1.8i 16V (+ ABS)
+622	1.8i 16V ( 77KW)
+623	1.8i 16V ( 85KW)
+624	1.8i 16V ( 85KW) + rear disc
+625	1.8i 16V ( AE102-115)
+626	1.8i 16V ( AT191)
+627	1.8i 16V ( BA1)
+628	1.8i 16V ( BC/BF3) 14in wheels
+629	1.8i 16V ( BC2)
+630	1.8i 16V ( BG)
+631	1.8i 16V ( GE)
+632	1.8i 16V ( N11W) ( - ABS)
+633	1.8i 16V ( N31W) ( - ABS)
+634	1.8i 16V ( NA)
+635	1.8i 16V ( T72)
+636	1.8i 16V GT
+637	1.8i 16V GT/HPE ( 96KW )
+638	1.8i 16V SI ( 77KW)
+639	1.8i 16V Turbo ( BG)
+640	1.8i 16V Turbo ( S13)
+641	1.8i 16V Twin Spark
+642	1.8i 16V Vi
+643	1.8i 16V Vts
+644	1.8i 20V
+645	1.8i 20V ( 92 KW)
+646	1.8i 20V Turbo
+647	1.8i 20V Turbo Gti
+648	1.8i 8/16 V
+649	1.8i Automatic
+650	1.8i Automatic ( 74 KW)
+651	1.8i C/ABS e S/ABS
+652	1.8i CL  ( 66 kW)
+653	1.8i G60
+654	1.8i G60 syncro ( 4WD)
+655	1.8i GT  ( 66 kW)
+656	1.8i GT-E
+657	1.8i Gti
+658	1.8i GTi / GT
+659	1.8i GTi 16V
+660	1.8i Rallye ( 4WD)
+661	1.8i RT ( D53Y)
+662	1.8i RT ( D53Y) + ABS & Automatic
+663	1.8i S.W. GT
+664	1.8i Syncro ( 4WD)
+665	1.8i Syncro G60 ( 4WD)
+666	1.8i Turbo
+667	1.8i Turbo ( AC5/7-AG5/7)
+668	1.8i Turbo ( AK7)
+669	1.8i Turbo ( AX4/7)
+670	1.8i Turbo ( T12)
+671	1.8i V6 24V ( CA12)
+672	1.8i V6 24V ( EC13)
+673	1.8i.e
+674	1.8i.e. 16V
+675	1.8i.e. 16V ( 83 KW)
+676	1.8i/ 16V
+677	1.9L
+678	1.9 ( + powerful braking system)
+679	1.9 - 2.0
+680	1.9 Diesel
+681	1.9 Gti
+682	1.9 Sedan /Station Wagon
+683	1.9-2.0 ( 5cyl.)
+684	1.9/i
+685	1.9 E ( 83KW)
+686	1.9i
+687	1.9i 16V
+688	1.9i 16V ( 2WD)
+689	1.9i 16V ( 4WD)
+690	1.9i GRI/SRI
+691	1.9i GRI/SRI ( 2WD)
+692	1.9i GRI/SRI ( 4WD)
+693	10-14 ( solid disc)
+694	10-14 ( vented disc)
+695	100 1.6i 16V
+696	1000; 1400
+697	1000/1400 ( vented disc)
+698	100L-130-160-190
+699	105 Turbodiesel 1.9 JTD
+700	108D- 110D- 113 ( BM638)
+701	11
+702	11-Series
+703	110
+704	127
+705	1275 GT
+706	130
+707	130-150-190
+708	1300
+709	1302
+710	1303
+711	14
+712	14 4X4
+713	15
+714	1500
+715	1500/1600
+716	16
+717	16 V
+718	1600
+719	18i 16V
+720	19 ( all models)
+721	19 GTI 16V
+722	2.0
+723	2.0 T8 Hybrid
+724	2.0 ( 14in wheels)
+725	1.3 16V
+726	2.0 ( 66 KW) + ABS
+727	2.0 ( BA4) ( - ABS)
+728	2.0 ( CA53)
+729	2.0 ( CA55)
+730	2.0 ( Eng USA)
+731	2.0 ( Eng.JAP. + ABS)
+732	2.0 ( K12T)
+733	2.0 ( P23)
+734	2.0 ( R1272)
+735	2.0 ( R1277)
+736	2.0 ( solid disc)
+737	2.0 ( T12)
+738	2.0 ( U11)
+739	2.0 ( USA models)
+740	2.0 ( vented disc)
+741	2.0 ( YH51/61/71)
+742	2.0 / Diesel 1.9 ( 14in wheel)
+743	2.0 / Diesel 1.9 ( 15in wheels)
+744	2.0 / TDI 1.9
+745	2.0 16V
+746	2.0 16V ( CB35)
+747	2.0 16V Gsi
+748	2.0 20V
+749	2.0 4cyl. ( 74 KW)
+750	2.0 4x4
+751	2.0 c/ABS
+752	2.0 CHT/i.e. (+ ABS)
+753	2.0 CS
+754	2.0 Diesel ( WU11)
+755	2.0 E
+756	2.0 GSE ( vented disc)
+757	2.0 Gsi
+758	2.0 GTE
+759	2.0 GTS Societé ( S112)
+760	2.0 GTS/GTX/RX ( L489)
+761	2.0 GTS/TSE/2000-1 ( J112)
+762	2.0 ONE/XE
+763	2.0 SLX 16V
+764	2.0 SLX 8V
+765	2.0 SRI
+766	2.0 TS/GTS ( B297)
+767	2.0 TS/GTS ( B297) + ABS
+768	2.0-2.5D/TD ( 14in Wheels)
+769	2.0-2.5D/TD ( 15in Wheels)
+770	2.0/i
+771	2.0/i ( 85 KW)
+772	2.0/i ( D08W)
+6319	1.6 TURBO CGI
+773	2.0/i ( E15A)
+774	2.0/i ( M10)
+775	2.0/i ( M11)
+776	2.0/i ( RZH102/112)
+777	2.0/i ( WU11)
+778	2.0/i Turbo ( E15A)
+779	2.0/Turbo
+780	2.0E
+781	2.0E ( 85 KW)
+782	2.0E 16V
+783	2.0E 16V ( 101/103 KW)
+784	2.0E 4cyl ( 85 KW)
+785	2.0i
+786	2.0i  ( 2WD)
+787	2.0i  Twin Spark
+788	2.0i ( + ABS)
+789	2.0i ( + rear disc)
+790	1.0 16V Turbo
+791	2.0i ( +ABS)
+792	2.0i (+ rear drum)
+793	2.0i ( 2WD)
+794	2.0i ( 2WD/4WD)
+795	2.0i ( 4WD)
+796	2.0i ( 5cyl.)
+797	2.0i ( 66 KW)
+798	2.0i ( 95 KW)
+799	2.0i ( B540/542)
+800	2.0i ( B540/542) + Rear Disc
+801	2.0i ( B56C/H)
+802	2.0i ( B56C/H) + ABS
+803	2.0i ( CA53/54)
+804	2.0i ( CA55/56)
+805	2.0i ( E38A)
+806	2.0i ( T12)
+807	2.0i ( T72)
+808	2.0i / 16V
+809	2.0i /Turbo
+810	2.0i 12V TI/TXI ( B294)
+811	2.0i 16V ( + ABS)
+812	2.0i 16V  ( 2WD/4WD)
+813	2.0i 16V  Turbo
+814	2.0i 16V ( 100 KW)
+815	2.0i 16V ( 2WD)
+816	2.0i 16V ( 2WD/4WD)
+817	2.0i 16V ( 85kw) 14in wheel
+818	2.0i 16V ( 96kw)
+819	2.0i 16V ( B13) + 250mm disc
+820	2.0i 16V ( B314/24)
+821	2.0i 16V ( BA2)
+822	2.0i 16V ( BA4)
+823	2.0i 16V ( BA4) ( - ABS)
+824	2.0i 16V ( BB314/24)
+825	2.0i 16V ( BB9)
+826	2.0i 16V ( BC/BF 5)
+827	2.0i 16V ( BD/BG)
+828	2.0i 16V ( CA55/56)
+829	2.0i 16V ( CB35/36)
+830	2.0i 16V ( CC7)
+831	2.0i 16V ( CD/CE)
+832	2.0i 16V ( D22A) -ABS
+833	2.0i 16V ( E33A)
+834	2.0i 16V ( GE)
+835	2.0i 16V ( MX1)
+836	2.0i 16V ( P10E)
+837	2.0i 16V ( P10E/P11E)
+838	2.0i 16V ( W10)
+839	2.0i 16V / 4WD
+840	2.0i 16V / Turbo
+841	2.0i 16V 2WD/4WD
+842	2.0i 16V 4WD
+843	2.0i 16V Gti
+844	2.0i 16V GTi ( 120 KW)
+845	2.0i 16V RS
+846	2.0i 16V Turbo
+847	2.0i 16V Turbo 4X4
+848	2.0i 16V Twin Spark
+849	2.0i 16V VTS ( 122 KW)
+850	2.0i 16V VTS ( 98 KW)
+851	2.0i 16V Williams
+852	2.0i 20V
+853	2.0i 20V HGT
+854	2.0i 20V T5
+855	2.0i 20V Turbo
+856	2.0i 2WD
+857	2.0i 4WD
+858	2.0i Automatic
+859	2.0i Baccara ( B56H)
+860	2.0i GSi
+861	2.0i GSi ( + ABS)
+862	2.0i GSi 16V
+863	2.0i GT
+864	2.0i GTI
+865	2.0i GTI 16V
+866	2.0i GTX/RX/TXE ( L483)
+867	2.0i GTX/TXE ( K483)
+868	2.0i Quadra ( J116)
+869	2.0i Rallye/GTE
+870	2.0i Syncro ( 4WD)
+871	2.0i TI/TXI ( B292)
+872	2.0i TI/TXI ( B292) + ABS
+873	2.0i Turbo
+874	2.0i Turbo 16V Q4
+875	2.0i Turbo 8
+876	2.0i Turbo CT
+877	2.0i Twin Spark
+878	2.0i TX/TXE ( B29H)
+879	2.0i TX/TXE ( B29H) + ABS
+880	2.0i TXE/2000-1 ( J116)
+881	2.0i V6 24V ( A32)
+882	2.0i V6 24V ( CA12)
+883	2.0i V6 Turbo
+884	2.0i.e.
+885	2.0i.e. 16V
+886	2.0i.e. 16V/ S.W
+887	2.0i.e. Automatic
+888	2.0i.e. Turbo
+889	2.0i.e. Turbo 16V / S.W
+890	2.0i.e. Turbo 16V /HPE
+891	2.0i.e.16V / S.W
+892	2.0i.e.16V GT/HPE
+893	2.0i.e.16V Integra S.W
+894	2.0i.e.16V Integrale S.W
+895	2.0i.e.4WD/Integrale
+896	2.0i.e.Turbo
+897	2.0i.e.Turbo Integrale
+898	2.0i/16V
+899	2.0SI 12V ( B54E)
+900	2.2
+901	2.2 ( + Powerful Braking System)
+902	2.2 ( 77/85 KW)
+903	2.2 ( 85 KW)
+904	2.2 ( 85 KW/100KW )
+905	2.2 ( 85KW)
+906	2.2 ( 96 KW)
+907	2.2 ( J) ( S)
+908	2.2 - 2.3
+909	2.2 CS
+910	2.2 E ( 100 KW)
+911	2.2 TX ( R1279)
+912	2.2-2.3 DT
+913	2.2i
+914	2.2i ( + ABS/ - Quadra)
+915	2.2i ( 5cyl.)
+916	2.2i ( 5cyl.) 100kW
+917	2.2i ( 5cyl.) 85kW
+918	2.2i ( B541)
+919	2.2i ( B541) + rear disc
+920	2.2i 16V ( BC/BF 7)
+921	2.2i 16V ( BD/BG)
+922	2.2i 16V ( CB75/76)
+923	2.2i 16V ( CB8/9)
+924	2.2i 16V ( CC7)
+925	2.2i 16V ( CD/CE)
+926	2.2i 16V ( SXV10)
+927	2.2i 16V ( SXV20)
+928	2.2i 16V VTEC ( BB1)
+929	2.2i GTX/RX/TXE ( L48K/S)
+930	2.2i GTX/TX/TXE ( B29B/E)
+931	2.2i GTX/TX/TXE ( B29B/E) + ABS
+932	2.2i GTX/TXE ( K48)
+933	2.2i GTX/TXE/GTS/TSE/2000-1 ( J117)
+934	2.2i Quadra ( J117)
+935	2.2i Quadra ( J637)
+936	2.2SI 12V ( B543)
+937	2.3
+938	2.3 ( 100 KW)
+939	2.3 ( TFR/TFS)
+940	2.3 20V ( 125 KW)
+941	2.3 Diesel / Turbodiesel
+942	2.3 Turbo
+943	2.3E
+944	2.3E ( 8GP)
+945	2.3E 20V ( 125 KW)
+946	2.3E 5cyl.
+947	2.3i
+948	2.3i ( 96/99 KW)
+949	2.3i 16V
+950	2.3i 16V DOHC ( BB2/3)
+951	2.3i 20V T5
+952	2.3i Turbo
+953	2.3i V5
+954	2.3i VR5
+955	2.4
+956	2.4 ( Canada models)
+957	2.4 ( P24)
+958	2.4 ( RJ70/73)
+959	2.4 ( RN61)
+960	2.4i ( RZH103/113)
+961	2.4 12V 4WD
+962	2.4 Commuter ( RZH115)
+963	2.4 V6 30V
+964	2.4/Diesel 2.5 ( HY)
+965	2.4/Diesel 2.5 ( KMJ/HY)
+966	2.4/i ( WD21)
+967	2.4D / TD ( LJ70/73)
+968	2.4i
+969	2.4i ( E16A)
+970	2.4i ( V21/41)
+971	2.4i 16V ( TCR10/20) XL
+972	2.4i 20V Turbo
+973	2.4i V6
+974	2.4i/ 12V
+975	2.4i/ 12V ( R20)
+976	2.5 / Diesel 2.4
+977	2.5 Diesel / Turbodiesel
+978	2.5 TD ( L049G)
+979	2.5 TD ( V24/44)
+980	2.5i
+981	2.5i 20V
+982	2.5i 24V V6
+983	2.5i V6 ( + ABS)
+984	2.5i V6 24V
+985	2.5i V6 24V ( GE)
+986	2.5i V6 Turbo ( B295-B29G)
+987	2.6 ( L047G)
+988	2.6 2WD+4WD ( made in USA)
+989	2.6 4cyl
+990	2.6 V6
+991	2.6E V6
+992	2.6i
+993	2.6i ( UBS17)
+994	2.7 TS ( R1273/1274/1275)
+995	2.7 TX ( R1278)
+996	2.7/2.8 V6i ( B293/298-B29F)
+997	2.7D / TD ( WD21)
+998	2.7i 24V V6
+999	2.7i V6
+1000	2.8L
+1001	2.8 V6
+1002	2.8 V6 / 30V
+1003	2.8E V6
+1004	2.8i 24V
+1005	2.8i V6 ( J638)
+1006	2.8i V6 30V
+1007	2.8i VR6
+1008	2.8i.e. V6
+1009	2.9
+1010	2.9i 24V V6
+1011	2.9i V6 ( 107/110 KW)
+1012	2.9i V6 ( 110 KW)
+1013	2.9i V6 24V
+1014	2.9i VR6
+1015	2.9i VR6 Syncro ( 4WD)
+1016	25 Van
+1017	26 Van
+1018	27-31 ( solid disc)
+1019	27-31 ( vented disc)
+1020	270-310-320 ( solid disc)
+1021	270-310-320 ( vented disc)
+1022	2WD
+1023	2WD & 4Doors
+1024	2WD(+ rear drum)
+1025	2WD (-ABS)
+1026	2000 i
+1027	2WD ( 13 in wheels)
+1028	2WD ( 14in wheel)
+1029	2WD + 4WD ( made in JAPAN)
+1030	2WD 1Ton. ( Cab & chassis models)
+1031	2WD Van/ Wagon
+1032	2WD/4WD
+1033	3 DR
+1034	3 DR Si ( + ABS)
+1035	3.0
+1036	3.0 24V
+1037	3.0 SOHC
+1038	3.0i
+1039	3.0i ( HJ30)
+1040	3.0i ( VZN 130)
+1041	3.0i ( WD21)
+1042	3.0i 24V
+1043	3.0i 24V V6
+1044	3.0i V6
+1045	3.0i V6 ( -24V)
+1046	3.0i V6 ( B54B)
+1047	3.0i V6 ( B56E/R)
+1048	3.0i V6 ( B56V)
+1049	3.0i V6 ( L141G/146G)
+1050	3.0i V6 ( V23/43)
+1051	3.0i V6 24V
+1052	3.0i V6 24V ( B56V)
+1053	3.0i V6 24V ( MCV20)
+1054	3.0i V6 24V ( VCV10)
+1055	3.0i V6 24V Q4
+1056	3.0i V6 Quadra ( B544)
+1057	3.0i.e.V6 / S.W
+1058	3.0TD ( KZJ70)
+1059	3.1 2WD ( made in USA)
+1060	3.2 V6
+1061	3.3i V6
+1062	3.4D ( BJ60/61)
+1063	3.4D / TD ( BJ70/71/73/75)
+1064	3.5 ( PZJ70)
+1065	35 ( 1.8T)
+1066	35.12 - 40.12
+1067	35.8/ 35.10
+1068	350 ( 1.8 T)
+1069	365 Diesel 1.6/1.7
+1070	4 Cyl.
+1071	4 cyl. ( solid disc)
+1072	4 Door
+1073	4 Doors
+1074	4.0 ( FJ70/73/75)
+1075	4.0-4.2 ( FJ60/62)
+1076	4.0D/TD ( HJ60/61)
+1077	4.2D ( HZJ70)
+1155	Exc Gran Turismo
+1079	41 Van
+1080	45-55
+1081	45.10 - 49.10
+1082	45/ 55/ 60/ 65
+1083	4WD
+1084	4WD ( - ABS)
+1085	4WD ( - elect. mirrors)
+1086	4WD ( 1.0/1.1)
+1087	4WD ( 14 in wheels)
+1088	4WD Pick-up
+1089	4x2
+1090	4x4
+1091	560 Diesel 1.6/1.7
+1092	6 Cyl.
+1093	60 CS ( 1.1)
+1094	70
+1095	70/ 75/ 85
+1096	700/ 900i
+1097	8.32
+1098	80-100-115-120
+1099	8V
+1100	8V/16V
+1101	90
+1102	950
+1103	954/i ( ATE System)
+1104	954/i ( Bendix System)
+1105	all models ( -Turbo)
+1106	All models
+1107	all models  ( -GTi)
+1108	all models ( - 1.4 Turbo R8220)
+1109	all models ( - G40 )
+1110	all models ( - syncro )
+1111	all models ( - Turbo GT)
+1112	all models ( - Turbo R8220)
+1113	all models ( - 2.2 100KW/ syncro)
+1114	all models ( - 2.9 24V - Station Wagon)
+1115	all models ( - ABS)
+1116	all models ( - Avant)
+1117	all models ( - SCS/-Turbo)
+1118	all models ( - Sport Quattro)
+1119	all models ( - Turbo B/ C375)
+1120	all models ( - Turbo L425)
+1121	all models ( -1.8 VTI)
+1122	all models ( -16V)
+1123	all models ( -2.7 V6)
+1124	all models ( -3.0 V6 24V)
+1125	all models ( - ABS/ - syncro)
+1126	all models ( - AWD)
+1127	all models ( - Multilink Suspension)
+1128	all models ( - SCS/ - Turbo)
+1129	all models ( - Selecta)
+1130	all models ( 14in wheels)
+1131	(-2.0i)
+1132	all models ( 15in wheels)
+1133	1.8 20V ( 210 cv )
+1134	all models ( B/ C/ S40)
+1135	all models ( TFR/S 16/52)
+1136	all models + ABS
+1137	all models + rear disc
+1138	all models + vented discs
+1139	all models+ powerful braking system
+1140	Alpine Turbo 1.4
+1141	Automatic
+1142	Automatic ( all models)
+1143	Automatic 1.3i/ 1.5i 16V ( DB)
+1144	Automatic 1.4S/ 1.6N
+1145	Bendix system
+1146	Bendix system ( 15in wheel)
+1147	Berlina
+1148	c/ABS
+1149	c/ABS e s/ABS
+1150	Cabrio 1.4/ 1.6
+1151	Cabriolet 1.4/ 1.6
+1152	CL
+1153	CL 1.0/1.6/1.8
+1154	Coupe 2.2 4cyl.
+1156	Coupé SEI
+1157	Coupé,DX,SR5
+1158	Coupe/ Spider/ Sport
+1159	Coupe/Sedan
+1160	Coupe/Sedan ( 14in wheel)
+1161	d
+1162	Diesel
+1163	Diesel  1.9 ( vented disc)
+1164	Diesel  Automatic 1.6
+1165	Diesel / Turbodiesel
+1166	Diesel 1.3
+1167	Diesel 1.4
+1168	Diesel 1.5
+1169	Diesel 1.5/1.6
+1170	Diesel 1.5/1.7
+1171	Diesel 1.6
+1172	Diesel 1.6 ( + SCS)
+1173	Diesel 1.6 ( + ABS)
+1174	Diesel 1.6 ( F404)
+1175	Diesel 1.6 ( L424)
+1176	Diesel 1.6 ( + powerful braking system)
+1177	Diesel 1.6 /1.8
+1178	Diesel 1.6 Automatic
+1179	Diesel 1.6/ 1.7
+1180	Diesel 1.7
+1181	Diesel 1.7 ( + ABS)
+1182	Diesel 1.7 ( B12) Eur.appl.
+1183	Diesel 1.7 ( B12/N13)
+1184	Diesel 1.7 ( BG)
+1185	Diesel 1.7 ( powerful braking system)
+1186	Diesel 1.7 ( SB12)
+1187	Diesel 1.7 Automatic
+1188	Diesel 1.7 SDI
+1189	Diesel 1.7/ 1.9
+1190	Diesel 1.8
+1191	Diesel 1.8 ( +SCS)
+1192	Diesel 1.8 ( BAJ)
+1193	Diesel 1.8 ( CE90)
+1194	Diesel 1.8/ 1.9
+1195	Diesel 1.9
+1196	Diesel 1.9 ( + ABS)
+1197	Diesel 1.9 ( + vented disc)
+1198	Diesel 1.9 ( - ABS)
+1199	Diesel 1.9 ( B/C/S 571/57L)
+1200	Diesel 1.9 ( B/C/S 576)
+1201	Diesel 1.9 ( B557N/C357N)
+1202	Diesel 1.9 ( BBOE/SBOE) - ABS
+1203	Diesel 1.9 ( CBOE)
+1204	Diesel 1.9 ( CBOE) + ABS
+1205	Diesel 1.9 ( F40)
+1206	Diesel 1.9 ( K/S48H/I)
+1207	Diesel 1.9 ( solid disc)
+1208	Diesel 1.9 ( vented disc)
+1209	Diesel 1.9 break
+1210	Diesel 1.9 DSI
+1211	Diesel 1.9 SD/GSD
+1212	Diesel 1.9 Sdi
+1213	Diesel 2.0
+1214	Diesel 2.0 ( + solid discs)
+1215	Diesel 2.0 ( BA1)
+1216	Diesel 2.0 ( CB8A)
+1217	Diesel 2.0 ( CB8W)
+1218	Diesel 2.0 ( CE100/110)
+1219	Diesel 2.0 ( CT190)
+1220	Diesel 2.0 ( CT190)+ powerful braking system
+1221	Diesel 2.0 ( N14)
+1222	Diesel 2.0 ( P10E)
+1223	Diesel 2.0 ( T12)
+1224	Diesel 2.0 ( T72)
+1225	Diesel 2.0 ( U11)
+1226	Diesel 2.0 ( W10)
+1227	Diesel 2.0 ( Y10)
+1228	Diesel 2.0 / 2.4
+1229	Diesel 2.1
+1230	Diesel 2.1 ( K/S480-K/S486)
+1231	Diesel 2.1 ( R1276)
+1232	Diesel 2.1 TD/GTD ( B296)
+1233	Diesel 2.1 TD/GTD ( B296) + ABS
+1234	Diesel 2.1 TD/GTD ( L486)
+1235	Diesel 2.2 ( B56F)
+1236	Diesel 2.2 ( B56F) + ABS
+1237	Diesel 2.2 ( LH50/60)
+1238	Diesel 2.2 12V
+1239	Diesel 2.2 12V ( + ABS)
+1240	Diesel 2.2/ 2.5 ( TFR/TFS)
+1241	Diesel 2.2/2.4 ( LN50/51/55/56)
+1242	Diesel 2.3
+1243	Diesel 2.3 ( + ABS)
+1244	Diesel 2.4
+1245	Diesel 2.4 ( -4WD)
+1246	Diesel 2.4 ( LH 51/61/71)
+1247	Diesel 2.4 ( LH102/112)
+1248	Diesel 2.4 ( LH80)
+1249	Diesel 2.4 ( LN85/90)
+1250	Diesel 2.4 ( LY100) chassis/Pick up
+1251	Diesel 2.5
+1252	Diesel 2.5 ( + ABS)
+1253	Diesel 2.5 ( K14T)
+1254	Diesel 2.8
+1255	Diesel Automatic 1.6
+1256	Diesel/Turbodiesel 2.0
+1257	DOHC
+1258	DOHC/4WD
+1259	Dupla  supercab.
+1260	1500 DX
+1261	DX / + rear drum
+1262	DX/ LX ( - ABS)
+1263	1.8 8V
+1264	E36/E46
+1265	E/T
+1266	Early Models
+1267	EX ( + ABS)
+1268	EX/EX-S
+1269	EX/ LX ( + ABS)
+1270	Entreprise (Van)
+1271	EX/LX ( all models)
+1272	F6 ( R2370-R210B-R239B)
+1273	Furgão
+1274	GA-GL-GLX-GS
+1275	1.3 GL
+1276	GL 1.0/1.6/1.8
+1277	GL/GLS
+1278	GL/L ( Autom.)
+1279	GLI
+1280	GLI ( + ABS)
+1281	GLS
+1282	1.3 GLX
+1283	GLX V6
+1284	Gordini Turbo 1.4
+1285	GRDT/SRDT/GTDT
+1286	GT
+1287	GT / GTE SPORT
+1288	GT 1.6 / GTX 1.9
+1289	GTE 1.8
+1290	GTI
+1291	GTI 1.6
+1292	GTI 1.9i /16V
+1293	16V GTI
+1294	GTI 2.0 16 V ( + ABS)
+1295	GTI/GL
+1296	GTS 1.0/1.6/1.8
+1297	H.D.
+1298	Hatchback/Sedan
+1299	HF
+1300	Hobby
+1301	I
+1302	I/II
+1303	II
+1304	Integra/Evoluzione
+1305	KB Pick-up 2.6 ( 2WD + 4WD)
+1306	L
+1307	L-TL-GTL ( R1340)
+1308	L-TL-GTL ( R1350)
+1309	L-TL-GTL ( R1350/2350)
+1310	L-TL-GTL ( R1350/2350/1359)
+1311	LXI-SEI
+1312	Maxi ( 1.8T)
+1313	Mexicano
+1314	Mille
+1315	Pick-up
+1316	Pick up Diesel
+1317	( + brake shoes 180x30)
+1318	Pick-up ( 2wd)
+1319	Plus 1.0/1.6/1.8
+1320	Quadrifoglio ( all models)
+1321	Quadrifoglio
+1322	Quadrifolio V6 24V
+1323	RS 1.8 16V ( UK appl.)
+1324	RS Turbo 1.6
+1325	S-Si
+1326	S.W. Turbo/ Turbodiesel
+1327	S/CS
+1328	S/E
+1329	Saloon
+1330	Sedan
+1331	Sedan 2.5
+1332	Sedan 4-Door
+1333	Sedan/Wagon
+1334	Selecta 1.0/1.1
+1335	Selecta 1.1/ 1.4/ 1.5
+1336	Selecta 1.4 / 1.6
+1337	Selecta 1.4/ 1.6 ( + ABS)
+1338	Selecta 1.6
+1339	Seletronic
+1340	Si
+1341	Si-Se
+1342	Simples
+1343	Single Rear Wheel
+1344	SOHC/2WD
+1345	Special/ Super
+1346	Station Wagon
+1347	Station Wagon ( - 2.9i V6 24V)
+1348	Station Wagon ( all models)
+1349	Station Wagon 1.0 - 1.2 - 1.3
+1350	SW
+1351	Syncro ( 4WD)
+1352	Syncro 1.8
+1353	Syncro 2.0i / 2.2i ( 5cyl.)
+1354	Syncro 4WD
+1355	Syncro 4WD ( solid disc/15in wheels)
+1356	TD-GTD ( R1344)
+1357	TD-GTD ( R1354/2354)
+1358	Tds.Mod.
+1359	TL-GTL ( R1360/1361)
+1360	Touring
+1361	TS-GTS ( R1341)
+1362	TS-GTS ( R1342)
+1363	TS-GTS ( R1351)
+1364	TS-GTS ( R1352)
+1365	TS-GTS ( R1362)
+1366	( W140 ) Manual
+1367	Turbo
+1368	Turbo  Integrale 8V/16V
+1369	Turbo ( R1345)
+1370	Turbo ( R1355)
+1371	Turbo ( R1365)
+1372	Turbo 16V
+1373	Turbo 4WD
+1374	Turbo i.e.
+1375	Turbo Integrale 8V/16V
+1376	Turbodiesel
+1377	Turbodiesel  1.9 TD / TDI
+1378	Turbodiesel  2.1
+1379	Turbodiesel ( R1346)
+1380	Turbodiesel ( R1356)
+1381	Turbodiesel ( R1366)
+1382	Turbodiesel 1.5
+1383	Turbodiesel 1.5 ( + ABS)
+1384	Turbodiesel 1.5 ( powerful braking system)
+1385	Turbodiesel 1.6
+1386	Turbodiesel 1.6 ( + powerful braking system)
+1387	Turbodiesel 1.6 ( + ABS)
+1388	Turbodiesel 1.6 TD/GTD
+1389	Turbodiesel 1.7
+1390	Turbodiesel 1.7 ( 70)
+1391	Turbodiesel 1.7 ( BA1)
+1392	Turbodiesel 1.7 ( powerful braking system)
+1393	Turbodiesel 1.8
+1394	Turbodiesel 1.8 ( + vented discs)
+1395	Turbodiesel 1.8 ( + ABS)
+1396	Turbodiesel 1.8 ( + vented disc)
+1397	Turbodiesel 1.8 ( E14A)
+1398	Turbodiesel 1.8 ( E34A) + 256mm disc
+1399	Turbodiesel 1.8 ( E34A) + 266mm disc
+1400	Turbodiesel 1.8 ( N35W) ( - ABS)
+1401	Turbodiesel 1.9
+1402	Turbodiesel 1.9 ( - Automatic)
+1403	Turbodiesel 1.9 ( + ABS)
+1404	Turbodiesel 1.9 (- Automatic)
+1405	Turbodiesel 1.9 ( 100)
+1406	Turbodiesel 1.9( 55 kW)
+1407	Turbodiesel 1.9 ( 55 kW) + ABS
+1408	Turbodiesel 1.9( 66 kW)
+1409	Turbodiesel 1.9 ( 75)
+1410	Turbodiesel 1.9 ( solid disc)
+1411	Turbodiesel 1.9 ( vented disc)
+1412	Turbodiesel 1.9 DTI
+1413	Turbodiesel 1.9 GT
+1414	Turbodiesel 1.9 GT ( 66/81 kW)
+1415	Turbodiesel 1.9 GT ( 66/81 kW) + rear disc
+1416	Turbodiesel 1.9 i.d.
+1417	Turbodiesel 1.9 i.d. ( + ABS)
+1418	Turbodiesel 1.9 TD / TDI ( + ABS)
+1419	Turbodiesel 1.9 TDI
+1420	Turbodiesel 1.9 TDI ( + vented disc)
+1421	Turbodiesel 1.9 TDI ( 66 KW)
+1422	Turbodiesel 1.9 TDI ( 66 kW) + ABS
+1423	Turbodiesel 1.9 TDI ( 66/81 kW)
+1424	Turbodiesel 1.9 TDI ( 66KW)
+1425	Turbodiesel 1.9 TDI ( 66KW) + rear disc
+1426	Turbodiesel 1.9 TDI ( 66KW) + vented disc
+1427	Turbodiesel 1.9 TDI ( 81 KW)
+1428	Turbodiesel 1.9 TDI ( 81/85 kW)
+1429	Turbodiesel 1.9 TDI Syncro ( 4WD)
+1430	Turbodiesel 1.9/ HPE
+1431	Turbodiesel 2.0
+1432	Turbodiesel 2.0 ( + solid discs)
+1433	Turbodiesel 2.0 ( + ABS)
+1434	Turbodiesel 2.0 ( N1.) ( - ABS)
+1435	Turbodiesel 2.0 ( P11E)
+1436	Turbodiesel 2.0 16V
+1437	Turbodiesel 2.0 SDI
+1438	Turbodiesel 2.0 SDI ( + ABS)
+1439	Turbodiesel 2.1
+1440	Turbodiesel 2.1 ( + ABS)
+1441	Turbodiesel 2.1 ( B290)
+1442	Turbodiesel 2.1 ( B290) + ABS
+1443	Turbodiesel 2.1 ( B546)
+1444	Turbodiesel 2.1 ( B546) + rear disc
+1445	Turbodiesel 2.1 ( R1270)
+1446	Turbodiesel 2.1 12V
+1447	Turbodiesel 2.1 12V ( + ABS)
+1448	Turbodiesel 2.1 TBD/TDX (K487/488)
+1449	Turbodiesel 2.1 TBD/TDX ( K487/488)
+1450	Turbodiesel 2.1 TD/TDX/2000-1 ( J115)
+1451	Turbodiesel 2.1 TDSocieté ( S115)
+1452	Turbodiesel 2.2 ( MX1)
+1453	Turbodiesel 2.2 12V
+1454	Turbodiesel 2.3
+1455	Turbodiesel 2.3 ( + ABS)
+1456	Turbodiesel 2.4
+1457	Turbodiesel 2.4 ( 125)
+1458	Turbodiesel 2.4 ( LN130)
+1459	Turbodiesel 2.4 JTD
+1460	Turbodiesel 2.4/2.5
+1461	Turbodiesel 2.5
+1462	Turbodiesel 2.5 ( B548)
+1463	Turbodiesel 2.5 ( B548) Automatic
+1464	Turbodiesel 2.5 ( P25V/W)
+1465	Turbodiesel 2.5 / S.W
+1466	Turbodiesel 2.5 4WD ( 76 KW)
+1467	Turbodiesel 2.5 TDI
+1468	Turbodiesel 2.5 TDI ( 103 KW)
+1469	Turbodiesel 2.5 TDI ( 85 KW)
+1470	Turbodiesel 2.5 V6 TDI
+1471	Turbodiesel 2.7
+1472	Turbodiesel 2.7 ( R20)
+1473	Turbodiesel 2.8 ( UBS55)
+1474	Turbodiesel 3.0 ( KZN130)
+1475	TX-GTX ( R1343)
+1476	TX-GTX ( R1353)
+1477	TX-GTX ( R1363)
+1478	V200/230/230TD/280
+1479	V-Tech
+1480	V-VTEC
+1481	Van
+1482	Van ( - ABS)
+1483	Van ( vented disc)
+1484	Van 1.6
+1485	Wagon
+1486	XR 4X4 ( all models)
+1487	XR 4X4 2.0
+1488	XR2
+1489	XR2i 1.6
+1490	XR2i 1.8 16V ( 96KW)
+1491	XR3
+1492	XR3 1.6
+1493	XR3/i 1.6
+1494	XR3i 1.6
+1495	XR3i/XR 1.8i 16V ( 96 KW)
+1496	XR4i 2.0
+1497	XR4i 2.8
+1498	XR4Ti
+1499	Zetec
+1500	Zetec 16V
+1501	2.0i.e. 16V Integrale S.W
+1502	X 1/9
+1503	2.0i 16V ( E39A)
+1504	( E28) TDS
+1505	( Aro 14in)
+1506	( Aro 15in)
+1507	19 tds
+1508	TDS ( -19 Gti 16v)
+1509	1.9 TP
+1510	1.6/i ( TAO1)
+1511	Coupe/Sedan ( 14 in wheel )
+1512	EX/LX 1.6
+1513	2.7
+1514	2.7 GS
+1515	110 ( + vented disc)
+1516	110 ( + rear disc)
+1517	3.9 V8
+1518	90 ( + vented disc)
+1519	2.0i 16V ( D22A)+ABS
+1520	2.5 Diesel
+1521	GLS 2.5 Diesel
+1522	2.5 Diesel GLX
+1523	2.6
+1524	2.6 Turbodiesel
+1525	2.8 Diesel
+1526	3.0 Gas.
+1527	3.5 Gas
+1528	4WD 2.5 Turbodiesel
+1529	4WD 2.6 Turbodiesel
+1530	4WD 2.8 Diesel
+1531	4WD 3.0 Gas.
+1532	4WD 3.5 Gas.
+1533	TDS ( - GTI)
+1534	Tds.Mod. ( + ABS )
+1535	Van ( + ABS)
+1536	TDS ( - 2.7 V6)
+1537	1.4 TDS + ABS
+1538	LX 16 V
+1539	S
+1540	CS
+1541	16 V Turbo
+1542	8 V Turbo
+1543	1.6ie
+1544	1.6 16V Gsi
+1545	CD
+1546	1.6 16V
+1547	CD 2.0 16V
+1548	CD 2.2 16V
+1549	GLS 1.8
+1550	2.0 8V
+1551	CD 2.0
+1552	CD 2.2
+1553	GLS 2.0 16V
+1554	TDS ( - CD 16V)
+1555	TDS ( - GSI)
+1556	1.4/ 1.6 ( + - ABS)
+1557	( Opcional)
+1558	Corsa Pick-up
+1559	V 200/230/230TD/280 ( + vented disc)
+1560	XR3 2.0
+1561	Pick-up 16V
+1562	Pick-up 1.3
+1563	Turbo ( + ABS Traseira)
+1564	4x2 ( - ABS)
+1565	4x2 (+ ABS)
+1566	4x4 (+ ABS)
+1567	4x4 ( - ABS)
+1568	l/ll
+1569	XR3 1.8
+1570	SW Zetec
+1571	Station Wagon Zetec
+1572	1.6i ( 76 KW)
+1573	( BM 902)
+1574	TDS ( - Avant)
+1575	Sport
+1576	Limited 4.7 V8 4X4
+1577	TDS ( - 3.0 V6 24V)
+1578	2.0 20V Turbo
+1579	TDS ( - Turbo GT)
+1580	Conversivel
+1581	GLS 2.0
+1582	GL 1.8
+1583	GL 2.0
+1584	GLS 2.2
+1585	CD 3.1-4.0
+1586	CD 16V
+1587	( Mexico)
+1588	CL/GL ( - GTI 2.0)
+1589	GTI 2.0 16V
+1590	2.0 ( + - ABS)
+1591	TDS ( - 16V)
+1592	TDS ( + - ABS)
+1593	GTI 1.6i 16V
+1594	GL ( México)
+1595	1.0 ( G202)
+1596	1.0/i ( G100)
+1597	1.3 16V ( G200)
+1598	Sist. Bendix ( 15 in wheel)
+1599	Tds ( - Susp. Multilink)
+1600	TDS ( - AWD)
+1601	TDS Vent.
+1602	Automatic ( TDS)
+1603	1.0 ( EP80)  - ABS
+1604	1.0 ( EP80) + ABS
+1605	1.3i ( EP81) - ABS
+1606	1.3i 16V ( EP91) - ABS
+1607	Diesel 1.5 ( NP80)
+1608	1.3i ( EP81) + ABS
+1609	4x4 ( + - ABS)
+1610	CD ( - 8V)
+1611	TDS ( - ABS)
+1612	1.8 16V HGT
+1613	Ghia
+1614	1.8 ( 66 KW)
+1615	2.0 ( F+l )
+1616	2.3E 20V
+1617	3.0 - 4.1
+1618	GLS 2.0 8V
+1619	270-310-320
+1620	tds ( - Turbo B/C375)
+1621	( tambor diam.180 mm)
+1622	TDS 2.0i
+1623	TDS ( - 2.0i )
+1624	Quadrifoglio ( TDS )
+1625	Automatic ( TDS )
+1626	1.3i/1.6i ( + ABS)
+1627	1.4i 16V Twin Spark ( + ABS)
+1628	1.6i 16V Twin Spark ( + ABS)
+1629	2 WD ( + ABS)
+1630	1.6i 16V ( AE92) + 258 mm discs
+1631	1.3/i 12V ( EE90)
+1632	1.8i-1.9i 16V
+1633	CD 16V ( Aro 15 in)
+1634	TDS ( Aro 14 in)
+1635	1.1i ( + ABS)
+1636	1.0i 12V Turbo ( G100) Gtti
+1637	1.3i 16V ( G102) SE/SG
+1638	1.3i 16V ( G200) + 62kw
+1639	1.5i 16V ( G203) + 66kw
+1640	1.6i 16V ( G201)
+1641	Diesel/Turbod. 1.0 ( G30)
+1642	Diesel/Turbod. 1.0 ( G101)
+1643	1.1 ( BF)
+1644	1.3 ( BF)
+1645	1.5 ( BF)
+1646	1.6i ( BF)
+1647	Diesel 1.7/1.8 ( BF)
+1648	1.3 16V ( G200) + solid disc
+1649	Turbodiesel 2.0 16V Di. ( +ABS)
+1650	1.5 ( BW)
+1651	Diesel 1.7 ( BW)
+1652	1.6i ( BF) + 260mm discs
+1653	1.6i 16V Turbo
+1654	1.5 SOHC H/B ( Mitsubishi motor)
+1655	1.3 ( C51A) + solid disc
+1656	1.5i ( C52A) + solid disc
+1657	1.3 ( C61A) + solid disc
+1658	1.5i ( C62A) solid disc
+1659	1.5i ( C12V)
+1660	1.3i ( CA1A)
+1661	2.2 8V
+1662	2.2 16V
+1663	1.2i 16V ( + ABS)
+1664	Turbodiesel 1.7 ( + ABS)
+1665	2.0i/ 16V
+1666	2.0 Automatic ( 66kw)
+1667	2.3E ( 8GN)
+1668	2.3 ( 85kw)
+1669	1.5 SOHC Hatchback
+1670	( 2WD)
+1671	1.2 ( C15A)
+1672	1.3 ( C11A)
+1673	1.5 ( C12A)
+1674	1.3 ( C51A)
+1675	1.5 ( C52A)
+1676	1.6 ( A212A)
+1677	1.8 ( A215A)
+1678	1.5 GLX ( C62A) solid disc
+1679	1.4 ( A211A)
+1680	1.5 ( A214A)
+1681	1.5i 16V ( ED3/ED6)
+1682	1.5 ( AS)
+1683	1.4-1.5 ( EE1/2)
+1684	1.6 4WD ( EE4)
+1685	1.5-1.6 ( DA1/3/4)
+1686	2.2i/Turbo
+1687	1.8 ( GD) + rear disc
+1688	2.0/i ( GD)
+1689	2.2i ( GD)
+1690	2.0i 16V ( GD)
+1691	2.0i/2.2i ( GV)
+1692	1.4 Turbo ( A152A)
+1693	1.6 Turbo ( C13A)
+1694	Diesel 1.8 ( C14A)
+1695	1.3 ( C51A) + eletric carb.
+1696	1.5i ( C52A)
+1697	Diesel 1.8 ( C54A)
+1698	1.6 Turbo ( A212A)
+1699	1.6 ( E11A)
+1700	1.3 ( C61A) + eletric carb.
+1701	1.5 GLX ( C62A) vented disc
+1702	1.8i 4WD ( C77A)
+1703	1.8/i 4WD ( C37V)
+1704	Diesel 1.8 ( C14V)
+1705	1.8 ( D03W/D05W)
+1706	2.0/i ( D04W)
+1707	Turbodiesel 1.8 ( D09W)
+1708	Saloon/Aeroback
+1709	1.5 ( Mitsubishi motor)
+1710	1.5i ( C52A) + vented disc
+1711	1.5i ( C62A) vented disc
+1712	1.6i 4WD ( C66A/C76A)
+1713	Diesel 1.8 ( C64A)
+1714	1.8i 4WD ( C37V)
+1715	1.8i 16V / GDI
+1716	1.8i 16V GDI
+1717	2.0i 16V/4WD
+1718	1.8i 16V ( -ABS)
+1719	Turbodiesel 2.0 SD ( 63 kw)
+1720	1.6i 16V ( TD01)
+1721	1.3i 16V ( AA34) Gti
+1722	1.6i 16V ( AJ14)
+1723	1.6i 16V 4WD ( AJ14)
+1724	( E36) all models
+1725	328i
+1726	( E36) Saloon/Cabriolet ( Germany appl.)
+1727	1.6 ( 55 kw)
+1728	1.8 ( 65 kw)
+1729	2.0 ( 66 kw)
+1730	(15in wheels)
+1731	90 ( + rear disc)
+1732	2.0i 16V ( ST191) Gli
+1733	Coupe ( all models)
+1734	1.6i 16V ( G1/2/3)
+1735	2.0i 16V ( G1/2/3)
+1736	1.6i/16V
+1737	3.2 V6 ( + ABS)
+1738	Turbodiesel 3.1 ( + ABS)
+1739	2.2i 16V ( + ABS)
+1740	Turbodiesel 2.8 TDI ( + ABS)
+1741	3.2 V6 ( - ABS)
+1742	Turbodiesel 3.1 ( - ABS)
+1743	2.0i ( - ABS)
+1744	2.2i 16V ( - ABS)
+1745	Turbodiesel 2.8 TDI ( - ABS)
+1746	( W210) ESP
+1747	( T210) S.W.( wheelbase 345cm)
+1748	( T210) S.W. TDI ( wheelbase 345 cm)
+1749	all models + ABS ( - Gti)
+1750	1.4 ( N14) + ABS
+1751	1.6i 16V ( N15)
+1752	Diesel 2.0 ( N15)
+1753	2.0i 16V ( B13) + 257mm disc
+1754	2.0i 16V Gti ( N15)
+1755	2.0i 16V ( N14)
+1756	2.0i 16V 4WD ( N14)
+1757	( EU applic.)
+1758	( + standard brakes JB9)
+1759	1.2 ( KA7/KD7) 13in wheels
+1760	1.2 ( KA8/KD8) 13in wheels
+1761	3.5D ( PZJ70)
+1762	2.0i Turbo (( E15A)
+1763	30.8
+1764	2.0i 16V ( B13)
+1765	2.8 ( 160/260)
+1766	2.8 D/TD ( 260)
+1767	3.3 Diesel ( 160)
+1768	3.3 TD ( 160/260)
+1769	2.8 TD ( Y60)
+1770	Turbodiesel 2.5 ( B548) all models
+1771	1.7i TXE/RT ( D53C) + ABS Bendix
+1772	1.8i 16V + ABS Bendix
+1773	1.8i RT ( D53Y) + ABS Bendix
+1774	1.7/i + ABS ( Bendix system)
+1775	1.8i ( B/C/L538) + ABS ( Bendix system)
+1776	1.8i ( B/C/L53Y) + ABS ( Bendix system)
+1777	Diesel 1.9 ( B/C/L53J) + ABS ( Bendix system)
+1778	Turbodiesel 1.9 (B/C/L 53 T/K)+ ABS(Bendix system)
+1779	1.1-1.3/i
+1780	1.3-1.6-1.9D
+1781	1.1-1.3i
+1782	1.0 ( 99000 Series)
+1783	0.8 GA/GL/GLX ( CA/CB 91)
+1784	0.8 ( DA21)
+1785	1.0 ( DA21)
+1786	1.0 Typ2 ( DA21)
+1787	1.0 ( AA41/43-AB43)
+1788	1.3 ( GA/GL/GLX/GS)
+1789	Tipo Tensa
+1790	(15in / 16in wheels)
+1791	1.6 ( -Automatic)
+1792	Tds. Mod. ( - ABS)
+1793	SW 4x4 2.8D
+1794	1.0 16V
+1795	4.0 V6 ( - ABS )
+1796	( + - ABS)
+1797	1.8 (GD) (com disco na traseira)
+1798	1.6 ( solid.disc )
+1799	4.0 4x4 Sport
+1800	Laredo 4.0 V6 4x4
+1801	800
+1802	E500
+1803	XEF
+1804	XL 4.2 Diesel
+1805	XL 4.2 V 6
+1806	XLT 4.2 Diesel
+1807	XLT 4.2 V 6
+1808	3.8 V6
+1809	2.5i 16V (BD/BG)
+1810	( 15in wheels) 4WD TURBO
+1811	4WD Turbo
+1812	( E39) 4.4 V8
+1813	( E32) + fixed caliper
+1814	( E32 ) + caliper fixo
+1815	( E31)
+1816	840 Ci
+1817	850 i
+1818	4x2 (+ - ABS)
+1819	4.1
+1820	( E39 ) 2.8
+1821	( E39 ) 3.5 V8
+1822	2.2i 20V Turbo ( Coupe/Avant/Saloon )
+1823	1.0 8V
+1824	1.6i 16V ( B568)
+1825	1.6i 16V ( B564 )
+1826	1.6i 16V  ( BAO4 )
+1827	TURBODIESEL 1.9 ( BAO5 )
+1828	1.6i 16V (KAO4)
+1829	TURBODIESEL 1.9 ( KAO5 / KAON )
+1830	1.6i 16V ( EAO4)
+1831	1.6i 16V ( LAO4)
+1832	TURBODIESEL 1.9 (LAO5 / LAON)
+1833	1.6i 16V ( DAO4 )
+1834	2.0i 16V ( DAO3 )
+1835	TURBODIESEL 1.9 ( SAO5 )
+1836	1.8i 16V ( B564 )
+1837	3.0 Turbo
+1838	2.7i V6 Turbo
+1839	0.8i
+1840	1.8i 16v ( BJ1 )
+1841	DIESEL 2.0 ( BJ1 )
+1842	TURBODIESEL 2.0 ( BJ1 )
+1843	F 1.8i 16V ( BJ1 )
+1844	F DIESEL 2.0 ( BJ1 )
+1845	F TURBODIESEL 2.0 ( BJ1 )
+1846	Turbodiesel 2.5  12V
+1847	1.3i 16V ( BJ1 )
+1848	1.5i 16V ( BJ1 )
+1849	F 1.3i 16 V ( BJ1 )
+1850	F 1.5i 16V ( BJ1 )
+1851	S.W. 1.6i 16V
+1852	S.W. 2.0i 16V
+1853	( E46 ) Coupe
+1854	( - Avant )
+1855	2.8 t.
+1856	( 2D ) 2.8t.
+1857	1.0 ( EP70 )
+1858	1.3 ( EP71 ) ( - Spot models )
+1859	Diesel 1.5 ( NP70 )
+1860	1.8 ( GD ) + rear drum
+1861	1.8 ( GD ) + tambor na traseira
+1862	Diesel 1.8 ( GD ) + rear drum
+1863	2.0 ( GC )
+1864	1.0-1.2 vented disc ( K10-LK10)
+1865	( Canada appl.)
+1866	( SOHC carb.)
+1867	1.3 ( AE80/EE80 )
+1868	1.6 ( AE82) solid disc
+1869	Diesel 1.8 ( CE80 )
+1870	( FWD )
+1871	FX-16
+1872	all models ( - Quattro )
+1873	Girling system
+1874	all models ( + rear disc )
+1875	( BM 631 ) + solid disc
+1876	(E39)
+1877	( E39 ) Touring
+1878	39 Touring
+1879	( W168 )
+1880	CDI (W168 ) Turbodiesel
+1881	+ Solid Disc
+1882	1.6 ( AT151 )
+1883	1.8i ( ST150 )
+1884	Diesel 2.0 ( CT150 )
+1885	1.6i 16V ( AT160 )
+1886	Wagon 1.6i 16V ( + ABS )
+1887	WAGON 1.8i 16V ( + ABS )
+1888	Wagon 2.0i 16V ( + ABS )
+1889	2.0i 16V ( BD/BG) (+ ABS )
+1890	1.8i 16V ( BD ) + ABS
+1891	DOHC Engine
+1892	EX 1.6
+1893	LX 1.5
+1894	4WD ( aro 14 polegadas )
+1895	( aro 14 polegadas )
+1896	1.8 16V ( aro 14 polegadas )
+1897	3.0 4x4 Turbo
+1898	1.8i 16V ( BD )
+1899	Diesel 2.5 ( HY/short body )
+1900	( 2D ) 3.5t.
+1901	2.0i 20V ( 155 )
+1902	( C208 ) Coupé / Cabrio
+1903	( C208 ) Coupé
+1904	Diesel ( W210 )
+1905	Turbodiesel ( W210 )
+1906	1.8i Roadster
+1907	1.9i 16V Roadster
+1908	2.0i 24V Roadster
+1909	2.8i 24V Coupé/Roadster
+1910	1.4i 16V ( MB2 )
+1911	1.5i 16V VTEC ( MA9 ) + ABS
+1912	1.5i 16V VTEC ( MB3 )
+1913	TURBODIESEL 2.0 TDi ( MB7 )
+1914	1.6i 16V ( MC1 )
+1915	TURBODIESEL 2.0 TDi ( MC3 )
+1916	EX ( + rear disc )
+1917	Sedan ( + rear disc )
+1918	Wagon ( + rear disc )
+1919	1.8i 16V ( CC1 )
+1920	1.8i 16V ( CE7 ) Autom.
+1921	2.0i 16V ( CE8 ) Autom.
+2786	SOHC
+6214	1.6 Picasso
+1922	Turbodiesel 2.0 TDi ( CF1 )
+1923	Coupe 2.0i 16V
+1924	2.2i 16V ( CE9 )
+1925	2.5 Tdi
+1926	1.2 - 1.3 - 1.5 - 1.6 - 1.7 - TD 1.5
+1927	1.3 ( 2109 )
+1928	( C208 ) Cabrio
+1929	( T210 ) S.W.TDI
+1930	Diesel 1.9 / Sdi
+1931	Turbodiesel 1.9 / Tdi ( 55/66 KW )
+1932	1.6i ( 55 KW + ABS/ 74 KW )
+1933	1.0i ( + ABS )
+1934	TURBODIESEL 1.9 / Tdi
+1935	1.3i 16V ( EP91 ) + ABS
+1936	1.3i 16V ( EP91 )
+1937	1.5i 16V VTEC ( MA9 )
+1938	1.6i 16V ( MB1/4 ) LS
+1939	1.4i 16V ( MB8 ) 55/66 KW
+1940	1.5i 16V ( MB9 )
+1941	1.6i 16V ( EJ6 ) 77KW
+1942	1.6i 16V ( EJ8 ) 92KW
+1943	EX Models
+1944	1.6i 16V ( EJ6 ) 77KW ( - AUTOM. )
+1945	DX / HX
+1946	2.3i 20V T5 ( 16 wheel )
+1947	2.8D 4X4
+1948	Turbodiesel 2.0 Hdi
+1949	TURBODIESEL 1.9 ( 66 KW ) AUTOMATIC
+1950	TURBODIESEL 2.0 HDI ( 80 KW )
+1951	3.0 GS
+1952	1.5i 16V
+1953	1.8i  16V ( B56T )
+1954	2.0i ( B56 C/H/L )
+1955	1.9 Dti ( B56J )
+1956	TURBODIESEL 1.9 Dti ( B56J )
+1957	1.8i 16V ( K56T )
+1958	1.3i 12V ( EE90 )
+1959	ALL MODELS ( TFR/TFS )
+1960	2.5 TDi ( TFR/TFS )
+1961	3.1 TDi ( TFR/TFS )
+1962	1.6i 16V DOHC ( AE93 )
+1963	1.6i 16V GTi ( AE92 )
+1964	2.5 L
+1965	2.8 Maxi Turbo
+1966	8 - 10
+1967	( aro 15 polegadas )
+1968	Combinado 2.8
+1969	Mini Bus 2.8
+1970	Vetrato 2.8
+1971	Maxi Turbo
+1972	Vetrato Turbo 2.8
+1973	Combinado 2.8 Turbo
+1974	2.8 Turbo
+1975	Mini Bus 2.8 Turbo
+1976	2.8 Maxi
+1977	Coupe
+1978	Sedan 3.2
+1979	2.3i 16V V-Tec ES/LS (RA3)
+1980	2.0i 16V (RA1)
+1981	2.3i 16V (RA1)
+1982	3.5i V25W-45W
+1983	2.4 4WD PD4
+1984	2.5 Turbodiesel 4WD PD5
+1985	All models ( - 350 V8 )
+1986	1.3i 16V ( EE101 )
+1987	1.3i 16V ( EE111 )
+1988	1.6i 16V ( AE101 )
+1989	1.6i 16V ( AE111 )
+1990	1.8i 16V ( AE102 )
+1991	1.8i 16V ( AE115 )
+1992	DIESEL 2.0 ( CE100 )
+1993	DIESEL 2.0 ( CE110 )
+1994	2.0i 16V ( CC9/CE2 )
+1995	2.2i 16V ( CE1 )
+1996	2.0i 16V ( CD9 )
+1997	2.2i 16V ( CD7 )
+1998	1.6i ( 74 KW )
+1999	TURBODIESEL 1.9 TDi ( 81 KW )
+2000	2.0i 16V GTI/CUPRA/CUPRA SPORT
+2001	1.8i (SV21) - ABS
+2002	2.0I 16V (SV21)
+2003	2.5i V6 24V (VZV21)
+2004	Turbodiesel 2.0 (CV20)
+2005	1.8i (SV20RG)
+2006	2.0i 16V (SV21RG)
+2007	1.6i 16V (AT171)
+2008	2.0i 16V (ST171)
+2009	1.8i (SV20)
+2010	GTI 8V / 2.0 4 cyl.
+2011	35.8 / 40.8
+2012	35.10 / 40.10
+2013	Laredo 3.1 turbodiesel
+2014	4.0
+2015	2.5 Turbo
+2016	2.5 2WD
+2017	Diesel 2.3/2.5 2WD
+2018	DX/S
+2019	( ARL ) 2.0 ( BA )
+2020	1.6 ( AC )
+2021	1.6 ( CA4 )
+2022	1.8 ( AD )
+2023	2.0 ( BA4 )
+2024	1.6i 8V
+2025	1.8i 16V / Wagon
+2026	2.0i 16V / Wagon
+2027	1.6i 16V / Wagon ( 13in wheel )
+2028	( BM 901/2 )
+2029	46
+2030	1.0 ( EJDE )
+10000	2.0i GTX/TXE ( L483)
+10001	1.8t./Turbodiesel
+10002	GL-LX-GT
+10003	Coupe ( - DX/LX)
+10004	3.2 6cyl
+10005	1.3i/1.6i
+10006	1.4i 16V ( N15)
+10007	( + 238mm discs)
+10008	( + 260 mm discs)
+10009	2.0i 16V ( SXA10/11)
+10010	2WS/4WS
+10011	(BM 611)
+10012	( BM 667)
+10013	3.5 t.
+10014	1.5 hatchback 3 door
+10015	1.5 Sedan 4 door
+10016	1.5 H/B 3 door ( Jap. model)
+10017	1.6-2.0 ( + 234mm rear discs)
+10018	2.0 2 door ( USA models)
+10019	2.0 ( Japan models)
+10020	1.8 t.
+10021	GL 2WD/4WD ( 13in wheels)
+10023	( Hawaii only)
+10024	1.6 ( Hrd. Top)
+10025	GT-GTI
+10026	( left hand drive)
+10027	+ vented disc
+10028	( floating caliper)
+10029	+ ABS
+10030	Syncro 4WD ( 16in wheel)
+10031	Syncro 4WD ( 14in wheel)
+10032	14 in wheel
+10033	10
+10034	1.6I 16V ( A101)
+10035	1.6I 4WD ( A111)
+10036	1.3i 16V ( G102)
+10037	( GL 100) 3 cylinders
+10038	2 Doors/ Economy & Low Series
+10039	1.8i ( Bendix system)
+10040	1.8i ( Lucas Girling system)
+10041	( 7 in wheel drum) ( + ABS)
+10042	( 7in wheels drum) ( - ABS)
+10043	1.3 - 1.4 ( + SCS)
+10044	1.6 S/Si ( + SCS)
+10045	1.6i 16V ( + SCS)
+10046	1.8i 16V Si ( + SCS)
+10047	Diesel 1.8 ( + SCS)
+10048	( + SCS)
+10049	2WD ( + ABS)
+10050	35.8/35.10/35.12/49.12
+10051	( W124) Solid disc
+10052	( + Anti skid)
+10053	( Typ 3)
+10054	1.3i 12V
+10055	1.6i 16V Gsi
+10056	Turbodiesel 2.0 16V Di
+10057	1.4i 16V ( + 256mm disc)
+10058	all models ( - GT/GTX)
+10059	( - ABS/-Turbodiesel)
+10061	all models ( - ABS/Turbodiesel)
+10062	1.6i 16V ( AT180)
+10063	2.0i 16v ( ST182)
+10064	Convertible
+10065	Liftback GT/GTS ( 5S-FE eng.)
+10066	2.0i 16V Turbo 4WD ( ST185)
+10067	Coupe GT ( 5S-FE engine)
+10069	Turbo Liftback ( 3S-GTS eng.)
+10070	2.0i 16V ( ST182) GT
+10071	2.3I 16V Turbo
+10072	( LY60/61)single rear wheel
+10073	Diesel 2.8 ( LY211)single rear wheel
+10074	2.2 ( HY 56/66)
+10075	Diesel 2.4 ( LH 56/66)
+10076	Diesel 2.4 ( LH108/118)
+10077	4WD ( + ABS)
+10078	2.2 4WD
+10079	Diesel 2.3/2.5 4WD
+10080	2.4 4WD
+10081	Diesel 2.5 4WD
+10082	( + brakes shoes 180x40)
+10083	all models ( - Gti/Rally/TD)
+10084	1.7i TXE/RT ( D53C) ( - ABS)
+10085	1.8i RT ( D53Y) ( - ABS)
+10086	2.2 Turbo
+10087	1.0e
+10088	1.3 12V
+10089	1.5 Diesel
+10090	1.5 ( 63 kw)
+10091	DL/SDX ( M60)
+10092	1.8 t./ Turbodiesel
+10093	1.8 NZ
+10094	2.0i 12V TXI ( B/L48R/Y)
+10095	2.0i GTX/RX/TXE ( L483) + ABS
+10096	2.2i GTX/RX/TXE ( L48K) + ABS
+10097	Turbodiesel 2.1 TBD/TDX ( L487/488) + ABS
+10098	2.0i 12V TXI ( K48R)
+10099	2.0i GTX/TXE ( K483) + ABS
+10100	2.2i GTX/TXE ( K48) + ABS
+10101	Turbodiesel 2.1 TBD/TDX ( K487/488) + ABS
+10102	( BM 601)
+10103	( BM 602)
+10104	2.0i 16V Turbo 16
+10105	2.1i 16V
+10106	1.6 ( L032)
+10107	1.6 ( L062)
+10108	2.5 ( L032P-L039P) Cab & Chassis
+10109	2.5 ( P05W) Minibus
+10110	Diesel 2.3 ( L038/68)
+10111	Diesel 2.5 ( L039)
+10112	4WD ( disc)
+10113	2.8i V6 ( 128 kw)
+10114	3.7 V8 32V
+10115	TDI 2.5 V6 24V
+10116	4.2i V8 32V ( 220kw)
+10117	Turbodiesel 1.9 JTD
+10118	1.6i 16V ( Lucas/Girling system)
+10119	2.0i 16V ( Lucas/Girling system)
+10120	Diesel 2.0/2.3 ( Lucas/Girling system)
+10121	Girling system ( 14in wheels)
+10122	1.8i 16V ( C58A)
+10123	1.6i 16V ( C53A)
+10124	1.6i 4WD ( C66A) + ABS
+10125	1.6i 16V ( C63A)
+10126	1.8i 16V ( C68A)
+10127	1.6 DOHC
+10128	Turbo 1.6
+10129	( + Multilink suspension)
+10131	( + Turbo)
+10132	1.6/i 16V (A101)
+10133	1.2i 16V Automatic (BAJ)
+10134	1.3 (C61A)
+10135	1.3i (CB1A)
+10136	1.7/i + ABS Bendix
+10137	1.8i (B/C/L538) + ABS Bendix
+10138	1.8i (B/C/L53Y) + ABS Bendix
+10139	Diesel 1.9 (B/C/L53J) + ABS Bendix
+10140	Turbodiesel 1.9 (B/C/L 53 T/K) + ABS Bendix
+10141	1.6i Automatic (55KW) + ABS
+10142	Turbodiesel  2.0 DI
+10143	Turbodiesel 2.0 DI
+10144	1.3 16V ( S85)
+10145	Diesel 1.2/1.4 (S85)
+10146	all models ( + solid disc )
+10148	2.0i 20V Turbo ( 120/166 Kw)
+10149	2.4i 20V ( 103/125 kW)
+10150	2.8i 24V Turbo T6
+10151	all models ( - 2.7i V6 Turbo )
+10152	all models (-2.7i V6 Turbo / 4.2 V8)
+10153	2.0i Turbo (L485/48L)
+10154	2.0i 16V Gti / S16 ( 120 KW)
+10155	3.0i V6 (B54M)
+10156	Turbodiesel 2.2 12V (B54G)
+10157	30.8 / 30.9 / 30.10
+10158	19 (all models - 16V)
+10159	19 16V
+10160	Turbodiesel 1.9 (55/66 KW - Automatic)
+10161	1.6i 16V (AT220) (74/81 KW)
+10162	1.8i 16V (AT221)
+10163	2.0i 16V (ST220)
+10164	Turbodiesel 2.0 (CT220)
+10165	1.6i 16V Automatic (100)
+10166	1.8i 16V GT (115)
+10167	1.8i 16V (115)
+10168	1.4i 16V (55 KW)
+10169	1.6i 16V ( TD01) Long body
+10170	all models (- 4WD)
+10171	1.0 (HC/SH)
+10172	1.0/i ( AA/AB44)
+10173	1.3/i ( AA/AB/AF/AH35)
+10174	1.6i 16V ( AH14)
+10175	1.8/i ( E32A)
+10176	Turbodiesel 1.8 ( E34A)
+10177	2WD SOHC engine
+10178	Diesel 1.9 ( BBOE)
+10179	all models ( - AWD / - XC)
+10180	100 1.6i 16V (100)
+10181	105 Turbodiesel 1.9 JTD (105)
+10182	2.0 NE/XE
+10183	3.2i V6 ( + ABS)
+10184	3.2i V6 ( - ABS)
+10185	1.6i 16V (DA1)
+10186	Turbodiesel 1.9 TDI (DA4)
+10187	1.6i 16V ( CA4A/CC4A)
+10188	1.6i 16V ( CB4A/CD4A)
+10189	1.3i 12V ( CK1A)
+10190	1.6 i.e. ( - ABS)
+10191	Turbodiesel 2.1 TBD/TDX ( L487/488)
+10193	2.0 GTS/RX (K489)
+10194	Turbodiesel 2.0 HDI (80 KW)
+10195	Coupe 1.4i (- ABS)
+10196	Turbodiesel 2.0 JTD
+10197	Turbodiesel 2.0 JTD (+ ABS)
+10198	2.0i 16V (+ ABS)
+10199	1800
+10200	(solid disc)
+10201	1.4i (+ ABS)
+10336	1.6i 16V ( 100)
+10202	Turbodiesel 2.0 Hdi (66 KW)
+10203	(vented disc)
+10204	1.2i (SBOA)
+10205	GTI VR6
+10206	Turdodiesel 1.9 JTD (105)
+10207	Turdodiesel 1.9 JTD
+10208	1.2i (75) / TD 1.7 (70)
+10209	Turbodiesel 1.9 / HPE
+10210	Turbo (R1345)
+10211	Diesel 2.4 (LN145)
+10212	Turbodiesel 2.4 (LN150)
+10213	2.4 (RZN168/173)
+10214	Turodiesel 2.4 (LN165/170)
+10215	GLX VR6
+10216	1.7 SDi
+10217	(W115)
+10218	4 Doors (SE 416)
+10219	TDi (66/81/85 KW)
+5707	M Sport; 330mm Front
+10221	(- Multilink)
+10222	1.0i (AA/AB44)
+10223	1.3i (AA/AB/AF/35)
+10224	3 Doors
+10225	2WD DOHC engine
+10226	4WD (- Turbo)
+10227	(W124)
+10228	1.2i (SBOA) (+ ABS)
+10229	Diesel 1.9 (SBOE)
+10230	1.0 - 1.1
+10231	(- ABS)
+10232	all models (+ ABS)
+10233	0.9 (F400)
+10234	1.1 (F401)
+10235	0.9 / 1.1
+10236	1.3i 16V (SN413)
+10237	1.6i 16V (TD01) Short body
+10238	1.6i 16V (P10E)
+10239	Diesel 2.0 (P10E)
+10240	Turbodiesel 2.0 Hdi (66/80 KW)
+10241	Turbodiesel 1.9 (66 KW)
+10242	Turbodiesel 1.8 (E34A)
+10243	4WD 2.0i (E38A)
+10244	2.0i 16V (E33A)
+10245	2.4i (E16A)
+10246	1.8i 16V (N11W) (- ABS)
+10247	Turbodiesel 2.0 (N1.) (- ABS)
+10248	1.8i 16V (N31W) (- ABS)
+10249	Turbodiesel 1.8 (N35W) (- ABS)
+10250	2WD (+ rear drum)
+10251	4WD (- ABS)
+10252	4WD (- elect. mirrors)
+10253	V6
+10254	(GL100) 3 Cyl
+10255	1.0 (G100) carburetor
+10256	1.0/I (G100)
+10257	1.3i 16V (G102)
+10258	Diesel/Turbodiesel 1.0 (G101)
+10259	(G100) 3 cyl.
+10260	1.8i 16V HPE
+10261	2.2i 20V Turbo
+10262	4.2i V8 32V (213/240 KW)
+10263	1.1-1.2 (- Germany)
+10264	2.0i 16V Turbo (113/136/147 KW)
+10265	Turbodiesel 2.2 16V TID
+10266	2.0i 16V Turbo (110/140 KW)
+10267	3.5i V6 24V (+ ABS)
+10268	Turbodiesel 3.0 TDI (+ ABS)
+10269	3.2i V6 24V (+ ABS)
+10270	Turbodiesel 2.5 TDI (+ ABS)
+10271	Turbodiesel 2.2 16V TDI (+ ABS)
+10272	3.5i V6 24V (UBS26) (+ ABS)
+10273	Turbodiesel 3.0 TDI (UBS73) (+ ABS)
+10274	3.5i V6 24V (- ABS)
+10275	Turbodiesel 3.0 TDI (- ABS)
+10276	3.2i V6 24V (- ABS)
+10277	Turbodiesel 2.5 TDI (- ABS)
+10278	Turbodiesel 2.2 16V TDI (- ABS)
+10279	3.5i V6 24V (UBS26) (- ABS)
+10280	Turbodiesel 3.0 TDI (UBS73) (- ABS)
+10281	Turbodiesel 1.7 (+ ABS)
+10282	all models (+ rear disc)
+10283	(+ Multilink)
+10284	all models (- HGT)
+10285	Turbodiesel 1.9 (55 KW)
+10286	101
+10287	750
+4013	318d
+10289	(E39) Touring
+10290	(E38) 4.0/4.4 V8
+4014	320d
+10292	1.6i 16V (K568)
+10293	1.8i 16V (K564)
+10294	2.0i (K56L)
+10295	Turbodiesel 1.9 Tdi (K56J)
+10296	Turbodiesel 1.9 (BAON)
+10297	2.0i 16V (RHD)
+10298	Turbodiesel 1.9 (DAON)
+10299	Turbodiesel 1.9 (SAON)
+10300	Turbodiesel 1.8 DI
+10301	3.0i V6 24V (B56V)
+10302	Turbodiesel 2.2 12V (B569)
+10303	(7" drum) (+ ABS)
+10304	1.3i (+ ABS)
+10305	1.4 / 1.7 (+ ABS)
+10306	1.6 (AC)
+10307	1.6 (CA4)
+10308	1.8 (AD)
+10309	2.0 (CA53)
+10310	2.0i (CA53/54)
+10311	2.0 (BA4)
+10312	2.0 (BA)
+10313	1.4 (+ ABS)
+10314	1,6
+10315	1,3
+10316	1.0/1.2/1.3 N
+10317	1.0/1.2
+10318	1,2
+10319	1,4
+10320	1.2/1.3/1.4
+10321	1.2i 16V (- ABS)
+10322	1.4i 16V (- ABS)
+10323	1.6i (- ABS)
+10324	1.6i 16V (- ABS)
+10325	Turbodiesel 1.7 (- ABS)
+10326	1.2i 16V (+ ABS)
+10327	(BM668)
+10328	(BM672)
+10329	(BM669)
+10330	(G460)
+10331	(BM460)
+10332	2.0i 12V TXI (B/L48BR/Y)
+10333	2.0i 12V TXI (K48R)
+10334	1.0-1.2 (K10-LK10)
+10335	(Canada application)
+10337	1.2i 16V ( 85)
+10338	Turbodiesel 1.7 ( 60/70)
+10339	2.9 VR6
+10340	GTi 8V / 16V
+10341	2.0i 16V (BD/BG) (+ABS)
+10342	1.8i 16V (BD) (+ABS)
+10343	2.2i 16V (BD/BG)
+10345	1.6i 16V (AT160)
+10346	( W168)
+10347	1.6i 16V (AT171) (+13" wheels)
+10348	2.0i 16V (ST171) (+13" wheels)
+10349	2.0 Diesel (CT170)
+10350	Turbodiesel 2.4 JTD (130)
+10351	1.4 16V (HW)
+10352	1.5i 16V (HW)
+10353	1.6i 16V (HW)
+10354	( C140)
+10355	1.0 (SK410)
+10356	1.6 Diesel
+10357	1.9 SDi Diesel
+10358	1.8 (55/66kW)
+10359	1.6 Turbodiesel
+10360	1.9 Turbodiesel (55/66kW)
+10361	1.4i 16V (+ABS)
+10362	2.2 12V Diesel
+10363	1.9 TDi (DA4)
+10364	2.0i 16V (EA2A)
+10365	2.5i V6 24V (EA5A)
+10366	2.0 Turbodiesel (EA6A)
+10367	2.0i 16V (EA2W)
+10368	2.5i V6 24V (EA5W)
+10369	2.0 Turbodiesel (EA6W)
+10370	1.6i 16V (CD4W)
+10371	2.0i 24V  ( E39)  (+ABS)
+10372	2.5i 24V ( E39)  (+ABS)
+10373	2.5TD ( E39)  (+ABS)
+10374	2.8i 24V ( E39) (+ABS)
+10375	2.8i 24V ( E39)  (+ABS)
+10376	( E39) (+ABS)
+10377	3.5i V8 ( E39) (+ABS)
+10378	4.4 V8 ( E39) (+ABS)
+10379	1.5 / 1.6
+10380	1.5 16V
+10381	1.9 SOHC
+10382	1.8 DOHC
+10383	1.9 DOHC
+10384	1.9 TDi Turbodiesel (55/66kW)
+10385	1.9 TDi Turbodiesel ( 66kW)
+10386	1.8i (55/66kW)
+10387	2.2i 16V (SVX10) +15" wheels
+10388	2.0i / 2.2i  ( 5cyl.)
+10389	1.9 TDi Turbodiesel ( 81kW)
+10390	1.6i (+ rear disc)
+10391	1.9 TDi Turbodiesel (+ rear disc)
+10392	1.8 8V / 2.0
+10393	1.9TDi Turbodiesel (+ rear disc)
+10394	2.4 JTD Turbodiesel (130)
+10395	1.7 Diesel
+10396	1.8i 16V HGT
+10397	1.9 Diesel (+ABS)
+10398	2.0 i.e. 16V
+10399	1.4i (+ABS)
+10400	1.8i 16V ( 96kW)
+10401	1.2i 16V ( 80)
+10402	1.9 Turbodiesel (solid disc)
+10403	1.7 Turbodiesel
+10404	1.6i (BAOF)
+10405	1.6i (EAOF)
+10406	1.6i (LAOF)
+10407	1.9 Turbodiesel
+10408	1.9 TDi Turbodisel ( 81kW)
+10409	2.2 E
+10410	2.3 E
+10411	S15
+10412	1.9 TDi ( 66kW)
+10413	(W168)
+10414	1.6i 16V (AT171) (+ 13" wheels)
+10415	2.0i 16V (ST171) (+ 13" wheels)
+10416	2.0 (CT170)
+10417	(C140)
+10418	(W124) 16V
+10419	W124 Turbodiesel
+10420	1.0i 16V
+10421	(BM901/2)
+10422	2.5 T-Diesel
+10423	2.4i (V21C-21W-41W)
+10424	2.5TD (V24C-42W-44W)
+10425	3.0i (V23C-23W-43W)
+10426	2.5TD (V42W-44W)
+10427	3.0i (V25W-45W)
+10428	1.8 (55/66 KW)
+4493	4.6 TURBO
+2031	2.4i 20V
+2043	SW 1.6 16V
+2044	SW 2.0 16V
+2045	SW 2.0 16V Turbo
+2047	S.W. 4x4 3.0 Turbo
+2048	A 160
+2049	A 190
+2050	1.6i Twin Spark
+2051	1.6i Twin Spark Veloce
+2052	1.9 JTD + ABS
+2053	2.0i Twin Spark + ABS
+2054	1.8i 16V + ABS
+2055	2.0i 16V + ABS
+2060	1.9 D
+2061	1.9 JTD
+2062	1.2 8V Cargo
+2063	1.9 D Cargo
+2064	1.9 JTD Cargo
+2065	1.2 16V 80
+2066	1.2 16V + ABS
+2067	1.6 16V Cargo
+2068	1.6 16V + ABS
+2069	1.9 JTD 80
+2070	1.9 JTD 115
+2071	2.4 20V Abarth
+2073	300L 2.4 Tdi + KOMBI
+2074	330L 2.4 Tdi + KOMBI
+2032	2.7i 16V ( RZN180/185 )
+2033	3.4i V6 24V ( VZN185 )
+2034	Turbodiesel 3.0
+2035	3.4i V6 24V ( VZJ90/95 )
+2036	Turbodiesel 3.0 ( KZJ90/95 )
+2037	S.W. 4 V6
+2038	S.W..4 Diesel
+2039	Diesel 1.9 ( BBOE ) + ABS
+2040	1.6i ( KAOF )
+2041	diesel 1.9 ( SBOE ) + ABS
+2042	Diesel 1.9 ( SAOR )
+2046	Wagon 2.5 16V
+2056	2.0i 16V Hpi
+2057	2.0 8V Hdi
+2075	300K 2.4 Tdi
+2076	300M 2.4 Tdi
+2077	350EF 2.4 Tdi
+2078	425EF 2.4 Tdi
+2079	350L 2.4 Tdi + KOMBI
+2080	330 2.4 Tdi
+2081	350M 2.4 Tdi + KOMBI
+2082	330M 2.4 Tdi
+2083	1.5 8V
+2084	2.0i 16V ( W203 )
+2085	2.0 CDi 16V ( W203 )
+2086	2.0 16V KOMPRESSOR ( W203 )
+2087	2.6 18V V6 ( W203 )
+2088	2.7 Cdi 16V ( W203 )
+2089	3.2 1.8V V6 ( W203 )
+2090	2.0 16V ( W203 )
+2099	Gear
+2100	2.0i 16V IDE
+2101	1.9 dCI 6 Gear
+2102	1.9 dCi 5 Gear
+2103	2.2 dCI
+2104	3.0 dCI
+2105	3.5 V6
+2106	2.0 16V Turbo
+2107	W
+2108	2 WD
+2109	1.3 GS
+2110	1600 C/T
+2111	Panel
+2113	A4 2.0
+2114	A4 1.9
+2115	2.0i 16V  4X2  (+ ABS)
+2116	1.6 LWB VAN
+2117	1.6 LWB WAGON
+2118	1.6 CHASS. CAB
+2119	1.8 4X4
+2120	2.0I SWB WAGON
+2121	2.0I LWB VAN
+2122	2.0i 16V ( + ABC)
+2123	2.0I 16V SWB VAN
+2124	2.0 TD  (+ ABS)
+2125	2.0I 16V SWB WAGON
+2126	2.0I 16V LWB VAN
+2127	2.3 D SWB
+2128	2.3 D LWB
+2129	2.4I SWB WAGON
+2130	2.4I LWB VAN
+2131	2.5 D SWB WAGON
+2132	2.5 D LWB VAN
+2133	2.5 D LWB WAGON
+2134	1.8i 16V  4X4
+2135	2.0TD
+2136	1.8i 16V (+ ABS )
+2137	1.8 TD (+ ABS)
+2138	2.0i 16V  4X4 ( + ABS)
+2139	1.8 16V (+ ABS)
+2140	W210
+2141	(W 203)
+2142	2.4 4x2
+2143	2.0i 16V
+2144	APV
+2145	Tds.Mod.( - Avant )
+2146	1.7i 4x4
+2147	1.7i 16V 4x4
+2148	(GTA)
+2149	(GTAL)
+2150	VR6
+2151	VR6 2.8
+2152	35.8
+2153	35.10
+2154	35.12
+2155	49.12
+2156	SW 4
+2157	1.4 Hdi
+2158	1.9 dCi 80 van
+2159	1.9 dCi 100 Van
+2160	1.9 dCi 80 Combi
+2161	1.9 dCi 100 Combi
+2162	1.9 dCi 80 Chass.cab.
+2163	1.4 Tdi
+2164	1.4i 8V HDI
+2165	1.4 16V Hdi
+2166	1.3 8V Duratec
+2167	1.4 16V Duratec
+2168	1.4 duratorq TDCi
+2169	1.8 Duratorq TDCi
+2170	200 kompressor
+2171	200 Cdi
+2184	2.0 Hdi eco
+2185	1.9 dCi 100 Chass.Cab.
+2186	1.7 Tdi
+2187	2.0 (D4D)
+2190	1.4 8V Hdi
+2191	1.6 16V Duratec
+2192	220 Cdi
+2193	240
+2194	320
+2195	1.9 DTi Double Cab.
+2197	310D
+2198	312D
+2199	412D
+2200	1.8 2WD
+2201	( cab./chassis )
+2202	2.3 2WD Diesel
+2203	Camioneta
+2204	250
+2205	1200
+2206	( R1362 )
+2207	( R1363 )
+2208	( R1366 )
+2209	SE Model
+2210	LE
+2211	Ghia 2.0i
+2212	Gti 2.0i
+2213	(R1350)
+2214	(R1351)
+2215	(R1354)
+2216	(R2350)
+2217	(R2354)
+2218	4WD (R1351)
+2219	4WD (R1354)
+2220	4WD (R1353)
+2221	Tds.Mod. 3.8 V6
+2222	(R1270)
+2223	(B/L 48 C/K/P/W)
+2224	(R1276)
+2225	(R1277)
+2226	(B483)
+2227	(B290/296/297-B29E/H/W)
+2228	(R1270)Turbodiesel
+2229	(B540)
+2230	(B541)
+2231	(B546)
+2232	(High load)
+2233	(B487)
+2234	(B488)
+2235	(L487)
+2236	(L488)
+2237	2.0 TDI
+2238	1.6i 16V 4x4
+2239	1.8i 16V 4x4
+2240	2.0i 16V 4x4
+2245	Liberty
+2248	2.5 TDI  V6  24V
+2249	4.2 V8 32V ( 210 KW)
+2250	2.4 D WB 2330mm
+2251	2.4 D WB 2590mm
+2252	2.4 D Bus WB.2590 mm
+2255	2.3 CS
+2256	1.9 TDI
+2257	2.5 V6 TDI
+2258	2.8i V6
+2259	1.8 T 20V
+2260	4.4i
+2261	4.6is
+2262	530d
+2263	2.0 Dti
+2264	3.2i V6
+2265	1.9 dCi
+2266	2.0i TiD
+2267	1.8t
+2268	2.0T
+2276	2.2 Turbo 20V S2
+2282	2.0i 16V V6
+2283	2.0i CDT
+2058	2.2 16V Hdi
+2059	3.0 24V V6
+2072	2.0 Di 16V
+2172	270 Cdi
+2196	2.0 16V Combi
+2241	2.0i 16V Turbo GT 4x4
+2242	2.0i 16V Turbo GT 555
+2284	2.0i 24V V6
+2285	1.8i 16V VVTLi
+2286	1.7 Cdi
+2287	2.0 CiTD
+2288	2.0 16V DiTD
+2289	2.0 DCT
+2290	ML 270 Cdi
+2291	ML 320
+2292	ML 230
+2293	ML 320 Cdi
+2294	1.2 Tdi 3L
+2295	1.8 TDCi 16V
+2296	1.9 dCi Rx4
+2297	2.0i 16V Rx4
+2298	E 200 KOMPRESSOR
+2299	E 220 Cdi
+2300	E 240
+2301	E 270 Cdi
+2302	E 320
+2303	E 320 Cdi
+2304	0.6 Turbo
+2305	0.8 Cdi
+2306	1.6 16V Gti
+2307	2.8i VR6 4Motion
+2308	2.8i 24V V6
+2309	2.8i V6 4Motion
+2311	1.5i DOCH
+2315	1.4 8V
+2316	3.5
+2317	3.2 L
+2318	( E46 ) Coupe/Cabriolet
+2319	( E46 ) Saloon/Touring
+2320	2.0i VTEC
+2321	2.4i VTEC
+2322	311 CDI
+2323	413 CDI
+2324	(W168) Turbodiesel
+2325	313 CDI
+2326	1.6 L
+2327	1.8 L
+2328	VR6 2.8 L
+2329	GLX 2.8 L
+2330	2.5 TDi GLS
+2331	2.5 TDi HPE
+2332	1.4 All Models
+2333	3500
+2334	2.4 4x4
+2335	2.4i 4X4
+2336	2.4i 4X2
+2337	2.5 D 4X4
+2338	RL
+2339	Type R
+2340	1.0L
+10432	1.5L
+2342	2000
+2343	2 Door
+2344	4 Cyl 1.5L
+2345	DX & Si
+2346	Si Only
+2347	3.2L V6
+2348	SE & Si Models
+2349	3.2L V6/ 12
+2350	4EX-W
+2351	4dw w
+2352	4wd w
+2353	4WD B2300
+2354	2.2 L
+2355	190 E
+2356	2.5L
+2357	16V
+2358	T (W123)
+2359	W115
+2360	(W123)
+2361	W124
+2363	Turbo Diesel
+2398	Non Turbo
+2399	5.90-12.92 w
+2400	out ABS
+2401	w/ out ABS
+2402	D22A
+2403	1.5L SOHC
+2404	2 Door 1.5L
+2405	3.0L SOHC
+2406	2.0L
+2407	8.9
+2408	GXE
+2409	GLE
+2410	D21
+2411	4WD w/DRW
+2412	Vented Disc
+2413	Solid Disc
+2414	All 2.0L
+2415	w/ Rear Drum
+2416	w/ Rear Discs
+2417	SOHC Engine
+2418	1.6L GXE
+2419	1.6
+2420	8
+2421	EX
+2422	AWD
+2423	SSE
+2424	AM
+2430	Hawaiian Only
+2431	GT 3 Doors
+2432	Gti 3 Doors
+2433	2wd 4 cyl. Sedan
+2434	V6 Coupe
+2435	FJ40
+2436	FJ60
+2437	FJ62
+2438	FJ160
+2439	FJ162
+2440	SRW
+2441	Rear Drum
+2442	1.8L G60
+2443	1.8L
+2444	2.8L G60
+2445	1.9L TDI
+2446	1.8L Gas
+2447	Diesel 1.9L Canada Only
+2448	4WD T100
+2449	1.9L Diesel
+2450	GL 1.9L Diesel
+2451	4 cylinder Gas
+2452	Gas
+2453	TYPE 3
+2454	4 Lug
+2459	DS
+2460	V6 Quattro
+2461	CS V6
+2462	CS V6 Quattro
+2463	Turbo(Gas)
+2467	Csi
+2468	L6
+2469	Series
+2470	Spider
+2341	131
+2471	150 Series
+2472	Lxi
+2473	4WD B2600
+2474	4WD B3000
+2475	4WD B4000
+2480	FX
+2481	DX & HX
+2482	DX Only
+2483	l & 2.0i Turbo
+2484	2.6L 4 cylinder
+2485	Sei Models
+2486	2wd V6 Sedan
+2487	V6 Wagon
+2488	SLC
+2489	CS Quattro
+2490	4.5 (W108)
+2491	(W111)
+2492	3.5 (W111)
+2493	6.3 (W109)
+2494	6.9 (W116)
+2495	260 Series
+2496	2.5L (W201)
+2497	(W201)
+2499	1.6L DOHC
+2502	1.9i TD (+ABS)
+2503	16v Twin Spark
+2504	2.0 T 16V
+2512	M5
+2513	M535i
+2514	Spirit
+2515	1.4 GT
+2516	1.4 Gti
+2517	27-31 Disco Solido
+2518	27-31 Disco Ventilado
+2519	1.1i Sistema BDX
+2520	Todos los modelos
+2529	Vti
+2530	DX 3 puertas
+2531	LX 1.6
+2532	Luv
+2533	B2000
+2534	2200
+2535	2300
+2536	2600
+2537	3000
+2538	4000
+2544	A45.10
+2545	49.10
+2556	io
+2557	2.5TD
+2558	QX 2.0i V6
+2559	2.8
+2560	3.3
+2561	Familiar
+2562	2.7D
+2563	2.7 TD
+2564	1.6GTi
+2565	2.0i Hdi
+2566	D 2.1
+2567	Coupe 2.2
+2571	Turbodiesel 2.2
+2572	1.9TDi
+2573	2.8D
+2091	1.7 Dti 16V
+2092	1.7 Di 16V
+2093	2.0 Hdi
+2094	1.8I 16V Gsi
+2095	1.9 dCi 8V + ABS 5 Gear
+2096	1.9 dCi 8V
+2097	2.0 IDE 16V
+2098	3.0 V6 24V
+2175	1.9 Di Van
+2176	1.9 Dti Van
+2177	1.9 Di Double Cab.
+2178	1.9 Di Combi
+2179	1.9 Dti Combi
+2180	1.9 Dti
+2181	2.2 Dti
+2182	2.5 D
+2183	2.8 Dti
+2269	Compact
+2270	Sedan / Touring
+2271	2.5 TD
+2272	2.8i
+2273	3.0i V8
+2274	2.9 TD
+2275	3.5i V8
+2277	2.8 Turbodiesel 4x2
+2278	2.8 Turbodiesel 4x4
+2542	40.8
+2543	40.10
+2574	2.0i 16v. Europeo
+2583	2.2 Liter
+2584	4 cyl. Eng.
+2585	3.0 Liter
+2586	6 Cyl. Eng.
+2587	Sedan - 1.8 Turbo
+2588	5 cylinder Engine
+2589	V6 Eng.
+2590	2.0 Liter Engine
+2591	2.3 Liter Engine
+2592	200 Turbo Quattro
+2593	3.0 L
+2594	Blazer
+2595	C10
+2596	5 Lug
+2601	Coupe & Sedan
+2602	Pick- up (4wd)
+2603	Tsi Turbo (2WD)
+2604	Tsi Turbo (AWD)
+2607	2.3i 20V Turbo
+2608	2.4i 10V
+2618	Cabriolet (W210)
+2619	Cabriolet (W124)
+2620	(W124) Coupe
+2621	(w124) Sedan
+2622	(W210) Coupe
+2623	(W210) Sedan
+2624	ESP
+2625	1.8L (ES)
+2626	Van & Wagon
+2627	2WS
+2628	4WS
+2629	GTX
+2379	(W163)
+2644	CDI Turbodiesel
+2645	(W112)
+2646	2.8 (W109)
+2647	4 Cylinder & 6 Cylinder & 8 Cylinder
+2648	2WD Turbo
+2649	D32A & D38A
+2650	D31A
+2651	1.5L 2 Door
+2652	1.5L 4 Door
+2653	1.8L 4 Door
+2654	1.8L 2 Door
+2655	3.5L DOHC
+2659	720 & D21
+2670	GTS
+2671	ST
+2672	GTS COUPE
+2673	4 Cylinder 4WD
+2674	6 Cyl. 4WD
+2675	SLC 1.8L
+2676	SLC 2.8L
+2677	Diesel 1.9 Canada Only
+2678	2.0L Gas
+2679	8V GTI
+2680	GL 1.9L Turbodiesel
+2681	GLS 2.0L
+2682	2.0L 4 Cylinder
+2683	1.8L Turbo
+2684	DL
+2685	GLT
+2686	2.4 JTD
+2694	2.4 TD
+2695	3.0i.e
+2696	Coupe 2.0i
+2697	Coupe 2.4i
+2698	Coupe 3.0i.e
+2699	Kombi 2.0i
+2700	Kombi 2.4i
+2701	Kombi 2.4 JTD
+2702	Kombi 3.0i.e
+2703	4.0i V8
+2704	4.4i V8
+2705	3.9TD
+2706	5.0i V12
+2707	5.4i V12
+2708	(E31)
+2709	1.9 TD 75
+2710	1.9 TD 100
+2711	1.9 JDT 100
+2712	1.9 JTD 105
+2713	1.9 JDT 105
+2714	Kombi 2.0i 20V
+2716	1.5 Turbodiesel
+2718	2.0 Sdi
+2719	1.6 16V FSI
+2720	1.4i 16V FSI
+2721	2.0 16V FSI
+2724	2.2 Turbo S4
+2725	4.2 V8 S4
+2726	2.5 TDi V6
+2727	2.8i 30V V6
+2730	4.2i 40V V8
+2731	1.9 TD Automatic
+2732	3.0i 24V V6 Activa
+2733	1.6i 16V 100 Automatic
+2737	190
+2738	190 Long
+2739	2.0 Turbo
+2740	1.8 TD
+2741	2.0i 4x4
+2742	2.0 GLS
+2743	2.0i Turbo 4x4
+2744	2.0i 16V GL
+2745	2.0i 16V GL 4x4
+2746	2.2i 16V 4x4
+2747	2.5i 16V 4x4
+2748	2.0i 16V LX 4x4
+2751	2.4i 20V Turbo R
+2752	2.0i 20V Turbo R
+2753	Plus
+2754	GTS 1.0
+2755	GTS 1.6
+2756	1.8 GTS
+2764	TFR
+2765	(+ rear drum)
+2766	(GD) + rear drum
+2767	Diesel 2.4 Syncro (4wd)
+2768	1.1 ( - ABS)
+2769	Truck
+2770	2.8 TD
+2771	2.0 CDT
+2779	SJ 413
+2780	SL
+2781	Sli
+2783	3 Door GA & GL
+2801	(E36) Cabrio
+2802	(E36) Cabriolet
+2804	(E36) Touring
+2805	(E36) Saloon
+2806	(E36) Coupe
+49	(E36) Compact
+2816	A-4
+2817	2 LT
+2818	1.8 LT
+2819	GLS 2LT
+2832	4WD Turbo(-ABS)
+2844	1.4 Cabrio
+2845	1.4 SW
+2846	Station Wagon(-ABS)
+2850	1.2i 16V S.W. (-ABS)
+2851	Turbodiesel 2.0 16V (60kW) Saloon
+2852	all models + rear drum
+2853	1.8i/16V (-ABS)
+2854	1.6i/1.8i (-ABS)
+2855	all models (-ABS)
+2856	(488)
+2857	(B290)
+2869	Pick-up(4-door)
+2870	Pick-up (1/2 ton.)
+2871	Automatic 1.4S
+2872	Automatic 1.6N
+2112	VAGONETA
+2312	2.9 TD 142 KW
+2313	3.5i V8 175 KW
+2314	3.5i V8 173 KW
+10431	2500
+2476	DX & LX
+2364	(W 126)
+2365	(W 116)
+2366	4.5
+2367	(W108)
+2368	W108
+2369	(W 111)
+2370	(W113)
+2371	E 4-Matic
+2372	(W 123)
+2373	(W 140)
+2374	126
+2375	(W 109)
+2376	(C124)
+2377	(R107)
+2378	(W116)
+2498	5 Doors
+2521	1800 Dynamic
+2522	LX
+2523	(Copa baja)
+2524	Corta
+2525	Larga
+2526	2.0i 16V4x2
+2527	(Opel Aleman)
+2528	Chevy-500
+2539	2.0i 8V
+2540	2.2i 8v
+2541	S-10
+2548	(W203)
+2549	R107
+2550	W202
+2551	A 140
+2552	R170
+2553	311
+2554	313
+2555	314
+2575	Turbodiesel 1.8 Tdi
+2576	2.3i 5V
+2577	2.0i 16v (BC/BF5)
+2578	0.8 GA
+2579	4 Runner
+2580	3.4i V6 24V
+2581	2.0 GTI
+2612	LX (+ ABS)
+2613	3.2L 6 Cyl.
+2614	2.3 L
+2615	2.6L
+2616	County
+2617	County LWB
+2642	(W124) 24V
+2658	2WD 4 Cylinder
+2663	1.3L
+2664	Gordini Sedan
+2665	Sportwagon
+2668	2wd  Coupe
+2669	4wd Coupe
+2715	3.0 24V TiD
+2735	2.0 D
+2785	Squareback
+2828	2WD Turbo(-ABS)
+2830	2WD Turbo D32A
+2838	Syncro
+2839	700
+2840	900i
+2847	Cabrio 1.4
+2848	Cabrio 1.6
+2849	1.2i 16V Saloon(-ABS)
+2873	Cabriolet 1.4
+2874	Cabriolet 1.6
+2875	1.6-1.8
+2891	2.2 (100kw)
+2892	1.8i 8V
+2893	0.7 Turbo
+2897	2.5 dCi 135
+2898	2.0i 16V 120 Van
+2899	2.0i 16V 120 Combi
+2901	2.5 dCi 135 Combi
+2902	2.5 dCi 135 Chass Cab.
+2903	2.0i 16V 120 Chass Cab.
+2904	3.2 24V V6
+2905	1.7 Di
+2906	1.7 Dti
+2907	2.2i 16V Dgi
+2908	2.2 16V Dgi
+2909	3.0 V6 CDTi
+2910	1.7 CDTi
+2911	2.0 Di
+2912	V6 4Lug
+2917	1.6L Engine
+2919	G15
+2920	19 8 V
+2921	350 2.4TDi
+2931	2WD V6
+2932	1.8i Wagon GT
+2933	Turbo & Convertible
+2934	Hatchback GSI & 4 Door Notchback
+2935	2.2L Coupe
+2936	2.2L Sedan
+2938	Sedan 2.5L
+2945	1.5i Ti
+2946	1.7 Quadrifoglio
+2947	1.4i 4x4
+2948	1.5 4x4
+2949	2.0i Quadrifoglio
+2950	2.0i Turbo Q4 4x4
+2951	1.9 16V JTD
+2952	2.0 JTS
+2973	(E46)Coupe
+2975	Roadster Motor 2.8L 24V
+2980	C-20
+2990	S-10 2wd&4wd
+3006	2.4i 16V (TCR11/21)
+3010	Cabrio
+3013	V8 4,7L
+3014	V6 3,8L
+3015	V8 5,0L
+3021	C1500
+3024	2.2D
+3025	2.4D
+3026	2.4i Hardtop (RJ70)
+3027	2.4i FRP Top (RJ73)
+3028	2.4D (LJ70)
+3029	2.4TD (LJ70/73)
+3030	2.4TD Hardtop (LJ70)
+3031	2.4TD FRP Top (LJ73)
+3032	2.2TD
+3033	2.4i 16V Xli
+3034	2.4i 16V Xli 4x4
+3035	2.4i 16V Gli
+3036	2.4i 16V Gli 4x4
+3037	400
+3038	600
+3039	Spider & Wagon
+3040	1.9L SOHC
+3041	VI
+3042	VII
+3043	VIII
+3050	G3500
+3059	R21
+3066	2500 Series
+3067	2.2D 4x4
+3068	2.2TD 4x4
+3069	2.3 4x4
+3070	2.3TD
+3071	2.8TD 4x4
+3072	3.0i Dti 16V
+3073	3.1TD 4x4
+3074	3.2i 24V V6 4x4
+3075	3.5i 24V V6
+3077	1.6i 16V FSI
+3078	1.9 Sdi
+3097	RZH103
+3101	EX e SE
+3102	SE & LX
+3107	1.5L & 1.6L
+3109	1500 VX
+3110	1600 Si
+3115	1.0i Van
+3116	1.0i Pick-Up
+3117	1.0i Mini Bus
+3118	1.9 Syncro
+3119	1.6 TD Syncro
+3120	2.1 Syncro
+3121	3.5i V6
+3122	1.4 CiTD
+3123	1.6 16V VVTi
+3124	1.8 16V VVTi
+3125	2.4 16V VVTi D4
+3126	2.0 16V VVTi D-4
+3127	1.1i 12V
+3128	2.4i 16V 4x4
+3129	2.5 TD 4x4
+3130	2.0i 16V RAV4
+3141	1.6i Classic
+3148	1.8L SOHC & 1.5L DOHC Eng.
+3149	2WD DOHC Eng.
+3150	All 4WD
+3168	4WD K1 2 Door
+3169	4WD K1 4 Door 5.7 V8
+3170	4WD 4 Door
+3171	4WD 2/4 Door 5.7
+3172	4WD Full Size
+3177	L100
+3178	L200
+3179	L300
+3180	LW200
+2173	320 Cdi
+2174	2.2 Di
+2188	2.2i 16V
+2189	1.8i 20V 16 in wheels
+2722	1.6 TDI
+2723	1.9 TD
+2757	2.0 SLX
+2758	2.0 16V Twin Spark
+2759	A
+2760	1.3 8V
+2761	1.6 8V
+2772	2.0i 16V Turbo LPT
+2773	2.3i 16V Turbo LPT
+2774	2.5i Automatic
+2775	2.5 Tdi Automatic
+2776	2.5 Tdi Synchro
+2777	2.5i Synchro
+2778	2.8i V6 Automatic
+2991	Austero
+3017	1.6L L4
+3052	C25
+3098	RZH113
+3108	1500 CX
+3181	LW300
+3185	G2500 Van
+3186	G3500 Van
+3191	2.3D
+3196	T100
+3199	(W220)
+3200	1.6L E
+3201	1.6L XE
+3202	2.0L SE
+3203	2.0L R
+3208	TYPE-S
+3209	Cabriolet - 1.8 Turbo
+3210	V 8
+3211	20 Valve
+3217	RWD
+3218	Classic
+3219	2WD Van
+3220	2WD 2 Door
+3221	2WD 2Door
+3222	2WD 4 Door
+3223	1/2 Ton 4WD
+3224	LIGHT
+3225	2.0i 16V (SV25)
+3226	Pick-Up Racing
+3227	V 8 Light
+3228	SGL
+3229	Herald
+3230	0,9L
+3231	MK I / II / III / IV
+3232	5.3L V8
+3233	4.2L 6 Cyl
+3234	VITESSE
+3235	6.0
+3236	3.4 L
+3237	Turbodiesel 1.9 (B/C/L 53 T/K)
+3238	Diesel 1.9 (B/C/L53J)
+3239	3.8L
+3240	CDI
+3241	TR4
+3242	FULL
+3243	1.0 (Supercharger)
+3244	416 CDI
+3245	316 CDI
+3246	5.6
+3247	1.6 16V SFI
+3248	E60
+3249	(E60)
+3250	1.6 16V HdiF
+3251	116i
+3252	120i
+3253	520 i
+3254	1.7 Ctdi
+3255	E-Type
+3256	4.2-40V V8
+3257	2.0i 20V FSI
+3258	2.4i 30V V6
+3259	1.8Q
+3260	2.0 Turbo FSI
+3261	3.0 V6 Tdi
+3262	3.2 V6 FSI
+3263	2.4i 24V
+3264	2.7 V6 Tdi
+3265	4.0 SE
+3266	4.6 HSE
+3267	G6
+3268	COBALT
+3269	MGB
+3270	V6 - 4.0L
+3271	3500 (4WD)
+3272	3/4 Ton (4WD)
+3273	XL 3/4 Ton
+3274	XL 3/4 Ton (4WD)
+3275	1.3 6V
+3276	CLASS 3
+3277	W3500
+3278	2.4 16V
+3279	3.2i V6 24V
+3280	SC
+2582	2.8 VR6
+2599	Sedan & Wagon
+2600	GTC & GTS
+2606	1.4 D
+2609	Jimmy
+2610	Jimmy (4wd)
+2611	C15
+2630	1.6L DX
+2631	1.6L LX
+2632	2.0L Engine
+2633	2WD B2000
+2634	2WD B2200
+2635	2WD B2300
+2636	2WD B2600
+2637	2WD B3000
+2638	2WD B4000
+2639	(W124) Cabriolet
+2640	2.3L (W201) 16V
+2641	2.6L (W201)
+2656	2WD Wagon
+2657	4WD Wagon
+2666	2.2L Engine
+2667	1.8l Engine
+2693	Wagon 4 Cylinder
+2728	3.7 V8 40V
+2729	4.2i V8 32V
+2734	3.0ie 24V V6
+2736	2.0 DiTD
+2762	1.3i 16V 2WD
+2763	1.3i 16V 4WD
+2782	County Clas.
+2784	Fastback
+2787	2WD 2200
+2788	2WD 2300
+2789	2WD 2600
+2790	2WD 3000
+2791	2WD 4000
+2792	Quattro 2.2L
+2793	1.8 Gas
+2794	8 Cylinder
+2795	Somerset Regal
+2796	TE (W124) 16V
+2797	Turbodiesel (W124)
+2798	328 ic
+2803	TDi
+2808	2.8L 24V
+2809	Roadster Motor 2.0L 24V
+2810	Roadster Motor 2.1L 24V
+2811	1.4 Sport
+2812	1.6 16V (GS)
+2814	1.6L 16V
+2815	2.5 V6
+2824	EX(all models)
+2825	LX(all models)
+2826	DX
+2827	SE
+2829	2WD Turbo(+ABS)
+2831	2WD Turbo D38A
+2858	(B296)
+2859	296
+2860	297-B29E
+2861	(H)
+2862	(488-L487)
+2863	(L 48 C)
+2864	P
+2865	(B297- B29E)
+2866	all models (B)
+2867	all models C
+2868	all models (S40)
+2885	1.8(55 KW)
+2886	1.8 (66 KW)
+2887	Sedan(-GS)
+2888	1.6i 16V Twin Spark(77KW)
+2889	1.6i 16V Twin Spark(88kW)
+2890	2.0i JTS 16V
+2914	N
+2915	XBODY
+2916	(JBODY)
+2918	FWD
+2922	4 Cylinder V6
+2923	(T210)Wagon
+2924	4-Matic(W124)
+2925	4-Matic(W124)Turbodiesel
+2927	4 Cylinder & 6 Cylinder
+2928	8 in wheels
+2929	E36
+2930	328ic
+2937	4 Cylinder Coupe
+2939	Sedan 2wd
+2953	2.0 Twin Spark
+2954	2.0 Super Twin Spark
+2955	2.0 V6 Turbo
+2243	2.4i D WB. 2330mm
+2244	2.4i D WB. 2590mm
+2247	3.7i V8 40V
+2253	2.3i 20V Turbo T5
+2254	2.4 Tdi D5
+10430	1.6I 4WD VTEC
+2310	1.6i 2WD
+2660	Hatchback
+2380	(R129)
+2381	(C126)
+2382	E 200
+2383	Wagon (T210)
+2384	Cabriolet
+2385	Coupe & Wagon
+2386	(W210)
+2387	Long Wheelbase
+2388	also 6.95
+2389	(T210) S.W. Wheelbase 345cm
+2390	(W124) Wagon
+2391	(W)
+2392	Cabriolet &Coupe Sedan to Ch B862121
+2393	(W210) Cabriolet & Coupe Sedan
+2394	Coupe Sedan
+2395	 Wagon from Ch
+2396	(R170)
+2397	1.8L DOHC
+2464	(E36)
+2465	E21/ E30
+2466	E30
+2477	328Ci
+2478	(E46)
+2479	(W126)
+2500	1.9TD
+2501	1.8i Twin Spark
+2505	2.5i V6
+2506	TD 2.5
+2507	TD
+2508	2.0i T
+2509	IE
+2510	IE 16V
+2511	1.9
+2546	B
+2547	500
+2568	GTA
+2569	Diesel 2.1 TD
+2570	GTD
+2597	Coupe & Convertible
+2598	K
+2605	Midsize
+2643	24V
+2661	2 Door Hatchback
+2662	4 Door Notchback
+2687	Coupe 2.5L
+2688	2WD Coupe
+2689	15 in wheel
+2690	SVT
+2691	9 in wheel
+2692	Front Caliper
+2799	SERIES VAN
+2800	4 4 2
+2807	(E46) Saloon
+2820	Aeroback
+2913	Sedan Turbo
+2940	2.0L 4 Cylinder Gti
+2956	3.0i V6 Quadrifoglio
+2957	3.0i 24V V6 Q4 4x4
+2974	Guayin
+3020	1.3 GA
+3111	3.0 24V V6 Dci
+3112	3.5i 24V
+3113	1.7 TD
+3114	2.0 Dti 16v
+3147	3.2L V6 Eng.
+3190	4.3
+3212	Touring (E36)
+3213	Touring (E46)
+3214	M Series
+3215	(E30) Convertible
+3216	(E38)
+2960	320i(E36) Touring
+2961	320i(E36)Cabrio
+2962	320i(E36)Coupe
+2976	1/2 Ton F-100 2wd
+2977	1/2 Ton F-150 2wd
+2978	1/2 Ton E-100
+2979	1/2 Ton E-150
+2981	3.1L
+2982	Sunfire
+2983	Grand AM
+2984	Pop
+2985	Joy
+2986	Swing(S/Tasa)
+2987	Swing
+2988	Monza
+2989	Grand Prix
+2992	1.8 Sport
+2993	1.8 Convenient
+2994	1.8 Comfort
+2996	1.8V Turbo
+2997	A31.8
+2998	A3
+2999	A4
+3000	A3 GTI 2L
+3001	A3 GLS 2L
+3002	1.8 GTI Turbo
+3003	A4 Vr6
+3004	1.8 Turbo
+3005	A4 2.0L
+3007	1.5 dCi
+3008	1.5 dCi 65
+3009	1.5 dCi 80
+3011	1.4i VTR
+3012	1.6i 16V VTR
+3016	GTI 2T
+3018	3.0 V6 30V
+3019	4 WD Off Road
+3022	2.0 D 4x4
+3023	2.4D 4x4
+3044	G10
+3045	2WD 1 Ton
+3046	1/2 TON
+3047	1500 2WD
+3048	G1500 Van
+3049	3/4 TON
+3051	C20
+3053	C2500
+3054	8 Lug
+3055	Vista
+3056	1.6 (AT151)
+3057	1.8i (ST150)
+3058	Diesel 2.0 (CT150)
+4968	Paraf. M14x1,5mm
+3061	1 TON
+3062	1.0L & 4Dr. 1.3L
+3063	2 Dr. 1.3L
+3064	1.0L & 4 Dr. 1.3L
+3065	1500 Series
+3076	1.4 TDCi
+3080	E 230
+3081	E 250 D
+3082	E 250 TD
+3083	E 280
+3084	E 280 4-Matic
+3085	E 300 TD
+3086	E 320 4-Matic
+3087	E 420
+3088	E 430
+3089	E 430 4-Matic
+3090	200
+3091	230
+3092	230 TD
+3093	280
+3094	108D
+3095	110D
+3096	113(BM638)
+3099	2.0i 16V (SXA10)
+3100	2.0i 16V (SXA11)
+3103	Hatchback& Sedan 4 Cyl.
+3104	EX 1600
+3106	2.0i 16V Turbo Aero
+3131	1.6 Activematic
+3132	1.6 CiTD
+3140	2.4 Tdi
+3162	European
+3163	(W140) Turbodiesel
+3164	2.5L Turbo (W201)
+3165	(W123) Sedan
+3166	Brakes
+3173	Heavy Duty
+3174	2.5TD 4X2
+3175	SUPER DUTY
+3176	GL
+3182	Mini Van
+3183	Mini Ram Van
+3184	K10
+3189	Avant Quattro
+10433	4.9
+2362	W114
+2425	1.7L
+2426	2.0L Front
+2427	Ch 6010842
+2428	13 in wheels
+2429	2 Doors RS
+2455	Quattro
+2456	4E
+2457	5E
+2458	5+5
+3281	Aro 14 polegadas
+3282	Aro 15 polegadas
+3283	Aro 16 polegadas
+3284	59.12
+3285	70.12
+3286	70.13
+3287	1.9 TDI 16 Wheels
+2246	2.0 GLS/E
+2279	5.2 4x4 Limited
+2280	5.9 4x4 Limited
+2281	1.8 16V WTL i
+2717	2.3i 16V Aero
+2749	2.5i 4x4
+2750	2.5i 4x4 Outback
+2841	1.4i 12V (+ABS)
+2842	Diesel 1.9 (+ABS)
+2843	Turbodiesel 1.9 JTD(105)
+2894	2.0i V6
+2895	2.0i 16V 120
+2896	(W124) Turbodiesel Wagon
+2995	2WD&4WD
+3288	1.9 TDI 17 Wheels
+3289	2.0 16 Wheels
+3290	2.0 17 Wheels
+3291	2.5 TDI 16 Wheels
+3292	2.5 TDI 17 Wheels
+3293	3.2 V6 16 Wheels
+3294	3.2 V6 17 Wheels
+3295	2.2 Hdi
+3296	(E32)
+3297	FWD/AWD
+3298	2.0i 16V CRDI
+3299	4.0 32V V8
+3300	4.0i 32V V8 Supercharger
+3301	3.2i 32V V8
+3302	(E65)
+3303	(E66)
+3304	11-15
+3305	29-33
+3306	1000; 1500
+3307	290-330
+10434	FORMULA RENAULT ARGENTINA
+3308	SSR
+3309	2.8 Turbodiesel
+3310	3.0 Turbodiesel 4x4
+3311	14 inch wheel
+3312	15 inch wheel
+3313	SW 4 3.0D
+3314	2.5 4x4 Turbo
+3315	SW 4 3.0 Turbo
+3316	Pre Runner
+3317	16 inch wheels
+3318	17 inch wheels
+3319	Turbodiesel 2.2 CRD
+3320	2WD Super Duty
+3321	SUPER DUTY 4WD
+3322	4.2
+3323	5.3 V12
+3324	3.6
+3325	(W211)
+3326	(C203)
+3327	(C209)
+3328	(E61)
+3329	1/2 Ton 2WD
+3330	EX/SE/LX
+3331	(E87)
+3332	all models Syncro
+3333	all models 4motion
+3334	Motorhome Chassis
+3335	All models 16 inch wheels (- Avant Q.)
+3336	All models 15 inch Wheel (- Avant Q.)
+3337	1.7i 16V (RN)
+3338	2.0i 16V (RN)
+3339	Wagon 2.8
+3340	Wagon 2.4
+3341	(C120)
+3342	(S10)
+3343	2.4 2WD(-3rd seat mod.)
+3344	(C130)
+3345	(C130/230)
+3346	(C31/32)
+3347	1.8i 16V (XA2)
+3348	2.0i 16V (XA2)
+3349	2.0 16V Tdi D-4D (XA2)
+3350	(N12) Mot.E16
+3351	(B11)
+3352	LS
+3353	LT
+3354	GS
+3355	SS
+3356	2.7 24V
+3357	16V CRDi
+3358	2.2 CD Ti
+3359	6.1 SRT8
+3360	G6 3.5L
+3361	G6 3.9L V6
+3362	CX
+3363	CXL 3.8 L V6
+3364	W220
+3365	3.0 16V
+3366	Coupe SE
+3367	5.3
+3368	4.7i V8 32V
+3369	Turbodiesel 2.2 16V dCI
+3370	Turbodiesel 1.4 TDI
+3371	2WD 6cyl
+3372	Coupé/Liftback (5S-FE engine)
+3373	Liftback GTS
+3374	GT (5S-FE engine)
+3375	S.W
+3376	2.7i 30V V6 Turbo
+3377	2.0i 24V
+3378	2.7i 30V V6
+3379	3.0i 30V V6
+3380	2.7L V6
+3381	4.2L V8
+3382	3.0 V6 12V
+3383	1.5i 16V (N16) (66 KW + ABS)
+3384	1.5i 16V (N16 72 KW)
+3385	1.8i 16V (N16)
+3386	Turbodiesel 2.2 Di (N16)
+3387	2.0i 16V (P11E) 110 KW
+3388	2.0i 16V (P11E) 103 KW
+3389	Turbodiesel 2.0 (P11E)
+3390	1.6i 16V (WP11)
+3391	1.8i 16V (WP11)
+3392	2.0i 16V (WP11) 85 / 96 / 103 KW
+3393	Turbodiesel 2.0 (WP11)
+3394	1.8i 16V (P11E)
+3395	Coupe ST (4A-FE engine)
+3396	1.3 (EE90)
+3397	(-GTI)
+3398	2.4 D5
+3399	2.5i 20V T5
+3400	D22A Model
+3401	(+ - ABS)
+3402	D27A model
+3403	1.8L Eng
+3404	2.0L Eng
+3405	4WD&FWD exc.Hybrid
+3406	2.0D4-D
+3407	2.4i 16V VVT (ACR30)
+3408	3.0i 24V (MA70)
+3409	3.0i 24V (MA70) ABS
+3410	3.0i 24V Turbo (MA70)
+3411	3.0i 24V (ABS)
+3412	4.8is
+3413	2.5 4V
+3414	2.5 24V
+3415	PLUS 1.6
+3416	2.7L
+3417	SRT-4
+3418	3.7 V6
+3419	2.0 16V Hdi
+3420	V8 / V8 Light
+3421	2.4i 16V
+3422	(W2002; W203)
+3423	(R170, R171)
+3424	(W163, W164)
+3425	(W 163)
+3426	(W 124, W 211)
+3427	(W 211)
+3428	(W140, W215)
+3429	(W140, W220)
+3430	MK3 ©
+3431	2.0i 16V FSI
+3432	Turbodiesel 1.9 TDI (74 KW)
+3433	Turbodiesel 1.9 TDI (96 KW)
+2813	JUNIOR
+3434	RX4
+3435	ESV
+3436	1500 HD 2WD
+3437	1500 HD 4WD
+3438	1500 HD
+3439	(C215)
+3440	Stripped chassis
+3441	1.3 Multijet 16V 75
+3442	1.3 Multijet 16V 90
+2833	(+anti skid)
+2834	(cab./chassis)
+2835	2WD(Z24)
+2836	2.0 4 cyl.
+2837	VR6(all models)
+2876	1.9 Tdi 15 in wheels
+2877	2.5 dCi 100 Van
+2878	2.5 dCi 115 Van
+2879	3.0 dCi 135 Van
+2880	2.2 dCi 90 Combi
+2881	2.5 dCi 115 Combi
+2882	2.0i 16V JTS
+2883	IDEA
+2884	1.3 JTD
+2900	2.5 dCi 135 Van
+2926	4-Matic
+2941	1.6 D
+2942	3.1 D
+2943	3.5 D
+2944	1.4S
+2958	1.8 20V Turbo Quattro
+2959	1.8 20V Quattro
+2963	(E46)Sedan
+2964	(E36)Sedan
+2965	325td
+2966	325tds(E36)
+2967	Roadster Motor 2,0 LTS 24V
+2968	Coupe 325td
+2969	Coupe 325 tds(E36)
+2970	320i(E46)Sedan
+2971	323i(E46)Sedan
+2972	325tds(E36)Touring
+3079	LWB
+3105	V-TEC
+3133	2.0i 16V LWB
+3134	2.0i 16V SWB
+3135	2.5 TD LWB
+3136	2.0i 16V 4X2
+3137	2.4i 16V 4x2
+3138	2.5 TD 4X2
+3139	E 290 TD
+3142	LX 1500
+3143	DX & HF
+3144	Si & 1600Si
+3145	Base
+3146	SH
+3151	MP3
+3152	ES
+3153	ES 2.0L
+3154	MP3 2.0L
+3155	Truck & Van
+3156	Gas Engine
+3157	(W140)
+3158	(W215)
+3159	Coupe & Cabriolet
+3160	Sedan (W124)
+3161	Sedan (W210)
+3167	G60
+3187	Suburban
+3188	1.6EL (Canada)
+3192	EXT
+3193	1500 4WD
+3194	XL 1/2 Ton
+3195	XL 1/2 Ton 4WD
+3204	(E36) Convertible
+3443	1.2 8V
+3444	1.9 Multijet 8V 120
+3445	1.3 CDTi
+3446	1.9 Multijet 8V 130 Sport
+3447	CTS
+3448	2.2i V6
+3449	2.0i 16V (VTR / VTS)
+3450	4-2.3L F/inj. (16V) DOHC (D)
+3451	V6-4.0L F/inj. (X)
+3452	4-2.3L F/inj. (D)
+3453	4-2.5L F/inj. SOHC ( C )
+3454	V6-3.0L F/inj (12V) SOHC (U)
+3455	4-2.3L F/inj. (16V) DOHC
+3456	4-2.5L F/inj. ( C )
+3457	V6-3.0L F/inj.  ( U )
+3458	V6-4.0L F/inj. (12V) SOHC
+3459	V6-4.0L F/inj. OHV (X)
+3460	4-2.3L F/inj. ( D )
+3461	V6-4.0L F/inj.
+3462	V6-3.0L. DOHC VG30DE
+3463	V8-4.5L F/inj. DOHC VH45D
+3464	V8-4.5L F/inj. DOHC VH45DE
+3465	V10-6.8L F/ inj.(20V) (S)
+3466	V10-6.8L F/inj.(S)
+3467	V8-5.4L F/inj (16V) SOHC (L)
+3468	V6-2.8L (T)
+3469	V6-3.2L (24V) DOHC LA3
+3470	V6-3.0L
+3471	V8-4.6L (32V)
+3472	(R129, R230)
+3473	VTR
+3474	1.6-16V+ESP
+3475	1.6i-16V VTR (90 - 110)
+3476	2.0 HDiF-16V VTR
+3477	1.4i-16V
+3478	2.0HDiF-16V VTR
+3479	2.0 HDiF-16V
+3480	4-2.3L
+3481	V6-6.0L
+3482	V6-4.0
+3483	Sportback quatro
+3484	3.2 V6 24V
+3485	V6 - 3.5L
+3486	R50
+3487	2.5 20V
+3488	V6-3.4L
+3489	4-2.4L 16V
+3490	4-2.2L 16V
+3491	V6 - 3.5L 24V
+3492	1.1 CRDi
+3493	1.6i-16V LX
+3494	1.6i-16V EX (ABS)
+3495	2.5 CRDi
+3496	3.5i-24V V6
+3497	2.4i-16V
+3498	2.9 CRDi
+3499	2.0 CRDi
+3500	2.3L L4 Touring
+3501	Grand Touring
+3502	4-1.5L
+3503	1.8L 16V
+3504	2.0L 16V
+10435	3.5L V6
+3505	3.3L V6
+3506	2500 Series ½  ton
+3507	335i
+3508	335Ci
+3509	335Xi
+3510	335CXi
+3511	328Xi
+3512	530 i
+3513	550i
+3514	650 Ci
+3515	750 i
+3516	760 Li
+3517	1.4-16V TSI
+3518	1.6i-8V
+3519	1.6i-16V Fsi
+3520	2.0-16V Fsi
+3521	2.0-16V Tdi
+3522	WRX
+3523	WRX STI
+3524	1.6 HDiF-16V
+3525	2.0HDi
+3526	1.6 Hdi
+3527	2.0 CDTi
+3528	3.3 V6
+3529	2.5 8V
+3530	60.12
+3531	50.12
+3532	1.5CRDi
+3533	2.0CRDi
+3534	K2700 4X2
+3535	3.4L V6
+3536	2.5 R5 Tdi
+3537	5.0 V10 TDI
+3538	S,Turbo
+3539	3.7 Quattro
+3540	4.2 Quattro
+3541	3.0 TDI Quatro
+3542	4.0 TDI quatro
+3543	1.5 CRDi
+3544	1.6 CRDi
+3545	2.0i 16V CVVT
+3546	2.0 CRDi VGT
+3547	E90
+3548	E39
+3549	1.4i 16V+ESP
+3550	1.4i 16V VTR +ESP
+3551	1.6i 16V VTR +ESP
+3552	1.6i Hdi 16V 90 +90
+3553	(W169)
+3554	(W245)
+3197	4.6 V8
+3198	Turbodiesel 2.5 6 cyl.
+3555	(W639)
+3556	2.0 CDI
+3557	2.2 CDI
+3558	3.0i DCI
+3559	3.2i-V6
+3560	3.7i V6
+3561	119
+3562	122
+3563	123
+3564	109 CDI
+3565	111 CDI
+3566	115 CDI
+3567	3.0i CDI
+3568	2.4 GDI
+3569	2.0 DI-D
+3570	2.2 Cdi 4x4
+3571	1.6i 16V +ESP
+3572	1.6i 16V +VTR+ESP
+3573	1.6i 16V Hdi 90+ESP
+3574	1.6i 16V Hdi 110+ESP
+3575	1.6i  HDiF 16V VTR+ 110+ESP
+3576	1.9 DTi +ESP
+3577	1.4i 16V +ESP
+3578	A230
+3579	A230 4X4
+3580	A200 Xdi
+3581	A200 Xdi 4x4
+3582	2.2 D
+3583	2.3 D
+3584	2.3 TD
+3585	2.9 D
+3586	3.2i 24V V6
+3587	2.0 Xdi
+3588	2.0 Xdi 4x4
+3589	RX 270
+3590	RX 290
+3591	RJ 290
+3592	RX 320
+3593	RX 270 Xdi 4x4
+3594	1.1i 16v
+3595	2.7 20V
+3596	2.0 16V 4x4
+3597	2.5 i V6
+3598	1.9 DDiS
+3599	1.3 16V 4x4
+3600	1.3i 16v 4x4
+3601	1.3 DDiS
+3602	1.6i 16V VVT
+3603	1.9 DDiS 4X4
+3604	1.2i 16V 4x4
+3605	1.0 12V VVT-i
+3606	1.8i 4Motion
+3607	1.9 Tdi 4Motion
+3608	2.0i 4Motion
+3609	2.3i V5 4Motion
+3610	2.1 Turbo
+3611	2.0 HDI 135
+3612	2.5 Tci Diesel
+3613	1.25i 12V
+3614	3.3 24V
+3615	Si 2.0 16V
+3616	3.2
+3617	3.5 24V V6
+3618	2.4 20V
+3619	2.5
+3620	T5
+3621	T5 AWD
+3622	4.4 V8
+3623	3.0 V6
+3624	4.5 24V
+3625	4.3 V6
+3626	(S15/T15)
+3627	4.2 24V
+3628	3.9 V6
+3629	3.6 V6
+3630	5.3 V8
+3631	2.5 TDi V6 4Motion
+3632	( E82)
+3633	( E82 ) Coupe
+3634	( E90 ) Touring
+3635	( E39 ) Sedan
+3636	2.4i GT Turbo
+3637	2.8 CRD
+3638	2.0 TD
+3639	2.4 Turbo
+3640	2.7 16V
+3641	5.7
+3642	1.9 16V
+3643	SEVEN
+3644	EUROPA
+3645	K2500
+3646	 -
+3647	2.7 TURBO
+3648	3.7
+3649	4.6
+3650	5.4
+3651	5.7 RT
+3652	1.2 16V
+3653	6.1
+3654	6.2
+3655	4.8
+3656	3.9
+3657	Exc Turbo
+3658	3.4
+3661	1.4 TSI
+3662	Turbodiesel  1.9
+3663	1020
+3664	1021
+3665	6363
+3666	6391
+3667	3.8
+3668	2.7 V6
+3669	4.4 32V
+3670	4.8 32V
+3672	Electric
+3673	3.5 24V
+3674	3.3 ELECTRIC
+3676	2.3 ELECTRIC
+3678	2.4 Electric
+3681	(W251)
+3682	W164
+3683	5.0 V8 32V
+3684	2.4 Quattro
+3685	2.8 FSI quattro
+3686	Triton
+3687	E92
+3690	E71
+3691	Sportback
+3692	2.5 D 4WD
+3697	1.4 16V Turbo
+3698	4.0 V6
+3699	2.7 TDi V6
+3701	(S210)
+3704	2.0 VVT-i
+3706	R230
+3707	E91
+3708	E91 Touring
+3710	1.8i 16V MPI
+3713	TURBODIESEL 2.2 JTD
+3714	0.8
+3715	1.6 VIN 426447
+3716	1.6 VIN 426446
+3717	1.6 EXC ABS
+3718	Câmbio Automático
+3719	4X2 (+ Rolamento)
+3720	1.4 8V  (Aro 13)
+3721	1.4 8V  (Aro 14)
+3722	K2700 4X4
+3723	1303 S
+3724	3.2 Quattro
+3725	3.0 Quattro
+3729	4.2 32V
+3730	3.2 24V
+3731	4.8 TURBO
+3732	4.5 TURBO
+3733	(E81,E87)
+3734	(E82) COUPE
+3735	E88 Cabriolet
+3736	E92 Coupe
+3737	E93 Cabriolet
+3738	Canada
+3739	2.5 DCi 4WD
+3741	2.5 GT
+3742	3.0 R LIMITED
+3743	50.13
+3750	Type 997
+3757	(W221)
+3759	1.9 D Multjet
+3760	1.9 CDTI
+3767	GXP
+3773	2.5 Cdi
+3780	2.2 TDCi
+3781	2.4 TDCi
+3782	(E82)
+3783	4.4 Turbo
+3784	Canadá
+3785	(E93) Convertible
+3798	(E84) sDrive18d
+3799	(E84) sDrive20d
+3801	Todos os modelos
+3802	V8
+3803	COBRA
+3804	COBRA & BULLITT
+3805	COBRA & MACH
+3806	EXC. COBRA & BULLITT
+3821	1.9 JTDM 8V
+3808	SHELBY GT500
+3809	SHELBY GT500KR
+3810	EXC. COBRA
+3822	1.9 JTDM 16V
+3823	1.9i 16V JTS
+3824	2.2i 16V JTS
+3826	1.4i 16V TFSi
+3827	1.9 TDi TURBODIESEL
+4054	S3 Quattro
+5843	AMG
+3205	(E36) Sedan
+3206	(E46) Touring
+3207	Sport Trac
+3675	2.5 ELECTRIC
+3688	(E93)
+3702	5.0
+3703	2.5 SEL / SE / LE
+3709	DAKAR
+3711	1.9 16V MJT (110 KW)
+3744	1.4 CRDi
+3745	5.5
+3746	3.5 ELETRIC
+3751	(906) - 224
+3752	(906) 211CDI
+3753	(906) 215CDI
+3754	(906) 209 CDI
+3755	(906) 213 CDI
+3756	(906) 218 CDI
+3758	(BM463)
+3761	4.7
+3763	4.5 V8
+3768	CONCOURS
+3769	2500 2WD
+3774	2.2 CRDi
+3775	2.4 16V 4X4
+3791	S6 Quattro
+3811	BASE MODEL, GT
+3813	EXC TYPE-S
+3818	2.4 JTDM 20V
+3828	2.0 16V QUATTRO
+3835	2.0 16V TDI
+3836	2.0i 16V TFSI
+3838	1.8i 16V TFSI
+3839	1.2 TFSI
+3840	1.4 TFSI
+3843	2.8 CABRIOLET
+3844	2.8 Avant
+3845	2.6 AVANT
+3848	3 Portas
+3849	5 Portas
+3850	1.4 Hybrid
+3851	ENTERPRISE 1.4 Hdi
+3854	1.6 TDCi
+3855	1.8 TDCi
+3856	2.0 TDCi
+3857	1.6 Ti
+3858	2.4 i
+3859	2.4 AWD
+3860	1.8 Flexifuel
+3863	Cupê
+3867	2.0Mi
+3869	100 Multijet 2.2 D
+3870	120 Multijet 2.3 D
+3871	3.0 HDi 145
+3872	160 Multijet 3.0 D
+3873	100
+3874	120
+3875	160
+3876	140 Natural Power
+3877	244
+3879	(280)
+3881	(290)
+3883	(244)
+3884	(250)
+3885	3.5 TURBO
+3886	(1/2 Ton) Pickup - 2WD
+3887	(1/2 Ton) Pickup - 4WD
+3888	SPORT 3.7 4X4
+3891	2.2 CRDI 4X4
+3893	3.8 Mini Van
+3894	(2WD) (Capa & Parafuso)
+3895	(4WD) (Capa & Parafuso)
+3896	(2WD) (Parafuso)
+3897	(4WD) (Parafuso)
+3898	(2WD) (Capa; Parafuso & ABS)
+3899	(4WD) (Capa; Parafuso & ABS)
+3900	(2WD)
+3901	(4WD)
+3902	3.2 R32 4 motion
+3903	3.2 V6 quattro
+3904	3.2 V6 quattro Sportback
+3905	2.0 TFSI , Variant
+3906	3.2 fsi 4 motion, Variant
+3907	1.8 TSI
+3908	2.0 TSI
+3909	3.6 4motion
+3914	 L4-1998cc 2.0L 2 BBL Vin FE
+3915	L4-2184cc 2.2L 2 BBL Vin F24
+3916	L4-2184cc 2.2L 2 BBL Vin FE2
+3917	L4-2184cc 2.2L F/I Vin F2
+3918	L4-2555cc 2.6L 2 BBL Vin G6
+3919	L4-2606cc 2.6L F/I Vin G6
+3920	L4-2184cc 2.2L 2 BBL Vin F2
+3945	3.0 TFSI
+3949	4.2 40V Avant Quattro
+3950	4.2 40V Quattro
+3951	2.2 20V
+3952	2.2 20V Avant
+3953	4.2 32V V8
+3954	4.2 32V V8 Avant
+3955	5.2 Avant Quattro
+3956	5.2 Quattro
+3957	4.2 32V 8V
+3972	2.4 T.Diesel
+3976	30 2.5 Tdi
+3977	35 2.5 Tdi
+3978	50 2.5 Tdi
+3987	2.5 16V
+3988	2.0 16V CABRIO
+3989	5.3L FLEX/FI Vin 0
+3990	3.0L F/I Vin N52
+3991	3.0L F/I Vin N51B30A
+3992	3.0L F/I Vin N52B30A
+3993	3.0L F/I TURBO Vin N54B30A
+3994	3.0L DIESEL TURBO Vin M57T2D30
+4009	E21
+4010	3.0L F/I Vin M54
+4011	318ti
+4012	318iS
+4015	330d
+4032	Ti Compact
+4033	iS
+4042	E82 Coupé
+4053	S4 Quattro
+4067	2.0 HDi 165
+4129	E65
+4130	E66
+4135	3.2 AWD
+4136	2.4 D5 AWD
+4142	210 CDI
+4147	209 CDI
+4148	418
+4149	216 CDI
+4150	218 CDI
+4151	219 CDI
+4152	324
+4153	315 CDI
+4154	310 CDI
+4155	318 CDI
+4156	319 CDI
+4157	309 CDI
+4167	3.2 Evolution
+4168	3.0 Cabrio
+4169	4.0 Cabrio
+4174	3.2 Cabriolet
+4175	3.2 Coupê
+4176	5.0 LHD
+4177	740 d
+4178	740 d xDrive
+4179	750 i xDrive
+4180	ActiveHybrid
+4181	550i xDrive
+4182	5.7 V8 Cobra
+4183	4.6 V8 GT
+4202	1.8 16V EXS
+4203	2.0 16V Grandtour
+4204	1.5 dCi Grandtour
+4205	2.0 dCi Grandtour
+4206	2.0 dCi
+4207	1.4 Tce
+4208	1.5 dCi 4x4
+4209	2.0 CVT
+4213	2.0 16V KOUP
+4214	6.0 Turbo
+4215	6.8
+4216	6.4 Turbo
+4217	2.0 TOURING
+4235	1843
+4237	1853
+4238	1857
+4239	2031
+4240	2053 S
+4241	2531
+4242	2535
+4243	2543
+4244	2548
+4245	2553
+4246	2557
+4247	2631
+4897	2.5 Quattro
+3659	1.1 12 V
+3660	1.5 Cdi
+3671	3.6 24V
+3677	1.5 ELECTRIC
+3765	SUPER DUTY 2WD
+3814	3.2 - 3.5
+3815	3.0 - 3.2
+3852	0.6
+3947	2.7 Turbo Quattro
+3995	3.0L F/I Vin N55B30A
+4026	316d
+4027	335d
+4028	325d
+4029	325i Sport
+4073	W203
+4044	E88
+4121	520 d
+4122	550 i
+4123	545 i
+4124	535 d
+4145	224
+4170	4.0 Coupê
+4171	3.8 Touring
+4172	3.0 Coupê
+4173	4.0 Sedan
+4185	CLS 350
+4186	CLS 350 CDi
+4187	CLS 500
+4188	SL500
+4196	3.7 Sport
+4231	MP2
+4234	1840
+4248	2635
+4249	2643
+4250	2648
+4251	2653
+4252	2657
+4253	3231
+4254	3235
+4255	3240
+4256	3243
+4257	3331
+4258	3335
+4259	3343
+4260	3348
+4261	3353
+4262	3357
+4263	4140
+4264	4143
+4265	4148
+4266	1823
+4267	2523
+4268	2528
+4269	2623
+4270	2628
+4271	3228
+4272	1828
+4273	O 530
+4274	415
+4275	416 GT
+4276	417 GT
+4277	411 HD
+4278	415 HD
+4279	6X2
+4280	8X4
+4281	6X4
+4282	GA330
+4283	GB330
+4284	GB360
+4285	AVANT
+4286	35S14
+4287	45S14
+4288	55C16
+4289	40S16
+4295	2.9 Turbo
+4296	Kompressor
+4303	3.4 TURBO
+4306	1224
+4368	Delivery
+4373	R172
+4374	4motion
+4375	70C16
+4378	C204
+4379	S212
+4380	A207
+4381	W207
+4389	Eletrônico
+4390	SRT-6
+4391	2.0 Turbo Quattro
+4392	3.0 turbo quattro
+4394	7.3 Turbo
+4395	29L10
+4396	29L12
+4397	29L14
+4398	35C10
+4399	35S10
+4400	35C15
+4401	35C18
+4402	40C12
+4403	35S18
+4404	40C15
+4405	40C18
+4406	45C15
+4407	45C18
+4408	50C15
+4409	60C15
+4410	60C18
+4411	35C12
+4412	35S12
+4413	40C14
+4414	50C18
+4417	Fórmula pick-up
+4430	2.7 [Lucas]
+4436	208
+4467	3.1
+4497	X164
+4500	2.0 Spor Ralliart
+4505	1.0 Attracitve
+4507	2.3 Gasolina
+4508	4x2 = 7922
+4510	4x2 = 7923
+4511	4x2 = 4029
+4512	4x4 = 4005
+4513	4x4 = 7924
+4517	1.4 Sportback
+4518	5.5 Turbo
+4519	Roadster
+4520	Evoque
+4523	D5 AWD
+4524	T6 AWD
+4528	55C17
+4529	65C18
+4535	6.4
+4542	3.6 VR6
+4543	1.8 GTI
+4546	2.0 GTI 16 Valve
+4548	1.9 Canada
+4549	2.0 Canada
+4550	2.0 GL, GTI
+4556	3.5 V6 24V 4X4
+4557	2.0 GL, SE
+4558	1.9 GL, GLS, SE, Turbo
+4559	2.0 GL, GLS, SE, Turbo
+4560	1.9 GTI, GLS, Turbo
+4561	2.0 GTI, GLS, Turbo
+4562	1.8 GL, LE, GLS
+4563	1.9 GL, LE, GLS
+4564	2.0 GL, LE, GLS
+4565	1.8 GTI, GLS, Turbo
+4613	2.0 Diesel, Sedan
+4614	2.0 Diesel, Wagon
+4617	2.0 Gas, Exc. Turbo
+4619	2.5 Wagon
+4644	1.8 4Motion, AWD, Exc. W8
+4645	2.8 4Motion, AWD, Exc. W8
+4646	2.0 FWD
+4647	1.8 4Motion, AWD, W8
+4648	2.8 4Motion, AWD, W8
+4649	4.0 4Motion, AWD, W8
+4650	3.6 Exc. 4Motion
+4651	3.6 Canada
+4653	3.2 Right
+4654	3.2 Left 6 Piston
+4655	3.2 Right 6 Piston
+4656	3.2 Left 4/6 Piston
+4657	3.2 Right 4/6 Piston
+4658	4.2 Left
+4659	4.2 Right
+4660	4.2 Left 6 Piston
+4661	4.2 Right 6 Piston
+4662	4.2 Left 4/6 Piston
+4663	4.2 Right 4/6 Piston
+4664	4.9 Left
+4665	4.9 Right
+4666	4.9 Left 6 Piston
+4667	4.9 Right 6 Piston
+4668	4.9 Left 4/6 Piston
+4669	4.9 Right 4/6 Piston
+4670	3.6 Left
+4671	3.6 Right
+4672	3.6 Left 4/6 Piston
+4673	3.6 Right 4/6 Piston
+4674	3.0 Left
+4675	3.0 Right
+4676	2.1
+4677	2.0 Turbo, Gas
+4678	3.5 AWD
+4679	3.5 RWD
+4682	7.5
+4706	4.2 Lightning
+4707	4.6 Lightning
+4708	5.4 Lightning
+4709	4.2 RWD, 4Wheel ABS
+4710	4.6 RWD, 4Wheel ABS
+4711	5.4 RWD, 4Wheel ABS
+4712	4.2 RWD, 2Wheel ABS
+4713	4.6 RWD, 2Wheel ABS
+3679	3.0 ELECTRIC
+3680	1.3 ELECTRIC
+3693	1.6 HDiF
+3694	2.0 HDiF
+3695	2.2 HDiF
+3696	2.7 HDiF
+3700	4.2 V8
+3705	2.2 CRDi (150-115 HP)
+3726	1.8 Turbo Quattro
+3727	2.7 Quattro
+3728	2.8 Quattro
+3772	SRT-8
+3830	1.2 SPORTCOUPE
+3831	1.4 SPORTCOUPE
+3832	1.6 Sport Coupe
+3833	2.0 Sport Coupe
+3834	1.9 Sport Coupe
+3890	2.7 V6 24V
+3934	3.6 V6 Quattro
+3935	4.2 V8 Quattro
+3979	511 Cdi
+3980	513 Cdi
+3981	515 Cdi
+3982	516
+3983	516 Cdi
+3984	518 Cdi
+3985	519 Cdi
+3986	616 Cdi
+4017	316ti
+4018	325ti
+4019	318Ci
+4020	320Cd
+4021	320Ci
+4022	323Ci
+4023	325Ci
+4024	330Cd
+4025	330Ci
+4047	E46 Touring
+4031	E46
+4125	630 i
+4126	635 d
+4127	645 Ci
+4128	650 i
+4197	3.5 Sport
+4198	3.5 Coupé
+4199	3.5 Cabriolet
+4200	3.5 Avantgarde
+4201	3.5 Touring
+4345	1231
+4346	2534
+4347	1620
+4423	2.5 Turbodiesel
+4525	1.9 TDI Syncro
+4545	1.8 GTI 16 Valve
+4616	2.0 Gas, Turbo
+4703	4.2 Exc. Lightning
+4705	5.4 Exc. Lightning
+4720	2.5 6Cyl
+4721	2.5 4Cyl
+4722	5.0 Exc. ABS
+4731	2.0 EV
+4732	2.0 EXC. EV
+4755	3.0 SE, XLE
+4760	2.3 FWD
+4818	6.4 4WD
+4819	6.4 RWD
+4820	6.2 4WD
+4821	6.2 RWD
+4822	6.7 4WD
+4823	6.7 RWD
+4827	5.8 AWD
+4828	7.5 AWD
+4855	RWD; 4WD; 6 Lug; 4 Piston Caliper
+4856	RWD; 5 Lug; Single Piston Caliper
+4857	RWD; 4WD; 6 Lug; exc VSC
+4858	RWD; 4WD; 6 Lug; VSC
+4859	2.3 RWD 2 Wheels ABS
+4860	2.3 RWD 4 Wheels ABS
+4861	3.0 RWD 2 Wheels ABS
+4862	3.0 RWD 4 Wheels ABS
+4863	3.8 RWD 2 Wheels ABS
+4864	3.8 RWD 4 Wheels ABS
+4865	4.0 RWD 2 Wheels ABS
+4866	4.0 RWD 4 Wheels ABS
+4867	3.4; 4.7
+4868	4.0; 4.7
+4869	4.0; 4.7; 5.7
+4870	4.0; 4.6; 5.7
+4875	1.5 Rear Disc
+4878	2.0; 2.7; 3.5
+4882	3.0 Sedan
+4883	3.2 Sedan
+4884	3.2 Wagon
+4885	3.8 Wagon
+4886	3.8 Sedan
+4892	2.2 HDi 130
+4893	3.0 HDi 180
+4894	3.0 HDi 175
+4898	3.8 Exc. Sport
+4899	3.8 Sport
+4900	4.6 Exc. Sport
+4901	4.6 Sport
+4905	3.0 Avant Quattro
+4906	3.2 Avant Quattro
+4907	3.1 Quattro
+4908	3.1 Avant Quattro
+4909	for vehicles without electronic handbrake
+4912	1.6 Canada
+4914	Except ABS
+4920	1.6 SX
+4921	1.6 EX
+4922	1.6 LX
+4928	SVT COBRA R
+4929	MACH
+4930	COBRA R
+4931	SVT COBRA
+4935	Exc Cobra Models
+4938	GT3 CUP
+4939	3.0 TDI
+4947	Countryman
+4977	GX
+4978	GX (GNV)
+4980	EX, LX
+4986	Dual Piston
+4987	Single Piston
+4988	Exc. Crew; R/T
+4989	Crew; R/T
+4990	xDrive
+4997	F21
+5002	2.2 HDi 110
+5003	2.2 HDi 150
+5015	1000, 1400, 1500
+5025	Pickup
+5026	- Coupe SE
+5028	AMG Sport
+5042	Bluetec 4- Matic
+5043	Bluetec
+5044	Sedan; F30; exc M Sport & M Perf Brakes
+5045	Sedan. F30; exc M Sport & M Perf Brakes
+5047	F22
+5099	2.7 D
+5119	RT; RWD; exc Super Track
+5120	RT; SE Vented Rear Disc; 320X22mm
+5121	SXT; AWD; Vented Rear Disc; 320x22mm
+5122	SE; SXT; RWD; Solid Rear Disc
+5123	SE; SXT; Solid Rear Disc
+5124	SXT; RWD; AWD; Vented Rear Disc
+5139	Carrera 4; Type 996; exc Turbo Look
+5140	986; S; Iron Disc
+5141	Carrera 4; exc Turbo Look
+5142	Carrera
+5169	Paraf. M14x2mm
+5170	Paraf. M14x1,5
+5177	Pick Up
+5178	Locker
+5191	1.2 TSI
+5192	1.8 TSI 4Drive
+5193	1.6 TDI 4Drive
+5194	2.0 TDI 4Drive
+5206	40C13
+5207	60C17
+5208	70C14
+5209	70C17
+5210	60C14
+5211	29L13
+5212	29L15
+5213	35S21
+5214	40C21
+5215	45C21
+5216	26L11
+5217	26L11D
+5218	35C11D
+5219	35C21
+5220	29L11
+5221	50C21
+5222	45C17
+3689	E70
+3910	1.4 TFSi S Tronic
+4062	2.2 HDi 100
+4063	2.2 HDi 120
+4064	3.0 HDi 155
+4065	3.0 HDi 160
+4092	A200 CDi W169
+4210	1.6 Sports Tourer
+4211	1.6 Turbo Sports Tourer
+4424	3.9 Classic
+4425	3.0 Cha  3A129289
+4426	3.0 Cha  3A129290 - 5A999999
+4427	4.4 Cha 3A129289
+4428	4.4 Cha 3A129290 - 5A999999
+4432	6100
+4433	6150
+4468	3.5 Maxx
+4489	30.10
+4490	30.10C
+4526	2.8 4motion
+4527	3.2 RSI
+4680	3.0 AWD
+4681	3.0 FWD
+4769	1.8 ST
+4770	2.2 GT
+4842	6.7
+4888	3.4 SHO
+4889	2.0 Sedan
+4904	1.9 Diesel Turbo
+4916	SX
+4937	EXC. GT BULLITT
+4940	6.3
+4949	All 4
+4982	DX, LX
+4999	F30, F35, F80 xDrive
+5041	ActiveHybrid 3
+5048	Coupe F22
+5107	Cabriolet S
+5108	Cabriolet JCW
+5200	AWD; Excepto F Sport
+5203	AWD; Except F Sport
+5223	60C21
+5224	Type 996
+5226	1215 - 1228
+5227	exc Roadster S
+5228	Carrera 4
+5229	Econoline
+5249	Type 997 3.6 Turbo
+5252	Type 996 3.6 GT 3
+5267	GTE
+5268	4 Cyl
+5272	DRW
+5273	1.6 4WD
+5286	4 Matic
+5288	CGI
+5292	IQ
+5298	exc V; Sport Susp
+5301	exc V
+5317	Rear Disc Eletric
+5322	Cutaway
+5323	Exc Cutaway
+5326	RWD, Rear Disc; 5 Lug; Lightning
+5336	4WD 6 Lug
+5339	Rear Disc; SVT
+5340	2.5i Models
+5341	3.6R Models
+5342	exc WRX Models
+5343	Except Sti
+5344	3.6L
+5345	STI
+5346	WRX Models; exc Sti
+5347	2.5i Models; Outback Sport
+5348	RX
+5349	XT COUPE DL
+5350	XT COUPE GL10
+5351	2.5i, Outback Sport
+5352	2.5i; Rear Disc
+5353	2.5i; Rear Drum
+5354	Outback Sport; Rear Drum
+5359	RS
+5360	Outback, TS; Rear Disc; Fr 10/02
+5361	Outback
+5368	exc RS
+5369	Wagon; exc Outback; FWD
+5370	Wagon; exc Outback; AWD
+5372	DRW1
+5373	DRW2
+5374	SRW1
+5375	SRW2
+5378	5.0 V8
+5379	Supercharged
+5380	exc Supercharged
+5381	2.0; Rear Drum
+5382	2.5, SE-R Spec V; 6 Speed
+5383	2.5, SE-R, CVT; exc SE-R Spec V
+5384	2.5, SE-R Spec V
+5385	2.5, SE-R, exc SE-R Spec V
+5391	V6, LS, LT
+5394	Coupe V
+5399	V
+5406	2.0; Made in Japan
+5407	2.0; Made in USA
+5408	HD
+5409	Heavy
+5415	Sedan, Turbocharged
+5416	119 Tourer
+5418	300mm
+5419	315mm
+5420	336mm
+5424	2.0 16V Sport
+5442	d 4 Matic
+5477	220D XDRIVE
+5478	220I
+5479	225I
+5480	225i xDrive
+5481	218I
+5482	3.0, V6
+5483	4.0, V8
+5484	ATE
+5500	2.0 TTS Quattro
+5509	S ALL4; JCW
+5510	S; exc JCW
+5512	1.8 R
+5526	1.6L; LX
+5527	2.0 Turbo; SX
+5528	2.4; EX,LX
+5534	SVT COBRA; GT
+5556	1.2 12V
+5559	Except AMG Sport
+5567	2.0 Turbo M Sport
+5579	2.3 DCI
+5583	Targa 4
+5594	5.0 Kompressor
+5595	5.0 XFR-S
+5596	5.0 XKR
+5597	5.0 XKR-S
+5605	V12
+5607	2.4 TD4
+5629	V6; FWD
+5630	To 3/18/02
+5631	Fr 3/19/02
+5644	Coupe; Exc Sport
+5645	Coupe; Sport
+5648	1.0 TFSI
+5649	1.6 FSI
+5650	1.8 T
+5655	Exc Z51
+5656	Z51
+5666	Front 282 mm
+5667	Front 293 mm
+5670	Crosstour
+5688	65C21
+5689	70-140
+5690	52-140
+5691	60-140
+5692	72-140
+5693	33-210
+5694	35-210
+5703	Exc M Sport
+5706	sDrive 35i
+5708	M Sport; 340mm Front
+5717	1.5 TDCI
+5718	1.6 ST
+5738	S1 quattro
+5748	1.4 T-Jet
+5772	70E12
+5773	70E14
+5774	60E12
+5775	60E14
+5776	65E12
+5777	65E14
+5814	Exc GTS and Turbo
+5815	GTS; Turbo
+5821	S Hybrid
+5831	S; Spyder
+5844	Except AMG
+5852	Black Series
+5853	Exc SS
+5858	Stingray Base
+5804	1317 - 1328
+5837	114
+5861	108
+5862	113
+5863	40S14
+5864	45S17
+5911	2.5 4x2 Turbo
+3712	2.4 20V MJT
+3740	7.0
+3764	SERIES PICKUP 2WD
+3778	HARDTOP
+3779	Clubman
+3792	0.7
+3793	1.6 HDi 90
+3794	2.0 HDi 120
+3795	2.0 HDi 140
+3796	1.6 D Multijet
+3797	2.0 D Multijet
+3866	1.6i Turbo
+3936	V8-364ci 6.0L F/I Vin 2
+3937	V8-364ci 6.0L F/I Vin Y
+3938	V8-376ci 6.2L F/I Vin W (GXP)
+3940	2.4 30V Avant Quattro
+3941	2.7 30V Avant
+3942	2.7 30V Avant Quattro
+3943	3.0 30v Avant Quattro
+3944	4.2 Avant Quattro
+3958	1.8 Quattro
+3959	1.8 Quattro Roadster
+3960	2.0 16V Turbo Roadster
+3961	2.0 Quattro
+3962	2.5 16V Turbo
+3969	5.0 V8 Vogue
+4002	315
+4003	316
+4004	318i
+4005	320i
+4006	323i
+4007	325i
+4008	316i
+4161	730 Ld
+4162	730 Li
+4163	735 Li
+4164	740 Li
+4165	745 Li
+4166	750 Li
+4302	Sport Coupé
+4382	C209
+4383	A209
+4387	1.5 Hybrid
+4534	3.5 ELECTRIC
+4715	3.0 RWD
+4716	4.0 AWD
+4717	4.0 RWD
+4718	2.5 4WD
+4719	2.9 RWD
+4724	7.3
+4725	6.8 2 Wheels ABS
+4726	6.8 4 Wheels ABS
+4751	6.0 DRW
+4752	6.0 SRW
+4817	6.0 4WD
+4829	6.4 Pickup
+4830	6.4 Cab & Ch
+4831	6.7 Pickup
+4832	6.7 Cab & Ch
+4833	6.8 Pickup
+4834	6.8 Cab & Ch
+4924	5p
+4925	3p
+4946	Speed
+4969	3.0 S E-HYBRID
+4970	3.0 S
+4971	3.0 4S
+4972	3.0 D
+4973	3.6 4
+4974	4.8 S
+4975	4.8 4S
+4976	4.8 GTS
+5022	Combi
+5023	1.6 STEPWAY
+5024	1.4 MPI
+5033	Cabriolet F33, F83
+10436	Coupé F32, F82
+5034	Gran Coupe F36
+5035	Coupe; Convertible; E90, E93
+5036	Sedan; F30; exc M Sport Brakes & M Perf Brakes
+5037	Sedan; F30; M Sport Brakes
+5038	Sedan; F30; M Performance Brakes
+5039	Coupe; Convertible; E90; E93
+5040	Base Brakes and M Sport Pkg; 340mm Front Disc
+5074	2.8 FSI
+5075	S7 Quattro
+5076	4.0 TFSI Quattro
+5077	S8 Quattro
+5078	6.3 W12 Quattro
+5079	4.2 TDI Quattro
+5080	SQ5 TDI Quattro
+5274	Para este veículo existem dois modelos de ABS
+5290	7 Lug
+5291	6 Lug
+5307	Convertible;Canada
+5308	Convertible; USA
+5309	Sedan;Canada
+5310	Sedan; USA
+5313	exc Touring Pkg
+5314	L, Touring Pkg
+5362	Outback, TS
+5392	V8,SS
+5404	50i; M
+5405	M
+5485	270
+5486	290
+5487	330
+5488	350
+5530	Boss 302
+5531	112
+5532	108 CDI
+5557	2.0 Coupe
+5558	2.0 Dakar
+5571	1016
+5572	1316
+5573	715C
+5574	815
+5575	915C
+5578	Sedan; RWD
+5608	2.0 TD4
+5663	1.9 8V
+5664	1.8 16V CARGO
+5674	XEI
+5675	XLI
+5719	2.2 Turbo Sport
+5720	Copa Montana
+5712	Exc M Pkg
+5737	M Pkg
+5751	Exc TTS
+5752	TTS
+5762	0.9 Tce 90
+5763	1.5 dCi 75
+5782	Carrera Cabriolet
+5783	Carrera S Cabriolet
+5784	Carrera 4 Cabriolet
+5785	Carrera 4S Cabriolet
+5786	Turbo S
+5787	Turbo Cabriolet
+5788	Turbo S Cabriolet
+5789	GT3 RS
+5790	4
+5791	4S
+5792	4 Executive
+5793	4S Executive
+5794	4 E-Hybrid
+5795	4 E-Hybrid Executive
+5796	Turbo Executive
+5797	S E-Hybrid
+5798	Turbo S Executive
+5799	Exclusive Series
+5800	Package
+5801	Platinum
+5802	S E-Hybrid Platinum
+5851	CGI 2.0
+5873	Daytona RT
+5874	SXT
+5875	HB
+5914	New 1.5
+5915	CC
+5916	New
+5917	1.4 16V TSI
+5938	1.5 T2
+5939	1.5 T3
+5940	sDrive 23i
+5941	sDrive 30i
+5943	M40I
+5959	2.7 TDI
+5960	3.2 FSI
+5961	3.2 FSI Quattro
+5964	1.8 TFSI Cabriolet
+5965	3.5 4x2
+5966	3.5 4x4
+5980	2.0 Kompressor
+5981	1.8 CGI Kompressor
+5982	2.5 4-matic
+5983	3.0 4-Matic
+5984	3.2 4-matic
+5987	2.2 kompressor
+5989	2.6 CDI
+5990	1.8 CGI
+5991	3.0 CDI
+5993	1.8 MZR
+5994	2.0 MZR
+3747	(W216)
+3748	(W208)
+3749	(W209)
+3762	Hybrid
+3766	RV MOTOR HOME
+3816	3.5 - 3.7
+3841	2.5 V6 TDI TURBODIESEL
+3846	2.0 AVANT
+3847	S2 Avant
+57	E61 Touring
+4068	S6
+4104	523 i
+4105	525 d
+4106	525 tds
+4431	5.0 Supercharged
+1078	A40.10
+4470	A40.12
+4471	A45.12
+4472	35C14
+4473	35S11
+4474	35S13
+4475	35C13
+4476	35S15
+4477	35S9
+4478	40C17
+4479	40S17
+4480	50C11
+4481	50C13
+4482	50C14
+4483	50C17
+4484	35C17
+4485	35S17
+4486	35C9
+4487	35C11
+4491	40.12
+4492	45.10
+4494	3.5 Hybrid
+4502	S211
+4503	X204
+4551	3.0 DiTD
+4552	3.0 DiTD 4X4
+4553	3.0 D 4X4
+4554	2.5 DiTD 4X4
+4555	2.5 DiTD
+4570	1.6 Gas
+4571	1.4 Diesel
+4572	1.4 Gas
+4573	2.0 Diesel
+4574	2.0 Gas
+4575	1.8 Diesel
+4576	1.6 6Cyl
+4577	1.6 4Cyl
+4578	1.8 4Cyl
+4579	1.8 6Cyl
+4580	1.9 6Cyl
+4581	1.9 4Cyl
+4582	2.0 4Cyl
+4583	2.0 6Cyl
+4584	2.8 4Cyl
+4585	2.8 6Cyl
+4586	1.9 4Cyl Diesel
+4587	1.9 4Cyl Gas
+4588	1.9 VR6
+4589	2.0 1.9 4Cyl Diesel
+4590	2.0 1.9 4Cyl Gas
+4591	2.0 VR6
+4592	2.8 1.9 4Cyl Diesel
+4593	2.8 1.9 4Cyl Gas
+4594	2.0 4Cyl Diesel
+4595	2.0 4Cyl Gas
+4596	2.8 4Cyl Diesel
+4597	2.8 4Cyl Gas
+4598	2.0 Exc. Turbo, Wagon
+4599	2.0 Turbo, Sedan
+4604	2.0 Turbo, Diesel
+4605	2.0 Turbo, Gas, Wagon
+4606	2.0 Turbo, Gas, Sedan
+4729	1.8 Hybrid
+4730	2.4 HYBRID
+4789	4.9 4WD
+4790	4.9 RWD
+4791	5.8 4WD
+4792	5.8 RWD
+4793	7.3 4WD
+4794	7.5 4WD
+4795	7.5 RWD
+5084	Gran Coupe
+5114	 SE,SXT RWD
+5115	RT, Vented Rear Disc, 320x26mm
+5116	RT, Vented Rear Disc, 320x22mm
+5117	Daytona R/T Police; Vented Rear Disc 350x26mm
+5118	RT; exc Daytona
+5156	Quattro Avant
+5184	2.0/2.2
+5188	sDrive 28i
+5189	sDrive35 i
+5190	sDrive 35is
+5198	HD Brakes
+5199	Standard Disc
+5269	GS; Sedan
+5270	Exc GS; Sedan
+5293	Cactus
+5324	4WD; 5 Lug
+5325	RWD; Rear Disc; 5 Lug; Exc Lightning
+5327	RWD, Rear Disc; 5 Lug
+5328	RWD; Rear Drum; 5 Lug
+5329	RWD; Rear Disc; 8 Lug
+5330	4WD; Rear Disc; 5 Lug
+5331	4WD, Rear Drum; 5 Lug
+5337	RWD; SRW
+5395	Sedan, Base
+5396	Sedan, V
+5400	HD Caliper: 14 Front cal Mounting
+5401	HD Caliper: 16mm Front Cal Mounting
+5402	Std Duty Caliper
+5403	Perf Calipers: 16mm Front Cal Mounting
+5565	Exc Black Series Coupe
+5566	Black Series Coupe
+5642	XT 2.0 16V TURBO
+5643	XT 2.5 16V TURBO
+5709	Base; 312mm Front
+5820	Carrera 4; Turbo Look
+5828	GTS and Turbo
+5836	380mm Front
+5870	1.6 dCi 95
+5838	410mm Front
+5850	Black Edition
+5856	Brembo; 4 Piston
+5877	Z28
+5912	New 1.4
+5913	New 1.6
+5920	3.5 11DT
+5921	3.5 11ST
+5922	3.5 14ST
+5924	220
+5930	T2
+5931	T3
+5932	D2
+5974	1.8 4x2
+5978	6.5 T
+5995	2.5 MZR
+5996	2.0 MZR-CD
+5997	2.2 MZR-CD
+5998	3.0 CDI 4-matic
+5999	3.5 4-Matic
+6043	1.5 12V
+6044	3.0i 16V
+6057	ATUALIZAR
+6059	2.0 TFSI Avant
+6075	EVOLUTION 2.0 TURBO
+6077	1.5 Sedan Hatch
+6078	SEDAN 1.5 REV
+6088	30
+6095	1.5 Sedan
+6097	2.7 4x4
+6098	3.0 4x4
+6099	5.0 4x4
+6100	1.8 16V Adventure
+6102	2.4 4x2 SW4
+6103	2.7 4x2 SW4
+6104	3.0 4x4 SW4
+6105	SW4 4x4 3.4
+6106	SW4 4x4 4.0
+6107	SW4 4x4 2.8
+6108	4x4 2.4
+6109	4x4 2.5 REV
+6110	4x4 2.7
+6111	2.8 4x4
+6112	4x4 3.0 REV
+6113	4x2 2.4
+6114	4x2 2.5 REV
+6115	4x2 2.7
+6116	2.8 4x2
+6117	3.0 4x2
+6118	2.0 Sport
+6131	HATCH 1.5 REV
+6132	1.0 Sedan
+6133	1.3 Hatch
+6135	1.6 John Cabrio Works
+6136	1.6 Cabrio S
+6137	2.0 Cabrio S
+5000	E90 xDrive
+5001	E91 Touring xDrive
+3770	2500 4WD
+3771	XL 2500
+5027	Police
+5029	Coupé
+5030	Grand Turismo
+5031	Gran Turismo
+5032	Touring F31
+5046	Coupe, Convertible; E90, E93
+5049	955
+5050	F10, F18
+5051	Touring F11
+5052	Cabrolet F12
+5053	Cabriolet F12
+5054	Coupé F13
+5055	Gran Coupe F06
+5056	F01, F02, F03, F04
+5057	xDrive 35d
+5058	xDrive28i
+5059	xDrive20i
+5060	xDrive35i
+5061	xDrive 20d
+5062	3.0 xDrive 30d
+5063	sDrive 20i
+5064	xDrive 20i
+5065	xDrive 35i
+5066	sDrive 18d
+5067	1.8 TFSI
+5068	2.0 TFSI
+5069	3.0 TFSI Quattro
+5070	2.0 TFSI Quattro
+5071	2.0 TDI Quattro
+5072	2.0 TFSI Hybrid
+5073	3.0 TDI Quattro
+5081	QUATTRO 3.0
+5082	Quattro 4.2
+5083	6.0 W12 Quattro
+5109	Except SHO
+5110	SHO
+5111	Rear Disc; Except SHO
+5112	Rear Disc; SHO
+5113	RT
+5125	SE; RWD; Rallye; Solid Rear Disc
+5126	exc SRT8; Police; Vented Rear Disc
+5127	RWD; exc Police; Solid Rear Disc
+5128	exc Police; Vented Rear Disc 320x22mm
+5129	RWD; Police; Vented Rear Disc
+5130	Pursuit; Vented rear Disc 350x26mm
+5131	SE; SXT; AWD Vented Rear Disc
+5132	AWD GSX
+5133	GS-T
+5134	SPYDER GS
+5135	996; Convertible; Carrera; Carrera 4
+5136	997; Carrera; Carrera 4
+5137	986
+5138	987
+5143	Carrera; exc Turbo Look
+5144	Carrera 4; exc Turbo Look; Type 997
+5145	Carrera 4, Targa 4; exc Turbo Look; Type 997
+5146	Roadster S
+5147	S, S Special Edition
+5148	S; Iron Disc
+5149	S, S Limited Edition; RS 60 Spyder
+5151	exc S; Iron Disc
+5152	Base; Iron Disc
+5153	exc S
+5154	Base; Limited Edition
+5155	S; Iron Discs
+5171	4.2 Avant
+5179	37
+5180	25
+5182	1500/HD 2WD/HD 4WD
+5183	Allroad
+5185	1.8 8V/16V
+5186	1.6/1.8
+5187	1.3i/ 16V
+5195	5.0 Eletric
+5201	Exceto F Sport
+5204	RWD; Except F Sport
+5230	d xDrive
+5231	xd
+5232	xi
+5233	i xDrive
+5234	sDrive 16i
+5235	sDrive 18i
+5236	sDrive 20 i
+5237	xDrive 20 i
+5238	xDrive 25i
+5239	xDrive 28 i
+5240	sDrive 16d
+5241	xDrive 18d
+5242	sDrive 20d
+5243	xDrive 20 d
+5244	xDrive 23d
+5245	xDrive 25 d
+5250	Type 997 3.6 GT 2 RS
+5263	GT2
+5264	GT3
+5265	Carrera 2
+5266	Carrera 4S
+5271	6 Cyl
+5275	4WD, AWD 2 Door
+5276	4WD, AWD 4 Door
+5277	RWD 4 Door
+5278	RWD 2 Door
+5287	CDI AMG
+5294	320mm Rear Disc; 5 Lug
+5295	298mm Rear Disc; 5 Lug
+5299	exc V; Standard Susp
+5312	Sedan; F Sport Pkg
+5315	RWD, exc Touring Pkg
+5316	L, RWD; Touring Pkg
+5318	Plug in Hybrid
+5319	Except plug in Hybrid
+5334	4WD; 6 Lug
+5355	exc WRX
+5356	WRX, exc Sti
+5376	GOLF
+5377	GLX
+5386	1.6, E, XE
+5387	1.6, GLE, GXE
+5388	2.0, ABS, Made in Japan
+5389	2.0, ABS, Made in USA
+5390	2.0, exc ABS
+5393	ZL1
+5398	Wagon, Luxury 315mm
+5421	3.0 exc Limited
+5425	116 CDI
+5427	V 200 CDI
+5428	V 200 D
+5429	V 200 D 4 Matic
+5430	V 220 CDI
+5432	V 250
+5433	V 250 D
+5434	V 250 D 4 Matic
+5435	V 220 D
+5436	109 BlueTEC
+5437	111 BlueTEC
+5438	114 BlueTEC
+5439	116 BlueTEC
+5440	119 BlueTEC 4x4
+5441	CDI 4 Matic
+5443	AMG 4 Matic
+2	Brembo
+3	RWD; Brembo
+30	RWD; Standard
+36	RWD; Exc Sport
+5444	RWD; Sport
+5445	Rear Disc
+5446	Rear Drum; 4 Lug
+5447	Rear Drum; 5 Lug
+5448	Rear Disc; 5 Lug
+5449	SS; exc S/C
+5450	SS; S/C
+5451	Rear Disc; exc SS
+5452	Rear Disc; SS
+5453	1.0 G5
+5454	1.6 G5
+5455	1.0 G6
+5456	1.6 G6
+5457	6 Lug; 4WD
+5458	6 Lug; RWD Rotor Only
+5459	RWD; Hub & Rotor
+5460	6 Lug; RWD Hub & Rotor
+5461	7 Lug; RWD
+5598	HSE 2.2
+3776	2.0 CRDi 4X4
+3777	2.0 CRDi allrad
+3786	(E84)
+3787	E84 xDrive28i
+3788	E84 xDrive18d
+3789	E84 xDrive20d
+3790	E84 xDrive23d
+3800	RAPID 4X4 ALL MODELS
+3807	3.8 24V
+3812	4.6 32V
+3817	1750 Tbi
+3819	3.2i V6 JTS Q4
+3820	2.4 JTDM 20V Q4
+3825	1.9 JTDM JTS
+3829	3.2 V6 24V R32
+3837	1.8i 16V FSI
+3842	2.0 Turbo Diesel
+3853	3.6 Turbo
+3861	D5
+3862	2.0 D4
+3864	T4
+3865	1.6 THP
+3868	1.8Mi
+3878	ST TURBO
+3880	(280, 290)
+3882	(230)
+3889	1/2 Ton Econoline
+3892	2.7 V6 4X4
+3911	1.6 8V Sportback
+3912	2.0 16V Turbo Sportabck
+3913	2.0 16V Sportback
+3921	1.8 Turbo Avant
+3922	2.0 16V Avant
+3923	2.4 30V
+3924	2.4 30V Avant
+3925	2.4 30V Quattro
+3926	2.8 Avant Quattro
+3927	3.0 30V
+3928	3.0 30V Avant
+3929	3.0 30V Quattro
+3930	3.0 30V Cabriolet
+3931	3.2 24V Avant
+3932	3.2 24V Quattro
+3933	3.2 24V Cabriolet
+3939	2.7 30V Quattro
+3946	2.0 Quattro Sportback
+3948	2.7 Turbo Avant Quattro
+3973	2.0 TB FSi QUATTRO S TRONIC
+3974	2.7 TDV6
+3975	3.0 TDV6
+5472	214D
+5473	216D
+3996	118i
+3997	120d
+3998	123d
+3999	130i
+4000	125i
+4001	135i
+4016	330i
+4030	E30 Touring
+4034	iA
+4037	E46 Cabriolet
+4038	E36 Sedan
+4039	E36 Touring
+4040	E36 Coupe
+4041	E36 Cabriolet
+4043	E87
+4045	E30 Cabriolet
+4046	E36 Compact
+56	E39 Touring
+4048	E63
+4049	E64
+4050	E64 Cabriolet
+4055	1.8 T quattro
+4056	2.8 V6 4motion
+4057	2.3 V6 4motion
+4058	2.3 V5
+4059	1.8 T Cupra R
+4060	2.3 V5 4motion
+4061	1.8 T GTI
+4069	5.2
+4072	S5 Quattro
+4074	S203
+4075	C207
+4076	W212
+4077	W211
+4078	1.6 Turbo
+4079	1.5 Turbo
+4080	A150 W169
+4081	A160 W169
+4082	A160 CDi W169
+4083	A170 W169
+4084	A180 W169
+4085	A200 W169
+4086	A180 CDi W169
+4087	B150 W245
+4088	B160 W245
+4089	B170 W245
+4090	B180 W245
+4091	A200 Turbo
+4093	B180 W169
+4094	B200 W245
+4095	B200 Turbo W245
+4096	B180 CDi W245
+4097	B200 CDi W245
+4107	525 i
+4108	528i
+4109	535 i
+4110	540 i
+4111	840 Ci 4.0
+4112	840 Ci 4.4
+4113	850 Ci 5.0
+4114	850 Ci 5.4
+4115	850 CSi 5.6
+4116	540 i Touring
+4117	518 i
+4118	525 iX
+4119	528 i
+4120	530 d
+4131	728
+4132	730
+4133	732 i
+4134	733 i
+4137	2.5 T
+4143	211 CDI
+4184	GT V8
+4212	1.9 Turbo
+4218	1.8 ROADSTER
+4219	2.0 ROADSTER
+4232	1831
+4290	1.0 8V Furgão
+4291	1.0 8V Junior
+4292	1.0  8V PICK-UP
+4293	1.0 8V Van
+4294	1.0 8V PICK-UP REV
+4297	R171
+4299	(W114)
+4304	5.8
+4348	1315
+4349	1418
+4350	1518
+4351	1718
+4352	1725
+4353	2425
+4369	ACCELO
+4370	A5
+4376	Super duty 1 Ton 2WD Truck
+4377	Super duty 1 Ton 4WD Truck
+4384	1.3 Hybrid
+4385	1.8 Type-S
+4386	2.0 Type-R
+4393	1.9 Turbo Quattro
+4415	4.0 Turbo
+4418	1.8 ELECTRIC
+4437	209
+4438	210
+4439	211
+4440	212
+4441	213
+4442	214
+4443	215
+4444	218
+4445	219
+4446	308
+4447	309
+4448	310
+4449	312
+4450	318
+4451	319
+4452	410
+4453	411
+4454	412
+4455	413
+4456	414
+4457	416
+4458	419
+4459	511
+4460	513
+4461	515
+4462	518
+4463	519
+4464	616
+4466	408
+4469	60.13
+4495	20d Diesel
+4496	28ix
+4498	1.8 TLZ
+4499	1.8 LTZ
+4501	C219
+4521	W221
+4522	C216
+4530	65C14
+4531	65C15
+4532	65C17
+4536	SXT RWD
+4537	SXT AWD
+4538	Daytona R/T Police
+4539	SRT8
+4540	Rallye
+4566	3.2 R32
+4567	2.5 Gas
+4568	2.0 R
+4569	2.5 R
+4652	3.2 Left
+4714	5.4 RWD, 2Wheel ABS
+4723	2.0 280cv
+4727	1.8 Sedan
+4728	1.8 WAGON
+4733	3.4 SRW
+4734	3.4 DRW
+4735	4.9 SRW
+4736	4.9 DRW
+4737	5.0 SRW
+4738	5.0 DRW
+4739	5.8 SRW
+4740	5.8 DRW
+4741	7.3 SRW
+4742	7.3 DRW
+4743	7.5 DRW
+4744	7.5 SRW
+4745	7.3 2 Wheels ABS
+4746	7.3 4 Wheels ABS
+4747	5.4 DRW
+4748	5.4 SRW
+4749	6.8 DRW
+4750	6.8 SRW
+4756	3.0 LE
+4761	1.6 AWD
+4762	2.0 AWD
+4763	1.6 FWD
+4764	2.5 FWD
+4765	1.9 Coupe
+4766	1.9 Hatchback
+4767	1.9 Sedan
+4768	1.9 Wagon
+4781	4.0 AWD ABS
+4782	4.0 RWD ABS
+4783	4.0 AWD Exc. ABS
+4784	4.0 RWD Exc. ABS
+4785	4.0 4WD
+4786	5.0 RWD
+4787	5.0 4WD
+4788	5.0 AWD
+4797	6.8 4WD
+4798	4.2 RWD 2 Wheels ABS
+4799	4.2 RWD 4 Wheels ABS
+4800	4.6  RWD 2 Wheels ABS
+4801	4.6  RWD 4 Wheels ABS
+4802	5.4 RWD 2 Wheels ABS
+4803	5.4 RWD 4 Wheels ABS
+4804	5.8 RWD 2 Wheels ABS
+4805	 RWD 4 Wheels ABS
+4806	6.8 RWD 2 Wheels ABS
+4807	6.8 RWD 4 Wheels ABS
+4808	7.3 RWD 2 Wheels ABS
+4809	7.3 RWD 4 Wheels ABS
+4810	7.5 RWD 2 Wheels ABS
+4811	7.5 RWD 4 Wheels ABS
+4812	4.6 RWD 4 Wheels ABS
+4813	5.8  RWD 4 Wheels ABS
+4814	5.8 RWD 4 Wheels ABS
+4824	2.4; S, AWD
+4825	2.4; S, FWD
+4826	2.4; XRS, FWD; Canada
+4843	2.4 Without ABS
+4844	2.4 With ABS
+4846	2.0 ST
+4847	2.3 4WD
+4848	2.3 RWD
+4849	2.9 4WD
+4851	3.0 4WD
+4871	2.5 RWD
+4872	2.5 RWD 2 Wheels ABS
+4873	2.5 RWD 4 Wheels ABS
+4874	3.8 RWD
+4876	1.5 Rear Drum
+4877	2.0 RWD
+4879	AWD; 316 mm Front Disc
+4880	AWD; 336 mm Front Disc
+4881	FWD; 300 mm Front Disc
+4887	3.2 Sedan, SHO
+4890	3.7 Police
+4891	3.5 SHO, Police
+4895	150 Multijet 2.3 D
+4896	130 Multijet 2.3 D
+4902	2.8 15 Wheels
+4903	2.8 16 Wheels
+4910	5.3 ELECTRIC
+4911	8.1
+4913	2.0 4x2
+4915	2.7 6 Speed
+4917	EX TURBO
+4918	1.6 Except ABS
+4919	1.6 ABS
+4923	3.5 SE-R
+4926	SILVERADO CLASSIC
+4927	SIERRA CLASSIC
+4932	GT BULLITT
+4933	Cobra Models
+4934	BASE MODEL
+4936	Exc SVT Cobra
+4941	Rear 300 mm
+4942	Front 320 mm
+4943	Rear 330 mm
+4944	Front 345 mm
+4945	G5
+3060	2.0 Hybrid
+4948	Paceman
+4950	John Coupe Works
+4951	Countryman All4
+4952	ROADSTER JCW
+4953	PACEMAN ALL4
+4954	Countryman S
+4955	Countryman S All 4
+4956	Paceman S
+4957	PACEMAN SD
+4958	PACEMAN SD ALL4
+4959	Paceman S All 4
+4960	COUNTRYMAN SD ALL4
+4961	COUNTRYMAN SD
+4962	COUNTRYMAN D
+4963	COUNTRYMAN D ALL4
+4964	COUNTRYMAN ONE
+4965	PACEMAN D ALL4
+4966	PACEMAN D
+4967	COUNTRYMAN ONE D
+4979	LX CVT
+4981	260 / 280 / 300
+4983	EX, EX-L
+4985	CARGO VAN
+4991	Gran Turismo F34
+4992	F30, F35, F80
+4993	E81
+4994	F20 xDrive
+4995	F21 xDrive
+4996	F20
+4998	4 Coupé F32, F82
+5004	xDrive 28i
+5005	COUNTRYMAN JCW
+5006	(250) 100 Multijet 2,2 D
+5007	(250) 120 Multijet 2,3 D
+5008	(250) 140 Natural Power
+5009	(250) 160 Multijet 3,0 D
+5010	(250) 110 Multijet 2,3 D
+5011	(250) 130 Multijet 2,3 D
+5012	(250) 150 Multijet 2,3 D
+5013	(150) Multijet 3,0 D
+5014	(250) 115 Multijet 2,0 D
+5016	EXC. WRX
+5017	2.5 GT, WRX
+5018	2.5GT; 3.6R
+5019	276mm Front Disc & Solid Rear
+5020	293,5mm  Front Disc & Vented Rear Disc
+5021	3.6R
+5085	xDrive 30i
+5086	sDrive 25d
+5087	xDrive 25d
+5088	xDrive 40d
+5089	30d
+5090	35d
+5091	3.0 Si
+5092	4.8i xDrive
+5093	xDrive 48i
+5094	xDrive 50i
+5095	3.0 sd
+5096	3.0 M 50 d
+5097	50i
+5098	35i
+5150	Spyder; Iron Disc
+5181	III
+5304	USA
+5411	3.0 Limited
+5412	Limited
+5413	L, LS
+3963	3.6 TDV8 Sport
+3964	2.7 TB Sport
+3965	3.0 TDV6 Sport
+3966	4.4 V8 Sport
+3967	4.2 V8 Sport
+3968	4.4
+3970	3.0 24V Roadster
+3971	1.9 Roadster
+4098	740 i
+4099	740 iL
+4100	750 iL
+4101	728 i
+4102	730 i
+4103	735 i
+4138	419 CDI
+4139	524
+4140	509
+4141	510
+4144	216
+4146	215 CDI
+4158	760 i
+4159	730 d
+4160	745 i
+4189	CLS280
+4190	CLS300
+4191	E 350 CGI
+4192	E 400 CDI
+4193	E 500
+4194	350 CGI
+4195	E 500 T
+4220	1933
+4221	2035
+4222	2040
+4223	2044
+4224	2533
+4225	2544
+4226	2640
+4227	2644
+4228	2826
+4229	3340
+4230	2540
+4233	1835
+4236	1848
+4300	SEC
+4301	SEL
+4305	1222
+4307	1417
+4308	1420
+4309	1422
+4310	1424
+4311	1426
+4312	1427
+4313	1431
+4314	2320
+4315	2422
+4316	2433
+4317	2524
+4318	1013
+4319	1017
+4320	1019
+4321	1213
+4322	1217
+4323	1219
+4324	1413
+4325	1419
+4326	1425
+4327	1428
+4328	1613
+4329	1614
+4330	1617
+4331	1619
+4332	1622
+4333	1624
+4334	1625
+4335	1628
+4336	1414
+4337	2219
+4338	2220
+4339	2222
+4340	2224
+4341	2225
+4342	2228
+4343	3025
+4344	O303
+4354	O404
+4355	1524
+4356	1520
+4357	1724
+4358	2527
+4359	2522
+4360	2427
+4361	2420
+4362	1824
+4363	1820
+4364	1722
+4365	1720
+4366	1717
+4367	1827
+4371	30-35
+4372	30-50
+4388	LD
+4416	Montana
+4419	HSE
+4420	HSE Supercharged
+4421	Sport HSE
+4422	Sport Supercharged
+4429	2.7 [Brembo]
+4434	5.9
+4435	6.7 TURBO
+4465	424
+4488	40C10
+4504	2.4 Aut.
+4506	1.4 Attractive
+4509	4x2 = 4059
+4514	2.8 Gti
+4515	2.8 Gti VR6
+4516	2.8 GLX
+4541	3.0si
+4544	1.6 GTI 16 Valve
+4547	1.8 Canada
+4600	OZ RALLY
+4601	EVOLUTION
+4602	SPORTBACK 4 LUG.
+4603	SPORTBACK 5 LUG.
+4607	RALLIART
+4608	ES EXC. ABS
+4609	LS EXC. ABS
+4610	OZ RALLY EXC. ABS
+4611	SE EXC. ABS
+4612	DE
+4615	2.0 Gás, Turbo
+4618	2.5 Sedan
+4620	1.8 Diesel, Gas, Exc. Turbo
+4621	1.9 Diesel, Gas, Exc. Turbo
+4622	2.0 Diesel, Gas, Exc. Turbo
+4623	1.9 Turbo, Diesel
+4624	1.8 Gas, Turbo
+4625	1.9 Gas, Turbo
+4626	2.5 Exc. Convertible
+4627	2.5 Convertible
+4628	1.8 Syncro, Canada
+4629	2.0 Syncro, Canada
+4630	1.8 Exc Syncro
+4631	2.0 Exc Syncro
+4632	2.8 Exc Syncro, GLX, VR6
+4633	2.8 Syncro, Canada
+4634	2.0 Exc. Syncro, GL, 4Cyl
+4635	2.8 GLX, VR6
+4636	1.6 GLS
+4637	1.9 TDI, Canada
+4638	1.8 AWD, FWD
+4639	2.8 AWD, FWD
+4640	1.8 AWD
+4641	2.8 AWD
+4642	1.8 FWD
+4643	2.8 FWD
+4683	4.9 2 Wheel ABS
+4684	5.0 2 Wheel ABS
+4685	5.8 2 Wheel ABS
+4686	4.9 4 Wheel ABS
+4687	5.0 4 Wheel ABS
+4688	5.8 4 Wheel ABS
+4689	7.5 2 Wheel ABS
+4690	7.5 4 Wheel ABS
+4691	4.2 2 Wheel ABS
+4692	4.6 2 Wheel ABS
+4693	5.4 2 Wheel ABS
+4694	4.2 4 Wheel ABS
+4695	4.6 4 Wheel ABS
+4696	5.4 4 Wheel ABS
+4697	4.2 4WD
+4698	4.6 4WD
+4699	5.4 4WD
+4700	4.2 RWD
+4701	4.6 RWD
+4702	5.4 RWD
+4704	4.6 Exc. Lightning
+4753	2.2 14 Wheels
+4754	2.2 15 Wheels
+4757	3.0 Sedan, Coupe
+4758	3.0 Wagon
+4759	3.5 FWD
+4771	5.4 AWD
+4772	6.8 AWD
+4773	6.8 RWD
+4774	7.3 AWD
+4775	7.3 RWD
+4776	6.0 AWD
+4777	6.0 RWD
+4778	4.6 AWD
+4779	1.8 CE, LE, S
+4780	1.8 XRS, 6 Speed
+4796	3.3 HYBRID
+4815	2.4 FWD
+4816	3.0 Hybrid
+4835	RWD; Cab & Chassis; DRW
+4836	RWD; Cab & Chassis; SRW
+4837	RWD; Caliper Cast # 17s; exc Cab & Chassis
+4838	RWD; exc Cab & Chassis
+4839	RWD; Cab & Chassis
+4840	RWD; Caliper Cast # F18Q
+4841	RWD; Caliper Cast # F18Q; exc Cab & Chassis
+4845	2.0 SVT
+4850	4 WD
+4852	3.0 exc. Turbo
+4853	RWD; 4WD; 6 Lug
+4854	RWD; 5 Lug
+4984	Except SRT-8
+5254	Type 996 3.6 Carrera S
+5255	Type 996 3.6 Carrera 4S
+5256	Type 996 3.6 Turbo 4
+5257	Type 996 3.6 S
+5258	Type 996 3.6 Turbo 4S
+5259	Type 997 3.8 Carrera GTS
+5260	Type 997 3.8 Carrera 4 GTS
+5261	Type 997 3.8 Carrera S
+5262	Type 997 3.8 Carrera 4S
+5279	ATS
+5289	T AMG
+5296	323mm Front Disc; 5 lug
+5297	303mm Front Disc; 5 Lug
+5300	V; Brembo Calipers
+5302	RWD; exc F Sport
+5303	RWD; F Sport
+5305	991
+5306	997
+5311	Sedan; Except F Sport Pkg
+5320	2 WHL ABS
+5321	4 WHL ABS
+5335	4WD 7 Lug
+5338	Rear Disc; Exc SVT
+5357	V6; Exc Ralliart
+5358	V6; Ralliart
+5363	Wagon; Outback
+5364	Wagon; exc Outback
+5365	Sedan, Coupe
+5366	Sedan, Coupe; FWD
+5367	Sedan, Coupe; AWD
+5422	5.5 V8 Bi Turbo Aut
+5423	5.5 Bi-Turbo 32V 4x4 Aut
+5426	119 BlueTec
+5431	V 220 D 4 Matic
+5462	7 Lug; RWD Hub & Rotor
+5463	7 Lug; RWD Rotor Only
+5464	7 Lug; 4WD
+5465	03/18/02...
+5466	RWD; Fr 5/24/01
+5467	RWD; To 5/23/01
+5468	4WD; Fr 12/99
+5469	4WD; To 11/99
+5470	RWD; Fr 12/99
+5471	RWD; To 11/99
+15	4.2 FSI QUATTRO
+17	3.0 V6 TFSI
+5489	M Sport
+5490	1.6 ZETEC
+5504	4.2 360 cv
+5505	4.0 4x4 SRX
+5507	2.8 4x4 SRX
+5511	S; JCW
+5513	4WD 5 Lug
+5514	RWD 5 Lug
+5521	1.6 T4
+5522	2.0 T5
+5524	2.3 T5
+5525	3.0 T6
+5529	Fuel Cell
+5535	1.2 12V Active
+5538	1.5 8V Active Pack
+5547	Cabriolet; AMG
+5548	Coupe; 4Matic
+5549	Sedan; AMG
+5550	Sedan; 4Matic
+5560	Exc AMG & Armor
+5561	AMG & Armor
+5570	1016 4X2
+5580	3.5 V6 GLS
+5584	Carrera S
+5586	Targa 4S
+5599	HSE 2.0
+5600	SE 2.0
+5601	SE 2.2
+5606	Sedan; Wagon
+5609	2.2 SD4
+5610	2.2 TD4
+5619	Type 997 3.8 Carrera 4S Targa
+5624	Type 991 3.4 Carrera 4 Targa
+5627	SV6; IRS
+5635	Exc Hearse & Limo
+5636	Hearse & Limo
+5637	2.0 GT
+5638	RWD; 6 Cyl
+5639	RWD; 4 Cyl
+5640	RWD;bSport
+5641	AWD; Exc Sport
+5654	1.6 LPG
+5657	Z06
+5658	Magnetic Ride Control
+5662	3.0 24V COUPE
+5668	SOLEIL
+5669	2.8 JTD 4X4
+5673	SXE
+5686	70C15
+5687	70C21
+5695	1.6 RS
+5696	1.6 TCE 200
+5697	1.6 DCI 130
+5698	1.6 DCI 160
+5699	2.0 TCE
+5700	1.6 TCE 205
+5704	348mm Front
+5705	330mm Front
+5710	2.0 Cupra
+5711	1.4 TGI
+5769	1.5 Turbo Touring
+5713	1.4 GTE
+5714	2.0 GTD
+5721	1.6 dCi 90
+5822	1.7 CRDi
+5823	xDrive40e
+5827	R/S
+5829	Turbo; Center Lock
+5845	Exc F Sport
+5854	Brembo; 6 Piston
+5857	PPV Police
+5859	Police & Taxi
+5865	35.13
+5866	1.8 Adventure Locker
+5867	Adventure
+5871	1.6 dCi 125
+5918	2.5 4x4
+5919	2.5 4x2
+5925	420
+5935	F56
+5947	DCI 100
+5948	DCI 110
+5949	DCI 125
+5950	DCI 140
+5951	DCI 145
+5952	DCI 150
+5953	DCI 160
+5954	DCI 165
+5958	45.12
+5577	2.5 TFSI
+5962	2.0 M Sport
+5967	2.0 sDrive 18 i
+5968	2.0 sDrive 20 i
+5969	2.0 Xdrive 25i
+5970	2.0 Xdrive 28i
+5971	3.0 Xdrive 28i
+5975	1.8 TFSI Avant
+5985	1.0 TSI Comfortline
+5986	1.0 TSI Highline
+5988	1.6 MSI
+6007	4.7 V8
+6008	4.5 D4-D
+6009	4.5 D V8
+6010	986  2.7
+6011	3.4 GTS
+6031	1.5 DRIVE
+6032	2.0 D3
+6033	2.0 D5
+6034	1.6 GT
+6035	1300 SUPER
+6036	1600 SUPER
+6037	1.6 SUPER
+6038	2.0 Turbodelta
+6045	3.0 GT
+6050	2.0 TFSI Sedan
+6051	1.8 TFSI Sedan
+6052	1.4 TFSI Sedan
+6058	2.2 DTi 16V
+6061	1.4 TFSI Sport
+6062	1.4 TFSI Sportback
+6063	SPORTBACK 1.8 TFSI
+6064	SPORTBACK 2.0 TFSI
+6069	2.0 16V Ghia
+6070	 2.0 16V Fastback
+6071	SEDAN 1.6 REV
+6072	SEDAN 1.8 REV
+6073	 2.0 Sedan
+6074	 2.0 16V Titanium
+5100	Cooper
+5101	Cooper SD
+5102	Cooper S
+5103	John Cooper Works
+5104	John Cooper Works GP
+5105	Cooper D
+5106	One D
+5157	T1 207
+5158	T1 208
+5159	T1 209
+5160	T1 210
+5161	T1 307
+5162	T1 308
+5163	T1 310
+5164	T1 409
+5165	T1 410
+5166	T2 507
+5167	T2 508
+5168	T2 510
+5172	1.0 8V Pick-Up
+5173	1.8 Adventure
+5174	Sport Track
+5175	Starex
+5176	300
+5196	Police Interceptor
+5197	Standard
+5202	4.6 F Sport
+5205	40C11
+5225	MINI COUNTRYMAN
+5246	Type 997 3.6 GT 2
+5247	Type 997 3.8 Turbo
+5248	Type 997 3.8 Turbo S
+5251	Type 997 3.6 GT 3
+5253	Type 996 3.6 GT 2
+5280	Aro 16
+5281	Aro 17
+5282	Rueda 16
+5283	Rueda 17
+5284	17'' Wheels
+5285	16'' Wheels
+5332	RWD; 6 Lug
+5333	RWD; 7 Lug
+5371	All Trac
+5417	114 CDI
+5491	1.8 TFSI Sportback
+5492	ROADSTER 1.8 QUATRO REV
+5493	2.0 TFSI Roadster
+5494	Roadster 2.5 TFSI Quattro
+5495	Roadster 2.0 TFSI Quattro
+5496	2.5 TFSI Quattro RS
+5497	2.5 TFSI Quattro RS Roadster
+5498	2.0 TFSI Quattro S Roadster
+5499	2.0 TFSI Quattro S
+5501	350 2.2 TDCI
+5502	3.2 TDCi
+5562	Exc Sport Edition 954
+5665	2.4 16V Si
+5723	1.6 dCi 120
+5741	6.4 SRT8
+5750	1.2 TCE 120
+5778	Cayman
+5779	Cayman S
+5780	Boxster
+5781	Boxster S
+5834	2.9i
+5839	Exc Mazdaspeed 6
+5840	Mazdaspeed 6
+5841	Silver Calipers
+5842	Red Calipers
+5885	R56
+5886	S R56
+5887	D 56
+5888	SD R56
+5889	Convertible R57
+5890	Convertible S R57
+5891	Convertible SD R57
+5892	Roadster R59
+5893	Roadster S R59
+5894	Roadster SD R59
+5895	Clubman R55
+5896	Clubman S R55
+5897	Clubman D R55
+5898	Clubvan R55
+5899	D Clubvan R55
+5900	S R58
+5901	R58
+5902	R55
+5903	R59
+5904	R57
+5906	Outdoor
+5936	F55
+5944	2.0 T3
+5945	2.0 T4
+5946	D6
+5955	2.3 DCI 150
+5956	2.3 DCI 165
+5957	DCI100
+6046	1.8 GT quattro
+6047	1.8 S
+6048	1.8 S quattro
+6049	2.3 quattro
+6079	2.0 Confortline
+6080	1.4 Confortline
+6081	2.0 TSI Highline
+6082	1.4 TSI Trendline
+6083	2.0 TSI Trendline
+6119	1.5 Hatch
+6122	2.5 TFSI RS
+6123	xDrive 28i 2.0 Turbo
+6124	xDrive 28i 3.0
+6125	xDrive 28i 2.0
+6126	2.0 Sport xDrive 28i
+6164	2.2 4x4
+6165	2.3 4x2
+6166	3.2 4x4
+6167	4.0 4x2
+6168	4.0 4x4
+6179	1.5 TSI
+6185	1.0 Turbo
+6186	6.3 Quattro
+6187	6.0 Quattro
+6188	4.0 TFSI
+6189	4.4 Xdrive 50i
+6256	4.7 Turbo
+6287	5.0 GT
+6315	T8 Hybrid
+6320	1.6 CGI
+6321	2.3 KOMPRESSOR
+6324	1.5 Eléctrica
+6325	8.0
+6327	GSR
+6352	5.7 4x2
+6353	5.7 4x4
+6354	6.7 4x2
+6355	5.9 4x2
+6356	5.9 4x4
+6358	X 200 d
+6359	X 250 d
+6360	X 220 d
+6419	3500 HD
+6422	6.75
+6426	140
+6427	110.35
+6428	110.50
+6429	110.55
+6430	120.35
+6431	120.55
+6432	120.65
+6433	130.35
+6434	130.55
+6435	140.35
+6436	140.55
+6437	150.35
+6438	150.55
+6439	150.65
+6440	160.35
+6441	160.55
+6442	160.65
+6443	90.35
+6444	ALLSPACE 250 TSI 1.4
+6445	ALLSPACE 350 TSI 2.0
+6420	AMG 3.0
+6421	AMG S 4.0
+6446	AMG 4.0
+6469	5.4 Kompressor
+6474	3.0 TFSI Hybrid
+6475	3.0 TDI Hybrid
+6482	5.2 L4 Turbo Diesel
+6483	7.8 L6
+6489	GLI 2.0 TSI
+6498	1.5 Touring 4x4
+6500	1.4 TSI Allspace
+6501	2.0 TSI Allspace
+6503	3.6 Sportback
+6504	2.0 TourX
+6508	7.6 Turbo
+6515	7.2
+6518	2.5 DTI 4X4
+6519	1.2 Turbo
+6520	1.0 GTI
+6521	E-TECH 160
+6522	E-TECH 145
+6523	Model 3
+6524	P90D AWD
+6525	 P100D AWD
+6526	P85D AWD
+6527	P100 AWD
+6138	1.6 Cabrio S Highgate
+6139	1.6 Clubman
+6140	1.6 John Country Works
+6141	COUTRYMAN 1.5
+6142	1.6 Countryman
+6143	1.6 Countryman S
+6144	2.0 Turbo Countryman S
+6145	COUPE 1.6
+6146	1.6 John Coupe Works
+6147	COUPE S 1.6
+6148	John Works 1.6
+6149	2.0 John Works
+6150	1.6 Paceman S
+6151	1.6 Paceman S John Works
+6152	1.6 Roadster
+6153	ROADSTER John Works 1.6
+6154	S 1.6
+6155	2.0 Turbo S
+6156	S BAYSWATER 1.6
+6157	S Clubman 1.6
+6158	2.0 S Clubman
+6159	2.0 Turbo S SEVEN
+6160	ONE 1.6
+6161	1.5 Turbo Countryman
+6170	1.6 Pick Up
+6171	1.0 Wagon
+6172	1.6 Wagon
+6173	1.4 Sedan
+6174	1.4 Hatch
+6200	4.7 4x4
+6244	3.6 FSI
+6245	3.0 Turbo M Sport
+6276	19
+6277	18
+6288	6.0 Hybrid
+6295	30S13
+6302	29L9
+6175	1.5 Pick Up
+6176	1.3 Pick Up
+6177	1.0 Pick Up
+6182	2.4 Triton
+6183	3.5 Triton
+6199	3.0 Bluetec
+6209	2.0 SW
+6210	3.0 SW
+6224	2.0 Sportback
+6226	2.0 TDI 4x4
+6228	1.6 TDI 4x4
+6229	1.8 TSI 4x4
+6230	1.9 TDI 4x4
+6246	2.0 T6
+6259	1.2 12V Flex
+6260	1.5 8V Flex
+6266	5.5 Kompressor
+6278	2.5 WRX
+6279	2.0 WRX
+6280	2.0 XV
+6281	1.6 SW
+6289	CTS 2.0
+6290	CTS 3.0
+6291	CTS 3.6
+6292	SRX 2.8
+6293	SRX 2.0
+6294	SRX 3.0
+6296	33S14
+6297	33S15
+6298	55S17
+5515	RWD 8 Lug
+6316	3.4 4x2
+6322	5.2 FSI Quattro
+6323	3.6 Quattro
+6326	1.6 Furgão
+6328	2.0 Boxter
+6329	2.5 Boxter
+6330	2.5 Boxter GTS
+6331	2.0 Cayman
+6332	2.5 Cayman
+6333	2.5 Cayman GTS
+6334	3.0 S Biturbo
+6335	3.0 4 Sport
+6336	4.0 Turbo SE Hybrid
+6337	4.0 Turbo Sport
+6338	2.9 4 E Hybrid
+6339	2.9 E Hybrid Sport
+6340	4.8 4 S
+6341	4.8 Turbo S
+6342	3.0 4x4 GT
+6346	3.0 SE Hybrid
+6347	3.6 Bi Turbo
+6357	1.8 Classic
+6361	MINI F56 One First
+6362	MINI F56 One
+6363	MINI F56 Cooper
+6364	MINI F56 Cooper S
+6365	MINI F56 Cooper S JCW
+6366	MINI F56 John Cooper Works
+6367	MINI F56 One D
+6368	MINI F56 Cooper D
+6369	MINI F56 Cooper SD
+6370	MINI F55 One First
+6371	MINI F55 One
+6372	MINI F55 Cooper
+6373	MINI F55 Cooper S
+6374	MINI F55 Cooper S JCW
+6375	MINI F55 One D
+6376	MINI F55 Cooper D
+6377	MINI F55 Cooper SD
+6378	MINI Convertible F57 One
+6379	MINI Convertible F57 Cooper
+6380	MINI Convertible F57 Cooper S
+6381	MINI Convertible F57 Cooper S JCW
+6382	MINI Convertible F57 John Cooper Works
+6383	MINI Convertible F57 Cooper D
+6384	MINI Convertible F57 Cooper SD
+6385	MINI Convertible F57 JCW
+6386	MINI Clubman F54 JCW
+6447	2.0 sDrive 18d
+6423	Exc Cobra
+6448	2.0 xDrive 18d
+6449	2.0 sDrive 20d
+6450	2.0 xDrive 25d
+6468	MINI Countryman F60 One D
+6470	2.1 Hybrid
+6472	1.6 sDrive
+6473	2.0 sDrive
+6476	1.5 EcoBoost
+6479	3.9 L4
+6490	Express
+6491	4150
+6492	6160
+6495	2.0 Dynamic
+6496	1.0 PLUS
+6499	1.5 AWD
+6502	GTE TSI 1.4
+6505	1.0 T Nova Geração
+6509	10.0
+6510	14.6
+6511	11.1
+6512	8.5
+6516	9.0
+6528	EV
+6529	1.3 ABARTH
+6534	 2.5L i-VCT FULL HYBRID
+6536	1.2 Hybrid
+6537	1.0 T-GDI
+6538	4500
+6539	3.0L L6 Turbo DIESEL
+6543	1.6 Hybrid
+6544	Battery EV
+5516	8 Cyl; GT
+5517	8 Cyl; Shelby GT500
+5518	R
+5519	286 mm
+5520	305 mm
+5523	R; 330 mm
+6317	3.2 Sport
+6318	3.0 M40 i
+6424	T2 613
+6425	T2 608
+6488	1.0 Classic
+6542	RAPTOR
+5728	sDrive 35i; Exc M
+5729	xDrive 35d; Exc M
+5730	xDrive 35i; Exc M
+5731	xDrive 50i; Exc M
+5824	Carrera 4 GTS
+5825	Targa 4; Turbo Look
+5826	Targa 4; Exc Turbo Look
+5830	Turbo; Standard Whls
+5832	38.13
+5833	40.13
+5835	Except Armored
+5846	Coupe; Exc 4 Matic
+5847	Sedan; Exc Hybrid
+5848	Cabriolet; Exc Sport
+5849	Cabriolet; Sport
+5855	Exc SS; 4 Piston
+5860	Sport Hybrid
+5868	Diplomata
+5869	2.5 Comodoro
+5872	1.6 dCi 145
+5876	D22
+5878	LHS
+5905	Matiz
+5907	3.0 Vigo
+5908	1.0 16V Fire
+5909	1.8 HGT
+5910	1.8 AT6
+5923	SQ5 TFSI QUATTRO
+5926	V200
+5927	V230
+5928	V280
+5929	V220
+5933	RS7 QUATTRO
+5934	3.0 GTS
+5937	F57
+5942	453
+5963	VELAR
+5972	2.0 xDrive 20i
+5973	3.0 Xdrive 35i
+5976	2.8 TFSI
+5977	3.2 TFSI
+5979	1.8 Kompressor
+6000	4.0 CDI
+6001	5.5 T
+6012	3.4 Carrera
+6013	3.4 Carrera 4
+6014	3.6 Carrera
+6015	3.6 Carrera 4
+6016	3.6 Carrera S
+6017	3.6 Carrera 4S
+6018	3.8 Carrera S
+6019	3.8 Carrera 4S
+6020	3.0 i xDrive
+6021	2.0 d xDrive
+6022	3.0 d xDrive
+6023	3.0 xDrive 25i
+6024	2.0 xDrive 23d
+6025	2.0 sDrive 28 i
+6026	2.5 sDrive 23 i
+6027	3.0 sDrive 30i
+6028	3.0 sDrive 35 i
+6029	3.0 sDrive 35 is
+6039	1.5 TS
+6040	1.5 XL/RS
+6041	1.7  XL/RS
+6042	1.7 XL/RS
+6053	1.9 CTI
+6054	2.0 Xsi
+6055	1.9 GTI 16V
+6056	1.8 Rsi
+6060	SPORT 2.0 16V
+6084	2.5 Variant
+6101	Sport 2.5
+6120	3.4 4x4
+6121	3.6 4x2
+6130	1.0 Hatch
+6134	Tourx
+6169	4x4 5.0 REV
+6178	1.5 TFSI
+6180	D-RD 2p
+6181	3.0 M Sport
+6190	4.4 M
+6191	3.9 4x2
+6192	3.9 4x4
+6193	4.2 4x2
+6194	3.2 Triton
+6195	2.5 Sport
+6196	2.8 Sport
+6197	2.0 TR4
+6198	3.6 4x4
+6201	4.1 Comodoro
+6202	2.5 Diplomata
+6203	4.1 Diplomata
+6204	6.5
+6211	1.6 Break
+6212	1.8 Break
+6213	2.0 Break
+6215	2.0 Picasso
+6216	1.0 Sedan Hatch
+6217	3.6 Limited
+6218	5.2 Limited
+6219	5.7 Limited
+6220	5.9 Limited
+6221	6.1 SRT 8
+6222	3.2 4x2
+6223	6.7 4X4
+6225	2.7 4x2
+6227	2.0 TFSI 4x4
+6231	e-Golf
+6234	1.6 XR3
+6235	1.8 XR3
+6236	1.0 Hobby
+6237	1.6 Hobby
+6239	2.0 TSI 4x4
+6240	1.4 GTE Hybrid
+6241	1.4 TSI 4x4
+6243	2.0 FSI
+6247	1.6 Cabrio
+6248	1.6 Cabrio John Works
+6249	1.6 John Works
+6250	1.6 S
+6251	1.6 S Clubman
+6252	1.6 Country John Works ALL4
+6253	1.6 S Bayswater
+6254	1.6 One
+6255	3.6 TSI
+6257	1.6 Tepee
+6258	1.6 Box
+6261	Countryman S All 4 2.0 Turbo
+6262	Countryman 1.5 Turbo
+6263	Countryman S 2.0 Turbo
+6264	1.6 Kompressor
+6265	1.4 FSI
+6267	3.0 xDrive
+6268	4.4 xDrive
+6269	2.0 xDrive
+6270	2.0 xDrive 30i
+6271	2.0 xDrive 20d
+6272	ELMIRAJ
+6273	1.6 Sport
+6274	1.6 Sport R
+6275	45S16
+6282	1.5 Crossback
+6283	1.6 Crossback
+6284	2.0 Crossback
+6285	1.6 S Cross
+6286	6.6
+6303	50C
+6304	John Cooper Works (R50, R53)
+6305	John Cooper Works (R56)
+6306	John Cooper Works GP (R56)
+6307	Convertible (R57) Cooper S
+6308	Roadster (R59) Cooper S JCW
+6309	Clubvan (R55) One
+6310	Clubvan (R55) Cooper D
+6311	Coupe (R58) Cooper S
+6312	Coupe (R58) Cooper S JCW
+6313	2.0 TFSI Hybrid Quattro
+6314	1.3 Sedan
+6348	2.5 S
+6349	3.4 Spyder
+6350	3.4 S 310cv
+6351	3.4 S 315cv
+6457	MINI Countryman F60 Cooper
+6458	MINI Countryman F60 Cooper ALL4
+6459	MINI Countryman F60 Cooper D
+6460	MINI Countryman F60 Cooper D ALL4
+6461	MINI Countryman F60 Cooper S
+6462	MINI Countryman F60 Cooper S ALL4
+6463	MINI Countryman F60 Cooper SD
+5397	Sedan, Vsport
+5410	GL; 13'' Wheels
+5414	Sedan; L, GT
+5533	112 CDI
+5536	1.5 12V Active Pack
+5537	1.6 16V Active Pack
+5539	1.2 12V Allure
+5540	1.5 8V Allure
+5541	1.6 16V Allure
+5542	1.5 8V Allure Inconcert
+5543	1.6 16V Allure Inconcert
+5544	1.6 16V Sport
+5545	1.6 16V GT
+5546	2.0 TSI GTI
+5551	Sedan; Hybrid
+5552	Coupe; Sport P84
+5553	Exc Sport Edition P84
+5554	Edition 954
+5555	Exc AMG Sport
+5563	Exc Sport
+5564	Exc Armored
+5568	1316 6X2
+5569	815 4X2
+5576	1.4 16V TSI Confortline
+5992	2.0 4WD
+5581	4 Piston
+5582	6 Piston
+5585	Carrera GTS
+5587	Type 997-2
+5588	Type 997-1
+5589	Carrera; Turbo Look
+5590	Luxury; AMG
+5591	Luxury; Exc AMG
+5592	Sport; AMG
+5593	Sport; Exc AMG
+5602	2.5 200 TDI
+5603	2.5 300 TDI
+5604	2.5 TD5
+5611	Sedan; Exc Sport
+5612	Sedan; Sport
+5613	Wagon; 4 Matic
+5614	Type 997 3.6 Carrera
+5615	Type 997 3.6 Carrera 4
+5616	Type 997 3.6 Carrera 4 Targa
+5617	Type 997 3.6 Carrera 4 Convertible
+5618	Type 997 3.6 Carrera Convertible
+5628	V6; 4WD
+5620	Type 991 3.4 Carrera
+5621	Type 991 3.4 Carrera Convertible
+5622	Type 991 3.4 Carrera 4 Convertible
+5623	Type 991 3.8 Turbo Convertible
+5632	10.8K
+5625	Type 981 3.4 S
+5626	Type 981 3.4 GTS
+5633	12.1K
+5634	ALPHA
+5646	SPORT 2.0 16V TURBO
+5647	1.6 16V TURBO
+5651	1.4 TSI RS
+5652	1.2 TDI
+5653	1.0 TSI
+5659	1.3 Adventure
+5660	1.6 Adventure
+5661	Exc SRT8
+5671	Exc EyeSight
+5672	EyeSight
+5676	1.6 SIDI
+5677	1.6 CDTI
+5678	2.0 BiTurbo CDTI
+5679	1.4 LPG
+5680	GTC 1.4
+5681	GTC 1.6
+5682	GTC 1.8
+5683	GTC 1.7
+5684	GTC 2.0
+5685	2.0 WRX Turbo
+5701	1.6 dCi
+5702	1.2 Tce
+5715	Base; M Sport; 340mm Front
+5716	M Sport; 370mm Front
+5722	1.6 dCi 115
+5724	1.6 dCi 140
+5725	50i; Exc M
+5726	D3
+5727	D4
+5732	Sedan; Exc M
+5733	Sedan; M
+5734	Exc High Speed System
+5735	High Speed System
+5736	Directional
+5739	1.8 TFSI Quattro
+5740	2.0 16V Tourer
+5742	Exc Competition
+5743	40S13
+5744	33S11
+5745	33S13
+5746	Exc M
+5747	3.2 GTA
+5749	1.8 TS
+5753	1.6 Pick-up
+5754	1.4 Working
+5755	1.6 Trekking
+5756	ATE; Exc Armored
+5757	BREMBO; Exc Armored
+5758	Armored
+5759	1.5 dCi 90
+5760	1.5 dCi 110
+5761	RS 2.0
+5764	1.2 Tce 115
+5765	1.5 Dci 85
+5766	Tce 90
+5767	K2700
+5768	K2400
+5770	3.0 Sport
+5771	SÉRIE 3 (E36)
+5803	Spyder
+5879	(F54)
+5805	350mm Front
+5806	368mm Front
+5807	390mm Front
+5808	AM100
+5809	AM150
+5810	AM200
+5811	AM20
+5812	AM50
+5813	GT4
+5816	8X2
+5817	1.5 Sport
+5818	1.3 Sport
+5819	Exc Turbo & GTS
+5880	S (F54)
+5881	D (F54)
+5882	SD (F54)
+5883	SD ALL4 (F54)
+5884	S ALL4 (F54)
+6030	2.0 TFSI SportBack
+6065	2.0 16V COMFORT
+6066	2.0 16V Hybrid
+6127	1.6 Hatch
+6128	1.8 Hatch
+6129	2.0 Hatch
+6162	3.3 4x2
+6163	3.8 4x4
+6184	Elétrico
+6205	2.2 4X2
+6206	4,3 4X4
+6207	4.3 4X4
+6208	4.3 4X2
+6232	2.4 Si
+6233	2.0 Si
+6238	2.0 RS
+6242	2.0 Turbo xDrive 28i
+6299	35S Electric
+6300	35C Electric
+6301	50C Electric
+6455	MINI Clubman F54 Cooper S JCW
+6456	MINI Clubman F54 Cooper S JCW ALL4
+6464	MINI Countryman F60 Cooper SD ALL4
+6465	MINI Countryman F60 Cooper SE ALL4
+6466	MINI Countryman F60 John Cooper Works ALL4
+6467	MINI Countryman F60 One
+6507	1.0 Nova Geração
+10437	1954
+10438	14.0
+6530	500e BEV
+6002	3.5 CGI
+6003	3.5 CGI 4-matic
+6004	4.6 4-matic
+6005	4.6 CGI
+6006	5.5 4-matic
+6067	3.2 Dakar
+6068	3.5 Dakar
+6076	45C14
+6087	3.8 Full
+6089	XT 2.0 Turbo
+6090	XT 2.5 Turbo
+6092	2.0 Turbo 4x4
+6093	1.4 Turbo 4x2
+6094	1.8 16V 4x2
+6085	3.2 Full
+6086	TR4 4X2
+6091	1.8 16V Hybrid
+6096	1.6 Sedan
+6343	3.4 R
+6344	3.4 S
+6345	3.8 GT4
+6387	712
+6388	713
+6389	715
+6390	716
+6391	812
+6392	813
+6393	816
+6394	822
+6395	823
+6396	824
+6397	915
+6398	916
+6399	922
+6400	923
+6401	924
+6402	918
+6403	1015
+6404	1018
+6405	1022
+6406	1023
+6407	1024
+6408	1026
+6409	1029
+6410	818
+6411	MINI Clubman F54 One
+6412	MINI Clubman F54 Cooper
+6413	MINI Clubman F54 Cooper S
+6414	MINI Clubman F54 Cooper S ALL4
+6415	MINI Clubman F54 One D
+6416	MINI Clubman F54 Cooper D
+6417	MINI Clubman F54 Cooper SD
+6418	MINI Clubman F54 Cooper SD ALL4
+6451	1.5 Countryman
+6452	1.5 Clubman
+6453	2.0 Countryman
+6454	2.0 Clubman
+6471	1.4 TSI highline
+6477	6.0 V8
+6478	5.2 L4
+6480	4.8 L4
+6481	5.7 V8
+6484	1.0 Outsider
+6485	1.4 Abarth Turbo
+6486	1.5 RXT
+6487	1.5 RX
+6493	4500HD
+6494	5500HD
+6497	2.0 MSport 30i
+6506	1.6 Nova Geração
+6513	8.7
+6514	12.7
+6517	10.3
+6531	M35i
+6532	M135i
+6533	M235i Grand Coupe
+6535	Performance
+6540	4160
+6541	6170

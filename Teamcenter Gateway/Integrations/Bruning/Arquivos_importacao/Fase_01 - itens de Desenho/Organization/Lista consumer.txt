@@ -1,0 +1,20 @@
+CONSULTA|comercial|123456|Comercial.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|compras|123456|Compras.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|desenvolvimento|123456|Engenharia de Desenvolvimento.Engenharias.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|manufatura|123456|Engenharia de Manufatura.Engenharias.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|ferramental|123456|Ferramental.Engenharia Estamparia.Engenharias.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|projetos|123456|Gestao de Projetos.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|gqf|123456|GQF.Qualidade.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|laboratorio|123456|Laboratorio Dimensional.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|ped|123456|Pesquisa e Desenvolvimento.Engenharias.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|corte|123456|Programacao Corte.Engenharia Estamparia.Engenharias.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|dobra|123456|Programacao Dobra.Engenharia Estamparia.Engenharias.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|usinagem|123456|Programacao Usinagem.Engenharia Estamparia.Engenharias.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|prototipo|123456|Prototipo.Ferramentaria.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|qualidade|123456|Qualidade Desenvolvimento.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|solda|123456|Solda MIG/MAG.Engenharia Solda.Engenharias.Bruning Tecnometal|Consulta|licenseserver|consumer
+CONSULTA|tryout|123456|Tryout e Montagem.Ferramentaria.Bruning Tecnometal|Consulta|licenseserver|consumer
+LEANDRO MARION|leandro.marion|123456|Usinagem.Ferramentaria.Bruning Tecnometal|Tecnico de Processos|licenseserver|author|PA6|Ferramentaria|PA9|leandro.marion@bruning.com.br
+MARCELO DANIEL BLUME|marcelo.blume|123456|Usinagem.Ferramentaria.Bruning Tecnometal|Tecnico de Processos|licenseserver|author|PA6|Ferramentaria|PA9|marcelo.blume@bruning.com.br
+ROBETSON MAGAL SCHMEIER|robetson|123456|Usinagem.Ferramentaria.Bruning Tecnometal|Tecnico de Processos|licenseserver|author|PA6|Ferramentaria|PA9|robetson@bruning.com.br
+JOSE JAIR CHAGAS|josej|123456|Usinagem.Ferramentaria.Bruning Tecnometal|Tecnico de Processos|licenseserver|author|PA6|Ferramentaria|PA9|josej@bruning.com.br

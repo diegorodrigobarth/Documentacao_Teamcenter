@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2001 Electronic Data Systems Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_errors.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<!--  SAP                                            - Error Codes 212000 - 212999 -->
+<errors module="sap" error_base="212000">
+<error id="0">T4X 모듈 '%1$'에 내부 통신 오류가 있습니다.</error>
+<error id="1">T4S: SAP 로그인에 실패했습니다. SAP 메시지: %1$</error>
+<error id="2">사용 가능한 Teamcenter Gateway(T4S/T4S4/T4O/T4EA) 라이선스가 없습니다.</error>
+
+<error id="4">알 수 없는 트랜잭션 오류</error>
+<error id="5">T4S: 지정된 SAP 로그인 데이터가 없습니다.</error>
+<error id="6">T4S: SAP 데이터 전송 오류가 발생했습니다.</error>
+<error id="7">T4X: 개체 속성의 새 값이 속성 길이 제한으로 잘렸습니다.</error>
+<error id="8">T4X: 구성 행 %1$에 오류가 있습니다.</error>
+  
+<error id="9">T4X: ObjectClass 유형은 지원되지 않습니다.</error>
+<error id="10">T4X: 모드는 지원되지 않습니다.</error>
+<error id="11">T4X: 잘못된 null 포인터 인수가 지정되었습니다.</error>
+<error id="12">T4X: 잘못된 워크플로 인수=%1$, 값=%2$</error>
+<error id="13">T4X: 대상에 임시 리비전 규칙을 추가할 수 없습니다. 이유: %1$</error>
+<error id="14">T4X: 지원되지 않는 리비전 규칙 유효성 구성(%1$)입니다.</error>
+<error id="15">%1$: 임시 리비전 규칙에 지정된 참조(%2$)를 따를 수 없습니다.</error>
+<error id="16">T4X: 대상 개체(%2$)에 대한 지정된 관계 또는 참조(%1$)를 따를 수 없습니다.</error>
+
+<!-- ################################################# -->
+<error id="19">내부 통신 오류입니다. 이유: %1$ 인증 실패. 인증 구성을 검증하십시오.</error>
+<error id="20">내부 통신 오류입니다. 이유: %1$ 통신 파트너에 연결할 수 없습니다. 상세정보: %2$</error>
+<error id="21">내부 통신 오류입니다. 이유: 외부 시스템과의 통신 시간이 초과되었습니다.</error>
+<error id="22">%1$: 잘못된 전송 상태(%2$)가 감지되었습니다.</error>
+<error id="23">%1$: 선택된/구성된 메뉴 기능이 지원되지 않습니다.</error>
+<!-- T4X_MODULE_ERROR for module based messages -  used to bypass Internationalisation -->
+<error id="25">%1$(%2$): %3$</error>
+<!-- T4X_SYSTEM_ERROR for system based messages - used to bypass Internationalisation -->
+<error id="26">%1$: %2$</error>
+
+<!-- ################################################# -->
+<error id="30">비즈니스 규칙 필수 필드(%1$) 검사에 실패했습니다.</error>
+<error id="31">비즈니스 규칙 유무 확인(%1$) 검사에 실패했습니다.</error>
+
+<error id="40">%1$: 함수 %2$을(를) 호출할 수 없습니다. 함수가 등록되지 않았거나 사용할 수 없습니다.</error>
+
+
+<!-- ################################################# -->
+<!-- ## New messages for generic transfer ############ -->
+<!-- ################################################# -->
+<error id="100">유효한 %1$ 연결이 없습니다.</error>
+<error id="101">%1$ 로그인 데이터를 지정하지 않았습니다.</error>
+<error id="102">%1$: 로그인에 실패했습니다. 이유: %2$</error>
+
+<error id="103">%1$: %2$ 업데이트에 실패했습니다.</error>
+
+<error id="105">%1$: %3$에 대한 %2$ 업데이트의 비즈니스 규칙이 맞지 않습니다. 이유: %4$</error>
+<error id="106">%1$: Teamcenter 개체 유형 %2$에 %3$ 전송이 구성되지 않았습니다.</error>
+<error id="107">%1$: 경고: %2$ 전송에 대한 전송 개체가 없습니다.</error>
+
+<!-- ################################################# -->
+<error id="110">외부 개체(%1$) 가져오기에 실패했습니다. 이유: %2$</error>
+<error id="111">배치 작업 생성에 실패했습니다. 이유: 배치 서비스에 연결할 수 없습니다.</error>
+<error id="112">배치 작업 생성에 실패했습니다. 이유: 배치 서비스가 비활성 상태입니다.</error>
+<error id="113">활성 중인 EA 연결이 의도한 작업과 일치하지 않습니다.</error>
+<error id="114">활성 중인/기본 EA 연결이 없습니다.</error>
+
+
+
+<!-- ################################################# -->
+<error id="200">T4S: SAP 재료 마스터의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="201">T4S: %1$에 대한 SAP 재료 마스터 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="202">T4S: Teamcenter 개체 유형 %1$에 SAP 마스터 전송이 구성되지 않았습니다.</error>
+<error id="203">T4S: 유효한 SAP 연결이 없습니다.</error>
+<error id="204">T4S: 유효한 SAP 재료 마스터가 없습니다.</error>
+<error id="205">T4S: SAP 재료 마스터에 런타임 속성이 정의되지 않았습니다.</error>
+<error id="300">T4S: SAP 문서 정보 레코드의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="301">T4S: %1$에 대한 SAP 문서 정보 레코드 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="302">T4S: 문서 정보 레코드 핸들러에 리비전 규칙 오류가 있습니다.</error>
+<error id="303">T4S: 지정한 리비전 규칙에 해당하는 리비전이 없습니다. 아이템을 무시합니다. </error>
+<error id="304">T4S: Teamcenter 개체 유형 %1$에 SAP 문서 정보 레코드 전송이 구성되지 않았습니다.</error>
+<error id="400">T4S: SAP BOM의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="401">T4S: %1$에 대한 SAP BOM 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="403">T4S: Teamcenter 개체 유형 %1$에 SAP BOM 전송이 구성되지 않았습니다.</error>
+
+<error id="405">%1$: %2$ 업데이트에 실패했습니다. 이유: %3$에 대한 Teamcenter BOM이 비어 있어서 전송이 중단되었습니다.</error>
+<error id="406">%1$: %2$ 업데이트에 실패했습니다. 이유: %3$(%4$)에 대한 Teamcenter BOM에 구성되지 않은 BOM 행이 있어서 전송이 중단되었습니다.</error>
+<error id="407">%1$: 파생 모델 규칙 기반 BOM 전송에 대해 관련된 대상 개체가 없어서 전송이 중단되었습니다.</error>
+<error id="408">T4X: BOM에 둘 이상의 충돌하는 제품 구성기 컨텍스트가 부모 BOM 헤더 중 하나에 할당되어 전송이 중단되었습니다.</error>
+
+<error id="410">T4S: SAP 지시 BOM의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="411">T4S: %1$에 대한 SAP 지시 BOM 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="413">T4S: Teamcenter 개체 유형 %1$에 SAP 지시 BOM 전송이 구성되지 않았습니다.</error>
+<error id="420">T4S: SAP 장비 BOM의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="421">T4S: %1$에 대한 SAP 장비 BOM 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="423">T4S: Teamcenter 개체 유형 %1$에 SAP 장비 BOM 전송이 구성되지 않았습니다.</error>
+<error id="500">T4S: SAP 변경 마스터의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="501">T4S: %1$에 대한 SAP 변경 마스터 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="502">T4S: Teamcenter 개체 유형 %1$에 SAP 변경 마스터 전송이 구성되지 않았습니다.</error>
+<error id="540">T4S: SAP 장비 마스터의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="541">T4S: %1$에 대한 SAP 장비 마스터 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="542">T4S: Teamcenter 개체 유형 %1$에 SAP 장비 마스터 전송이 구성되지 않았습니다.</error>
+<error id="560">T4S: SAP 기능 위치의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="561">T4S: %1$에 대한 SAP 기능 위치 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="562">T4S: Teamcenter 개체 유형 %1$에 SAP 기능 위치 전송이 구성되지 않았습니다. </error>
+<error id="563">T4S: SAP 구입 정보 레코드의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="564">T4S: %1$에 대한 SAP 구입 정보 레코드 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="565">T4S: Teamcenter 개체 유형 %1$에 SAP 구입 정보 레코드 전송이 구성되지 않았습니다.</error>
+<error id="570">T4S: SAP 판매업체의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="571">T4S: %1$에 대한 SAP 판매업체 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="572">T4S: Teamcenter 개체 유형 %1$에 SAP 판매업체 전송이 구성되지 않았습니다.</error>
+<error id="575">T4S: SAP 일반 개체의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="576">T4S: %1$에 대한 SAP 일반 개체 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="580">T4S: SAP 일반 BOM의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="581">T4S: %1$에 대한 SAP 일반 BOM 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="585">T4S: SAP 재료 배치의 업데이트에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="586">T4S: %1$에 대한 SAP 재료 배치 업데이트의 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="701">T4S: AI 개체 내보내기에 실패했습니다. 이유: %1$</error>
+<error id="702">T4S: AI 개체 가져오기에 실패했습니다. 이유: %1$</error>
+<error id="704">T4S: SAP 라우팅에 대한 비즈니스 규칙이 맞지 않습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="707">T4S: 생산 지시 내보내기에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="708">T4X: AI 개체의 생성에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="709">T4S: 폼 추가에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="710">T4S: 라우팅 내보내기에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="711">T4S: 라우팅 가져오기에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="712">T4S: BOM 내보내기에 실패했습니다. 자세한 내용은 로그 파일을 확인하십시오.</error>
+<error id="720">T4S: 지원되지 않는 유형입니다. 생산 지시, 라우팅 또는 BOM 중 하나여야 합니다.</error>
+<error id="721">T4X: AI 개체 내보내기에 실패했습니다. 이유: 동기화 요청 개체를 찾지 못했습니다.</error>
+<error id="722">T4X: AI 개체 내보내기에 실패했습니다. 이유: 내보내기할 plmxml 파일을 찾지 못했습니다.</error>
+<error id="723">T4X: AI 개체 내보내기에 실패했습니다. 이유: 내보내기할 파일의 볼륨 이름을 찾지 못했습니다.</error>
+<error id="724">T4X: AI 개체 내보내기에 실패했습니다. 이유: 환경 변수 TEMP를 찾지 못했습니다.</error>
+<error id="725">T4X: AI 개체 내보내기에 실패했습니다. 이유: 내보내기 경로 이름과 파일 이름이 너무 깁니다.</error>
+<error id="726">T4X: AI 개체 내보내기에 실패했습니다. 이유: plmxml 파일 내보내기에 실패했습니다.</error>
+<error id="727">T4X: AI 개체 내보내기에 실패했습니다. 이유: 동기화 요청 개체의 상태를 '완료됨'으로 변경하지 못했습니다.</error>
+<error id="728">T4X: AI 개체 내보내기에 실패했습니다. 이유: 게시 요청 개체를 처리하지 못했습니다.</error>
+<error id="729">T4X: AI 개체 내보내기에 실패했습니다. 이유: 요청 개체의 잠금을 해제하지 못했습니다.</error>
+<error id="730">T4X: AI 개체 내보내기에 실패했습니다. 이유: 요청 개체에 plmxml 파일을 추가하지 못했습니다.</error>
+<error id="731">T4X: AI 개체 내보내기에 실패했습니다. 이유: 가져오기한 파일을 저장하지 못했습니다.</error>
+<error id="732">T4X: AI 개체 내보내기에 실패했습니다. 이유: plmxml 파일을 가져오기하지 못했습니다.</error>
+<error id="733">T4X: AI 개체 내보내기에 실패했습니다. 이유: plmxml 파일의 경로와 파일 이름을 지정하지 않았습니다.</error>
+<error id="734">T4X: AI 개체 가져오기에 실패했습니다. 이유: 변경에 대해 AI 개체를 잠그지 못했습니다.</error>
+<error id="735">T4X: AI 개체 내보내기에 실패했습니다. 이유: 게시 요청 개체를 생성하지 못했습니다.</error>
+<error id="736">T4X: AI 개체 생성에 실패했습니다. 이유: 유형이 %1$인 AI 개체를 찾거나 생성하지 못했습니다.</error>
+<error id="737">T4X: AI 개체 생성에 실패했습니다. 이유: 핸들러 인수 %1$에 값을 지정하지 않았습니다.</error>
+<error id="738">T4X: AI 개체 생성에 실패했습니다. 이유: 요청을 기존 AI 개체에 추가하지 못했습니다.</error>
+<error id="739">T4S: BOM 내보내기에 실패했습니다.</error>
+<error id="740">T4S: 생산 지시 내보내기에 실패했습니다.</error>
+<error id="741">T4S: 생산 지시 내보내기에 실패했습니다. 이유: 이 워크플로에서는 유형이 '응용 프로그램 인터페이스'인 개체만 처리할 수 있습니다.</error>
+<error id="742">T4S: 라우팅 가져오기에 실패했습니다. 이유: SAP 데이터 가져오기를 수행할 수 없습니다. SAP로 전송에 실패했습니다.</error>
+<error id="743">T4X: 이 워크플로에서는 유형이 Application Interface인 개체만 처리할 수 있습니다.</error>
+<error id="744">T4X: ITK 함수에 오류가 있습니다. 자세한 내용은 로그 파일 %1$을(를) 참조하십시오.</error>
+<error id="745">T4S: SAP 라우팅 비즈니스 규칙을 만족하지 않습니다. 이유: CC에 유형이 %1$인 폼이 없습니다.</error>
+<error id="746">T4X: 이 워크플로에서는 유형이 공동 작업 컨텍스트인 개체만 처리할 수 있습니다.</error>
+<error id="800">T4X: 메모리가 충분하지 않아서 할당을 수행할 수 없습니다.</error>
+<error id="801">T4X: ITK 함수가 NULL 입력 태그를 전달했습니다.</error>
+<error id="802">T4S: TC 개체가 &quot;Item&quot; 클래스 유형이 아닙니다.</error>
+<error id="803">T4S: TC 개체가 &quot;ItemRevision&quot; 클래스 유형이 아닙니다.</error>
+<error id="804">T4S: TC 개체가 &quot;Dataset&quot; 클래스 유형이 아닙니다.</error>
+<error id="805">T4S: TC 개체가 &quot;BOMView Revision&quot; 클래스 유형이 아닙니다.</error>
+<error id="806">T4S: TC 개체가 &quot;Form&quot; 클래스 유형이 아닙니다.</error>
+<error id="807">T4S: 개체 %1$을(를) 수정할 수 없습니다. 현재 체크아웃 상태입니다.</error>
+<error id="808">T4S: 개체 %1$을(를) 수정할 수 없습니다. 사용자에게 쓰기 권한이 없습니다.</error>
+<error id="809">T4S: 개체 %1$을(를) 수정할 수 없습니다.</error>
+<error id="810">T4S: ID가 %1$인 개체가 이미 존재합니다. 개체를 변경할 수 없습니다.</error>
+<error id="811">T4S: 개체 %1$의 이름을 변경하지 않습니다. 이름에 이전 아이템 ID의 파트 '%2$'이(가) 없습니다. </error>
+<error id="820">T4S: Bom 행 속성이 정의된 유형이 아닙니다.</error>
+<error id="821">T4S: Bom 행 속성이 문자열 유형이 아닙니다.</error>
+<error id="822">T4S: Bom 행 속성이 태그 유형이 아닙니다.</error>
+<error id="850">T4S: UOM 심볼 %1$을(를) 찾지 못했습니다. </error>
+<error id="851">T4S: 필드 %1$의 변환 오류, 지역 %2$: 상태 길이 %3$이(가) 길이 %4$ 값에 일치하지 않습니다.</error>
+<error id="860">%1$: 최대 개수의 아이템 id 인증에 도달했습니다. 여유 번호를 찾을 수 없습니다.</error>
+<error id="861">%1$: %2$ 아이템 유형에 추가된 명명 규칙이 없습니다.</error>
+<error id="862">T4X: IDGEN 모듈 %1$의 내부 오류</error>
+
+<error id="870">%1$: 매핑에 사용자 조회(%2$)에 대한 구현이 없습니다.</error>
+</errors>
+</textsrv>

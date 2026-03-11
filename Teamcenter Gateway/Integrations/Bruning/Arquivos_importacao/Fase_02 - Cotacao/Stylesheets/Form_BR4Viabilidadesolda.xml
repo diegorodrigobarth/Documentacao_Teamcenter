@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+=======================================================================
+Copyright 2012.
+Siemens Product Lifecycle Management Software Inc.
+All Rights Reserved.
+=======================================================================
+     Filename: Form.xml
+
+    Style sheet rendering for Form properties.
+=======================================================================
+-->
+<rendering>
+    <header>
+        <content>
+            <image source="type"/>
+            <property name="owning_user"/>
+            <inject type="dataset" src="Ads1OwningProgram" />
+            <property name="last_mod_date"/>
+            <property name="release_status_list" renderingHint="overflow"/>
+            <property name="object_type"/>
+        </content>
+    </header>
+        <page title="GERAL" titleKey="Geral" >
+            <section title= "DADOS GERAIS DA VIABILIDADE">
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_peca_codigo" modifiable="false" />
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_peca_descricao" modifiable="false" />
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_revisao_desenho" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f1e1_volume_ano" modifiable="false" />
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f3e1_data_entrega" modifiable="false"/>
+            <property name="GRMS2P(BR4Pastaviabilidades,BR4CotacaoRevision).br4_f3e1_data_viabilidade" modifiable="false" />
+            <property name="object_name" />
+            <property name="object_desc" />
+            <property name="object_type" />
+            </section>
+            <separator/>
+            <property name="data_file" />
+            <separator/>
+            <section title= "RESPONSAVEIS PELA ANALISE">
+            <property name="owning_user" renderingHint="objectlink" modifiable="false" />
+            <property name="owning_group" renderingHint="objectlink" modifiable="false" />
+            <property name="last_mod_user" />
+            </section>
+    </page>
+    <page title="General" titleKey="Viabilidade de Solda" >
+
+    <section title= "AVALIACAO DE RISCO - RISCK MITIGATION">
+            <label text="1 - O produto DEVE estar suficientemente definido para possibilitar o estudo de viabilidade tecnica de solda." />
+            <label text="2 - Todos os requisitos DEVEM ser atendidos (ex. desenho, especificacoes tecnica, normas, testes). Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="3 - A capabilidade do processo DEVERA ser atingida para cada caracteristica especial. Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="4 - Uma inspecao 100% DEVE ser considerada ou planejada para as caracteristicas especiais de soldagem na producao em serie. Se (SIM), indica-las. Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="5 - O controle estatistico do processo (CEP) de produtos similares DEVE ser utilizado como base para analise. Caso haja  necessidade anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="5.1 - Esses processos DEVEM ser estatisticamente estaveis e capazes. Caso necessario, favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="6 - Caso exista a necessidade de tercerizacao de operacoes indicar as particularidades da operacao e a estrategia." />
+            <label text="7 - Os volumes de projeto DEVEM ser atendidos com os recursos atuais de producao. Se (NAO) favor anexar as suas consideracoes, juntamente com a estrategia para viabilizar a producao na ABA ANEXOS." />
+            <label text="8 - Podem existir caracteristicas, materiais ou processos para os quais simplificacao / modificacao podem diminuir custos e/ou resultar em melhoria de qualidade.  Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="9 - Caso exista risco de deformacao durante o processo de corte, favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="10 - Avaliar a compatibilidade da materia prima com os processos Bruning, caso necessario favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="11 - Existem componentes que necessitam de tratamento termico antes ou depois da solda? Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="12 - Existem processos de solda por fusao para este conjunto? Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS." />            
+            <label text="13 - Existem algum outro processo de solda resistencia para este conjunto? Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS." />            
+            <label text="14 - Existem a necessidade de simulacao para este processo de soldagem? Se (SIM), favor anexar as suas consideracoes na ABA ANEXOS." /> 
+            <separator/>
+            <label text="LABORATORIO DE SOLDAGEM." />
+            <separator/>
+            <label text="15 - Avaliar a possibilidade do atendimento das normas e expecificacoes requeridas pelo desenho? Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="16 - Existe capacidade suficiente para oferecer os testes adequados? Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="17 - Todos os ensaios do produto serao feitos internamente? Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="18 - Subfornecedor de testes possui aprovacao? Se (NAO), favor anexar as suas consideracoes na ABA ANEXOS." />            
+            <label text="19 - Indicar nas observacoes os testes e ensaios requeridos ou anexar as suas consideracoes na ABA ANEXOS." />   
+            <label text="20 - Informar nas observacoes a necessidade de pecas e corpos de prova, e o prazo de realizacao dos respectivos ensaios ou anexar as suas consideracoes na ABA ANEXOS." />
+            <label text="21 - Consultar a existencia de soldados qualificado e informar a EPS nas observacoes. Caso (NAO), informar prazo para qulificacao." />
+    </section>
+
+        <section title= "ENGENHARIA DE PROCESSO">   
+            <tableProperty name="br4Viabilidadesolda" >
+		    <property name="br4Tbviabcodmatvenda"/>                
+            <property name="br4Tbviabcodmat" />
+            <property name="br4Tbviabprocesso" />
+			<property name="br4Tbviabtipoteste" />            
+			<property name="br4Tbviabcodsimilar" />
+			<property name="br4Tbviabcaractseg" />
+			<property name="br4Tbviabobserveng" />
+		    </tableProperty>
+		</section>
+
+		 <section title= "ENGENHARIA DE SOLDA">
+            <tableProperty name="br4Viabilidadesolda" >
+            <property name="br4Tbviabcodmat" />               
+            <property name="br4Tbviabdispespecial" />                
+            <property name="br4Tbviabct" />                
+			<property name="br4Tbviabtempooper" />
+            <property name="br4Tbviabsetup" />
+            <property name="br4Tbviabcompsolda" />            
+            <property name="br4Tbviaboxigenio" />
+            <property name="br4Tbviabgascarbonico" />
+            <property name="br4Tbviabargonio" />
+            <property name="br4Tbviabcodigoarame" />            
+            <property name="br4Tbviabconsumoarame" />
+            <property name="br4Tbviabobservesp" />
+		    </tableProperty>
+		</section>
+		
+		<section title="INVESTIMENTOS EM SOLDA - ENGENHARIA DE SOLDA" >
+		    <label text="22 - Caso exista a necessidade de investimento, deverao ser listados todos os investimentos na tabela abaixo:" />
+		    <label text="IMPORTANTE: Se for comprado custo informado deve ser com impostos." />
+		    <label text="IMPORTANTE: Se requer orcamento interno, solicitar analise e orcamento para area de Cotacao de Ferramental da Engenharia de Estamparia (caso necessario)." />
+            <tableProperty name="br4Investosolda" >
+            <property name="br4Tbvbinvestdescricao" />
+            <property name="br4Tbvbinvestquantidade" />
+            <property name="br4Tbvbinvestcustounit" />
+            <property name="br4Tbvbinvestcustototal" />   
+            <property name="br4Tbvbinvestobservesp" />            
+            <property name="br4Tbvbinvestct" />            
+		    </tableProperty>
+		</section>
+ 
+    </page>
+    <page title = "Anexos">
+       <section titleKey="Arquivos" collapsed="true" >
+            <objectSet source="BR4Pastadiversos.Dataset" defaultdisplay="listDisplay" sortby="object_string" sortdirection="ascending" >
+                <tableDisplay>
+                    <property name="object_string"/>
+                    <property name="ref_list"/>
+                    <property name="object_type"/>
+                    <property name="relation" modifiable="true"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </tableDisplay>
+                <thumbnailDisplay/>
+                <treeDisplay>
+                    <property name="object_string"/>
+                    <property name="ref_list"/>
+                    <property name="object_type"/>
+                    <property name="release_status_list"/>
+                    <property name="date_released"/>
+                    <property name="owning_user"/>
+                </treeDisplay>
+                <listDisplay/>
+                <command actionKey="newBusinessObjectContextualAction" commandId="com.teamcenter.rac.common.AddNew" renderingHint="commandbutton"/>
+                <command commandId="Dma1Delete" titleKey="deletar"/>
+                <command actionKey="pasteAction" commandId="com.teamcenter.rac.viewer.pastewithContext" renderingHint="commandbutton"/>
+                <command actionKey="cutAction" commandId="org.eclipse.ui.edit.cut" renderingHint="commandbutton">
+                    <parameter name="localSelection" value="true"/>
+                </command>
+            </objectSet>
+        </section>
+    </page>
+    <inject type="dataset" src="WorkflowSummary" />
+</rendering>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

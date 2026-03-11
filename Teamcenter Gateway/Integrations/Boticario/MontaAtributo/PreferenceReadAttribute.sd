@@ -1,0 +1,353 @@
+namespace eval ::CUSTOMNAME::PREFERENCEREADATTRIBUTE {
+variable actualTag
+variable relationTag
+variable thisTag
+variable found
+
+	proc Execute { itemTag preferenceToRead } {
+		::CUSTOMNAME::UTILITIES::Log INTERN "---[lindex [info level 0] 0]---"
+		variable actualTag
+		variable thisTag
+		variable relationTag
+		variable found
+		
+		set actualTag 	$itemTag
+		set thisTag 	$itemTag
+		set relationTag ""
+		set found		true
+
+		set preferenceLines [::ITK::PREF_ask_char_values_at_location $preferenceToRead "site"]
+		if { ![::ITK::isITK_ok $preferenceLines] } {
+			::CUSTOMNAME::UTILITIES::Log INTERN "->Dictionary read error"
+			return ""
+		} 
+		set preferenceLines [lindex $preferenceLines 1]
+		
+		foreach line $preferenceLines {
+			set line [encoding convertfrom utf-8 [binary format H* $line]]
+			::CUSTOMNAME::UTILITIES::Log INTERN "line=${line}"
+			set operation	[lindex [split ${line} ">"] 0]
+			set lineText 	[lindex [split ${line} ">"] 1]
+			
+			::CUSTOMNAME::UTILITIES::Log ERROR "operation=${operation}"
+			::CUSTOMNAME::UTILITIES::Log ERROR "lineText=${lineText}"
+			
+			
+			switch -exact $operation {
+				{SET_TAG} {
+					::CUSTOMNAME::UTILITIES::Log INTERN "case SET_TAG"
+					::CUSTOMNAME::UTILITIES::Log INTERN 	"${lineText}"					
+					set actualTag $thisTag
+					set objectList [split ${lineText} ":"]
+					if {[lindex $objectList 0] eq "this"} {
+						first $objectList 
+					} else {
+						second $objectList
+					}
+				}
+				{IF} {
+					::CUSTOMNAME::UTILITIES::Log INTERN "case IF"
+					::CUSTOMNAME::UTILITIES::Log INTERN "${lineText}"
+					set found true
+					if { ![evalueteIf ${lineText}] } {
+						set found false
+					}
+
+				}
+				{VALUE} {
+					::CUSTOMNAME::UTILITIES::Log INTERN "case VALUE"
+					::CUSTOMNAME::UTILITIES::Log INTERN "${lineText}"
+					::CUSTOMNAME::UTILITIES::Log INTERN "found=$found"
+
+					set dataForFormat ""
+					if { [::CUSTOMNAME::UTILITIES::StringContains $lineText "\{"] } {
+						set dataForFormat			[string range $lineText [expr {[string first "\{" $lineText] + 1}] [expr {[string first "\}" $lineText] - 1}]]
+						set lineText            	[lindex [split $lineText "\{"] 0]
+						::CUSTOMNAME::UTILITIES::Log OK "Has dataForFormat -> dataForFormat=$dataForFormat"
+					}
+
+					::CUSTOMNAME::UTILITIES::Log INTERN "lineText=>${lineText}"
+					::CUSTOMNAME::UTILITIES::Log INTERN "dataForFormat=>${dataForFormat}"
+
+
+					if { $found && ($actualTag ne "")} {
+						set result ""
+						foreach temp [split $lineText "+"] {
+							set returnedValue [returnValue $temp $dataForFormat]
+							
+							if {$returnedValue eq "\\n" } {
+								::CUSTOMNAME::UTILITIES::Log ERROR "achou uma newline"
+								set result "${result}\n"
+							} else {
+								::CUSTOMNAME::UTILITIES::Log ERROR "else"
+								set result "${result}${returnedValue}"
+							}
+
+							::CUSTOMNAME::UTILITIES::Log INTERN "VALUE concat result=${result}"
+							
+						}
+						return $result
+					}
+					set found true
+				}
+			}
+		}
+		return ""
+	}
+	
+	proc first { objectList } {
+		variable actualTag
+		variable thisTag
+		variable relationTag
+		::CUSTOMNAME::UTILITIES::Log INTERN "---[lindex [info level 0] 0]---"
+		
+		for {set index 1} {$index < [expr [llength $objectList] -1]} {incr index 1} { 
+			set relationName [lindex $objectList $index]
+			set objects [::ITK::GRM_list_secondary_objects_only_by_name $actualTag $relationName]
+			if { [::ITK::isITK_ok $objects] &&  ([lindex $objects 1] ne "" )} {
+				incr index 1
+				set actualItemType [lindex $objectList $index]
+				
+				set conditionDict [dict create]
+				if { [::CUSTOMNAME::UTILITIES::StringContains $actualItemType "\["] } {
+					set conditions [string range $actualItemType [expr {[string first "\[" $actualItemType] + 1}] [expr {[string first "\]" $actualItemType] - 1}]]
+				
+					foreach condition [split $conditions "|"] {
+						dict set conditionDict [lindex [split $condition "="] 0] [lindex [split $condition "="] 1]
+					}
+				}
+				
+				set objects [lindex $objects 1]
+				foreach object $objects {
+					set relationTag [lindex [lindex [::ITK::GRM_list_relations_by_name $actualTag $object $relationName] 1] 0]
+					if { $conditionDict ne ""  } {
+						if { [validateConditions $object $conditionDict] } {
+							set actualTag $object
+							break
+						} else {
+							set actualTag ""
+							set relationTag ""
+						}
+					} else {
+						set actualTag $object
+					}
+				}
+			} else {
+				::CUSTOMNAME::UTILITIES::Log INTERN "No Relation Located"
+				set actualTag ""
+				set relationTag ""
+			}
+		}
+	}
+	
+	proc second { objectList } {
+		variable actualTag
+		variable thisTag
+		variable relationTag
+		::CUSTOMNAME::UTILITIES::Log INTERN "---[lindex [info level 0] 0]---"
+		
+		for {set index [expr [llength $objectList] -2 ] } {$index >= "0"} {incr index -1} { 
+			set relationName [lindex $objectList $index]
+			set objects [::ITK::GRM_list_primary_objects_only_by_name $actualTag $relationName]
+			if { [::ITK::isITK_ok $objects] &&  ([lindex $objects 1] ne "" )} {
+				incr index -1
+				set actualItemType [lindex $objectList $index]
+				
+				set conditionDict [dict create]
+				if { [::CUSTOMNAME::UTILITIES::StringContains $actualItemType "\["] } {
+					set conditions [string range $actualItemType [expr {[string first "\[" $actualItemType] + 1}] [expr {[string first "\]" $actualItemType] - 1}]]
+					
+					foreach condition [split $conditions "|"] {
+						dict set conditionDict [lindex [split $condition "="] 0] [lindex [split $condition "="] 1]
+					}
+				}
+				
+				set objects [lindex $objects 1]
+				foreach object $objects {
+					set relationTag [lindex [lindex [::ITK::GRM_list_relations_by_name $actualTag $object $relationName] 1] 0]
+					if { $conditionDict ne ""  } {
+						if { [validateConditions $object $conditionDict] } {
+							set actualTag $object
+							break
+						} else {
+							set actualTag ""
+							set relationTag ""
+						}
+					} else {
+						set actualTag $object
+					}
+				}
+			} else {
+				::CUSTOMNAME::UTILITIES::Log INTERN "No Relation Located"
+				set actualTag ""
+				set relationTag ""
+			}
+		}
+	}
+	
+	proc validateConditions { tag conditionDict } {
+		::CUSTOMNAME::UTILITIES::Log INTERN "IN-[lindex [info level 0] 0]---"
+		::CUSTOMNAME::UTILITIES::Log INTERN "$tag-$conditionDict"
+		foreach key [dict keys $conditionDict] {
+			::CUSTOMNAME::UTILITIES::Log INTERN "$key - [::ITK::AOM_ask_values $tag $key] - [dict get $conditionDict $key]"
+
+			set left 	[returnValue [lindex [::ITK::AOM_ask_values $tag $key] 1]]
+			set right 	[returnValue [dict get $conditionDict $key]]
+
+			::CUSTOMNAME::UTILITIES::Log INTERN "left=$left right=$right"
+
+			if {${left} ne ${right} } {
+				::CUSTOMNAME::UTILITIES::Log INTERN "OUT-[lindex [info level 0] 0]--- false"
+				return false
+			}
+		}
+		::CUSTOMNAME::UTILITIES::Log INTERN "OUT-[lindex [info level 0] 0]--- true"
+		return true
+	}
+	
+	proc evalueteIf { evaluateConditions } {
+		variable actualTag
+		variable relationTag
+		variable thisTag
+		::CUSTOMNAME::UTILITIES::Log INTERN "---[lindex [info level 0] 0]---"
+		::CUSTOMNAME::UTILITIES::Log INTERN "IN - $evaluateConditions"
+
+		##Remota string já com as respostas
+		set conditions [split $evaluateConditions "!&=|"]
+		foreach temp $conditions {
+			set solvedvalue [returnValue $temp]
+			set evaluateConditions [string map [list $temp $solvedvalue] $evaluateConditions]
+		}
+		::CUSTOMNAME::UTILITIES::Log INTERN "conditions - $evaluateConditions"
+		set evalutations [split $evaluateConditions "|&"]
+		foreach temp $evalutations {
+			set solvedEvaluation [resolve $temp]
+			set evaluateConditions [string map [list $temp $solvedEvaluation] $evaluateConditions]
+		}
+		::CUSTOMNAME::UTILITIES::Log INTERN "evalutations - $evaluateConditions"
+
+		if { [expr $evaluateConditions] } {
+			return true
+		}
+		return false
+	}
+
+	proc returnValue { equation {dataForFormat ""}} {
+		variable actualTag
+		variable relationTag
+		variable thisTag
+
+		if { [::CUSTOMNAME::UTILITIES::StartsWith $equation "\""] } {
+			return [string map {"\"" ""} $equation]
+		}
+		if { ![::CUSTOMNAME::UTILITIES::StringContains $equation "."] } {
+			return $equation
+		}
+
+		set operator [lindex [split $equation "."] 0]
+		set atributte [lindex [split $equation "."] 1]
+		
+		switch -exact $operator {
+			{tag} {
+				#if { [dict exists $::CUSTOMNAME::atributtesRead $atributte] } {
+				#	return [dict get $::CUSTOMNAME::atributtesRead $atributte] 
+				#}
+				return [getValueItk $actualTag $atributte]
+			}
+			{this} 	{
+				if { [dict exists $::CUSTOMNAME::atributtesRead $atributte] } {
+					return [dict get $::CUSTOMNAME::atributtesRead $atributte] 
+				}
+				return [getValueItk $thisTag $atributte]
+			}
+			{rel} 	{
+				return [getValueItk $relationTag $atributte]
+			}
+			{item} 	{
+				set Item [::ITK::ITEM_ask_item_of_rev $thisTag]
+				if { [::ITK::isITK_ok $Item] } {
+					return [getValueItk [lindex $Item 1] $atributte]
+				}
+				return ""
+			}
+			{content} 	{
+				return [::CUSTOMNAME::CONTENTFILL::execute $atributte $thisTag $dataForFormat]
+				}
+		}
+
+
+
+
+	}
+
+	proc resolve { evalutation } {
+		set leftSide	[lindex [split $evalutation "!="] 0]
+		set rightSide	[lindex [split $evalutation "!="] 1]
+		if { [::CUSTOMNAME::UTILITIES::StringContains $evalutation "!"] } {
+			if {$leftSide ne $rightSide} {
+				return 1
+			}
+		}
+		if { [::CUSTOMNAME::UTILITIES::StringContains $evalutation "="] } {
+			if {$leftSide eq $rightSide} {
+				return 1
+			}
+		}
+		return 0
+	}
+
+	proc getValueItk {tag atributte} {
+		::CUSTOMNAME::UTILITIES::Log INTERN "---[lindex [info level 0] 0]---"
+		::CUSTOMNAME::UTILITIES::Log WARNING "tag=$tag <=> atributte=$atributte"
+		
+		if { [::CUSTOMNAME::UTILITIES::StringContains $atributte "\["] } {
+			
+			set property 	[lindex [split $atributte "\["] 0]
+			set atributte 	[string range $atributte [expr {[string first "\[" $atributte] + 1}] [expr {[string first "\]" $atributte] - 1}]]
+			set itkoperation [::ITK::AOM_ask_values $tag $property]
+
+			::CUSTOMNAME::UTILITIES::Log WARNING "property=$property"
+			::CUSTOMNAME::UTILITIES::Log WARNING "atributte=$atributte"
+			::CUSTOMNAME::UTILITIES::Log WARNING "itkoperation=$itkoperation"
+			if { ![::ITK::isITK_ok $itkoperation]} {
+				return ""
+			}
+			set tag [lindex $itkoperation 1]
+		}
+		
+		::CUSTOMNAME::UTILITIES::Log WARNING "tag=$tag <=> atributte=$atributte"
+		set itkoperation [::ITK::AOM_ask_values $tag $atributte]
+
+		::CUSTOMNAME::UTILITIES::Log WARNING "itkoperation=$itkoperation"
+		if { [::ITK::isITK_ok $itkoperation]} {
+			return [lindex $itkoperation 1]
+		}
+		return ""
+
+	}
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

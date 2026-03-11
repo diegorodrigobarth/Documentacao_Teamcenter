@@ -1,0 +1,53 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  BRUN-LENOVO-102
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\michelb\AppData\Local\Temp\tcserver.exe4cac6b58.syslog
+LOG-FileName is:  AEI - BRUNING.xml.log
+XML-FileName is:  AEI - BRUNING.xml
+XSLT-FileName is:  
+TransferMode Name :  ScheduleManagerFoundationExport
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: CostValue                                          Count:: 2 
+ TCObject:: Group                                              Count:: 3 
+ TCObject:: POM_imc                                            Count:: 1 
+ TCObject:: Person                                             Count:: 1 
+ TCObject:: Range                                              Count:: 24 
+ TCObject:: ResourceAssignment                                 Count:: 1 
+ TCObject:: ResourcePool                                       Count:: 1 
+ TCObject:: Role                                               Count:: 5 
+ TCObject:: SchDeliverable                                     Count:: 1 
+ TCObject:: SchTaskDeliverable                                 Count:: 30 
+ TCObject:: Schedule                                           Count:: 1 
+ TCObject:: ScheduleMember                                     Count:: 2 
+ TCObject:: ScheduleTask                                       Count:: 40 
+ TCObject:: TCCalendar                                         Count:: 2 
+ TCObject:: TaskDependency                                     Count:: 48 
+ TCObject:: User                                               Count:: 1 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: Calendar                                           Count:: 2 
+ Element:: DailyTime                                          Count:: 24 
+ Element:: Money                                              Count:: 2 
+ Element:: Organisation                                       Count:: 3 
+ Element:: Person                                             Count:: 1 
+ Element:: ResourcePool                                       Count:: 1 
+ Element:: Role                                               Count:: 5 
+ Element:: ScheduleDeliverable                                Count:: 1 
+ Element:: ScheduleMember                                     Count:: 2 
+ Element:: ScheduleTaskDeliverable                            Count:: 30 
+ Element:: ScheduleTaskDependency                             Count:: 48 
+ Element:: Site                                               Count:: 1 
+ Element:: UnversionedSchedule                                Count:: 1 
+ Element:: UnversionedScheduleTask                            Count:: 40 
+ Element:: User                                               Count:: 1 
+ Element:: UserData                                           Count:: 1 
+///// Teamcenter Export Summary END: /////
+
+

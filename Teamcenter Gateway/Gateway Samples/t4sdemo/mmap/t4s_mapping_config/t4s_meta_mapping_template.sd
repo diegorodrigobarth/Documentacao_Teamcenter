@@ -1,0 +1,69 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+##
+# Project:       T4S
+# @file           t4s_metabatchjobs_mapping_template.sd
+# @brief         Customer specific template for the creating batch jobs
+#
+# @author        J.K., 20110809
+#
+#
+namespace eval ::T4S::METABATCHJOBS::CUSTOM::MAPPING {
+  namespace export generateExportJobs
+  
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::METABATCHJOBS::CUSTOM::MAPPING::generateExportJobs
+  # @brief     Customer specific function to called in a meta batch jobs
+  #     
+  # @author         JK., 20110809
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc generateExportJobs {AppLogTransactionId ObjectClass ObjectType ObjectTag ObjectId ObjectRevId args} {
+    set ::errorInfo  ""
+    set ::errorCode  ""
+    set Status       "OK"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype DEBUG  "::T4S::METABATCHJOBS::CUSTOM::MAPPING::generateExportJobs starts with $ObjectClass $ObjectType $ObjectTag $ObjectId $ObjectRevId"
+        
+    set Status [::T4X::BATCHJOB::EXPORT::executeExportJob T4S_EXPORT_MM $ObjectClass $ObjectType $ObjectTag $ObjectId $ObjectRevId "TC2SAP" "MetaExport"]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN  "::T4S::METABATCHJOBS::CUSTOM::MAPPING::generateExportJobs finished with Status - $Status"
+    return $Status
+  }
+
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::METABATCHJOBS::CUSTOM::MAPPING::cleanUp
+  # @brief     Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # @author         JS., 20081127
+  # @return 
+  #
+  #
+  # 
+  ##
+  proc cleanUp {args} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::METABATCHJOBS::CUSTOM::MAPPING::cleanUp Starts"
+    set Status "OK"
+    #
+    # Now we disconnect the Tc Connection
+    #
+    catch {
+      ::ITK::disconnectTcDB
+    }
+    #
+    tpwrite  "::T4S::METABATCHJOBS::CUSTOM::MAPPING::cleanUp Returns $Status"
+    return $Status
+  }
+}

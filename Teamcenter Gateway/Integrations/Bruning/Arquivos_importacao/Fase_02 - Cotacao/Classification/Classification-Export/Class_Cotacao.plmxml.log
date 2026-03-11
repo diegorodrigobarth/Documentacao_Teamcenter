@@ -1,0 +1,29 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  BRUN-LENOVO-102
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\michelb\AppData\Local\Temp\tcserver.exe5038bac4.syslog
+LOG-FileName is:  Class_Cotacao.plmxml.log
+XML-FileName is:  Class_Cotacao.plmxml
+XSLT-FileName is:  
+TransferMode Name :  ICSExportSubtree
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: bldb0                                              Count:: 438 
+ TCObject:: smlb0                                              Count:: 480 
+ TCObject:: stxt                                               Count:: 34 
+ TCObject:: unct_dict                                          Count:: 52 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: AdminClass                                         Count:: 480 
+ Element:: AdminView                                          Count:: 438 
+ Element:: DictionaryAttribute                                Count:: 52 
+ Element:: KeyLOV                                             Count:: 34 
+///// Teamcenter Export Summary END: /////
+
+

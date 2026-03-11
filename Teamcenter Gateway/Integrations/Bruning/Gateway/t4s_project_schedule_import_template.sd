@@ -1,0 +1,1060 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Project:       T4S
+# \file          t4s_project_definition_import_template.sd
+# \brief         Customer specific name-space template for the SAP Project Definition or WBS Element based
+#                Tc Schedule import/update.
+#
+# \author        JS, 20131119
+#
+#
+set Status [::T4X::BATCHJOB::IMPORT::CreateImportCodeProxy "T4S_IMPORT_PROJECT_SCHEDULE"                                                       \
+                                                           "::T4S::CONNECTION2SAP::checkConnection2SAP4Batchjob"                               \
+                                                           "::T4S::ZPTC::verifyZTableIdStatus"                                                 \
+                                                           "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getProjectImportInfo"                     \
+                                                           "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject"                        \
+                                                           "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::createTC_ScheduleObject"                        \
+                                                           "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::SAP_ProjectObjectMapping2TC_Object" \
+                                                           "::T4X::TC::MAPPING::storeReverseMapping2TcObject3"                                 \
+                                                           "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::updateTC_ScheduleObject"                        \
+                                                           "::T4S::ZPTC::Set_ZPTC_Status"                                                      \
+                                                           "NONE" "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::cleanUp" "T4S" "Project"]    
+if {$Status ne "OK"} {tpwrite -mtype DEBUG "::T4X::BATCHJOB::IMPORT::CreateImportCodeProxy T4S_IMPORT_PROJECT_DEFINITION - $Status"}  
+
+namespace eval ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT {
+  namespace export SAP_ProjectDefinitionMapping2TC_Object
+  namespace export selectTC_ScheduleObject
+  namespace export createTC_ScheduleObject
+  namespace export updateTC_ScheduleObject
+  
+  namespace export getProjectDefinitionInfo
+  namespace export getWBSElementInfo
+  namespace export getProjectImportInfo
+  
+  variable ImportScheduleData
+ 
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getProjectDefinitionInfo
+  # \brief          Customer specific Mapping function for the project definition infos
+  #
+  # \author         JS, 20131119
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  # 
+  proc getProjectDefinitionInfo {ObjectKeyDict AdditionalInfo args} {
+  
+    variable ImportScheduleData
+    set Status UNKNOWN
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getProjectDefinitionInfo starts with $ObjectKeyDict"
+    
+    set ::SAPDat(ProjectDefinition:PARAMETER:CURRENTEXTERNALPROJE) [dict get $ObjectKeyDict PROJECT_DEFINITION]    ; #  external representation of the project definition id
+    set ::SAPDat(ProjectDefinition:PARAMETER:CURRENTINTERNALPROJE) "" ; #  internal representation of the project definition id
+    ##
+    # read the Project Details
+    ##
+    set StatusInfo [::TPSAP::PROJECT::callBAPI_PROJECTDEF_GETDETAIL]
+
+    if {[dict get $StatusInfo Status] eq "OK"} {
+      set Status OK
+      dict set ImportScheduleData ID [dict get $ObjectKeyDict PROJECT_DEFINITION]   
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_DEFINITION) ; # Project Definition
+      dict set ImportScheduleData DESCRIPTION $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DESCRIPTION) ; # PS: Short description (1st text line)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:MASK_ID) ; # Selection mask for WBS element short IDs
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:RESPONSIBLE_NO) ; # Number of the responsible person (project manager)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:APPLICANT_NO) ; # Applicant number
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:COMP_CODE) ; # Company Code
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:BUS_AREA) ; # Business Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CONTROLLING_AREA) ; # Controlling Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROFIT_CTR) ; # Profit Center
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_CURRENCY) ; # WBS currency (project definition)
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_CURRENCY_ISO) ; # ISO currency code
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:NETWORK_ASSIGNMENT) ; # Network assignment
+      dict set ImportScheduleData START $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:START) ; # Project planned start date
+      dict set ImportScheduleData FINISH $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FINISH) ; # Project planned finish date
+      dict set ImportScheduleData PLANT $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLANT) ; # Plant
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CALENDAR) ; # Factory calendar key
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_BASIC) ; # Planning method for project basic dates
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_FCST) ; # Planning method for project forecast dates
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TIME_UNIT) ; # Time unit in time scheduling
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TIME_UNIT_ISO) ; # ISO code for unit of measurement
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:NETWORK_PROFILE) ; # Network profile
+      dict set ImportScheduleData PROJECT_PROFILE $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_PROFILE) ; # Project Profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:BUDGET_PROFILE) ; # Budget Profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PROJECT_STOCK) ; # Project stock
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:OBJECTCLASS) ; # Object Class
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:STATISTICAL) ; # Statistical WBS element
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:TAXJURCODE) ; # Tax Jurisdiction
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:INT_PROFILE) ; # Interest Profile for Project/Order Interest Calculation
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:WBS_SCHED_PROFILE) ; # Profile for WBS scheduling
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:CSH_BDGT_PROFILE) ; # Payment plan profile
+      dict set ImportScheduleData PLAN_PROFILE $::ProjectDefResultDat(PROJECT_DEFINITION_STRU:PLAN_PROFILE) ; # Planning profile
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JOINT_VENTURE) ; # Joint Venture
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:RECOVERY_IND) ; # Recovery Indicator
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:EQUITY_TYPE) ; # Equity type
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_OBJECT_TYPE) ; # Joint Venture Object Type
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_JIB_CLASS) ; # JIB/JIBE Class
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:JV_JIB_SUB_CLASS_A) ; # JIB/JIBE Subclass A
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:DELETION_FLAG) ; # Deletion Indicator
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:OBJECTCLASS_EXT) ; # Object class, language-dependent
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FUNC_AREA) ; # Functional Area
+      # ::ProjectDefResultDat(PROJECT_DEFINITION_STRU:FUNC_AREA_LONG) ; # Functional Area
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getProjectDefinitionInfo returns with $Status"
+    return $Status
+  }
+
+  ##
+  #
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getProjectDefinitionInfo
+  # \brief          Customer specific Mapping function for the project definition infos
+  #
+  # \author         JS, 20131119
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return 
+  #
+  #
+  # 
+  proc getWBSElementInfo {ObjectKeyDict AdditionalInfo args} {
+  
+    variable ImportScheduleData
+    set Status UNKNOWN
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getWBSElementInfo starts with $ObjectKeyDict"
+    ##
+    # read the WBS Element Details
+    ##
+    set ProjectId         ""
+    set WBSElementId      [dict get $ObjectKeyDict WBS_ELEMENT] 
+    set ::SAPDat(ProjectGetInfo:I_WBS_ELEMENT_TABLE:WBS_ELEMENT:1) $WBSElementId ; # Work Breakdown Structure Element (WBS Element)
+    dict set ImportScheduleData ID $WBSElementId
+    ##
+    # Read the Project Structure
+    ##
+    set StatusDict [::TPSAP::PROJECT::getProjectInfo2 $ProjectId]
+    #
+    if { [dict get $StatusDict Status] eq "OK"} {
+      if {[info exists ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ELEMENT:1)]} {
+        set Status OK
+        #
+        # E_WBS_ELEMENT_TABLE->
+        #
+        dict set ImportScheduleData WBS_ELEMENT $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ELEMENT:1) ; # Work Breakdown Structure Element (WBS Element)
+        dict set ImportScheduleData PROJECT_DEFINITION $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:PROJECT_DEFINITION:1) ; # Project Definition
+        dict set ImportScheduleData DESCRIPTION $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:DESCRIPTION:1) ; # PS: Short description (1st text line)
+        dict set ImportScheduleData WBS_ELEMENT_SHORT_ID $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:SHORT_ID:1) ; # WBS element short identification
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:RESPONSIBLE_NO:1) ; # Number of the responsible person (project manager)
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:APPLICANT_NO:1) ; # Applicant number
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:COMP_CODE:1) ; # Company Code
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:BUS_AREA:1) ; # Business Area
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:CO_AREA:1) ; # Controlling Area
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:PROFIT_CTR:1) ; # Profit Center
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:PROJ_TYPE:1) ; # Project type
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:NETWORK_ASSIGNMENT:1) ; # Network assignment
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:COSTING_SHEET:1) ; # Costing Sheet
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:OVERHEAD_KEY:1) ; # Overhead key
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:CALENDAR:1) ; # Factory calendar key
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:PRIORITY:1) ; # Priority
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:EQUIPMENT:1) ; # Equipment Number
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:FUNCTIONAL_LOCATION:1) ; # Functional Location
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:CURRENCY:1) ; # Currency Key
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:CURRENCY_ISO:1) ; # ISO currency code
+        dict set ImportScheduleData PLANT $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:PLANT:1) ; # Plant
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_KEY:1) ; # Key word ID for user-defined fields
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CHAR20_1:1) ; # 1st user field for 20 characters - WBS element-
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CHAR20_2:1) ; # 2nd user field 20 digits - WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CHAR10_1:1) ; # 3rd user-defined field 10 digits -WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CHAR10_2:1) ; # 4th user-defined field 10 digits -WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_QUAN1:1) ; # 1st user-defined field for quantity(length 10,3) WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_UNIT1:1) ; # 1st user defined field for quantity field unit - WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_UNIT1_ISO:1) ; # ISO code for unit of measurement
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_QUAN2:1) ; # 2nd use field for quantity (length 10,3) WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_UNIT2:1) ; # 2nd user defined field for quantity field unit - WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_UNIT2_ISO:1) ; # ISO code for unit of measurement
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CURR1:1) ; # 1st user field for values (length 10,3) WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CUKY1:1) ; # 1st user defined field for value field unit - WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CUKY1_ISO:1) ; # ISO currency code
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CURR2:1) ; # 2nd user field for values (length 10,3) -WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CUKY2:1) ; # 2nd user defined field for value field unit - WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_CUKY2_ISO:1) ; # ISO currency code
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_DATE1:1) ; # 1st user field for date -WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_DATE2:1) ; # 2nd user field for date -WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_FLAG1:1) ; # 1st user field for 'Ind. for evaluations' WBS elem.
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:USER_FIELD_FLAG2:1) ; # 2nd user field for 'Indicator for eval.s' WBS elemnt
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:OBJECTCLASS:1) ; # Object Class
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:STATISTICAL:1) ; # Statistical WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:TAXJURCODE:1) ; # Tax Jurisdiction
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:INT_PROFILE:1) ; # Interest Profile for Project/Order Interest Calculation
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:JOINT_VENTURE:1) ; # Joint Venture
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:RECOVERY_IND:1) ; # Recovery Indicator
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:EQUITY_TYPE:1) ; # Equity type
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:JV_OBJECT_TYPE:1) ; # Joint Venture Object Type
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:JV_JIB_CLASS:1) ; # JIB/JIBE Class
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:JV_JIB_SUB_CLASS_A:1) ; # JIB/JIBE Subclass A
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:DELETION_FLAG:1) ; # Deletion Indicator
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:OBJECTCLASS_EXT:1) ; # Object class, language-dependent
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_PLANNING_ELEMENT:1) ; # Indicator: Planning element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ACCOUNT_ASSIGNMENT_ELEMENT:1) ; # Indicator: Account assignment element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BILLING_ELEMENT:1) ; # Indicator: Billing element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:RESPSBL_CCTR:1) ; # Responsible cost center
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:RESPSBL_CCTR_CONTROLLING_AREA:1) ; # Controlling area of responsible cost center
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:REQUEST_CCTR:1) ; # Requesting cost center
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:REQUEST_COMP_CODE:1) ; # Requesting company code
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:REQUEST_CCTR_CONTROLLING_AREA:1) ; # Controlling area of requesting cost center
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:LOCATION:1) ; # Location
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:CHANGE_NO:1) ; # Change Number
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:INVEST_PROFILE:1) ; # Investment measure profile
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:RES_ANAL_KEY:1) ; # Results Analysis Key
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_CCTR_POSTED_ACTUAL:1) ; # Cost center to which costs are actually posted
+        #dict set ImportScheduleData START $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BASIC_START_DATE:1) ; # WBS element: Basic start date
+        #dict set ImportScheduleData FINISH $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BASIC_FINISH_DATE:1) ; # WBS element: Basic finish date
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_FORECAST_START_DATE:1) ; # Forecasted start date of the WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_FORECAST_FINISH_DATE:1) ; # Forecasted finish date of the WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ACTUAL_START_DATE:1) ; # Actual start date for the WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ACTUAL_FINISH_DATE:1) ; # Actual finish date of the WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BASIC_DURATION:1) ; # Length (duration) of the basic dates in the WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BASIC_DUR_UNIT:1) ; # Unit for duration of basic WBS element dates
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_BASIC_DUR_UNIT_ISO:1) ; # ISO code for unit of measurement
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_FORECAST_DURATION:1) ; # Forecasted length (duration) of the WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_FORCAST_DUR_UNIT:1) ; # Unit for duration of WBS element planned dates
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_FORECAST_DUR_UNIT_ISO:1) ; # ISO code for unit of measurement
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ACTUAL_DURATION:1) ; # Actual length (duration) of the WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ACTUAL_DUR_UNIT:1) ; # Unit for duration of actual WBS element dates
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_ACTUAL_DUR_UNIT_ISO:1) ; # ISO code for unit of measurement
+        dict set ImportScheduleData START $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_SCD_BASIC_START_DATE:1) ; # Earliest scheduled start date (Basic)
+        dict set ImportScheduleData FINISH $::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_SCD_BASIC_FINISH_DATE:1) ; # Latest scheduled finish date (basic)
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_SCD_FORECAST_START_DATE:1) ; # Scheduled start date (Forecast)
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_SCD_FORECAST_FINISH_DATE:1) ; # Latest scheduled  finish date (Forecast)
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_SCD_ACTUAL_START_DATE:1) ; # Tentative actual start date for WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:WBS_SCD_ACTUAL_FINISH_DATE:1) ; # Tentative actual finish date for WBS element
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:FUNC_AREA:1) ; # Functional Area
+        # ::ProjectInfoResultDat(E_WBS_ELEMENT_TABLE:FUNC_AREA_LONG:1) ; # Functional Area
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getWBSElementInfo returns with $Status"
+    return $Status
+  }
+
+  ##
+  # Method:         ::T4S::NETWORK::CUSTOM::ITEM::IMPORT::getInfoRecordInfo
+  # \brief          Customer specific Mapping function for the get network infos
+  #
+  # \author         J.K., 20110217
+  # \param          ObjectKey        containing the network id 
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # 
+  proc getNetworkInfo {ObjectKeyDict AdditionalInfo args} {
+    variable ImportScheduleData
+    set Status UNKNOWN
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::NETWORK::CUSTOM::ITEM::IMPORT::getNetworkInfo starts with $ObjectKeyDict"
+    
+    set ProjectId         ""
+    set NetworkId      [dict get $ObjectKeyDict NETWORK] 
+    ##
+    # read the Network
+    ##
+    set StatusDict [::TPSAP::PROJECT::NETWORK::getNetworkDetail2 [string trim $NetworkId]]
+
+    if { [dict get $StatusDict Status] eq "OK"} {
+      if {[info exists ::NetworkDetailResultDat(E_NETWORK:NETWORK:1)]} {
+        set Status OK
+        dict set ImportScheduleData ID [dict get $ObjectKeyDict NETWORK] 
+        # E_ACTIVITY->.
+        # ::NetworkDetailResultDat(E_ACTIVITY:NETWORK:$Index) ; # Network number
+        # ::NetworkDetailResultDat(E_ACTIVITY:ACTIVITY:$Index) ; # Activity number in network and standard network
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONTROL_KEY:$Index) ; # Control key
+        # ::NetworkDetailResultDat(E_ACTIVITY:WORK_CNTR:$Index) ; # Work center
+        # ::NetworkDetailResultDat(E_ACTIVITY:PLANT:$Index) ; # Plant
+        # ::NetworkDetailResultDat(E_ACTIVITY:DESCRIPTION:$Index) ; # Operation short text
+        # ::NetworkDetailResultDat(E_ACTIVITY:VENDOR_NO:$Index) ; # Account Number of Vendor or Creditor
+        # ::NetworkDetailResultDat(E_ACTIVITY:PRICE:$Index) ; # Price
+        # ::NetworkDetailResultDat(E_ACTIVITY:PRICE_UNIT:$Index) ; # Price Unit
+        # ::NetworkDetailResultDat(E_ACTIVITY:COST_ELEM:$Index) ; # Cost Element
+        # ::NetworkDetailResultDat(E_ACTIVITY:CURRENCY:$Index) ; # Currency Key
+        # ::NetworkDetailResultDat(E_ACTIVITY:CURRENCY_ISO:$Index) ; # ISO currency code
+        # ::NetworkDetailResultDat(E_ACTIVITY:INFO_REC:$Index) ; # Number of Purchasing Info Record
+        # ::NetworkDetailResultDat(E_ACTIVITY:PURCH_ORG:$Index) ; # Purchasing Organization
+        # ::NetworkDetailResultDat(E_ACTIVITY:PUR_GROUP:$Index) ; # Purchasing Group
+        # ::NetworkDetailResultDat(E_ACTIVITY:MATL_GROUP:$Index) ; # Material Group
+        # ::NetworkDetailResultDat(E_ACTIVITY:FLEXIBLE_DURATION:$Index) ; # Indicator: flexible duration
+        # ::NetworkDetailResultDat(E_ACTIVITY:NUMBER_OF_CAPACITIES:$Index) ; # Number of capacities required
+        # ::NetworkDetailResultDat(E_ACTIVITY:PERCENT_OF_WORK:$Index) ; # Work percentage
+        # ::NetworkDetailResultDat(E_ACTIVITY:MILESTONE:$Index) ; # Usage
+        # ::NetworkDetailResultDat(E_ACTIVITY:ACTTYPE:$Index) ; # Activity Type
+        # ::NetworkDetailResultDat(E_ACTIVITY:ACTIVITY_COSTS:$Index) ; # Costs in the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:PROJECT_DEFINITION:$Index) ; # Project Definition
+        # ::NetworkDetailResultDat(E_ACTIVITY:WBS_ELEMENT:$Index) ; # Work Breakdown Structure Element (WBS Element)
+        # ::NetworkDetailResultDat(E_ACTIVITY:FACTORY_CALENDAR:$Index) ; # Factory Calendar
+        # ::NetworkDetailResultDat(E_ACTIVITY:DISTRIBUTING_KEY:$Index) ; # Distr.cap.reqmts (plant maint.,process order, network)
+        # ::NetworkDetailResultDat(E_ACTIVITY:PRIORITY:$Index) ; # Priority
+        # ::NetworkDetailResultDat(E_ACTIVITY:TAXJURCODE:$Index) ; # Tax Jurisdiction
+        # ::NetworkDetailResultDat(E_ACTIVITY:OBJECTCLASS:$Index) ; # Object class (language-independent)
+        # ::NetworkDetailResultDat(E_ACTIVITY:PROFIT_CTR:$Index) ; # Profit Center
+        # ::NetworkDetailResultDat(E_ACTIVITY:NOT_MRP_APPLICABLE:$Index) ; # Ind: Reserv. not applicable to MRP;Purc. req. not created
+        # ::NetworkDetailResultDat(E_ACTIVITY:PROJECT_SUMMARIZATION:$Index) ; # Ind.: Take Activity Into Account for Project Summarization
+        # ::NetworkDetailResultDat(E_ACTIVITY:OPERATION_MEASURE_UNIT:$Index) ; # Unit of Measure for Activity/Operation
+        # ::NetworkDetailResultDat(E_ACTIVITY:OPERATION_MEASURE_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:PLND_DELRY:$Index) ; # Planned Delivery Time in Days
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_NORMAL:$Index) ; # Normal duration of the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_NORMAL_UNIT:$Index) ; # Normal duration/unit
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_NORMAL_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_MINIMUM:$Index) ; # Minimum activity duration
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_MINIMUM_UNIT:$Index) ; # Unit for the minimum duration
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_MINIMUM_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_TYPE_START:$Index) ; # Constraint on the basic start date for the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_TYPE_FINISH:$Index) ; # Constraint on the finish date of the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:WORK_ACTIVITY:$Index) ; # Work involved in the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:UN_WORK:$Index) ; # Unit for work
+        # ::NetworkDetailResultDat(E_ACTIVITY:UN_WORK_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:EARLY_START_DATE:$Index) ; # Earliest scheduled start: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY:EARLY_START_TIME:$Index) ; # Earliest scheduled start: Execution (time)
+        # ::NetworkDetailResultDat(E_ACTIVITY:EARLY_FINISH_DATE:$Index) ; # Earliest scheduled finish: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY:EARLY_FINISH_TIME:$Index) ; # Earliest scheduled finish: Execution (time)
+        # ::NetworkDetailResultDat(E_ACTIVITY:LATEST_START_DATE:$Index) ; # Latest scheduled start: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY:LATEST_START_TIME:$Index) ; # Latest scheduled start: Execution (time)
+        # ::NetworkDetailResultDat(E_ACTIVITY:LATEST_FINISH_DATE:$Index) ; # Latest scheduled finish: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY:LATEST_FINISH_TIME:$Index) ; # Latest scheduled finish: Execution (time)
+        # ::NetworkDetailResultDat(E_ACTIVITY:FLOAT_FREE:$Index) ; # Free float
+        # ::NetworkDetailResultDat(E_ACTIVITY:FLOAT_TOTAL:$Index) ; # Total float
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_START_DATE:$Index) ; # Constraint for activity start (Basic)
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_START_TIME:$Index) ; # Constraint for activity start time (Basic)
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_FINISH_DATE:$Index) ; # Constraint for finish of activity (Basic)
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_FINISH_TIME:$Index) ; # Basic finish time of the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_KEY:$Index) ; # Key word ID for user-defined fields
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CHAR20_1:$Index) ; # User field with 20 characters
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CHAR20_2:$Index) ; # User field with 20 characters
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CHAR10_1:$Index) ; # User field with 10 characters
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CHAR10_2:$Index) ; # User field with 10 characters
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_QUAN1:$Index) ; # User field for quantity (length 10.3)
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_UNIT1:$Index) ; # User field: Unit for quantity fields
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_UNIT1_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_QUAN2:$Index) ; # User field for quantity (length 10.3)
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_UNIT2:$Index) ; # User field: Unit for quantity fields
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_UNIT2_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CURR1:$Index) ; # User-defined field for values (length 10,3)
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CUKY1:$Index) ; # User field: Unit for value fields
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CUKY1_ISO:$Index) ; # ISO currency code
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CURR2:$Index) ; # User-defined field for values (length 10,3)
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CUKY2:$Index) ; # User field: Unit for value fields
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_CUKY2_ISO:$Index) ; # ISO currency code
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_DATE1:$Index) ; # User field for date
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_DATE2:$Index) ; # User field for date
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_FLAG1:$Index) ; # User-defined field: Indicator for reports
+        # ::NetworkDetailResultDat(E_ACTIVITY:USER_FIELD_FLAG2:$Index) ; # User-defined field: Indicator for reports
+        # ::NetworkDetailResultDat(E_ACTIVITY:DELETION_FLAG:$Index) ; # Deletion Indicator
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_NORMAL_FC:$Index) ; # Normal duration (from forecast) of activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_NORMAL_FC_UNIT:$Index) ; # Unit for forecast normal duration
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_NORMAL_FC_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_MINIMUM_FC:$Index) ; # Minimum duration (from forecast) for activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_MINIMUM_FC_UNIT:$Index) ; # Unit for forecast minimum duration
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_MINIMUM_FC_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_TYPE_FINISH_FC:$Index) ; # Forecast date constraint on activity finish
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_TYPE_START_FC:$Index) ; # Forecast date constraint on activity start
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_START_DATE_FC:$Index) ; # Forecasted start date for the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_START_TIME_FC:$Index) ; # Forecast start time of the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_FINISH_DATE_FC:$Index) ; # Forecast finish date
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONSTRAINT_FINISH_TIME_FC:$Index) ; # Forecast finish time for the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY:EARLY_START_DATE_FC:$Index) ; # Earliest scheduled start date (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:EARLY_START_TIME_FC:$Index) ; # Earliest scheduled start time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:EARLY_FINISH_DATE_FC:$Index) ; # Earliest scheduled finish date (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:EARLY_FINISH_TIME_FC:$Index) ; # Earliest scheduled finish time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:LATEST_START_DATE_FC:$Index) ; # Latest scheduled start date (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:LATEST_START_TIME_FC:$Index) ; # Latest scheduled start time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:LATEST_FINISH_DATE_FC:$Index) ; # Latest scheduled finish date (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:LATEST_FINISH_TIME_FC:$Index) ; # Latest scheduled finish time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:FLOAT_FREE_FC:$Index) ; # Free float (from forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:FLOAT_TOTAL_FC:$Index) ; # Total float (from forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:WORK_FORECAST:$Index) ; # Forecasted work (actual + remaining)
+        # ::NetworkDetailResultDat(E_ACTIVITY:WORK_ACTUAL:$Index) ; # Actual work
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_SCHEDULED:$Index) ; # Processing time
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_SCHEDULED_FC:$Index) ; # Duration of processing time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_SCHEDULED_UNIT:$Index) ; # Unit of measure for processing time
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_SCHEDULED_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_CONFIRM_FC:$Index) ; # Forecasted duration of activity from confirmation
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_CONFIRM_FC_UNIT:$Index) ; # Unit of the forecasted duration from the confirmation
+        # ::NetworkDetailResultDat(E_ACTIVITY:DURATION_CONFIRM_FC_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY:OBJECTCLASS_EXT:$Index) ; # Object class, language-dependent
+        # ::NetworkDetailResultDat(E_ACTIVITY:FUNC_AREA:$Index) ; # Functional Area
+        # ::NetworkDetailResultDat(E_ACTIVITY:FUNC_AREA_LONG:$Index) ; # Functional Area
+        # ::NetworkDetailResultDat(E_ACTIVITY:PLANNED_COST:$Index) ; # Planned Costs
+        # ::NetworkDetailResultDat(E_ACTIVITY:ACTUAL_COST:$Index) ; # Actual Costs
+        # ::NetworkDetailResultDat(E_ACTIVITY:CONTROLLING_AREA_CURRENCY:$Index) ; # Currency Key
+        # ::NetworkDetailResultDat(E_ACTIVITY:ACTUAL_START_DATE:$Index) ; # Actual start: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY:ACTUAL_FINISH_DATE:$Index) ; # Actual finish: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY:FORECAST_FINISH_DATE:$Index) ; # Forecast End Date
+        # ::NetworkDetailResultDat(E_ACTIVITY:COMPLETE:$Index) ; # Activate Final Confirmation
+        # ::NetworkDetailResultDat(E_ACTIVITY:REFERENCE_POINT:$Index) ; # Reference point for BOM transfer
+        #
+        # E_ACTIVITY_ELEMENT->.
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:NETWORK:$Index) ; # Network number
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:ACTIVITY:$Index) ; # Activity number in network and standard network
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:ELEMENT:$Index) ; # Activity element number (work/external/general costs)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:CONTROL_KEY:$Index) ; # Control key
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:WORK_CNTR:$Index) ; # Work center
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PLANT:$Index) ; # Plant
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:DESCRIPTION:$Index) ; # Operation short text
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:VENDOR_NO:$Index) ; # Account Number of Vendor or Creditor
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PRICE:$Index) ; # Price
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PRICE_UNIT:$Index) ; # Price Unit
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:COST_ELEM:$Index) ; # Cost Element
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:CURRENCY:$Index) ; # Currency Key
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:CURRENCY_ISO:$Index) ; # ISO currency code
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:INFO_REC:$Index) ; # Number of Purchasing Info Record
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PURCH_ORG:$Index) ; # Purchasing Organization
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PUR_GROUP:$Index) ; # Purchasing Group
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:MATL_GROUP:$Index) ; # Material Group
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:NUMBER_OF_CAPACITIES:$Index) ; # Number of capacities required
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PERCENT_OF_WORK:$Index) ; # Work percentage
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:ACTTYPE:$Index) ; # Activity Type
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:ACTIVITY_COSTS:$Index) ; # Costs in the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PROJECT_DEFINITION:$Index) ; # Project Definition
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:WBS_ELEMENT:$Index) ; # Work Breakdown Structure Element (WBS Element)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:DISTRIBUTING_KEY:$Index) ; # Distr.cap.reqmts (plant maint.,process order, network)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:TAXJURCODE:$Index) ; # Tax Jurisdiction
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PROFIT_CTR:$Index) ; # Profit Center
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:NOT_MRP_APPLICABLE:$Index) ; # Ind: Reserv. not applicable to MRP;Purc. req. not created
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PROJECT_SUMMARIZATION:$Index) ; # Ind.: Take Activity Into Account for Project Summarization
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OPERATION_MEASURE_UNIT:$Index) ; # Unit of Measure for Activity/Operation
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OPERATION_MEASURE_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PLND_DELRY:$Index) ; # Planned Delivery Time in Days
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:WORK_ACTIVITY:$Index) ; # Work involved in the activity
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:UN_WORK:$Index) ; # Unit for work
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:UN_WORK_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:EARLY_START_DATE:$Index) ; # Earliest scheduled start: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:EARLY_START_TIME:$Index) ; # Earliest scheduled start: Execution (time)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:EARLY_FINISH_DATE:$Index) ; # Earliest scheduled finish: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:EARLY_FINISH_TIME:$Index) ; # Earliest scheduled finish: Execution (time)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:LATEST_START_DATE:$Index) ; # Latest scheduled start: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:LATEST_START_TIME:$Index) ; # Latest scheduled start: Execution (time)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:LATEST_FINISH_DATE:$Index) ; # Latest scheduled finish: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:LATEST_FINISH_TIME:$Index) ; # Latest scheduled finish: Execution (time)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_KEY:$Index) ; # Key word ID for user-defined fields
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CHAR20_1:$Index) ; # User field with 20 characters
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CHAR20_2:$Index) ; # User field with 20 characters
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CHAR10_1:$Index) ; # User field with 10 characters
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CHAR10_2:$Index) ; # User field with 10 characters
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_QUAN1:$Index) ; # User field for quantity (length 10.3)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_UNIT1:$Index) ; # User field: Unit for quantity fields
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_UNIT1_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_QUAN2:$Index) ; # User field for quantity (length 10.3)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_UNIT2:$Index) ; # User field: Unit for quantity fields
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_UNIT2_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CURR1:$Index) ; # User-defined field for values (length 10,3)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CUKY1:$Index) ; # User field: Unit for value fields
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CUKY1_ISO:$Index) ; # ISO currency code
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CURR2:$Index) ; # User-defined field for values (length 10,3)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CUKY2:$Index) ; # User field: Unit for value fields
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_CUKY2_ISO:$Index) ; # ISO currency code
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_DATE1:$Index) ; # User field for date
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_DATE2:$Index) ; # User field for date
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_FLAG1:$Index) ; # User-defined field: Indicator for reports
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:USER_FIELD_FLAG2:$Index) ; # User-defined field: Indicator for reports
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:DELETION_FLAG:$Index) ; # Deletion Indicator
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:EARLY_START_DATE_FC:$Index) ; # Earliest scheduled start date (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:EARLY_START_TIME_FC:$Index) ; # Earliest scheduled start time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:EARLY_FINISH_DATE_FC:$Index) ; # Earliest scheduled finish date (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:EARLY_FINISH_TIME_FC:$Index) ; # Earliest scheduled finish time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:LATEST_START_DATE_FC:$Index) ; # Latest scheduled start date (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:LATEST_START_TIME_FC:$Index) ; # Latest scheduled start time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:LATEST_FINISH_DATE_FC:$Index) ; # Latest scheduled finish date (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:LATEST_FINISH_TIME_FC:$Index) ; # Latest scheduled finish time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:WORK_FORECAST:$Index) ; # Forecasted work (actual + remaining)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:WORK_ACTUAL:$Index) ; # Actual work
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:DURATION_SCHEDULED:$Index) ; # Processing time
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:DURATION_SCHEDULED_FC:$Index) ; # Duration of processing time (forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:DURATION_SCHEDULED_UNIT:$Index) ; # Unit of measure for processing time
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:DURATION_SCHEDULED_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OBJECTCLASS_EXT:$Index) ; # Object class, language-dependent
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OFFSET_START:$Index) ; # Offset to start of production resource/tool usage
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OFFSET_START_UNIT:$Index) ; # Unit for offset to start
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OFFSET_START_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OFFSET_END:$Index) ; # Offset to sub-operation finish
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OFFSET_END_UNIT:$Index) ; # Unit for offset to finish
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:OFFSET_END_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:FUNC_AREA:$Index) ; # Functional Area
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:FUNC_AREA_LONG:$Index) ; # Functional Area
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PERS_NO:$Index) ; # Personnel number
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:PLANNED_COST:$Index) ; # Planned Costs
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:ACTUAL_COST:$Index) ; # Actual Costs
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:CONTROLLING_AREA_CURRENCY:$Index) ; # Currency Key
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:ACTUAL_START_DATE:$Index) ; # Actual start: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:ACTUAL_FINISH_DATE:$Index) ; # Actual finish: Execution (date)
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:FORECAST_FINISH_DATE:$Index) ; # Forecasted confirmed finish date
+        # ::NetworkDetailResultDat(E_ACTIVITY_ELEMENT:COMPLETE:$Index) ; # Activation of Final Confirmation
+        #
+        # E_ACTIVITY_MILESTONE->.
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:MILESTONE_NUMBER:$Index) ; # Milestone number
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:NETWORK:$Index) ; # Network number
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:ACTIVITY:$Index) ; # Activity number in network and standard network
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:MILESTONE_USAGE:$Index) ; # Milestone usage
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:DESCRIPTION:$Index) ; # Description
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:SCHED_MILESTONE_DATE_BASIC:$Index) ; # Scheduled milestone date (Basic)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:SCHED_MILESTONE_TIME_BASIC:$Index) ; # Scheduled milestone time (Basic)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:SCHED_MILESTONE_DATE_FORECAST:$Index) ; # Scheduled milestone date (Forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:SCHED_MILESTONE_TIME_FORECAST:$Index) ; # Scheduled milestone time (Forecast)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:FIXED_MILESTONE_DATE_BASIC:$Index) ; # Fixed milestone date (basic)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:FIXED_MILESTONE_TIME_BASIC:$Index) ; # Fixed milestone time (Basic)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:FIXED_MILESTONE_DATE_FORECAST:$Index) ; # Fixed milestone date (F)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:FIXED_MILESTONE_TIME_FORECAST:$Index) ; # Fixed milestone time (F)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:ACTUAL_DATE:$Index) ; # Actual date (Milestone met)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:ACTUAL_TIME:$Index) ; # Actual date/time (Milestone met)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:LATEST_DATES_INDICATOR:$Index) ; # Indicator: Latest dates
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:OFFSET_START_END_INDICATOR:$Index) ; # Ind: Reference for offset (start/finish activity date)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:OFFSET_MILESTONE_DATE:$Index) ; # Offset for milestone date
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:OFFSET_MILESTONE_DATE_UNIT:$Index) ; # Time unit for offset of milestone date
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:OFFSET_MILESTONE_DATE_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:OFFSET_PERCENTAGE:$Index) ; # Percentual offset of milestone to activity date
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:TREND_ANALYSIS_INDICATOR:$Index) ; # Milestone relevant for trend analysis
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:EARNED_VALUE_INDICATOR:$Index) ; # Milestone relevant for progress analysis
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:PERCENTAGE_OF_COMPLETION:$Index) ; # Percentage of completion (%)
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:SALES_DOC_DATE_INIDICATOR:$Index) ; # Milestone is relevant for date in sales document
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:INVOICE_PERCENTAGE:$Index) ; # Percentage of value to be invoiced
+        # ::NetworkDetailResultDat(E_ACTIVITY_MILESTONE:DELETION_FLAG:$Index) ; # Deletion Indicator
+        #
+        # E_COMPONENT->.
+        # ::NetworkDetailResultDat(E_COMPONENT:COMPONENT:$Index) ; # Unique number for a material component in the client
+        # ::NetworkDetailResultDat(E_COMPONENT:ACTIVITY:$Index) ; # Activity number in network and standard network
+        # ::NetworkDetailResultDat(E_COMPONENT:NETWORK:$Index) ; # Network number
+        # ::NetworkDetailResultDat(E_COMPONENT:AGMT_ITEM:$Index) ; # Item Number of Principal Purchase Agreement
+        # ::NetworkDetailResultDat(E_COMPONENT:AGREEMENT:$Index) ; # Number of Principal Purchase Agreement
+        # ::NetworkDetailResultDat(E_COMPONENT:BACKFLUSH:$Index) ; # Indicator: Backflush
+        # ::NetworkDetailResultDat(E_COMPONENT:BASE_UOM:$Index) ; # Base Unit of Measure
+        # ::NetworkDetailResultDat(E_COMPONENT:BASE_UOM_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_COMPONENT:BATCH:$Index) ; # Batch Number
+        # ::NetworkDetailResultDat(E_COMPONENT:BULK_MAT:$Index) ; # Indicator: Bulk Material
+        # ::NetworkDetailResultDat(E_COMPONENT:COMMITED_QUAN:$Index) ; # Committed quantity
+        # ::NetworkDetailResultDat(E_COMPONENT:COST_RELEVANT:$Index) ; # Indicator for Relevancy to Costing
+        # ::NetworkDetailResultDat(E_COMPONENT:CURRENCY:$Index) ; # Currency Key
+        # ::NetworkDetailResultDat(E_COMPONENT:CURRENCY_ISO:$Index) ; # ISO currency code
+        # ::NetworkDetailResultDat(E_COMPONENT:CUTTING_MEASURE_1:$Index) ; # Cutting measure 1
+        # ::NetworkDetailResultDat(E_COMPONENT:CUTTING_MEASURE_2:$Index) ; # Cutting measure 2
+        # ::NetworkDetailResultDat(E_COMPONENT:CUTTING_MEASURE_3:$Index) ; # Cutting measure 3
+        # ::NetworkDetailResultDat(E_COMPONENT:CUTTING_MEASURE_DIVISOR:$Index) ; # Integral divisor for cutting measures
+        # ::NetworkDetailResultDat(E_COMPONENT:CUTTING_MEASURE_UNIT:$Index) ; # Unit for cutting measures
+        # ::NetworkDetailResultDat(E_COMPONENT:CUTTING_MEASURE_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_COMPONENT:DELETION_FLAG:$Index) ; # Deletion Indicator
+        # ::NetworkDetailResultDat(E_COMPONENT:DELIVERY_DAYS:$Index) ; # Delivery time in days
+        # ::NetworkDetailResultDat(E_COMPONENT:ENTRY_QUANTITY:$Index) ; # Requirement quantity of the component
+        # ::NetworkDetailResultDat(E_COMPONENT:FINAL_ISSUE:$Index) ; # Final Issue for This Reservation
+        # ::NetworkDetailResultDat(E_COMPONENT:GL_ACCOUNT:$Index) ; # G/L Account Number
+        # ::NetworkDetailResultDat(E_COMPONENT:GOODS_RECEIVED_QUAN:$Index) ; # Quantity of Goods Received
+        # ::NetworkDetailResultDat(E_COMPONENT:GOODS_RECEIVED_QUAN_UNIT:$Index) ; # Purchase Order Unit of Measure
+        # ::NetworkDetailResultDat(E_COMPONENT:GOODS_RECEIVED_QUAN_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_COMPONENT:GR_PR_TIME:$Index) ; # Goods Receipt Processing Time in Days
+        # ::NetworkDetailResultDat(E_COMPONENT:GR_RCPT:$Index) ; # Goods Recipient/Ship-To Party
+        # ::NetworkDetailResultDat(E_COMPONENT:INFO_REC:$Index) ; # Number of Purchasing Info Record
+        # ::NetworkDetailResultDat(E_COMPONENT:ITEM_CAT:$Index) ; # Item Category (Bill of Material)
+        # ::NetworkDetailResultDat(E_COMPONENT:ITEM_NUMBER:$Index) ; # BOM item number
+        # ::NetworkDetailResultDat(E_COMPONENT:ITEM_TEXT:$Index) ; # BOM Item Text (Line 1)
+        # ::NetworkDetailResultDat(E_COMPONENT:LEAD_TIME_OFFSET_OPR:$Index) ; # Lead-time offset for operation
+        # ::NetworkDetailResultDat(E_COMPONENT:LEAD_TIME_OFFSET_OPR_UNIT:$Index) ; # Unit for lead-time offset for operation
+        # ::NetworkDetailResultDat(E_COMPONENT:LEAD_TIME_OFFSET_OPR_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_COMPONENT:MANUAL_REQUIREMENTS_DATE:$Index) ; # Manual Maintenance of Requirement Date
+        # ::NetworkDetailResultDat(E_COMPONENT:MATERIAL:$Index) ; # Material Number
+        # ::NetworkDetailResultDat(E_COMPONENT:MATL_DESC:$Index) ; # Material Description (Short Text)
+        # ::NetworkDetailResultDat(E_COMPONENT:MATL_GROUP:$Index) ; # Material Group
+        # ::NetworkDetailResultDat(E_COMPONENT:MOVE_TYPE:$Index) ; # Movement Type (Inventory Management)
+        # ::NetworkDetailResultDat(E_COMPONENT:MRP_RELEVANT:$Index) ; # Reservation Relevance/Generation of Purchase Requisition
+        # ::NetworkDetailResultDat(E_COMPONENT:PHANT_ITEM:$Index) ; # Phantom item indicator
+        # ::NetworkDetailResultDat(E_COMPONENT:PLANT:$Index) ; # Plant
+        # ::NetworkDetailResultDat(E_COMPONENT:PREQ_ITEM:$Index) ; # Item Number of Purchase Requisition
+        # ::NetworkDetailResultDat(E_COMPONENT:PREQ_NAME:$Index) ; # Name of Requisitioner/Requester
+        # ::NetworkDetailResultDat(E_COMPONENT:PREQ_NO:$Index) ; # Purchase Requisition Number
+        # ::NetworkDetailResultDat(E_COMPONENT:PRICE:$Index) ; # Price in component currency
+        # ::NetworkDetailResultDat(E_COMPONENT:PRICE_UNIT:$Index) ; # Price Unit
+        # ::NetworkDetailResultDat(E_COMPONENT:PS_TEXT_DESCRIPTION:$Index) ; # PS text description
+        # ::NetworkDetailResultDat(E_COMPONENT:PS_TEXT_TYPE:$Index) ; # Type of PS text to be copied into the purchase requisition
+        # ::NetworkDetailResultDat(E_COMPONENT:PUR_GROUP:$Index) ; # Purchasing Group
+        # ::NetworkDetailResultDat(E_COMPONENT:PUR_INFO_RECORD_DATA_FIXED:$Index) ; # Indicator: Purchasing info record data are fixed
+        # ::NetworkDetailResultDat(E_COMPONENT:PURCH_ORG:$Index) ; # Purchasing Organization
+        # ::NetworkDetailResultDat(E_COMPONENT:PURCHASE_ORDER_EXISTS:$Index) ; # Indicator: Purchase order exists
+        # ::NetworkDetailResultDat(E_COMPONENT:REQ_DATE:$Index) ; # Requirement Date for the Component
+        # ::NetworkDetailResultDat(E_COMPONENT:REQUIREMENTS_PLAN_NO:$Index) ; # Requirements Plan Number
+        # ::NetworkDetailResultDat(E_COMPONENT:RES_ITEM:$Index) ; # Item Number of Reservation/Dependent Requirement
+        # ::NetworkDetailResultDat(E_COMPONENT:RESERV_NO:$Index) ; # Number of Reservation/Dependent Requirement
+        # ::NetworkDetailResultDat(E_COMPONENT:S_ORD_ITEM:$Index) ; # Item Number in Sales Order
+        # ::NetworkDetailResultDat(E_COMPONENT:SALES_ORD:$Index) ; # Sales Order Number
+        # ::NetworkDetailResultDat(E_COMPONENT:SORT_STRING:$Index) ; # Sort String
+        # ::NetworkDetailResultDat(E_COMPONENT:SPECIAL_STOCK:$Index) ; # Special stock indicator for dialog display
+        # ::NetworkDetailResultDat(E_COMPONENT:STGE_LOC:$Index) ; # Storage Location
+        # ::NetworkDetailResultDat(E_COMPONENT:TRACKINGNO:$Index) ; # Requirement Tracking Number
+        # ::NetworkDetailResultDat(E_COMPONENT:UNLOAD_PT:$Index) ; # Unloading Point
+        # ::NetworkDetailResultDat(E_COMPONENT:VAR_SIZE_COMP_MEASURE_UNIT:$Index) ; # Unit of measure for variable-size component
+        # ::NetworkDetailResultDat(E_COMPONENT:VAR_SIZE_COMP_MEASURE_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_COMPONENT:VENDOR_NO:$Index) ; # Account Number of Vendor or Creditor
+        # ::NetworkDetailResultDat(E_COMPONENT:WBS_ELEMENT:$Index) ; # WBS Element
+        # ::NetworkDetailResultDat(E_COMPONENT:WITHD_QUAN:$Index) ; # Quantity withdrawn
+        # ::NetworkDetailResultDat(E_COMPONENT:MATERIAL_EXTERNAL:$Index) ; # Long Material Number for MATERIAL Field
+        # ::NetworkDetailResultDat(E_COMPONENT:MATERIAL_GUID:$Index) ; # External GUID for MATERIAL Field
+        # ::NetworkDetailResultDat(E_COMPONENT:MATERIAL_VERSION:$Index) ; # Version Number for MATERIAL Field
+        #
+        # E_MESSAGE_TABLE->.
+        # ::NetworkDetailResultDat(E_MESSAGE_TABLE:METHOD:$Index) ; # Method
+        # ::NetworkDetailResultDat(E_MESSAGE_TABLE:OBJECT_TYPE:$Index) ; # Object type
+        # ::NetworkDetailResultDat(E_MESSAGE_TABLE:INTERNAL_OBJECT_ID:$Index) ; # SAP internal object key
+        # ::NetworkDetailResultDat(E_MESSAGE_TABLE:EXTERNAL_OBJECT_ID:$Index) ; # SAP external object key
+        # ::NetworkDetailResultDat(E_MESSAGE_TABLE:MESSAGE_ID:$Index) ; # Message Identification
+        # ::NetworkDetailResultDat(E_MESSAGE_TABLE:MESSAGE_NUMBER:$Index) ; # System Message Number
+        # ::NetworkDetailResultDat(E_MESSAGE_TABLE:MESSAGE_TYPE:$Index) ; # Message Type
+        # ::NetworkDetailResultDat(E_MESSAGE_TABLE:MESSAGE_TEXT:$Index) ; # Text Line of a Message
+        #
+        # E_NETWORK->.
+        dict set ImportScheduleData NETWORK $::NetworkDetailResultDat(E_NETWORK:NETWORK:1) ; # Network number
+        # ::NetworkDetailResultDat(E_NETWORK:NETWORK:$Index) ; # Network number
+        # ::NetworkDetailResultDat(E_NETWORK:NETWORK_TYPE:$Index) ; # Network type
+        dict set ImportScheduleData DESCRIPTION $::NetworkDetailResultDat(E_NETWORK:SHORT_TEXT:1) ; # Description
+        # ::NetworkDetailResultDat(E_NETWORK:PLANT:$Index) ; # Plant
+        # ::NetworkDetailResultDat(E_NETWORK:PROFIT_CTR:$Index) ; # Profit Center
+        # ::NetworkDetailResultDat(E_NETWORK:WBS_ELEMENT:$Index) ; # Work Breakdown Structure Element (WBS Element)
+        # ::NetworkDetailResultDat(E_NETWORK:TAXJURCODE:$Index) ; # Tax Jurisdiction
+        # ::NetworkDetailResultDat(E_NETWORK:OBJECTCLASS:$Index) ; # Object class (language-independent)
+        dict set ImportScheduleData FINISH $::NetworkDetailResultDat(E_NETWORK:FINISH_DATE:1) ; # Basic finish date
+        dict set ImportScheduleData START $::NetworkDetailResultDat(E_NETWORK:START_DATE:1) ; # Basic start date
+        # ::NetworkDetailResultDat(E_NETWORK:MRP_CONTROLLER:$Index) ; # MRP controller for the order
+        # ::NetworkDetailResultDat(E_NETWORK:SCHED_TYPE:$Index) ; # Scheduling type
+        # ::NetworkDetailResultDat(E_NETWORK:PRIORITY:$Index) ; # Order priority
+        dict set ImportScheduleData PROJECT_DEFINITION $::NetworkDetailResultDat(E_NETWORK:PROJECT_DEFINITION:1) ; # Project Definition
+        # ::NetworkDetailResultDat(E_NETWORK:NOT_AUTO_SCHEDULE:$Index) ; # Indicator: Do not schedule automatically
+        # ::NetworkDetailResultDat(E_NETWORK:NOT_AUTO_COSTING:$Index) ; # Indicator: Do not cost automatically
+        # ::NetworkDetailResultDat(E_NETWORK:NOT_MRP_APPLICABLE:$Index) ; # Ind: Reserv. not applicable to MRP;Purc. req. not created
+        # ::NetworkDetailResultDat(E_NETWORK:PROFILE:$Index) ; # Network profile
+        # ::NetworkDetailResultDat(E_NETWORK:DELETION_FLAG:$Index) ; # Deletion Indicator
+        # ::NetworkDetailResultDat(E_NETWORK:OBJECTCLASS_EXT:$Index) ; # Object class, language-dependent
+        # ::NetworkDetailResultDat(E_NETWORK:SCHED_START_DATE:$Index) ; # Scheduled start
+        # ::NetworkDetailResultDat(E_NETWORK:SCHED_FINISH_DATE:$Index) ; # Scheduled finish
+        # ::NetworkDetailResultDat(E_NETWORK:SCHED_RELEASE_DATE:$Index) ; # Scheduled release date
+        # ::NetworkDetailResultDat(E_NETWORK:SCHED_TYPE_FORECAST:$Index) ; # Scheduling type (forecast)
+        # ::NetworkDetailResultDat(E_NETWORK:START_DATE_FORECAST:$Index) ; # Forecast start date
+        # ::NetworkDetailResultDat(E_NETWORK:FINISH_DATE_FORECAST:$Index) ; # Finish date (forecast)
+        # ::NetworkDetailResultDat(E_NETWORK:SCHED_START_DATE_FORECAST:$Index) ; # Scheduled forecast start
+        # ::NetworkDetailResultDat(E_NETWORK:SCHED_FINISH_DATE_FORECAST:$Index) ; # Scheduled forecast finish
+        # ::NetworkDetailResultDat(E_NETWORK:SCHED_RELEASE_DATE_FORECAST:$Index) ; # Scheduled release date (forecast)
+        # ::NetworkDetailResultDat(E_NETWORK:ACTUAL_START_DATE:$Index) ; # Actual start date
+        # ::NetworkDetailResultDat(E_NETWORK:CONFIRMED_FINISH_DATE:$Index) ; # Confirmed Order Finish Date
+        # ::NetworkDetailResultDat(E_NETWORK:ACTUAL_RELEASE_DATE:$Index) ; # Actual release date
+        # ::NetworkDetailResultDat(E_NETWORK:FUNC_AREA:$Index) ; # Functional Area
+        # ::NetworkDetailResultDat(E_NETWORK:FUNC_AREA_LONG:$Index) ; # Functional Area
+        # ::NetworkDetailResultDat(E_NETWORK:PLANNED_COST:$Index) ; # Planned Costs
+        # ::NetworkDetailResultDat(E_NETWORK:ACTUAL_COST:$Index) ; # Actual Costs
+        # ::NetworkDetailResultDat(E_NETWORK:CONTROLLING_AREA_CURRENCY:$Index) ; # Currency Key
+        # ::NetworkDetailResultDat(E_NETWORK:ACTIVITY_ACCOUNT_ASSIGNED:$Index) ; # Network: Activity-Assigned
+        #
+        # E_RELATION->.
+        # ::NetworkDetailResultDat(E_RELATION:NETWORK_PREDECESSOR:$Index) ; # Order/Network number
+        # ::NetworkDetailResultDat(E_RELATION:ACTIVITY_PREDECESSOR:$Index) ; # Activity number in network and standard network
+        # ::NetworkDetailResultDat(E_RELATION:NETWORK_SUCCESSOR:$Index) ; # Order/Network number
+        # ::NetworkDetailResultDat(E_RELATION:ACTIVITY_SUCCESSOR:$Index) ; # Activity number in network and standard network
+        # ::NetworkDetailResultDat(E_RELATION:RELATION_TYPE:$Index) ; # Type of relationship
+        # ::NetworkDetailResultDat(E_RELATION:DURATION_RELATION_UNIT:$Index) ; # Unit for the time interval between relationships
+        # ::NetworkDetailResultDat(E_RELATION:DURATION_RELATION:$Index) ; # Time interval between relationships
+        # ::NetworkDetailResultDat(E_RELATION:DURATION_RELATION_UNIT_ISO:$Index) ; # ISO code for unit of measurement
+        # ::NetworkDetailResultDat(E_RELATION:FACTORY_CALENDAR:$Index) ; # Factory Calendar
+        # ::NetworkDetailResultDat(E_RELATION:PERCENT_OF_SUC_PR:$Index) ; # % used to calc. time interval between predecessor/successor
+        # ::NetworkDetailResultDat(E_RELATION:DURATION_KEY:$Index) ; # Key for defining time intervals in a relationship
+        # ::NetworkDetailResultDat(E_RELATION:WORK_CNTR:$Index) ; # Work center
+        # ::NetworkDetailResultDat(E_RELATION:PLANT:$Index) ; # Plant
+        # ::NetworkDetailResultDat(E_RELATION:DELETION_FLAG:$Index) ; # Deletion Indicator
+      }
+    }      
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::TPSAP::PROJECT::NETWORK::getNetworkDetail2 returns $Status"
+    # save the read data into varibales which wont be unset, they will be needed in later for SAP_PIRMapping2TC_Object
+    if {[lindex $Status 0] eq "OK"} {
+      set Status "OK"
+    }
+    
+    ::T4X::TRANSLOG::writeArrayLog [::T4X::CORE::getTransactionLogChannel] ARRAYPRINT "::NetworkDetailResultDat" [lindex $Status 0]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] "::T4S::NETWORK::CUSTOM::ITEM::IMPORT::getNetworkInfo returns with $Status"
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE_STRUCTURE::CUSTOM::IMPORT::getImportStructureInfo
+  # \brief          Reads the SAP project structure or sub-structure before the corresponding Teamcenter structure is 
+  #                 updated. 
+  # \details        The function support the following two different ways to share the structure information of the 
+  #                 SAP project: 
+  #                 \li As a list of items as part of the return value 
+  #                 \li As the content of the name-space variable ImportStructure
+  #
+  # \author         J.S., 20170405
+  #
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information   
+  # \return         StatusDict containing the following keys:
+  #                 \li Status of the data retrieval from the SAP project system
+  #                 \li ObjectKeyDict
+  #                          
+  #
+  #
+  proc getProjectImportInfo {ObjectKeyDict AdditionalInfo args} {
+
+    variable ImportStructure
+    
+    dict set StatusDict Status "UNKNOWN"
+    dict set StatusDict ObjectKeyDict $ObjectKeyDict
+    
+    array unset ImportStructure
+    
+    if {[dict exists $ObjectKeyDict PROJECT_DEFINITION]} {
+      return [getProjectDefinitionInfo $ObjectKeyDict $AdditionalInfo]
+    } elseif {[dict exists $ObjectKeyDict WBS_ELEMENT]} {
+      return [getWBSElementInfo $ObjectKeyDict $AdditionalInfo]
+    } elseif {[dict exists $ObjectKeyDict NETWORK]} {
+      return [getNetworkInfo $ObjectKeyDict $AdditionalInfo]
+    } else {
+      dict set StatusDict Status "ERROR"
+      return $StatusDict
+    }
+  }
+  
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getTargetRevisionFromList
+  # \brief          Customer specific Mapping function for the selection of the correct IR from a given list of IRs
+  #
+  # \author         J.K., 20120217
+  # \param          ItemRevisionTagList  list of tags found by selectTC_ScheduleObject
+  # \return 
+  #
+  #
+  # 
+  proc getTargetRevisionFromList {ItemRevisionTagList args} {
+    if {[llength $ItemRevisionTagList] == 1} {
+      set Status OK
+      lappend Status [lindex $ItemRevisionTagList 0]
+    } else {
+      #
+      # if more than one hit, the update target has to be defined
+      #
+      set ItemRevisionIdList {}
+      foreach HexItemRevisionTag $ItemRevisionTagList {
+        set ObjectStatus [::ITK::getObjectMetaData $HexItemRevisionTag]
+        if {[llength $ObjectStatus] == 2 && [lindex $ObjectStatus 0] == 0} {
+          set ItemRevisionId [tpco_formatHEX16 [lindex [lindex $ObjectStatus 1] 3]]
+          lappend ItemRevisionIdList "$ItemRevisionId:$HexItemRevisionTag"
+        }
+      }
+      set ItemRevisionIdList [lsort -dictionary $ItemRevisionIdList]
+      set TargetRevision [lindex $ItemRevisionIdList end]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::getTargetRevisionFromList->TargetRevision $TargetRevision"
+      set Status OK
+      lappend Status [lindex [split $TargetRevision :] end]
+    }
+    return $Status
+  }
+  
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::SAP_ProjectObjectMapping2TC_Object
+  # \brief          Customer specific Mapping function for the import/update of SAP Project Object (ProjectDefinition/WBS Element)
+  #                 info to a tc object
+  #
+  # \author         J.K., 20120217
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  # 
+  proc SAP_ProjectObjectMapping2TC_Object {Function ItemType ItemRevisionType ObjectKeyDict AdditionalInfo args} { 
+    variable ImportScheduleData
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status ERROR
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::SAP_NetworkMapping2TC_Object starts with $Function $ItemType $ItemRevisionType $AdditionalInfo"
+        
+    
+    if {$ItemType eq "Schedule"} {
+
+      set ScheduleId          [dict get $ImportScheduleData ID];  # Schedule Id
+      set ScheduleName        [dict get $ImportScheduleData DESCRIPTION];  # Schedule name
+      set ScheduleDescription [dict get $ImportScheduleData DESCRIPTION]; # Schedule description
+      set StartDate           [dict get $ImportScheduleData START]; # Schedule start date
+      set FinishDate          [dict get $ImportScheduleData FINISH]; # Schedule finish date
+    
+      if {[dict exists $ObjectKeyDict PROJECT_DEFINITION]} {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ItemType  "SAP2ProjectID"  [dict get $ImportScheduleData ID]
+      } elseif {[dict exists $ObjectKeyDict WBS_ELEMENT]} {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ItemType  "SAP2ProjectID"  [dict get $ImportScheduleData PROJECT_DEFINITION]
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute SCHEDULE $ItemType "sap2WBS_ElementId" [dict get $ImportScheduleData ID]
+      } elseif {[dict exists $ObjectKeyDict NETWORK]} {
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ItemType  "SAP2ProjectID"  [dict get $ImportScheduleData PROJECT_DEFINITION]
+        ::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ItemType  "SAP2NetworkID"  [dict get $ImportScheduleData ID]
+      }
+      
+      dict set ScheduleUpdateDict Schedule item_id $ScheduleId; # Schedule Id
+      dict set ScheduleUpdateDict Schedule object_type Schedule; # Schedule object type 
+      dict set ScheduleUpdateDict Schedule object_name $ScheduleName
+      dict set ScheduleUpdateDict Schedule start_date $StartDate
+      dict set ScheduleUpdateDict Schedule finish_date $FinishDate
+
+      set Status [::TC11::SCHMGR::updateSchedule $ScheduleUpdateDict]
+    }
+    set Status OK
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::SAP_NetworkMapping2TC_Object Returns $Status"
+    
+    return $Status
+  }
+
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject
+  # \brief          Customer specific select function to identify the corresponding target item revision.
+  #
+  # \author         J.K., 20120222
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information      
+  # \return         Return code used by the following import function.
+  #                 The following values are valid:
+  #                 \li \c FOUND \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_DEFINITIONElementMapping2TC_Object  
+  #                 \li \c OK \c $ItemRevisionTag -> T4X will continue the import execution with proc \c SAP_PROJECT_DEFINITIONElementMapping2TC_Object
+  #                 \li \c NOT_FOUND \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_ScheduleObject (using search query)
+  #                 \li \c ITEMID_DOESNT_EXIST \c $ErrorMessage -> T4X will continue the import execution with proc \c createTC_ScheduleObject (using ::ITK::ITEM_exists)
+  #                 \li \c SKIPPED \c -> T4X will stop the import execution successfully without an error
+  #                 \li \c any other return value \c -> T4X treats it as an error, there by customised error returns with info when/why the error occurred are supported
+  # 
+  #
+  proc selectTC_ScheduleObject {Function ObjectKeyDict AdditionalInfo args} {
+    variable ImportScheduleData
+
+    set Status "NOT_FOUND"
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_MODE QUERY] 
+      }
+    }
+    #
+    set ObjectType "Schedule"
+    if {[dict exists $AdditionalInfo PROJECT_DEFINITION_TC_TYPE]} {
+      set ObjectType [dict get $AdditionalInfo PROJECT_DEFINITION_TC_TYPE]
+    } elseif {[dict exists $AdditionalInfo WBS_ELEMENT_TC_TYPE]} {
+      set ObjectType [dict get $AdditionalInfo WBS_ELEMENT_TC_TYPE]
+    }     
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject Starts with $Function $ObjectKeyDict $AdditionalInfo"
+
+    if {[dict exists $ObjectKeyDict PROJECT_DEFINITION]} {
+      set SAPObjectId    [dict get $ObjectKeyDict PROJECT_DEFINITION]        
+    } elseif {[dict exists $ObjectKeyDict WBS_ELEMENT]} {
+      set SAPObjectId    [dict get $ObjectKeyDict WBS_ELEMENT]        
+    } elseif {[dict exists $ObjectKeyDict NETWORK]} {
+      set SAPObjectId    [dict get $ObjectKeyDict NETWORK]        
+    }
+    
+    if {[string length $SAPObjectId] > 0} {
+      if {[string toupper $Mode] eq "QUERY" } {
+        #
+        # Example code sequence for a query based item revision selection selection
+        #
+        #set QueryResult [::ITK::executeQuery "T4S_NETWORK_QUERY" "SAP2NetworkID" $PROJECT_DEFINITIONElementId]
+        
+        # args contain the mode = QUERY and query name, searchField1, searchValue1...serachFieldX, searchValueX
+        set QueryResult [eval "::ITK::executeQuery $QueryString"]        
+        if {[llength $QueryResult] == 2 && [lindex $QueryResult 0] == 0} {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject->[llength [lindex $QueryResult 1]] ItemRevisionId's found"
+          if {[llength [lindex $QueryResult 1]] == 0} {
+            set Status NOT_FOUND
+            lappend Status "ItemRevision not found!"
+          } else {
+            #
+            # if more than one hit, define the update target
+            #
+            set Status [getTargetRevisionFromList [lindex $QueryResult 1]]
+          }
+        } elseif {[llength $QueryResult] == 2} {
+          set Status ERROR
+          lappend Status [lindex $QueryResult 1]
+        }
+      } else {
+        #
+        # We check if the Item is already existing
+        #
+        # we are looking for schedule with id = wbselementid
+        #
+        set Status [::T4X::CUSTOM::MAPPING::TOOLBOX::selectTC_ScheduleObject $ObjectType $SAPObjectId]
+        if {[lindex $Status 0] ne "OK"} {
+          # ItemId doesnt exist
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject -> INFO: ItemId doesnt exist!"
+          set Status ITEMID_DOESNT_EXIST          
+        } else {
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject->ItemId already exists"
+        }        
+      }
+    } else {
+      # NetworkId is invalid
+      set Status ID_INVALID
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::selectTC_ScheduleObject Returns $Status"
+    return $Status
+  }
+  
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::createTC_ScheduleObject
+  # \brief          Customer specific function for the creation of a Tc item based on a network number.
+  #
+  # \author         J.K., 20120217
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information      
+  # \return 
+  #
+  #
+  proc createTC_ScheduleObject {Function ObjectKeyDict AdditionalInfo args} {
+    variable ImportScheduleData
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::createTC_ScheduleObject Starts with $Function $ObjectKeyDict $AdditionalInfo"
+    set Status "ERROR" 
+    
+    set Mode   "NORMAL"
+    #
+    # validate the mode information
+    #
+    set Mode   "NORMAL"
+    if {[dict exists $AdditionalInfo SELECT_MODE]} {
+      if {[dict get $AdditionalInfo SELECT_MODE] eq "NORMAL"} {
+        set Mode "NORMAL"
+      } elseif {[dict exists $AdditionalInfo SELECT_MODE QUERY]} {
+        set Mode "QUERY"
+        set QueryString [dict get $AdditionalInfo SELECT_MODE QUERY] 
+      }
+    }
+    #    
+    set ScheduleId          [dict get $ImportScheduleData ID];  # Schedule Id
+    set ScheduleName        [dict get $ImportScheduleData DESCRIPTION];  # Schedule name
+    set ScheduleDescription [dict get $ImportScheduleData DESCRIPTION]; # Schedule description
+    set StartDate           [dict get $ImportScheduleData START]; # Schedule start date
+    set FinishDate          [dict get $ImportScheduleData FINISH]; # Schedule finish date
+    #    
+    set ItemType "Schedule"
+    if {[dict exists $AdditionalInfo PROJECT_DEFINITION_TC_TYPE]} {
+      set ObjectType [dict get $AdditionalInfo PROJECT_DEFINITION_TC_TYPE]
+    } elseif {[dict exists $AdditionalInfo WBS_ELEMENT_TC_TYPE]} {
+      set ObjectType [dict get $AdditionalInfo WBS_ELEMENT_TC_TYPE]
+    } elseif {[dict exists $AdditionalInfo NETWORK_TC_TYPE]} {
+      set ObjectType [dict get $AdditionalInfo NETWORK_TC_TYPE]
+    }
+    #
+    if {[string trim $StartDate] eq "00000000" || [string trim $FinishDate] eq "00000000"} {
+      set Status "INVALID_RANGE_DATES"
+    } else {
+      #
+      # Based on the use case you create a new Schedule without any task or create new one based on a template Schedule
+      #
+      set ScheduleTemplateId  ""
+      #
+    
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ItemType  "SAP2ProjectID"  $ScheduleId
+      #::T4X::TC::MAPPING::storeReverseMappingAttribute Project $ItemType "SAP2SentToSAP"  [clock format [clock seconds] -format "%Y.%m.%d %R"]
+
+      dict set ScheduleCreateDict Schedule item_id $ScheduleId; # Schedule Id
+      dict set ScheduleCreateDict Schedule object_type Schedule; # Schedule object type 
+      dict set ScheduleCreateDict Schedule object_name $ScheduleName
+      dict set ScheduleCreateDict Schedule start_date $StartDate
+      dict set ScheduleCreateDict Schedule finish_date $FinishDate
+      
+      if {[string length $ScheduleTemplateId] == 0} {
+
+        set Status [::TC11::SCHMGR::createSchedule $ScheduleCreateDict]
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::TC11::SCHMGR::createSchedule $Status" 
+      } else {
+
+        dict set ScheduleCreateDict ScheduleTemplate item_id $ScheduleTemplateId; # Schedule template Id
+        dict set ScheduleCreateDict ScheduleTemplate object_type Schedule; # Schedule template object type 
+
+        dict set CopyOptionsDict copy_baseline  "0"; # copy baselines also to the new Schedule
+        dict set CopyOptionsDict reset_work     "1"; # reset work status of the tasks
+        set Status [::TC11::SCHMGR::createScheduleFromTemplate $ScheduleCreateDict $CopyOptionsDict]
+
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::TC11::SCHMGR::createScheduleFromTemplate $Status" 
+      }
+      #
+      if {$Status eq "OK"} {
+        set Status [selectTC_ScheduleObject $Function $ObjectKeyDict $AdditionalInfo]
+      }
+      #    
+      # otherwise the start and finish date will be updated whats not possible without schedule manager
+      foreach Attribute [lsort [array names ::StatusInfo "*UPDATE:*"]] {
+        catch {unset ::StatusInfo($Attribute)}
+      }      
+    }   
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::createTC_ScheduleObject Returns $Status"
+    return $Status
+  }
+
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::updateTC_ScheduleObject
+  # \brief          Customer specific function to start an additional customer specific post-action after the normal update
+  #     
+  # \author         J.K., 20100617
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ItemTag          hexed import item tag
+  # \param          ItemRevisionTag  hexed import item revision tag
+  # \param          ItemType         import item type name
+  # \param          ItemRevisionType import item revision type name
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          AdditionalInfo   additional information    
+  # \return 
+  #
+  #
+  proc updateTC_ScheduleObject {Function ItemTag ItemRevisionTag ItemType ItemRevisionType ObjectKeyDict AdditionalInfo args} { 
+    variable ImportScheduleData
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::updateTC_ScheduleObject Starts with $Function $ItemTag $ItemRevisionTag $ItemType $ItemRevisionType $ObjectKeyDict $AdditionalInfo"
+    
+    set Status "OK"
+    #
+    # nothing to do for update yet
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::updateTC_ScheduleObject Returns $Status"
+    return $Status
+  }
+
+  ##
+  # Method:         ::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::cleanUp
+  # \brief          Customer specific function to start an additional customer specific cleanUp after the normal update
+  #     
+  # \author         J.K., 20100617
+  # \param          Function         Import function name, supports using same procedures and same name-space for different customer imports
+  # \param          ObjectKeyDict    dict containing at least the key PROJECT_DEFINITION for the external project definition Id
+  # \param          BatchJobStatus   end status f the import batch job  
+  # \param          AdditionalInfo   additional information     
+  # \return 
+  #
+  #
+  # 
+  proc cleanUp {Function ObjectKeyDict BatchJobStatus AdditionalInfo args} { 
+    variable ImportScheduleData
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::cleanUp Starts with $Function $ObjectKeyDict $BatchJobStatus $AdditionalInfo"
+    
+    # nothing to do for cleanup yet
+    set Status "OK"
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::PROJECT_SCHEDULE::CUSTOM::IMPORT::cleanUp Returns $Status"
+    return $Status
+  } 
+}

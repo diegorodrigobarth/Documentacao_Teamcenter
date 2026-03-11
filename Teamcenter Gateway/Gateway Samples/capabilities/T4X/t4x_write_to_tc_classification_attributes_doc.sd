@@ -1,0 +1,26 @@
+# Write to Teamcenter Classification Attributes
+# Find the ICO (classification object) if it exists:
+set ClassStatus [::ITK::ICS_findClassificationObject $ItemTag $classId]
+if {[llength $ClassStatus] == 2 && [lindex $ClassStatus 0] == 0 || $ClassStatus == 0} {
+  if {$ClassStatus == 0} {
+    # ICO does not exist, so create one:
+    set ClassStatus [::ITK::ICS_createClassificationObject $ItemTag $classId]
+    if {[llength $ClassStatus] == 2 && [lindex $ClassStatus 0] == 0} {
+      set ICO [lindex $ClassStatus 1]
+      set ClassStatus OK
+    }
+    # else error!
+  } else {
+    # single ICO exists:
+    set ICO [lindex $ClassStatus 1]
+    set ClassStatus OK
+  }
+  if {$ClassStatus != "OK"} {
+    tpwrite "retrieving classification object failed: $ClassStatus"
+  }
+  # set classification attributes
+  if {$ClassStatus eq "OK" && [info exists ICO]} {
+    set ClassStatus [::ITK::ICS_set_attribute_value $ICO $attributeId $value]
+    if {$ClassStatus == 0} {set ClassStatus OK}
+  }
+}

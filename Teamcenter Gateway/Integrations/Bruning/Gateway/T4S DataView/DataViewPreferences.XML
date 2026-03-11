@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="Bruning Tecnometal (T4S)">
+    <category_description>No description available for this category.</category_description>
+    <preference name="T4S_MaterialMasterDataViewMapping4BR4OrcamentoRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Orcamento</value>
+        <value>items_tag:BR4Prototipo:IMAN_master_form:BR4OrcamentoMaster</value>
+        <value>items_tag:BR4Orcamento:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BR4OrcamentoRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+	<preference name="T4S_MaterialMasterDataViewMapping4BR4BruningRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Bruning</value>
+        <value>items_tag:BR4Bruning:IMAN_master_form:BR4BruningMaster</value>
+        <value>items_tag:Bruning:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BruningRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4BR4PrototipoRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Prototipo</value>
+        <value>items_tag:BR4Prototipo:IMAN_master_form:BR4PrototipoMaster</value>
+        <value>items_tag:BR4Prototipo:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BR4PrototipoRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4BR4ProdutoRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Produto</value>
+        <value>items_tag:BR4Produto:IMAN_master_form:BR4ProdutoMaster</value>
+        <value>items_tag:BR4Produto:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BR4ProdutoRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewMapping4BR4FerramentaRevision" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Preference for SAP Data view Mapping</preference_description>
+      <context name="Teamcenter">
+        <value>items_tag:BR4Ferramenta</value>
+        <value>items_tag:BR4Ferramenta:IMAN_master_form:BR4FerramentaMaster</value>
+        <value>items_tag:BR4Ferramenta:#__getAllProperties__#:Properties</value>
+        <value>IMAN_master_form_rev:BR4FerramentaRevisionMaster</value>
+        <value>#__getAllProperties__#:Properties</value>
+        <value>IMAN_classification:icm0</value>
+      </context>
+    </preference>
+    <preference name="T4S_MaterialMasterDataViewTypeList" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>SAP DATA VIEW TAB</preference_description>
+      <context name="Teamcenter">
+        <value>BR4PrototipoRevision</value>
+        <value>BR4OrcamentoRevision</value>
+        <value>BR4ProdutoRevision</value>
+        <value>BR4BruningRevision</value>
+        <value>BR4StandardRevision</value>
+        <value>BR4FerramentaRevision</value>
+        <value>BR4GancheiraRevision</value>
+        <value>BR4InfraestrutRevision</value>
+        <value>BR4EmbalagemRevision</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

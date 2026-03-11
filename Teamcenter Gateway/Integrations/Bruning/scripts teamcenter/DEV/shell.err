@@ -1,0 +1,9 @@
+Jul 29, 2022 11:58:34 AM
+
+
+D:\Siemens\Teamcenter12\tcroot\bin\ftsindexer_dataset_upload -u=infodba -p=***** -g=dba -force_uncheckout -instanceName="FTSIndexer Files" -checkFileExists="TC_SCHEMA_FOR_DELTA_REINDEXING_OLD.xml"
+
+
+Load the Custom Library <libt4s> V20.2.0.0 (Mar 10 2021 15:32:47)Load the Custom Library <libt4s_manufacturing> V20.2.0.0 (Mar 10 2021 15:33:23)Load the Custom Library <libt4x_query> V20.2.0.0 (Mar 10 2021 15:33:17)Load the Custom Library <libt4x_idgen> V20.2.0.0 (Mar 10 2021 15:33:19) LIBBRUNING | REV C | DEZ/2021 | PLMSystems Soluções em Sistemas Ltda. br4libbruning_register_callbacks DAL | REV 0023 | JAN/2022 | Siemens Industry Software | aldo.kruger@plmsystems.com.br	 register_bomline_add_post_action  - successful! br4libbruning_user_register_properties 
+
+command_exit=3

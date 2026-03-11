@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>
+<!--=================================================================================================
+
+                        Copyright (c) 2001 Electronic Data Systems Corporation
+                                 Unpublished - All rights reserved
+
+====================================================================================================
+File description:
+
+            Filename: sap_errors.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+====================================================================================================
+   Date      Name                    Description of Change
+
+$HISTORY$
+==================================================================================================-->
+<textsrv filename="sap_errors.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+<!--  SAP                                            - Error Codes 212000 - 212999 -->
+<errors module="sap" error_base="212000">
+<error id="0">Internal communication error in T4X module '%1$'</error>
+<error id="1">T4S: SAP login failed. SAP message: %1$</error>
+<error id="2">No Teamcenter Gateway (T4S/T4S4/T4O/T4EA) license available</error>
+
+<error id="4">Unknown transaction error</error>
+<error id="5">T4S: No SAP login data specified</error>
+<error id="6">T4S: SAP Data transfer error</error>
+<error id="7">T4X: The new value of an object attribute was truncated to attribute length</error>
+<error id="8">T4X: Error in configuration line: %1$</error>
+  
+<error id="9">T4X: ObjectClassType not supported</error>
+<error id="10">T4X: Mode not supported</error>
+<error id="11">T4X: Invalid null pointer argument specified</error>
+<error id="12">T4X: Invalid workflow argument=%1$ value=%2$</error>
+<error id="13">T4X: Can not attach temporary revision rule to the target. Reason: %1$</error>
+<error id="14">T4X: Unsupported revision rule  effectivity configuration (%1$)</error>
+<error id="15">%1$: Unable to follow the specified reference (%2$) to the temporary revision rule.</error>
+<error id="16">T4X: Unable to follow the specified relation or reference (%1$) to the target object (%2$).</error>
+
+<!-- ################################################# -->
+<error id="19">Internal communication error. Reason: %1$ authentication failure, please validate the authentication configuration.</error>
+<error id="20">Internal communication error. Reason: %1$ communication partner not reached. Details: %2$</error>
+<error id="21">Internal communication error. Reason: The communication to the external system has timed-out.</error>
+<error id="22">%1$: Invalid transfer status (%2$) detected.</error>
+<error id="23">%1$: The selected/configured menu function is not supported.</error>
+<!-- T4X_MODULE_ERROR for module based messages -  used to bypass Internationalisation -->
+<error id="25">%1$(%2$): %3$</error>
+<!-- T4X_SYSTEM_ERROR for system based messages - used to bypass Internationalisation -->
+<error id="26">%1$: %2$</error>
+
+<!-- ################################################# -->
+<error id="30">Business rules for mandatory field (%1$) check failed.</error>
+<error id="31">Business rules for existence (%1$) check failed.</error>
+
+<error id="40">%1$: Unable to call function %2$, function is not registered/available.</error>
+
+
+<!-- ################################################# -->
+<!-- ## New messages for generic transfer ############ -->
+<!-- ################################################# -->
+<error id="100">No valid %1$ connection</error>
+<error id="101">No %1$ login data specified</error>
+<error id="102">%1$: login failed. Reason: %2$</error>
+
+<error id="103">%1$: Update of %2$ failed.</error>
+
+<error id="105">%1$: Business rules of %2$ update for %3$ are not met. Reason: %4$</error>
+<error id="106">%1$: Teamcenter object type %2$ is not configured for %3$ transfer</error>
+<error id="107">%1$: Warning: No transfer object for %2$ transfer found.</error>
+
+<!-- ################################################# -->
+<error id="110">Import of external object (%1$) failed. Reason: %2$</error>
+<error id="111">Creation of batch job failed. Reason: Batch service not reached.</error>
+<error id="112">Creation of batch job failed. Reason: Batch service was disabled.</error>
+<error id="113">Active EA connection does not match intended action.</error>
+<error id="114">No active/preferred EA connection.</error>
+
+
+
+<!-- ################################################# -->
+<error id="200">T4S: Update of SAP Material Master failed. For more details please check the log files.</error>
+<error id="201">T4S: Business rules of SAP Material Master update for %1$ are not met. For more details please check the log files.</error>
+<error id="202">T4S: Teamcenter object type %1$ is not configured for SAP Material Master transfer</error>
+<error id="203">T4S: No valid SAP connection</error>
+<error id="204">T4S: No valid SAP Material Master found</error>
+<error id="205">T4S: Runtime property for SAP Material Master not defined</error>
+<error id="300">T4S: Update of SAP Document Info Record failed. For more details please check the log files.</error>
+<error id="301">T4S: Business rules of SAP Document Info Record update for %1$ are not met. For more details please check the log files.</error>
+<error id="302">T4S: Revision rule error in document info record handler</error>
+<error id="303">T4S: No revision found for specified revision rule; the item was ignored</error>
+<error id="304">T4S: Teamcenter object type %1$ is not configured for SAP Document Info Record transfer</error>
+<error id="400">T4S: Update of SAP Bill of Material failed. For more details please check the log files.</error>
+<error id="401">T4S: Business rules of SAP Bill of Material update for %1$ are not met. For more details please check the log files.</error>
+<error id="403">T4S: Teamcenter object type %1$ is not configured for SAP Bill of Material transfer</error>
+
+<error id="405">%1$: Update of %2$ failed. Reason: The Teamcenter BOM for %3$ is empty, so the transfer was aborted</error>
+<error id="406">%1$: Update of %2$ failed. Reason: The Teamcenter BOM for %3$(%4$) has unconfigured BOM lines, so the transfer was aborted</error>
+<error id="407">%1$: No related target object for varinat rule based BOM transfer found, so the transfer was aborted</error>
+<error id="408">T4X: The BOM has more then one conflicting product configurator contexts assigned to one of the parent BOM headers, so the transfer was aborted</error>
+
+<error id="410">T4S: Update of SAP Order Bill of Material failed. For more details please check the log files.</error>
+<error id="411">T4S: Business rules of SAP Order Bill of Material update for %1$ are not met. For more details please check the log files.</error>
+<error id="413">T4S: Teamcenter object type %1$ is not configured for SAP Order Bill of Material transfer</error>
+<error id="420">T4S: Update of SAP Equipment Bill of Material failed. For more details please check the log files.</error>
+<error id="421">T4S: Business rules of SAP Equipment  Bill of Material update for %1$ are not met. For more details please check the log files.</error>
+<error id="423">T4S: Teamcenter object type %1$ is not configured for SAP Equipment Bill of Material transfer</error>
+<error id="500">T4S: Update of SAP Change Master failed. For more details please check the log files.</error>
+<error id="501">T4S: Business rules of SAP Change Master update for %1$ are not met. For more details please check the log files.</error>
+<error id="502">T4S: Teamcenter object type %1$ is not configured for SAP Change Master transfer</error>
+<error id="540">T4S: Update of SAP Equipment Master failed. For more details please check the log files.</error>
+<error id="541">T4S: Business rules of SAP Equipment Master update for %1$ are not met. For more details please check the log files.</error>
+<error id="542">T4S: Teamcenter object type %1$ is not configured for SAP Equipment Master transfer</error>
+<error id="560">T4S: Update of SAP Functional Location failed. For more details please check the log files.</error>
+<error id="561">T4S: Business rules of SAP Functional Location update for %1$ are not met. For more details please check the log files.</error>
+<error id="562">T4S: Teamcenter object type %1$ is not configured for SAP Functional Location transfer</error>
+<error id="563">T4S: Update of SAP Purchase Info Record failed. For more details please check the log files.</error>
+<error id="564">T4S: Business rules of SAP Purchase Info Record update for %1$ are not met. For more details please check the log files.</error>
+<error id="565">T4S: Teamcenter object type %1$ is not configured for SAP Purchase Info Record transfer</error>
+<error id="570">T4S: Update of SAP Vendor failed. For more details please check the log files.</error>
+<error id="571">T4S: Business rules of SAP Vendor update for %1$ are not met. For more details please check the log files.</error>
+<error id="572">T4S: Teamcenter object type %1$ is not configured for SAP Vendor transfer</error>
+<error id="575">T4S: Update of SAP Generic Object failed. For more details please check the log files.</error>
+<error id="576">T4S: Business rules of SAP Generic Object update for %1$ are not met. For more details please check the log files.</error>
+<error id="580">T4S: Update of SAP Generic BOM failed. For more details please check the log files.</error>
+<error id="581">T4S: Business rules of SAP Generic BOM update for %1$ are not met. For more details please check the log files.</error>
+<error id="585">T4S: Update of SAP Material Batch failed. For more details please check the log files.</error>
+<error id="586">T4S: Business rules of SAP Material Batch update for %1$ are not met. For more details please check the log files.</error>
+<error id="701">T4S: Export of AI Object failed. Reason: %1$</error>
+<error id="702">T4S: Import of AI Object failed. Reason: %1$</error>
+<error id="704">T4S: Business rules for SAP Routing are not met. For more details please check the log files.</error>
+<error id="707">T4S: Export of production order failed. For more details please check the log files.</error>
+<error id="708">T4X: Creation of AI Object failed. For more details please check the log files.</error>
+<error id="709">T4S: Adding of form failed. For more details please check the log files.</error>
+<error id="710">T4S: Export of routing failed. For more details please check the log files.</error>
+<error id="711">T4S: Import of routing failed. For more details please check the log files.</error>
+<error id="712">T4S: Export of BOM failed. For more details please check the log files.</error>
+<error id="720">T4S: Not a supported type. Should be Production Order, Routing or BOM</error>
+<error id="721">T4X: Export of AI Object failed. Reason: Could not find Sync Request Object</error>
+<error id="722">T4X: Export of AI Object failed. Reason: Could not find plmxml file to export</error>
+<error id="723">T4X: Export of AI Object failed. Reason: Could not find volume name of file to be exported</error>
+<error id="724">T4X: Export of AI Object failed. Reason: Environment variable TEMP not found</error>
+<error id="725">T4X: Export of AI Object failed. Reason: Export path and filename too long</error>
+<error id="726">T4X: Export of AI Object failed. Reason: Export of plmxml file unsuccessful</error>
+<error id="727">T4X: Export of AI Object failed. Reason: Could not change status on sync request object to 'Completed'</error>
+<error id="728">T4X: Import of AI Object failed. Reason: Could not process publish request</error>
+<error id="729">T4X: Import of AI Object failed. Reason: Could not unlock request object</error>
+<error id="730">T4X: Import of AI Object failed. Reason: Could not add plmxml file to request object</error>
+<error id="731">T4X: Import of AI Object failed. Reason: Could not save imported file</error>
+<error id="732">T4X: Import of AI Object failed. Reason: Could not import plmxml file</error>
+<error id="733">T4X: Import of AI Object failed. Reason: No path and file name for plmxml file</error>
+<error id="734">T4X: Import of AI Object failed. Reason: Could not lock AI Object for change</error>
+<error id="735">T4X: Import of AI Object failed. Reason: Could not create publish request object</error>
+<error id="736">T4X: Creation of AI Object failed. Reason: Could not create or find an AI Object of Type %1$</error>
+<error id="737">T4X: Creation of AI Object failed. Reason: No value specified for handler argument: %1$</error>
+<error id="738">T4X: Creation of AI Object failed. Reason: Cannot add Request to existing AI Object</error>
+<error id="739">T4S: Export of BOM was not successful</error>
+<error id="740">T4S: Export of production order was not successful</error>
+<error id="741">T4S: Export of production order failed. Reason: Only objects of type Application Interface can be processed by this workflow</error>
+<error id="742">T4S: Import of routing failed. Reason: Cannot perform import of SAP Data because transfer to SAP was not successful</error>
+<error id="743">T4X: Only objects of type Application Interface can be processed by this workflow</error>
+<error id="744">T4X: Error in ITK function; see logfile %1$</error>
+<error id="745">T4S: Business rules for SAP Routing are not met. Reason: CC has no form of type %1$</error>
+<error id="746">T4X: Only objects of type Collaboration Context can be processed by this workflow</error>
+<error id="800">T4X: Not enough memory for allocation</error>
+<error id="801">T4X: ITK-Function passed a NULL input tag</error>
+<error id="802">T4S: TC object not of class type &quot;Item&quot;</error>
+<error id="803">T4S: TC object not of class type &quot;ItemRevision&quot;</error>
+<error id="804">T4S: TC object not of class type &quot;Dataset&quot;</error>
+<error id="805">T4S: TC object not of class type &quot;BOMView Revision&quot;</error>
+<error id="806">T4S: TC object not of class type &quot;Form&quot;</error>
+<error id="807">T4S: Object %1$ is checked out and could not be modified</error>
+<error id="808">T4S: Object %1$ could not be modified because of missing write permission</error>
+<error id="809">T4S: Object %1$ could not be modified</error>
+<error id="810">T4S: Object with ID %1$ already exists. Cannot change the object</error>
+<error id="811">T4S: Object %1$ will NOT be renamed because its name does not contain the part '%2$' of the old ItemId</error>
+<error id="820">T4S: Bom Line attribute not of defined type</error>
+<error id="821">T4S: Bom Line attribute not of type string</error>
+<error id="822">T4S: Bom Line attribute not of type tag</error>
+<error id="850">T4S: The UOM symbol %1$ could not be found</error>
+<error id="851">T4S: Translation error for field %1$, locale %2$: status length %3$ does not match value length %4$</error>
+<error id="860">%1$: Maximum number of item id validations reached, no free number found</error>
+<error id="861">%1$: No naming rule attached to item type %2$</error>
+<error id="862">T4X: Internal error in IDGEN module %1$</error>
+
+<error id="870">%1$: No implementation for user query (%2$) found in the mapping</error>
+</errors>
+</textsrv>

@@ -1,0 +1,80 @@
+######
+# Create Document Info Record
+######
+set DocumentNumber [::TPSAP::DIR::getInternalDocumentNumber $DocumentNumber]
+set ::SAPDat(DocumentSelection:PARAMETER:MAXROWS)                       100
+set ::SAPDat(DocumentSelection:PARAMETER:CADINDICATOR)                  "*"
+set ::SAPDat(DocumentSelection:PARAMETER:DOCUMENTPART)                  $DocumentPart    ;# or "*"
+set ::SAPDat(DocumentSelection:PARAMETER:DOCUMENTTYPE)                  $DocumentType    ;# or "*"
+set ::SAPDat(DocumentSelection:PARAMETER:DOCUMENTVERSION)               $DocumentVersion ;# or "*"
+set ::SAPDat(DocumentSelection:DOCNUMBERSELECTION:SIGN:1)               "I" ; # Inclusion/exclusion criterion SIGN for range tables
+set ::SAPDat(DocumentSelection:DOCNUMBERSELECTION:OPTION:1)             "CP" ; # Selection operator OPTION for range tables
+set ::SAPDat(DocumentSelection:DOCNUMBERSELECTION:DOCUMENTNUMBER_LOW:1) $DocumentNumber   ;# From material number
+set rc [::TPSAP::DIR::getDocumentInfoRecordList]
+if {$rc eq "OK"} {
+  foreach elem [array names DocumentListResultDat DOCUMENTLIST:DOCUMENTPART:*] {
+    set index [lindex [split $elem :] end]
+    set tmpDocumentNumber  $DocumentListResultDat(DOCUMENTLIST:DOCUMENTNUMBER:$index)
+    set tmpDocumentType    $DocumentListResultDat(DOCUMENTLIST:DOCUMENTTYPE:$index)
+    set tmpDocumentPart    $DocumentListResultDat(DOCUMENTLIST:DOCUMENTPART:$index)
+    set tmpDocumentVersion $DocumentListResultDat(DOCUMENTLIST:DOCUMENTVERSION:$index)
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId WARNING "# FOUND DOC $index: $tmpDocumentNumber-$tmpDocumentType-$tmpDocumentPart-$tmpDocumentVersion"
+  }
+}
+
+
+
+######
+# Additional DIR Update
+######
+namespace eval ::T4S::DIR::CUSTOM {
+  namespace export additionalUpdates4DocumentInfoRecord 
+  # --------------------------------------------------
+  # Method:         ::T4S::DIR::CUSTOM::additionalUpdates4DocumentInfoRecord
+  # Description:    Function can be used to define additional customer specific
+  #                 updates on the transferred document info record.
+  #
+  # Created:        js, 20090901
+  # Return          OK or ERROR in the case on an error
+  #
+  # Changes:
+  # CHANG-YYYYMMDD-HACKER: changechangechangechange
+  # --------------------------------------------------
+  proc additionalUpdates4DocumentInfoRecord {AppLogTransactionId DocumentNumber DocumentType DocumentPart DocumentVersion} {
+    set Status "OK"
+    # Example for an update of the SAP DIR status
+    # Variables ::PostUpdate(*) have to be set in normal DIR Mapping
+    # only so the transfer if the additional update mode was set during DIR mapping
+    if {[info exists ::PostUpdate(Mode)]} {
+      if {$::PostUpdate(Mode) eq "TRUE"} {
+        set ChangeNumber "12345"                 ;# can be empty
+        set NewState $::PostUpdate(State)        ;# target state of transaction
+        set StateReason "Modified by T4S"        ;# can be empty
+        set Status [::TPSAP::DIR::setDocumentState $DocumentNumber $DocumentType $DocumentPart $DocumentVersion $ChangeNumber $NewState $StateReason]      
+        ::T4X::TRANSLOG::writeStatusLog $AppLogTransactionId INFO "Change Document Status returns with $Status"
+      }      
+    }
+    return $Status
+  }
+}
+
+
+
+######
+# Maintain Originals
+######
+set ::SAPDat(Document:Parameter:GenerateOriginalFileName)  USE_TC_ORIGINAL_NAME
+foreach FileId [array names ::SAPDat Document:FileNames:DatacarrierPath:*] {
+  set FileIndex [lindex [split $FileId ":"] end]
+  set TC_orig_file_name   $::SAPDat(Document:FileNames:TcOriginalFileName:$FileIndex)
+  set TC_intern_file_name $::SAPDat(Document:FileNames:ImanFilename:$FileIndex)
+  set TC_file_extension   [file extension $TC_intern_file_name]
+    # file extension including dot
+  if {[string toupper $TC_file_ext] eq ".PDF"} {
+    set ::SAPDat(Document:FileNames:GenerateOriginalFileName:$FileIndex) USE_USER_DEFINED
+    set ::SAPDat(Document:FileNames:UserDefinedFilename:$FileIndex) PDF_drawing
+  }
+}
+
+
+

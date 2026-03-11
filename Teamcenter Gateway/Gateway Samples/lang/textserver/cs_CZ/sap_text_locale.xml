@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+===============================================================================
+                Copyright (c) 2003-2005 UGS Corporation
+                   Unpublished - All Rights Reserved
+===============================================================================
+File description:
+
+            Filename:   sap_text_locale.xml
+            Module: sap (T4S, T4O, T4EA)
+
+            XML File defining T4S module text/error messages.
+
+ -->
+<textsrv filename="sap_text_locale.xml">
+
+<key id="T4S_MaterialMaster">Hlavní materiál SAP</key>
+<key id="T4S_DocumentInfoRecord">Záznam informace dokumentu SAP</key>
+<key id="T4S_DocumentStructure">Struktura dokumentu SAP</key>
+<key id="T4S_BillOfMaterial">Rozpiska SAP</key>
+<key id="T4S_OrderBillOfMaterial">Rozpiska objednávky SAP</key>
+<key id="T4S_EquipmentBillOfMaterial">Rozpiska vybavení SAP</key>
+<key id="T4S_ChangeMaster">Hlavní změna SAP</key>
+<key id="T4S_EquipmentMaster">Hlavní vybavení SAP</key>
+<key id="T4S_FunctionalLocation">Funkční umístění SAP</key>
+<key id="T4S_PurchaseInfoRecord">Záznam informace nákupu SAP</key>
+<key id="T4S_Vendor">Prodejce SAP</key>
+<key id="T4S_GenericObject">Generický objekt SAP</key>
+<key id="T4S_GenericBOM">Generický rozpis SAP</key>
+<key id="T4S_MaterialBatch">Dávka materiálu SAP</key>
+<key id="T4S_Routing">Směrování SAP</key>
+<key id="T4S_ReferenceOperationSet">Sada referenční operace SAP</key>
+<key id="T4S_InspectionPlan">Plán kontroly SAP</key>
+<key id="T4S_ProductionOrder">Výrobní objednávka SAP</key>
+<key id="T4S_Scheduler">Plánovač SAP</key>
+<key id="T4S_iPPENode">Uzel iPPE SAP</key>
+<key id="T4S_VariantClass">Třída varianty SAP</key>
+<key id="T4S_VariantCharacteristic">Charakteristika varianty SAP</key>
+<key id="T4S_VariantValueRestriction">Omezení hodnoty třídy varianty SAP</key>
+<key id="T4S_WBS_BillOfMaterial">Rozložená struktura pracovní rozpisky SAP</key>
+<key id="T4S_FunctionalLocationBillOfMaterial">Funkční umístění rozpisky SAP</key>
+<key id="T4S_Transferkey">T4S: Klíč převodu dat SAP</key>
+<key id="T4S_ConnectedSystem">T4S: Jste připojeni k systému SAP: </key>
+<key id="T4S_System">SAP</key>
+<key id="T4S_ApplicationName">Teamcenter Gateway pro SAP Business Suite a S/4HANA</key>
+<key id="T4S4_ApplicationName">Teamcenter Gateway pro SAP S/4HANA</key>
+
+<key id="T4ST_System">SAP</key>
+
+<key id="T4O_Item">Položka Oracle EBS</key>
+<key id="T4O_BillOfMaterial">Rozpiska Oracle EBS</key>
+<key id="T4O_ChangeOrder">Objednávka změny Oracle EBS</key>
+<key id="T4O_GenericObject">Generický objekt Oracle EBS</key>
+<key id="T4O_GenericBOM">Generický rozpis Oracle EBS</key>
+<key id="T4O_Transferkey">T4O: Klíč převodu dat Oracle EBS</key>
+<key id="T4O_ConnectedSystem">T4O: Jste připojeni k systému Oracle EBS: </key>
+<key id="T4O_System">Oracle EBS</key>
+<key id="T4O_ApplicationName">Teamcenter Gateway pro Oracle EBS</key>
+
+<key id="T4O_invalid_login_credentials">T4O: Neplatný uživatel, heslo nebo zodpovědnost EBS!</key>
+<key id="T4O_no_active_system">T4O: Není dostupný žádný aktivní systém EBS!</key>
+<key id="T4O_no_access_string">T4O: Není dostupné žádné EBS_AccessString. Ověřte své t4o_mapping_conf.sd!</key>
+<key id="T4O_no_EBS_login_data">T4O: Nebyly určeny žádné přihlašovací údaje EBS!</key>
+<key id="T4O_invalid_responsibility">T4O: Uživatel nemá zadanou zodpovědnost!</key>
+<key id="T4O_invalid_language">T4O: Jazyk není platný!</key>
+
+
+<key id="T4EA_GenericObject">Generický objekt EA</key>
+<key id="T4EA_GenericBOM">Generický rozpis EA</key>
+<key id="T4EA_System">EA</key>
+<key id="T4EA_Transferkey">T4EA: Klíč převodu dat</key>
+<key id="T4EA_ConnectedSystem">T4EA: Jste připojeni k systému EA: </key>
+<key id="T4EA_ApplicationName">Teamcenter Gateway pro aplikace Enterprise</key>
+
+<key id="T4X_UnknownRuleError">Chyba: neznámá pravidla procesu</key>
+<key id="T4X_UnknownServiceError">Chyba: neznámá služba aplikace</key>
+<key id="T4X_GetTcDataModule">Modul extrahování dat Teamcenter Gateway </key>
+
+<key id="T4X_RuleEntryIsNull">Neplatná položka RuleEntryTag</key>
+<key id="T4X_NoEffectivityFound">Status neobsahuje žádnou platnost</key>
+<key id="T4X_NoEffectivityUnitExists">Platnost neobsahuje jednotku</key>
+<key id="T4X_NoEffectivityEndItemExists">Platnost neobsahuje koncovou položku</key>
+<key id="T4X_NoEffectivityDateExists">Platnost neobsahuje žádné datum</key>
+<key id="T4X_CreateRelationFailure">Chyba při tvorbě relace</key>
+<key id="T4X_CopyRuleFailure">Kopírování pravidla revize se nezdařilo</key>
+<key id="T4X_RelationTypeNotFound">Typ relace nebyl nalezen</key>
+<key id="T4X_CredentialAliasNotFound">Alias pověření nebyl nalezen</key>
+
+
+</textsrv>

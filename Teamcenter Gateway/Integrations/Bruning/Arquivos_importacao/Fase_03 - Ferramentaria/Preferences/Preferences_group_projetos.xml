@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="General">
+    <category_description>No description available for this category.</category_description>
+    <preference name="TC_BR4BruningRevision_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+        <value>Fluxo de Aprovacao de Desenhos</value>
+      </context>
+    </preference>
+    <preference name="TC_BR4FerramentaRevision_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+        <value>FER - Tryout de Ferramental</value>
+        <value>FER - Simulação de Usinagem</value>
+        <value>FER - Simulação de Laser</value>
+        <value>FER - Simulação de Conformação</value>
+        <value>FER - Projeto de Ferramental</value>
+        <value>FER - Projeto de Automação</value>
+        <value>FER - Processo DMM Comprado</value>
+        <value>FER - Montagem de Ferramental</value>
+        <value>T4S_MM</value>
+        <value>Update Atributos Ferramenta</value>
+        <value>FER - Automacao de Ferramental</value>
+        <value>FER - Cadastro do MAP</value>
+        <value>FER - Confirmacao de Compras</value>
+        <value>FER - Encerramento de Projeto de Ferramental</value>
+        <value>FER - Fazer Processo</value>
+        <value>FER - Lubrificacao de Ferramental</value>
+        <value>FER - Receber Materiais</value>
+        <value>FER - Simulação de Solda</value>
+        <value>FER - Usinagem de Ferramental</value>
+        <value>FER - Abertura de Projeto de Ferramental</value>
+        <value>FER - Apenas Liberar BRU</value>
+        <value>FER - Requisições de Materiais de Projeto</value>
+        <value>FER - Simulação Estrutural FEA</value>
+        <value>Fluxo de Aprovacao de Desenhos</value>
+        <value>Exportar BOM Ferramenta</value>
+        <value>FER - Adicionar Cliente - Projeto PS - CodReferencia e Quantidade Atômica</value>
+      </context>
+    </preference>
+    <preference name="TC_BR4Tryout_diario_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+        <value>FER - Alteração via Ordem de Manutenção</value>
+        <value>FER - Alteração via Tryout ou Montagem</value>
+      </context>
+    </preference>
+    <preference name="TC_Enable_Atratividade" type="String" array="false" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preferencia utilizada para controlar acesso as fases da atratividade</preference_description>
+      <context name="Teamcenter">
+        <value>FER_Projetos</value>
+      </context>
+    </preference>
+  </category>
+  <category name="Integration.SEEC">
+    <category_description>Teamcenter Integration for Solid Edge, SEEC</category_description>
+    <preference name="SEEC_Synchronize_ItemNumbers" type="String" array="true" disabled="false" protectionScope="Role" envEnabled="false">
+      <preference_description>Enables the integration of Solid Edge Assembly Item Numbers with Teamcenter Find Numbers. This preference controls the Solid Edge Item Number options. View the settings on the Solid Edge Options - Item Numbers page. Default is False.</preference_description>
+      <context name="Teamcenter">
+        <value>FALSE</value>
+        <value>/Method=1</value>
+        <value>/Master=Both</value>
+        <value>/ExpandWeldment=0</value>
+        <value>/Start=1</value>
+        <value>/Increment=1</value>
+        <value>/UniqueBasedOnCutLength=1</value>
+        <value>/UniqueBasedOnMass=0</value>
+        <value>/UniqueBasedOnMiter=0</value>
+        <value>/AtT=1</value>
+      </context>
+    </preference>
+  </category>
+</preferences>

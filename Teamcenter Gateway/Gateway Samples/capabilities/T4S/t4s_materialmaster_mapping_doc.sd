@@ -1,0 +1,459 @@
+
+######
+# Create Material Master 
+######
+set ::SAPDat(Material:HeadData:MATERIAL) [string toupper [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:items_tag:$ItemType" item_id]]
+set ::SAPDat(Material:HeadData:MATL_TYPE) $::T4S_Defaults(SAPMaterialType)
+set ::SAPDat(Material:HeadData:IND_SECTOR) $::T4S_Defaults(Industry)
+set ::SAPDat(Material:MaraData:OLD_MAT_NO) [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:items_tag:$ItemType" object_name]
+
+set T4S_MatNo   [string toupper [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:IMAN_master_form:$ItemRevisionType Master" SAPMatNo]]
+if {$T4S_MatNo eq ""} {
+  set ::SAPDat(Material:HeadData:MATERIAL) [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:items_tag:$ItemType" item_id]
+} else {
+  set ::SAPDat(Material:HeadData:MATERIAL)    $T4S_MatNo
+}
+
+
+######
+# Set Plant Specific Status
+######
+set ::SAPDat(Material:HeadData:QUALITY_VIEW) X
+set ::SAPDat(Material:MarcData:PLANT)        $::T4S_Defaults(PlantId)
+set ::SAPDat(Material:MarcData:PUR_STATUS)   02 ;# Plant specific Material Status
+
+
+######
+# Set Revision Level
+######
+# MM Revision Level Support
+set ::SAPDat(Material:Parameter:CHANGE_NO)  [::T4X::TC::MAPPING::FieldMapping "$ItemRevisionType:IMAN_master_form:$ItemRevisionType Master" SAPChangeNo]
+set ::SAPDat(Material:Parameter:REVISION_LEVEL_NEW) [::T4X::TC::MAPPING::FieldMapping $ItemRevisionType item_revision_id]
+
+   
+######
+# Reserve Material Number
+######
+#1
+set ::useReserve false
+set TestArg  [::T4X::TC::MAPPING::getWorkflowArgumentValue2 "-MM_RESERVE"]
+if {[dict get $TestArg Status] eq "OK"} {
+  if {[dict get $TestArg ArgumentValue] eq "true"} {
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] –mtype INTERN "MM mapping uses MM ID Reserve functionality"
+    set ::useReserve true
+    return "SKIPPED"
+  }
+}
+
+#2
+if {$::useReserve eq "true"} {
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] –mtype INTERN "MM reverse mapping uses MM ID Reserve functionality"
+  set StatusDict [::TPSAP::MM::reserveMaterialNumber2 $::SAPDat(Material:HeadData:MATL_TYPE) $::SAPDat(Material:HeadData:IND_SECTOR)]
+
+  # Result.
+  set MaterialNumber ""
+  if {[dict get $StatusDict Status] eq "OK"} {
+    if { [dict exists  $StatusDict MATERIAL] } {
+      set MaterialNumber [dict get $StatusDict MATERIAL]
+    }
+  }
+
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] –mtype INTERN "reserveMaterialNumber returns >$MaterialNumber<"
+  if {[string length $MaterialNumber] > 0} {
+    set ExtMatNumber [::TPSAP::MM::getExternalMaterialNumber $MaterialNumber]
+    ::T4X::TC::MAPPING::storeReverseMappingAttribute MaterialMaster $ItemRevMaster SAPMatNo $ExtMatNumber
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] –mtype INTERN "MM Reserve finished with OK"
+    set ::StatusInfo(TransferStatus) "RESERVED"
+    return "OK"
+  }
+  tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] –mtype INTERN "MM Reserve finished with ERROR"
+  return "ERROR"
+}
+
+
+######
+# Maintain Longtext
+######
+# Example 1 - Sales Text
+# Be sure to have the "Sales view" activated with the required data, e.g.:
+set ::SAPDat(Material:MarcData:PLANT)             $Plant
+set ::SAPDat(Material:HeadData:SALES_VIEW)  X
+set ::SAPDat(Material:MvkeData:SALES_ORG)    0008   ;# Sales Organization
+set ::SAPDat(Material:MvkeData:DISTR_CHAN)  12       ;# Distribution channel
+::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "++++ Try setting the long text 'Sales text' in SAP plant '$Plant' ++++"
+# Then set the actual “Sales text”:
+::TPSAP::MM::setMaterialMasterSalesLongText 1 EN 0008 12 "Test Sales long text line 1" A
+::TPSAP::MM::setMaterialMasterSalesLongText 2 EN 0008 12 "Sales long text test line 2" A
+::TPSAP::MM::setMaterialMasterSalesLongText 3 DE 0008 12 "First German Sales text line" A
+
+# Example 2 - Read Longtext from any Object in SAP
+set getMMDataStatus [::TPSAP::MM::getAllMaterialMasterInfos $SAPMatNo 1000] ;# This will read the data for the stated MM in SAP plant 1000.
+# In fact this can be done without the plant parameter, then the result will contain data for all plants.
+set ::LongTextCount 0
+foreach elem [::PL4X::CORE::sortIndexedInterfaceTable [array names ::MMResultDat MATERIALLONGTEXT:TEXT_ID:*]] {
+  set LineIndex [lindex [split $elem ":"] end]
+  # Example: only use the lines from the "Purchase order text" (BEST), not from all MM long texts:
+  if {$::MMResultDat(MATERIALLONGTEXT:TEXT_ID:$LineIndex) eq "BEST"} {
+    # Use the German long text only:
+    set TextLanguage $::MMResultDat(MATERIALLONGTEXT:LANGU_ISO:$LineIndex)
+    if {$::MMResultDat(MATERIALLONGTEXT:LANGU_ISO:$LineIndex) eq "DE"} {
+      # Save all the defined long text lines (in the example here, the German Purchase order text):
+      incr ::LongTextCount
+      set  ::LongTextLine($::LongTextCount) $::MMResultDat(MATERIALLONGTEXT:TEXT_LINE:$LineIndex)
+    }
+  }
+}
+
+
+######
+# Maintain Classification
+######
+# Example 1
+set ::SAPDat(Material:Parameter:UpdateClassification) "TRUE"
+set Status [::TPSAP::CLASS::selectClassificationDefinition "PC01" "001" "" "" "" "1"]
+set Status [::TPSAP::CLASS::storeObjectClassificationStringValue "1" "T-COLOR" "" "" "000" $value1 ""]
+# Example 2
+set ::SAPDat(Material:Parameter:UpdateClassification) "TRUE"
+::T4S::storeSAPDat2MultiTransferCache Material
+set Status [::TPSAP::CLASS::selectClassificationDefinition "PC01" "001" "" "" "" "1"]
+set Status [::TPSAP::CLASS::storeObjectClassificationStringValue "1" "T-COLOR" "" "" "000" $value1 ""]
+::T4S::storeObjectClassification2MultiTransferCache
+set Status [::TPSAP::CLASS::selectClassificationDefinition "T4S_01" "001" "" "" "" "1"]
+set Status [::TPSAP::CLASS::storeObjectClassificationStringValue "1" "C004" "" "" "000" $value2 ""]
+::T4S::storeObjectClassification2MultiTransferCache
+# Example 3
+set ExternalMaterialNumber [::TPSAP::MM::getExternalMaterialNumber $ObjectKey]
+set SapClassType  001
+# Get the Classification of the Item
+set ClassifiedObjectPath $ItemRevisionType:items_tag:$ItemType
+# Get a list with all ItemTags of attached ICO´s to an Object (in this case the Item)
+set rc [::T4X::TC::MAPPING::findObjectList "$ClassifiedObjectPath:IMAN_classification:*" "cid"]
+if {[lindex $rc 0] eq "OK"} {
+  set IcoTagList [lrange $rc 1 end]
+  ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INTERN "Read TC classification: [llength $IcoTagList] classes found."
+  if {[llength $IcoTagList] > 0} {
+    set ::SAPDat(Material:Parameter:UpdateClassification) "TRUE" ;# Enable update of the classification
+  }
+  if {[llength $IcoTagList] > 1} {
+    # Multiple transfer of Classification
+    ::T4S::storeSAPDat2MultiTransferCache Material
+  }
+  # TC Classes
+  foreach IcoTag $IcoTagList {
+    set AttrIndex 0
+    set TcClassID   [lindex [::T4X::TC::MAPPING::getObjectAttributeValue $IcoTag "" cid]       1] ;# class ID without the "OK"
+    set TcClassName [lindex [::T4X::TC::MAPPING::getObjectAttributeValue $IcoTag "" ClassName] 1]
+    set ClassPath   $ClassifiedObjectPath:IMAN_classification:$TcClassID
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "# TcClassID: '$TcClassID', TcClassName: '$TcClassName'"
+    # init
+    ::TPSAP::CLASS::initObjectClassificationStructure
+    # Define SAP class
+    set SapClassId    [string toupper $TcClassName] ;# the name of the class in SAP
+    ::TPSAP::CLASS::selectClassificationDefinition $SapClassId $SapClassType "" "" "" "1"
+    # TC attributes
+    set TcClassAttributeIdList [::T4X::TC::MAPPING::FieldMapping $ClassPath ClassAttributeList]
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "  Number of found attributes: [llength $TcClassAttributeIdList]"
+    foreach TcClassAttributeId [lsort $TcClassAttributeIdList] {
+      # Define SAP attribute
+      set SapClassAttributeId  [::T4X::TC::MAPPING::FieldMapping $ClassPath "ClassAttributeName:$TcClassAttributeId"]
+      # TC attribute value
+      set AttributeIsLOV [::T4X::TC::MAPPING::FieldMapping $ClassPath "ClassAttributeFormatType:$TcClassAttributeId"] ;# -1=TRUE / 0=FALSE
+      if {$AttributeIsLOV eq "-1"} {
+        set TcAttributeValue [::T4X::TC::MAPPING::FieldMapping $ClassPath "ClassAttributeLovValue:$TcClassAttributeId"]
+      } else {
+        set TcAttributeValue [::T4X::TC::MAPPING::FieldMapping $ClassPath "ClassAttributeValue:$TcClassAttributeId"]
+      }
+      # TC attribute can be array (optional)
+      set ValueToSapList [split $TcAttributeValue "\n"]
+      ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "  TcClassAttribute: '$TcClassAttributeId', ValueToSapList '$ValueToSapList'"
+      set ArrayIndex 0
+      foreach ValueToSap $ValueToSapList {
+        incr AttrIndex
+        # Set SAP attribute
+        set rc [::TPSAP::CLASS::storeObjectClassificationStringValue $AttrIndex $SapClassAttributeId "" "" [string range "00$ArrayIndex" end-2 end] $ValueToSap "" "" ""]
+        incr ArrayIndex
+      }
+    }
+    # merge with existing classification (optional)
+    set MergeClassifiction TRUE
+    if {$MergeClassifiction eq "TRUE"} {
+      set Status [::TPSAP::CLASS::selectMaterialMasterClassification $ExternalMaterialNumber]
+      set ResultList [::TPSAP::CLASS::getDetailedObjectClassification Mapping]
+      if {[lindex $ResultList 0] == "FOUND"} {
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "  Merging with existing classification"
+        ::TPSAP::CLASS::mergeObjectClassification
+      }
+    }
+    # store class to SAP
+    set rc [::T4S::MM::ClassifcationUpdate $TransactionId $ExternalMaterialNumber]
+    set ClassifcationUpdateStatus [lindex $rc 0]
+    if {$ClassifcationUpdateStatus eq "ERROR"} {
+      ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId ERROR "  Classification could not be set"
+      foreach elem [array names ::ClassResultDat BAPIRET2:MESSAGE:*] {
+        ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId ERROR $::ClassResultDat($elem)
+      }
+      return ERROR
+    }
+    if {[llength $IcoTagList] > 1} {
+      # Multiple transfer of Classification
+      ::T4S::storeObjectClassification2MultiTransferCache
+    }
+  }
+}
+
+
+######
+# Delete Classification
+######
+set ::SAPDat(ObjectClassification:ParameterData:CHANGENUMBER) ""
+set ::SAPDat(ObjectClassification:ParameterData:CLASSNUM)     $classNum
+set ::SAPDat(ObjectClassification:ParameterData:CLASSTYPE)    $classType
+set ::SAPDat(ObjectClassification:ParameterData:KEYDATE)      $keyDate
+set ::SAPDat(ObjectClassification:ParameterData:OBJECT)       $MaterialMaster
+set ::SAPDat(ObjectClassification:ParameterData:OBJECTTABLE)  MARA
+set Result [::TPSAP::CLASS::deleteObjectClassification]
+
+
+######
+# Read Classification
+######
+# Define the classification of the MaterialMaster and read existing classification data
+set SAP_Class_List [list ] ;# init empty
+set SAP_Class_Name "" ;# May be empty if the class name is not known yet.
+set SAP_Class_Type 001
+set Status [::TPSAP::CLASS::selectClassificationDefinition $SAP_Class_Name $SAP_Class_Type "" "" "" "1"]
+set ::SAPDat(ObjectClassification:ParameterData:READ_VALUATIONS) X
+::TPSAP::CLASS::selectMaterialMasterClassification $DocumentNumber $DocumentType $DocumentPart $DocumentVersion
+if {[lindex [::TPSAP::CLASS::getObjectClassification] 0] eq "FOUND"} {
+  tpwrite "********* Existing classifcation data **********"
+  foreach elem [lsort [array names ::ClassResultDat]] {
+    tpwrite "::ClassResultDat($elem) = $::ClassResultDat($elem)"
+  }
+  foreach SapClassNum [lsort [array names ::ClassResultDat BAPI1003_ALLOC_LIST:CLASSNUM:*]] {
+    lappend SAP_Class_List $::ClassResultDat($SapClassNum)
+  }
+  tpwrite "************************************************"
+} else {
+  tpwrite "#"
+  tpwrite "# No Classification found!"
+  tpwrite "#"
+}
+
+foreach SAP_Class_Name $SAP_Class_List {
+  set Status [::TPSAP::CLASS::selectClassificationDefinition $SAP_Class_Name $SAP_Class_Type "" "" "" "1"]
+  set ::SAPDat(ObjectClassification:ParameterData:READ_VALUATIONS) X
+  ::TPSAP::CLASS::selectDocumentClassification $DocumentNumber $DocumentType $DocumentPart $DocumentVersion
+  tpwrite "***** Existing detailed classifcation data $SAP_Class_Name *****"
+  if {[lindex [::TPSAP::CLASS::getDetailedObjectClassification] 0] eq "FOUND"} {
+    foreach elem [lsort [array names ::ClassResultDat]] {
+      tpwrite "::ClassResultDat($elem) = $::ClassResultDat($elem)"
+    }
+    tpwrite "************************************************"
+  } else {
+    tpwrite "#"
+    tpwrite "# No detailed Classification found!"
+    tpwrite "#"
+  }
+}
+
+
+######
+# Maintain Plant Specific Data
+######
+# Example 2
+# To this point, set all the data you want to send to all plants.
+foreach Plant [list 1000 2000] {
+tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "+++ Set the same data to SAP plant '$Plant' +++"
+  set ::SAPDat(Material:MarcData:PLANT) $Plant
+  ::T4S::storeSAPDat2MultiTransferCache Material
+}
+
+
+######
+# Maintain Procurement Type
+######
+set ::SAPDat(Material:HeadData:MRP_VIEW)     X  ;# Material Requirements Planning (MRP) View
+set ::SAPDat(Material:MarcData:PLANT)        1000
+set ::SAPDat(Material:MbewData:VAL_AREA)     1000
+set ::SAPDat(Material:MarcData:PROC_TYPE)    F
+set ::SAPDat(Material:MarcData:SPPROCTYPE)   30
+set ::SAPDat(Material:MarcData:DEP_REQ_ID)   1
+set ::SAPDat(Material:MarcData:MRP_TYPE)     ND
+set ::SAPDat(Material:MarcData:AVAILCHECK)   KP
+
+#######
+# Maintain Inspection Control Data
+#######
+set ::SAPDat(Material:Parameter:UpdateMatInspctrlReplica) TRUE
+set ::SAPDat(Material:MarcData:PLANT) 1000
+set ::SAPDat(Material:HeadData:QUALITY_VIEW) X
+set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1)    1000
+set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1) 01
+set ::SAPDat(Material:INSPECTIONCTRL:FUNCTION:1) 009
+set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_WITH_TSK_LIST:1) X
+set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) X
+set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1) 06
+
+######
+# Maintain Batch Data
+######
+set ::SAPDat(Material:Parameter:UpdateMaterialBatches) TRUE
+set ::SAPDat(MaterialBatches:PARAMETER:BATCH)                 "" ;# Batch Number
+set ::SAPDat(MaterialBatches:PARAMETER:MATERIAL)              "" ;# Material Number
+set ::SAPDat(MaterialBatches:PARAMETER:MATERIAL_EVG)          "" ;# Long Material Number
+set ::SAPDat(MaterialBatches:PARAMETER:PLANT)                 "" ;# Plant
+set ::SAPDat(MaterialBatches:PARAMETER:BATCHSTORAGELOCATION)  "" ;# Storage Location (create only)
+
+######
+# Maintain Custom Fields
+######
+set AENNR "12345678901" 
+set Index "1" 
+set intMatNrLen                  [::TPSAP::S4::getMatNrLength4TargetSystem]
+set strExtensionInStructureName  [::TPSAP::S4::get_BAPI_TE_MARA_Name4TargetSystem]
+set strExtensionInXStructureName [::TPSAP::S4::get_BAPI_TE_MARAX_Name4TargetSystem]
+
+set ExtensionInString [format "%${intMatNrLen}s%-12s" $::SAPDat(Material:HeadData:MATERIAL) $AENNR]
+set ::SAPDat(Material:EXTENSIONIN:STRUCTURE:$Index) $strExtensionInStructureName
+set ::SAPDat(Material:EXTENSIONIN:VALUEPART1:$Index) [string range $ExtensionInString 0 239]
+set ::SAPDat(Material:EXTENSIONIN:VALUEPART2:$Index) [string range $ExtensionInString 240 479]
+set ::SAPDat(Material:EXTENSIONIN:VALUEPART3:$Index) [string range $ExtensionInString 480 719]
+set ::SAPDat(Material:EXTENSIONIN:VALUEPART4:$Index) [string range $ExtensionInString 720 959]
+
+set ExtensionInXString [format "%${intMatNrLen}s%1s" $::SAPDat(Material:HeadData:MATERIAL) "X"]
+set ::SAPDat(Material:EXTENSIONINX:STRUCTURE:$Index) $strExtensionInXStructureName
+set ::SAPDat(Material:EXTENSIONINX:VALUEPART1:$Index) [string range $ExtensionInXString 0 239]
+set ::SAPDat(Material:EXTENSIONINX:VALUEPART2:$Index) [string range $ExtensionInXString 240 479]
+set ::SAPDat(Material:EXTENSIONINX:VALUEPART3:$Index) [string range $ExtensionInXString 480 719]
+set ::SAPDat(Material:EXTENSIONINX:VALUEPART4:$Index) [string range $ExtensionInXString 720 959]
+
+######
+# Maintain Document Info Record (DIR) Link
+######
+# --------------------------------------------------
+# Method:        ::T4S::MM::CUSTOM::MAPPING::createMM_DIR_Links
+# Description:    Creates MM-DIR Links based on the MM
+# Created:        kh, 20121217
+#
+# Changes:
+# CHANG-DDMMYYYY-HACKER: changechangechange
+# --------------------------------------------------
+proc createMM_DIR_Links { MatNr lLines args } {
+  set blnCreateLinks "FALSE"
+  set intIndex 0
+  #
+  set ::SAPDat(MMOBJLINK:PARAMETER:I_MATNR)  $MatNr
+  set ::SAPDat(MMOBJLINK:PARAMETER:I_ACTION)  W
+  #
+  set ::SAPDat(MMOBJLINK:I_OBJCETLINKS:OBJECTTYPE:1)  MARA
+  set ::SAPDat(MMOBJLINK:I_OBJCETLINKS:OBJECTKEY:1)   $MatNr
+  #
+  foreach sDIR $lLines {
+    regsub -all "\"" $sDIR {} sDIR
+    # get the latest active version for each DIR number
+    set sDirVersion [::TPSAP::DIR::getActiveVersion $sDIR "Z01" "000"]
+    #
+    if {$sDirVersion ne " "} {
+      set blnCreateLinks TRUE
+      incr intIndex
+      set ::SAPDat(MMOBJLINK:I_DOCS:DOKAR:$intIndex) "Z01"
+      set ::SAPDat(MMOBJLINK:I_DOCS:DOKNR:$intIndex) $sDIR
+      set ::SAPDat(MMOBJLINK:I_DOCS:DOKTL:$intIndex) "000"
+      set ::SAPDat(MMOBJLINK:I_DOCS:DOKVR:$intIndex) $sDirVersion
+    }
+  }
+  #
+  if {$blnCreateLinks eq "TRUE"} {
+  set rc_func [::TPSAP::TESISPLM::MM_OBJECT_LINK::MM_DocLinksMaintain]
+  } else {
+    set rc_func "SKIPPED"
+  }
+  return $rc_func
+}
+
+######
+# Additional MM Update
+######
+namespace eval ::T4S::MM::CUSTOM {
+  namespace export additionalUpdates4MaterialMaster
+  # --------------------------------------------------
+  # Method:         ::T4S::MM::CUSTOM::additionalUpdates4MaterialMaster
+  # Description:    Function can be used to define additional customer specific
+  #                 updates on the transferred material master.
+  #
+  # Created:        js, 20090901
+  # Return          OK or ERROR in the case on an error
+  #
+  # Changes:
+  # CHANG-YYYYMMDD-HACKER: changechangechangechange
+  # --------------------------------------------------
+  proc additionalUpdates4MaterialMaster {TransactionId MaterialNumber} {
+    # Lock the Material Master
+    ::TPSAP::MM::initMaterialMasterStructure
+    set ::SAPDat(Material:HeadData:MATERIAL)          $MaterialNumber
+    set ::SAPDat(Material:HeadData:BASIC_VIEW)        X ;# Basic Data View
+    set ::SAPDat(Material:MaraData:MATERIAL_FIXED)    X ;# locking MM Attributes (" !" for unlock)
+    set ResultList [::TPSAP::MM::updateMaterialMaster $TransactionId]
+    set Status [lindex $ResultList 0]
+    return $Status
+  }
+}
+######
+# Maintain Configuration Profile
+######
+# Example 1
+::TPSAP::MM::initConfigProfilData
+set ::SAPDat(ConfigProfil:MatNr)          ""
+set ::SAPDat(ConfigProfil:Priority)       ""
+set ::SAPDat(ConfigProfil:ProfilName)     ""
+set ::SAPDat(ConfigProfil:ClassType)      ""
+set ::SAPDat(ConfigProfil:Valid_From)     ""
+set ::SAPDat(ConfigProfil:AenNr)          ""
+set ::SAPDat(Material:Parameter:UpdateConfigurationProfile) "TRUE"
+# Example 2
+::TPSAP::MM::initConfigProfilData
+set ::SAPDat(ConfigProfil:MatNr)        $SAPMatNo
+set ::SAPDat(ConfigProfil:Priority)     2
+set ::SAPDat(ConfigProfil:ProfilName)   Profile_1
+set ::SAPDat(ConfigProfil:ClassType)    300
+set ::SAPDat(Material:Parameter:UpdateConfigurationProfile) TRUE
+
+
+######
+FAQ - How to transfer several sets of similar data in one transaction
+######
+
+set ::SAPDat(Material:Parameter:UpdateMatInspctrlReplica) TRUE
+# Despite that special multi transfer switch, the following line must be set before
+# (and only there) the multiple inspection setup data:
+T4S::storeSAPDat2MultiTransferCache Material
+set ::SAPDat(Material:MarcData:PLANT) 1000
+set ::SAPDat(Material:HeadData:QUALITY_VIEW) X
+set ::SAPDat(Material:Parameter:UpdateMatInspctrlReplica) TRUE
+::T4S::storeSAPDat2MultiTransferCache Material
+set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1) $Plant
+set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1) 01
+set ::SAPDat(Material:INSPECTIONCTRL:FUNCTION:1) 009
+set ::SAPDat(Material:INSPECTIONCTRL:IND_INSP_WITH_TSK_LIST:1) X
+set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) X
+set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1) 06
+# RMQAM-QKZVERF: Procedure for Calculating Quality Score
+# If not set, SAP uses a default value, e.g. "06".
+::T4S::storeInspectionSetup2MultiTransferCache
+set ::SAPDat(Material:INSPECTIONCTRL:INSPTYPE:1) 03
+set ::SAPDat(Material:INSPECTIONCTRL:IND_INSPTYPE_MAT_ACTIVE:1) ""
+# In this example, we set the inspection type 03 inactive
+set ::SAPDat(Material:INSPECTIONCTRL:QUAL_SCORE_PROCEDURE:1) 01
+set ::SAPDat(Material:INSPECTIONCTRL:ALLOWED_SCRAP_SHARE:1) 20
+# Allowed Share of Scrap (Percent) in Inspection Lot.
+::T4S::storeInspectionSetup2MultiTransferCache
+
+set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1) 1111
+::T4S::storeInspectionSetup2MultiTransferCache
+set ::SAPDat(Material:INSPECTIONCTRL:PLANT:1) 2222
+::T4S::storeInspectionSetup2MultiTransferCache
+
+set ::SAPDat(Bom:BomHeader:Plant) "1200"
+::T4S::storeSAPDat2MultiTransferCache Bom:BomHeader
+set ::SAPDat(Bom:BomHeader:Plant) "1300"
+::T4S::storeSAPDat2MultiTransferCache Bom:BomHeader

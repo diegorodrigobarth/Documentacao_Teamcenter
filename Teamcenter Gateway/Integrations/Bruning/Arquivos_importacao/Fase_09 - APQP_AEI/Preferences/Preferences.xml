@@ -1,0 +1,823 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<preferences version="10.0">
+  <category name="4GD">
+    <category_description>No description available for this category.</category_description>
+    <preference name="4GD_Search_Limit" type="Integer" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Defines the number of objects that can be loaded in Search Results View with no Out of Memory error.
+The default size is 100000.</preference_description>
+      <context name="Teamcenter">
+        <value>100000</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4APQP.showObjectLocation.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>APQP</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0BR4_APQPSummaryForShowObjectLocation</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4APQPRevision.showObjectLocation.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>APQP</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0BR4_APQPRevOccSummary</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_apqp_fase1.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>BR4_apqp_fase1</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase1</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_apqp_fase2.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>AWC_BR4_apqp_fase2</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase2</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_apqp_fase3.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>BR4_apqp_fase3</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase3</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_apqp_fase3_1.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>BR4_apqp_fase3_1</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase3_1</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_apqp_fase4.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>BR4_apqp_fase3</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase4</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_apqp_fase5.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>BR4_apqp_fase5</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase5</value>
+      </context>
+    </preference>
+    <preference name="BR4APQP.SUMMARYRENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0BR4_APQPSummaryForShowObjectLocation</value>
+      </context>
+    </preference>
+    <preference name="BR4APQPRevision.SUMMARYRENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0BR4_APQPRevOccSummary</value>
+      </context>
+    </preference>
+    <preference name="BR4APQPRevision_DefaultChildProperties" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>VisItemRevCreatedSnapshot2D</value>
+        <value>IMAN_3D_snap_shot</value>
+        <value>IMAN_UG_altrep</value>
+        <value>TC_Attaches</value>
+        <value>Fnd0StruObjAttrOverride</value>
+        <value>BOM_Rollup</value>
+        <value>structure_revisions</value>
+        <value>Fnd0TC_valdata_result</value>
+        <value>Fnd0ListsCustomNotes</value>
+        <value>Fnd0DocPageTypeRel</value>
+        <value>IMAN_external_object_link</value>
+        <value>TC_Generic_Architecture</value>
+        <value>IMAN_master_form_rev</value>
+        <value>IMAN_manifestation</value>
+        <value>IMAN_Motion</value>
+        <value>IMAN_Simulation</value>
+        <value>Fnd0ListsParamReqments</value>
+        <value>IMAN_reference</value>
+        <value>IMAN_Rendering</value>
+        <value>representation_for</value>
+        <value>IMAN_requirement</value>
+        <value>SimplifiedRendering</value>
+        <value>IMAN_specification</value>
+        <value>TC_ProductManual</value>
+        <value>TC_sst_record</value>
+        <value>TCEng_rdv_plmxml_configured</value>
+        <value>TCEng_rdv_plmxml_unconfigured</value>
+        <value>Thumbnail_Source</value>
+        <value>IMAN_UG_scenario</value>
+        <value>IMAN_UG_udf</value>
+        <value>TC_Validation</value>
+        <value>view</value>
+        <value>VisMarkup</value>
+        <value>VisSession</value>
+        <value>TC_WorkContext_Relation</value>
+        <value>IMAN_MEWorkInstruction</value>
+        <value>release_status_list</value>
+        <value>BR4Pastaprodutos</value>
+        <value>BR4Pastafase00</value>
+        <value>BR4Pastafase001</value>
+        <value>BR4Pastafase002</value>
+        <value>BR4Pastafase01</value>
+        <value>BR4Pastafase011</value>
+        <value>BR4Pastafase012</value>
+        <value>BR4Pastafase013</value>
+        <value>BR4Pastafase014</value>
+        <value>BR4Pastafase015</value>
+        <value>BR4Pastafase02</value>
+        <value>BR4Pastafase021</value>
+        <value>BR4Pastafase022</value>
+        <value>BR4Pastafase023</value>
+        <value>BR4Pastafase024</value>
+        <value>BR4Pastafase025</value>
+        <value>BR4Pastafase026</value>
+        <value>BR4Pastafase027</value>
+        <value>BR4Pastafase028</value>
+        <value>BR4Pastafase020</value>
+        <value>BR4Pastafase0210</value>
+        <value>BR4Pastafase0211</value>
+        <value>BR4Pastafase03</value>
+        <value>BR4Pastafase031</value>
+        <value>BR4Pastafase032</value>
+        <value>BR4Pastafase033</value>
+        <value>BR4Pastafase034</value>
+        <value>BR4Pastafase035</value>
+        <value>BR4Pastafase036</value>
+        <value>BR4Pastafase037</value>
+        <value>BR4Pastafase038</value>
+        <value>BR4Pastafase039</value>
+        <value>BR4Pastafase0310</value>
+        <value>BR4Pastafase0311</value>
+        <value>BR4Pastafase0312</value>
+        <value>BR4Pastafase0313</value>
+        <value>BR4Pastafase0314</value>
+        <value>BR4Pastafase04</value>
+        <value>BR4Pastafase041</value>
+        <value>BR4Pastafase042</value>
+        <value>BR4Pastafase043</value>
+        <value>BR4Pastafase044</value>
+        <value>BR4Pastafase045</value>
+        <value>BR4Pastafase046</value>
+        <value>BR4Pastafase047</value>
+        <value>BR4Pastafase048</value>
+        <value>BR4Pastafase049</value>
+        <value>BR4Pastafase05</value>
+        <value>BR4Pastalicoesaprendidas</value>
+        <value>BR4Pastadocumentos</value>
+        <value>BR4Pastappap</value>
+        <value>BR4Pastalicoesaprendidas</value>
+      </context>
+    </preference>
+    <preference name="BR4APQPRevision_PseudoFolder" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>CAEAnalysis</value>
+        <value>interpart_equations</value>
+        <value>interpart_links</value>
+        <value>MEProcess</value>
+        <value>MESetup</value>
+        <value>mating_constraints</value>
+        <value>geometric_interfaces</value>
+        <value>parametric_interfaces</value>
+        <value>view</value>
+        <value>BR4Pastaprodutos</value>
+        <value>BR4Pastafase00</value>
+        <value>BR4Pastafase001</value>
+        <value>BR4Pastafase002</value>
+        <value>BR4Pastafase01</value>
+        <value>BR4Pastafase011</value>
+        <value>BR4Pastafase012</value>
+        <value>BR4Pastafase013</value>
+        <value>BR4Pastafase014</value>
+        <value>BR4Pastafase015</value>
+        <value>BR4Pastafase02</value>
+        <value>BR4Pastafase021</value>
+        <value>BR4Pastafase022</value>
+        <value>BR4Pastafase023</value>
+        <value>BR4Pastafase024</value>
+        <value>BR4Pastafase025</value>
+        <value>BR4Pastafase026</value>
+        <value>BR4Pastafase027</value>
+        <value>BR4Pastafase028</value>
+        <value>BR4Pastafase020</value>
+        <value>BR4Pastafase0210</value>
+        <value>BR4Pastafase0211</value>
+        <value>BR4Pastafase03</value>
+        <value>BR4Pastafase031</value>
+        <value>BR4Pastafase032</value>
+        <value>BR4Pastafase033</value>
+        <value>BR4Pastafase034</value>
+        <value>BR4Pastafase035</value>
+        <value>BR4Pastafase036</value>
+        <value>BR4Pastafase037</value>
+        <value>BR4Pastafase038</value>
+        <value>BR4Pastafase039</value>
+        <value>BR4Pastafase0310</value>
+        <value>BR4Pastafase0311</value>
+        <value>BR4Pastafase0312</value>
+        <value>BR4Pastafase0313</value>
+        <value>BR4Pastafase0314</value>
+        <value>BR4Pastafase04</value>
+        <value>BR4Pastafase041</value>
+        <value>BR4Pastafase042</value>
+        <value>BR4Pastafase043</value>
+        <value>BR4Pastafase044</value>
+        <value>BR4Pastafase045</value>
+        <value>BR4Pastafase046</value>
+        <value>BR4Pastafase047</value>
+        <value>BR4Pastafase048</value>
+        <value>BR4Pastafase049</value>
+        <value>BR4Pastafase05</value>
+        <value>BR4Pastalicoesaprendidas</value>
+        <value>BR4Pastadocumentos</value>
+        <value>BR4Pastappap</value>
+        <value>BR4Pastalicoesaprendidas</value>
+        <value>view_SEDraft</value>
+        <value>view_SEWeldment</value>
+        <value>catia</value>
+        <value>catia_multi_model</value>
+        <value>Lam0EngView</value>
+        <value>Lam0MfgView</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase1.SUMMARYRENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase1</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase1.SUMMARY_REGISTEREDTO" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase1</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase2.SUMMARYRENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase2</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase2.SUMMARY_REGISTEREDTO" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase2</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase3.SUMMARYRENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase3</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase3.SUMMARY_REGISTEREDTO" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase3</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase3_1.SUMMARYRENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase3_1</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase3_1.SUMMARY_REGISTEREDTO" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase3_1</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase4.SUMMARYRENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase4</value>
+      </context>
+    </preference>
+    <preference name="BR4_apqp_fase4.SUMMARY_REGISTEREDTO" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4_apqp_fase4</value>
+      </context>
+    </preference>
+    <preference name="TC_BR4APQP_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="TC_BR4_apqp_fase1_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="TC_BR4_apqp_fase3_1_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="TC_BR4_apqp_fase5_release_procedure" type="String" array="true" disabled="false" protectionScope="Group" envEnabled="false">
+      <preference_description>Preference for template filters</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+        <preference name="ScheduleDeliverableWSOTypes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Defines the types allowed for the Schedule Deliverables within Schedule Manager.
+When adding a type, sub-types will not be considered. For example, adding the &quot;Dataset&quot; type allows &quot;MSWord&quot;, &quot;MSWordX,&quot; and &quot;MSExcel&quot; to be used.
+However, adding the &quot;Item&quot; type will not allow the &quot;Document&quot; type (sub-type of &quot;Item&quot;) to be used.
+Valid values are the type internal storage class names for any sub-type of (and including) &quot;WorkspaceObject&quot; Business Object.
+Out-of-the-box values are Dataset, Folder, Form ,Item and ItemRevision
+This is a site preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4AEERevision</value>
+        <value>BR4AEIRevision</value>
+        <value>BR4APQPRevision</value>
+        <value>ItemRevision</value>
+      </context>
+    </preference>
+    <preference name="ScheduleTaskAvailableAttributes" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Specifies the Schedule Task object attributes displayed in the Available Columns list in the Column Chooser dialog box of the Schedule Manager application when a Program View is opened.
+Valid Values:
+ScheduleTask.object_desc - Displays Description in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.start_date - Displays Start Date in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.finish_date - Displays Finish Date in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.duration - Displays Duration in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.work_estimate - Displays Work Estimate in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.priority - Displays Priority in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.task_type - Displays Task Type in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.constraint - Displays Constraint in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.actual_start_date - Displays Actual Start Date in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.actual_finish_date - Displays Actual Finish Date in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.work_complete - Displays Work Complete in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.complete_percent - Displays Work Complete Percent in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.fnd0state - Displays State in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.fnd0status - Displays Status in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.SI - Displays Status Indicator in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.schedule_tag - Displays Schedule in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.
+ScheduleTask.ResourceAssignment - Displays ResourceAssignment in the Column Chooser dialog box of the Schedule Manager application when a program view is opened.</preference_description>
+      <context name="Teamcenter">
+        <value>ScheduleTask.object_desc</value>
+        <value>ScheduleTask.start_date</value>
+        <value>ScheduleTask.finish_date</value>
+        <value>ScheduleTask.duration</value>
+        <value>ScheduleTask.work_estimate</value>
+        <value>ScheduleTask.priority</value>
+        <value>ScheduleTask.task_type</value>
+        <value>ScheduleTask.constraint</value>
+        <value>ScheduleTask.actual_start_date</value>
+        <value>ScheduleTask.actual_finish_date</value>
+        <value>ScheduleTask.work_complete</value>
+        <value>ScheduleTask.complete_percent</value>
+        <value>ScheduleTask.fnd0state</value>
+        <value>ScheduleTask.fnd0status</value>
+        <value>ScheduleTask.SI</value>
+        <value>ScheduleTask.schedule_tag</value>
+        <value>ScheduleTask.ResourceAssignment</value>
+      </context>
+    </preference>
+    <preference name="ScheduleTaskAvailableAttributesWithRelations" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Specifies the Schedule Task object attributes displayed in the Available Columns list in the Column Chooser dialog box of the Schedule Manager application.
+Valid Values:
+ScheduleTask.object_desc - Displays Description in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.start_date - Displays Start Date in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.finish_date - Displays Finish Date in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.duration - Displays Duration in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.work_estimate - Displays Work Estimate in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.priority - Displays Priority in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.task_type - Displays Task Type in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.constraint - Displays Constraint in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.actual_start_date - Displays Actual Start Date in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.actual_finish_date - Displays Actual Finish Date in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.work_complete - Displays Work Complete in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.complete_percent - Displays Work Complete Percent in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.fnd0state - Displays State in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.fnd0status - Displays Status in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.SI - Displays Status Indicator in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.object_name - Displays Name in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.sch_task_deliverable_list - Displays Task Deliverables in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.workflow_template - Displays Workflow Template in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.worfklow_trigger_type - Displays Workflow Trigger in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.ResourceAssignment - Displays ResourceAssignment in the Column Chooser dialog box of the Schedule Manager application.
+predecessors - Displays Predecessors in the Column Chooser dialog box of the Schedule Manager application.
+successors - Displays Successors in the Column Chooser dialog box of the Schedule Manager application.
+baseline_start - Displays Baseline Start in the Column Chooser dialog box of the Schedule Manager application.
+baseline_finish - Displays Baseline Finish in the Column Chooser dialog box of the Schedule Manager application.
+baseline_duration - Displays Baseline Duration in the Column Chooser dialog box of the Schedule Manager application.
+baseline_workestimate - Displays Baseline Work Estimate in the Column Chooser dialog box of the Schedule Manager application.
+baseline_workcomplete - Displays Baseline Work Complete in the Column Chooser dialog box of the Schedule Manager application.
+baseline_workcompletepercent - Displays Baseline Work Complete Percent in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.owning_user - Displays Owner in the Column Chooser dialog box of the Schedule Manager application.
+time_slack - Displays Time Slack in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.wbs_code - Displays WBS Code in the Column Chooser dialog box of the Schedule Manager application.
+ScheduleTask.fdp0AssociatedProcesses - Displays Associated Processes in the Column Chooser dialog box of the Schedule Manager applicat</preference_description>
+      <context name="Teamcenter">
+        <value>ScheduleTask.object_desc</value>
+        <value>ScheduleTask.start_date</value>
+        <value>ScheduleTask.finish_date</value>
+        <value>ScheduleTask.duration</value>
+        <value>ScheduleTask.work_estimate</value>
+        <value>ScheduleTask.priority</value>
+        <value>ScheduleTask.task_type</value>
+        <value>ScheduleTask.constraint</value>
+        <value>ScheduleTask.actual_start_date</value>
+        <value>ScheduleTask.actual_finish_date</value>
+        <value>ScheduleTask.work_complete</value>
+        <value>ScheduleTask.complete_percent</value>
+        <value>ScheduleTask.fnd0state</value>
+        <value>ScheduleTask.fnd0status</value>
+        <value>ScheduleTask.SI</value>
+        <value>ScheduleTask.object_name</value>
+        <value>ScheduleTask.sch_task_deliverable_list</value>
+        <value>ScheduleTask.workflow_template</value>
+        <value>ScheduleTask.workflow_trigger_type</value>
+        <value>ScheduleTask.ResourceAssignment</value>
+        <value>predecessors</value>
+        <value>successors</value>
+        <value>baseline_start</value>
+        <value>baseline_finish</value>
+        <value>baseline_duration</value>
+        <value>baseline_workestimate</value>
+        <value>baseline_workcomplete</value>
+        <value>baseline_workcompletepercent</value>
+        <value>ScheduleTask.owning_user</value>
+        <value>time_slack</value>
+        <value>ScheduleTask.wbs_code</value>
+      </context>
+    </preference>
+    <preference name="SiteTimeZone" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Stores the time zone of the server. Use this preference to determine the time zone used by the TCCalendars in the scheduling logic. This preference is used with Schedule Manager.
+Valid Values:
+Accepts a single value pair indicating a time zone ID from the zoneinfo database (also known as the Olson database) in the following format:region/cityFor example:Europe/ParisRefer to the zoneinfo database 
+(http://en.wikipedia.org/wiki/Zoneinfo) for the complete list of zone IDs. The system checks for a valid value and displays an error message when Schedule is created if an invalid value is detected.</preference_description>
+      <context name="Teamcenter">
+        <value>America/Sao_Paulo</value>
+      </context>
+    </preference>
+    <preference name="cost_default_currency" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Specifies the default currency to use for costs in the system. The value must be a valid currency code based on the ISO-4217 standard. Set this preference to the current value listed in the CostCurrency LOV. The default value is USD (United States dollars). If you want to use EUR as your default currency, change the one value in the CostCurrency LOV from USD to EUR. Then, specify EUR when using the cost_default_currency preference. Siemens PLM Software recommends using only one currency in Teamcenter because there is no support for currency conversion.
+Valid Values:
+Accepts one of the values listed in the CostCurrency LOV.</preference_description>
+      <context name="Teamcenter">
+        <value>BRL</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_dataSource" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Specifies data source for resource graph. When set to randomSample, the system uses a random sample generator. When set to TeamcenterDB (default), the system uses the Teamcenter database.
+This preference must be set to TeamcenterDB in a production environment.
+Valid Values:
+randomSample - The system uses a random sample generator as the data source for resource graphs.
+TeamcenterDB - The system uses the Teamcenter database as the data source for resource graphs.</preference_description>
+      <context name="Teamcenter">
+        <value>TeamcenterDB</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_dataSource_filter" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Specifies the filtering method used when creating resource graphs.
+Valid Values:
+none - No filter is applied.
+selection - Users can select which schedules are used to create the resource graph.
+current - The current schedule is used to create the resource graph.</preference_description>
+      <context name="Teamcenter">
+        <value>none</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_date_format" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Determines the date and time display in resource graphs.
+Valid Values:
+Accepts a single string as a value. The string can be any pattern that describes date and time format.</preference_description>
+      <context name="Teamcenter">
+        <value>EEE, MMM d</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_domain_interval" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Determines the marked intervals on the domain axis. Set this preference with any segmented time line value such as day (default) or week, or with integer values such as 1 for a day or 7 for a week.
+Valid Values:
+Accepts multiple strings as values. Each string must be a segmented time line value or positive integer. For example:
+day
+week
+1440
+10080</preference_description>
+      <context name="Teamcenter">
+        <value>day</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_domain_label_vertical" type="Logical" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Determines whether domain labels are vertical or horizontal.
+Valid Values:
+True - Domain labels are vertical.
+False - Domain labels are horizontal.</preference_description>
+      <context name="Teamcenter">
+        <value>true</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_font_name" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Determines the font displayed in resource graphs.
+Valid Values:
+Accepts a single string as a value. The string must be a valid font type.</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="scheduling_graph_font_size" type="Integer" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Determines the font size displayed in resource graphs.
+Valid Values:
+Accepts a single string as a value. The string must be a positive integer, representing a reasonable font size.</preference_description>
+      <context name="Teamcenter">
+        <value>8</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_font_style" type="Integer" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Determines the font style displayed in resource graphs.
+Valid Values:
+0 - Normal font.
+1 - Bold font.
+2 - Italic font.
+3 - Bold and italic font.</preference_description>
+      <context name="Teamcenter">
+        <value>0</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_histogram_single_color" type="Logical" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Determines whether single or multiple colors bars are used in resource graphics. If this preference is set to True, the bar tool tip
+display depends on the value of the scheduling_graph_task_legend preference. If this preference is set to False, the bar tool tip is truncated to show only the task name, schedule name, and date.
+Valid Values:
+True - A single color bar is used.
+False - Multiple color bars are used.</preference_description>
+      <context name="Teamcenter">
+        <value>true</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_reference_calendar" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Specifies the calendar type to use for domain (x = days) and range (y = availability/work allocation) axes in the resource graph.
+Valid Values:
+resource_calendar_type - Specifies the domain for the resource calendar.
+system_calendar_type - Specifies the domain for the system calendar.</preference_description>
+      <context name="Teamcenter">
+        <value>resource_calendar_type</value>
+      </context>
+    </preference>
+    <preference name="scheduling_graph_task_legend" type="Logical" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Used with Schedule Manager resource graphs. Determines whether legends are displayed for stacked bars. If this preference is set to True, the bar tool tip is truncated to show only
+the task name, schedule name, and date.If this preference is set to False, the bar tool tip is expanded, displaying additional task and assignee information, such as work, capacity, availability, load, 
+and calendar.However, if the scheduling_graph_histogram_single_color preference is set to False, the bar tool tip is truncated even if this preference is set to False.
+Valid Values:
+True - Legends are displayed for stacked bars.
+False - Legends are not displayed for stacked bars.</preference_description>
+      <context name="Teamcenter">
+        <value>false</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4AEI.showObjectLocation.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Awp0BR4_AEISummaryForShowObjectLocation</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0BR4_AEISummaryForShowObjectLocation</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4AEIRevision.showObjectLocation.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>Stylesheet for AEI Revision</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0BR4_AEIRevOccSummary</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_aei_escopo_proj.SAVEASRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>AWC_BR4_aei_escopo_proj.SAVEASRENDERING</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0Form_BR4Escopo_aei</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_aei_escopo_proj.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>AWC_BR4_aei_escopo_proj.SUMMARYRENDERING</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0Form_BR4Escopo_aei</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_aei_nec_viab.SAVEASRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>AWC_BR4_aei_nec_viab.SAVEASRENDERING</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0Form_BR4Nec_especialistas</value>
+      </context>
+    </preference>
+    <preference name="AWC_BR4_aei_nec_viab.SUMMARYRENDERING" type="String" array="false" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>AWC_BR4_aei_nec_viab.SUMMARYRENDERING</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0Form_BR4Nec_especialistas</value>
+      </context>
+    </preference>
+    <preference name="Awp0AEIRevSummary.REGISTEREDTO" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>BR4AEIRevision</value>
+      </context>
+    </preference>
+    <preference name="BR4AEIRevision.RENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0AEIRevSummary</value>
+      </context>
+    </preference>
+    <preference name="BR4AEIRevision_ColumnPreferences" type="String" array="true" disabled="false" protectionScope="User" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="BR4AEIRevision_ColumnWidthPreferences" type="String" array="true" disabled="false" protectionScope="User" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="BR4AEIRevision_DefaultChildProperties" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>VisItemRevCreatedSnapshot2D</value>
+        <value>IMAN_3D_snap_shot</value>
+        <value>IMAN_UG_altrep</value>
+        <value>TC_Attaches</value>
+        <value>Fnd0StruObjAttrOverride</value>
+        <value>BOM_Rollup</value>
+        <value>structure_revisions</value>
+        <value>Fnd0TC_valdata_result</value>
+        <value>Fnd0ListsCustomNotes</value>
+        <value>Fnd0DocPageTypeRel</value>
+        <value>IMAN_external_object_link</value>
+        <value>TC_Generic_Architecture</value>
+        <value>IMAN_master_form_rev</value>
+        <value>IMAN_manifestation</value>
+        <value>IMAN_Motion</value>
+        <value>IMAN_Simulation</value>
+        <value>Fnd0ListsParamReqments</value>
+        <value>IMAN_reference</value>
+        <value>release_status_list</value>
+        <value>IMAN_Rendering</value>
+        <value>representation_for</value>
+        <value>IMAN_requirement</value>
+        <value>SimplifiedRendering</value>
+        <value>IMAN_specification</value>
+        <value>TC_ProductManual</value>
+        <value>TC_sst_record</value>
+        <value>TCEng_rdv_plmxml_configured</value>
+        <value>TCEng_rdv_plmxml_unconfigured</value>
+        <value>Thumbnail_Source</value>
+        <value>IMAN_UG_scenario</value>
+        <value>IMAN_UG_udf</value>
+        <value>TC_Validation</value>
+        <value>view</value>
+        <value>VisMarkup</value>
+        <value>VisSession</value>
+        <value>TC_WorkContext_Relation</value>
+        <value>IMAN_MEWorkInstruction</value>
+        <value>BR4Pastaprodutos</value>
+        <value>BR4Pastafase00</value>
+        <value>BR4Pastafase001</value>
+        <value>BR4Pastafase002</value>
+        <value>BR4Pastafase01</value>
+        <value>BR4Pastafase011</value>
+        <value>BR4Pastafase012</value>
+        <value>BR4Pastafase013</value>
+        <value>BR4Pastafase014</value>
+        <value>BR4Pastafase015</value>
+        <value>BR4Pastafase02</value>
+        <value>BR4Pastafase021</value>
+        <value>BR4Pastafase022</value>
+        <value>BR4Pastafase023</value>
+        <value>BR4Pastafase024</value>
+        <value>BR4Pastafase025</value>
+        <value>BR4Pastafase026</value>
+        <value>BR4Pastafase027</value>
+        <value>BR4Pastafase028</value>
+        <value>BR4Pastafase020</value>
+        <value>BR4Pastafase0210</value>
+        <value>BR4Pastafase0211</value>
+        <value>BR4Pastafase03</value>
+        <value>BR4Pastafase031</value>
+        <value>BR4Pastafase032</value>
+        <value>BR4Pastafase033</value>
+        <value>BR4Pastafase034</value>
+        <value>BR4Pastafase035</value>
+        <value>BR4Pastafase036</value>
+        <value>BR4Pastafase037</value>
+        <value>BR4Pastafase038</value>
+        <value>BR4Pastafase039</value>
+        <value>BR4Pastafase0310</value>
+        <value>BR4Pastafase0311</value>
+        <value>BR4Pastafase0312</value>
+        <value>BR4Pastafase0313</value>
+        <value>BR4Pastafase0314</value>
+        <value>BR4Pastafase04</value>
+        <value>BR4Pastafase041</value>
+        <value>BR4Pastafase042</value>
+        <value>BR4Pastafase043</value>
+        <value>BR4Pastafase044</value>
+        <value>BR4Pastafase045</value>
+        <value>BR4Pastafase046</value>
+        <value>BR4Pastafase047</value>
+        <value>BR4Pastafase048</value>
+        <value>BR4Pastafase049</value>
+        <value>BR4Pastafase05</value>
+        <value>BR4Pastalicoesaprendidas</value>
+        <value>BR4Pastadocumentos</value>
+        <value>BR4Pastappap</value>
+        <value>BR4Pastalicoesaprendidas</value>
+        <value>BR4Pastaprodutos</value>
+        <value>BR4Pastaestudosreducaocusto</value>
+        <value>BR4Pastadocumentos</value>
+        <value>BR4Pastarelatorios</value>
+      </context>
+    </preference>
+    <preference name="BR4AEIRevision_OpenByName_ColumnWidthPreferences" type="String" array="true" disabled="false" protectionScope="User" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="BR4AEIRevision_PseudoFolder" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>CAEAnalysis</value>
+        <value>interpart_equations</value>
+        <value>interpart_links</value>
+        <value>MEProcess</value>
+        <value>MESetup</value>
+        <value>mating_constraints</value>
+        <value>geometric_interfaces</value>
+        <value>parametric_interfaces</value>
+        <value>view</value>
+        <value>view_SEDraft</value>
+        <value>view_SEWeldment</value>
+        <value>BR4Pastaprodutos</value>
+        <value>BR4Pastafase00</value>
+        <value>BR4Pastafase001</value>
+        <value>BR4Pastafase002</value>
+        <value>BR4Pastafase01</value>
+        <value>BR4Pastafase011</value>
+        <value>BR4Pastafase012</value>
+        <value>BR4Pastafase013</value>
+        <value>BR4Pastafase014</value>
+        <value>BR4Pastafase015</value>
+        <value>BR4Pastafase02</value>
+        <value>BR4Pastafase021</value>
+        <value>BR4Pastafase022</value>
+        <value>BR4Pastafase023</value>
+        <value>BR4Pastafase024</value>
+        <value>BR4Pastafase025</value>
+        <value>BR4Pastafase026</value>
+        <value>BR4Pastafase027</value>
+        <value>BR4Pastafase028</value>
+        <value>BR4Pastafase020</value>
+        <value>BR4Pastafase0210</value>
+        <value>BR4Pastafase0211</value>
+        <value>BR4Pastafase03</value>
+        <value>BR4Pastafase031</value>
+        <value>BR4Pastafase032</value>
+        <value>BR4Pastafase033</value>
+        <value>BR4Pastafase034</value>
+        <value>BR4Pastafase035</value>
+        <value>BR4Pastafase036</value>
+        <value>BR4Pastafase037</value>
+        <value>BR4Pastafase038</value>
+        <value>BR4Pastafase039</value>
+        <value>BR4Pastafase0310</value>
+        <value>BR4Pastafase0311</value>
+        <value>BR4Pastafase0312</value>
+        <value>BR4Pastafase0313</value>
+        <value>BR4Pastafase0314</value>
+        <value>BR4Pastafase04</value>
+        <value>BR4Pastafase041</value>
+        <value>BR4Pastafase042</value>
+        <value>BR4Pastafase043</value>
+        <value>BR4Pastafase044</value>
+        <value>BR4Pastafase045</value>
+        <value>BR4Pastafase046</value>
+        <value>BR4Pastafase047</value>
+        <value>BR4Pastafase048</value>
+        <value>BR4Pastafase049</value>
+        <value>BR4Pastafase05</value>
+        <value>BR4Pastalicoesaprendidas</value>
+        <value>BR4Pastadocumentos</value>
+        <value>BR4Pastappap</value>
+        <value>BR4Pastalicoesaprendidas</value>
+        <value>BR4Pastaprodutos</value>
+        <value>BR4Pastaestudosreducaocusto</value>
+        <value>BR4Pastadocumentos</value>
+        <value>BR4Pastarelatorios</value>
+        <value>catia</value>
+        <value>catia_multi_model</value>
+        <value>Lam0EngView</value>
+        <value>Lam0MfgView</value>
+      </context>
+    </preference>
+    <preference name="BR4_aei_escopo_proj.RENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0Form_BR4Escopo_aei</value>
+      </context>
+    </preference>
+    <preference name="BR4_aei_escopo_proj_ColumnPreferences" type="String" array="true" disabled="false" protectionScope="User" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="BR4_aei_escopo_proj_ColumnWidthPreferences" type="String" array="true" disabled="false" protectionScope="User" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+      </context>
+    </preference>
+    <preference name="BR4_aei_nec_viab.RENDERING" type="String" array="true" disabled="false" protectionScope="Site" envEnabled="false">
+      <preference_description>This is an internal preference.</preference_description>
+      <context name="Teamcenter">
+        <value>Awp0Form_BR4Nec_especialistas</value>
+      </context>
+    </preference>
+    </category>
+</preferences>

@@ -1,0 +1,20 @@
+/*ORDER BY TBPECA.CodFremax, EQ.CodConcorrente
+ CROSS REFERENCE 
+ORDER BY TBPECA.CodFremax, EQ.CodConcorrente*/
+
+CREATE VIEW [dbo].[ViewCrossReference]
+AS
+SELECT        CAST(dbo.tbPeca.CodFremax AS VARCHAR(6)) + 'C' AS Produto, EQ.CodConcorrente, CC.NomeConcorrente, EQ.CodEquivalencia
+FROM            dbo.tbPeca INNER JOIN
+                         dbo.tbEquivalencia AS EQ ON dbo.tbPeca.CodFremax = EQ.CodFremax INNER JOIN
+                         dbo.tbConcorrente AS CC ON EQ.CodConcorrente = CC.CodConcorrente
+WHERE        (dbo.tbPeca.CodFremax BETWEEN '800000' AND '939999') AND (dbo.tbPeca.Desenvolvida IN (1, 6))
+union all 
+
+SELECT       '000000000000' +  CAST(dbo.tbPeca.CodFremax AS VARCHAR(6))  AS Produto, EQ.CodConcorrente, CC.NomeConcorrente, EQ.CodEquivalencia
+FROM            dbo.tbPeca INNER JOIN
+                         dbo.tbEquivalencia AS EQ ON dbo.tbPeca.CodFremax = EQ.CodFremax INNER JOIN
+                         dbo.tbConcorrente AS CC ON EQ.CodConcorrente = CC.CodConcorrente
+WHERE        (dbo.tbPeca.CodFremax BETWEEN '800000' AND '939999') AND (dbo.tbPeca.Desenvolvida IN (1, 6))
+
+

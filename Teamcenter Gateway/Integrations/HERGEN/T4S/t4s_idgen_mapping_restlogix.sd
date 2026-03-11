@@ -1,0 +1,260 @@
+##
+#===================================================
+# \copyright     2014-2024
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# Project:        T4S
+# \file           t4s_idgen_mapping_restlogix.sd
+# \brief          Configuration file for retrieving/verifying a TC number (ID) from RestLogix API
+#
+# \note           This script provides ID generation and validation functionality
+#                 by integrating with RestLogix API for material number management.
+#
+
+namespace eval ::T4S::IDGEN::CUSTOM {
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Function returns the next free material number from RestLogix API
+  #
+  # \param          ObjectType Used to determine the corresponding material type
+  # \param          args       Additional arguments (not used)
+  #
+  # \return         OK:<MaterialNumber> or ERROR
+  #
+  proc getReservedNumber4MaterialNumber { ObjectType args } {
+
+    set FunctionName [lindex [info level 0] 0] 
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with ObjectType >$ObjectType<"
+    
+    set Status "ERROR"
+    
+
+    # API Configuration - CONFIGURAR AQUI
+    set apiUrl "http://192.168.11.245:8299/rest/rest/restlogix/here/v1/item"
+    set apiUser "admlog"
+    set apiPass "w28r12w2"
+
+    # Create JSON payload for reserved item
+    # This creates a "placeholder" item to reserve the number
+    set payload {{"Empresa":"02","Item":"","Descricao":"RESERVADO TEAMCENTER","Descricao_Reduzida":"RESERVADO TEAMCENTER","Unidade_Medida":"UN","Peso":0,"Tipo_Item":"P","Familia":"402","Grupo_Estoque":"6","Situacao":"A"}}
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Requesting new material number from RestLogix API"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - API URL: $apiUrl"
+
+    # Make HTTP POST request using tpco_httpClient
+    if {[catch {
+      set response [tpco_httpClient \
+        -user $apiUser \
+        -pass $apiPass \
+        -post $payload \
+        -exheader [list "Content-Type: application/json" "Accept: application/json"] \
+        -tout 30 \
+        $apiUrl]
+    } err]} {
+      ::T4X::CORE::storeMessage2 MAPPING "REST API call failed: $err" ERROR
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - REST API call failed: $err"
+      set Status "ERROR"
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - API Response: $response"
+      
+      # Parse JSON response to extract Código_Item
+      # Look for "Codigo_Item":"VALUE" or "Codigo_Item":"VALUE" (with or without accent)
+      if {[regexp {"Código_Item":"([^"]+)"} $response -> MaterialId]} {
+        set Status "OK:$MaterialId"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Material ID reserved: $MaterialId"
+      } else {
+        ::T4X::CORE::storeMessage2 MAPPING "API response missing Codigo_Item field" ERROR
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - Failed to extract Material ID from response"
+        set Status "ERROR"
+      }
+    }
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns with >$Status<"
+
+    return $Status
+  }
+    
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Function checks if a material exists in RestLogix
+  #
+  # \param          ObjectType  Object type (e.g., "Item")
+  # \param          ObjectId    Material ID to check
+  # \param          args        Additional arguments (not used)
+  #
+  # \return         OK for found and ERROR for not found
+  #
+  proc checkIfObjectExists4MaterialMaster { ObjectType ObjectId args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with ObjectId >$ObjectId<"
+    
+    set Status "OK"
+
+    # API Configuration - CONFIGURAR AQUI
+    set apiUrl "http://192.168.11.245:8299/rest/rest/restlogix/here/v1/item"
+    set apiUser "admlog"
+    set apiPass "w28r12w2"
+    set empresa "01"
+    
+    # Build query URL
+    set queryUrl "${apiUrl}?EMPRESA=${empresa}&ITEM=${ObjectId}"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Checking item: $ObjectId at $queryUrl"
+    
+    # Make HTTP GET request using tpco_httpClient
+    if {[catch {
+      set response [tpco_httpClient \
+        -user $apiUser \
+        -pass $apiPass \
+        -get \
+        -exheader [list "Accept: application/json"] \
+        -tout 10 \
+        $queryUrl]
+    } err]} {
+      ::T4X::CORE::storeMessage2 MAPPING "REST API call failed: $err" ERROR
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype ERROR "$FunctionName - REST API call failed: $err"
+      set Status "ERROR"
+    } else {
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - API Response: $response"
+      
+      # Check if response contains items array with data
+      # Look for "itens" array with at least one element
+      if {[regexp {"itens"\s*:\s*\[} $response]} {
+        # Check if array is not empty (has at least one item)
+        if {[regexp {"Item":\s*"([^"]+)"} $response -> ObjectId]} {
+          set Status "OK"
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Item $ObjectId found in RestLogix"
+        } else {
+          set Status "ERROR"
+          tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Item $ObjectId not found (empty array)"
+        }
+      } else {
+        set Status "ERROR"
+        tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Item $ObjectId not found (no itens array)"
+      }
+    }
+  
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName returns with >$Status<"
+
+    return $Status
+  }
+    
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Main function that returns the next free object number
+  #                 generated by the RestLogix API system.
+  #
+  # \param          ObjectType Used to determine the corresponding object type
+  #                            Supported types: H9_itemCad (add more as needed)
+  # \param          args       Additional arguments (not used)
+  #
+  # \return         OK:<ObjectNr> or ERROR
+  #
+  proc getReservedNumber { ObjectType args } {
+    
+    set FunctionName [lindex [info level 0] 0]
+    set Status "ERROR"
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with ObjectType >$ObjectType<"
+    
+    # Define the list of supported item types for material number generation
+    # Add your custom item types here
+    set ListOfObjectTypes4MaterialMaster {H9_itemCad}
+    lappend ListOfObjectTypes4MaterialMaster {SAP2_T4S_Item}    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::IDGEN::CUSTOM::ListOfObjectTypes4MaterialMaster $ListOfObjectTypes4MaterialMaster"
+    
+    # Call the appropriate function based on the object type
+    if {[lsearch -exact $ListOfObjectTypes4MaterialMaster $ObjectType] >= 0} {
+      # Call RestLogix API to fetch the Item ID
+      set Status [::T4S::IDGEN::CUSTOM::getReservedNumber4MaterialNumber $ObjectType]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Called getReservedNumber4MaterialNumber for $ObjectType"
+    } else {
+      # Object type not supported
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARN "$FunctionName - ObjectType >$ObjectType< is not supported"
+      set Status "ERROR"
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $Status] "$FunctionName finished with >$Status<"
+    
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Function checks if for the given parameters (ObjectType and ObjectId)
+  #                 an Item already exists in the RestLogix system.
+  #
+  # \param          ObjectType  Type of object (e.g., "H9_itemCad", "Item")
+  # \param          ObjectId    Object ID to check
+  # \param          args        Additional arguments (not used)
+  #
+  # \return         OK for found, ERROR for not found, or UNDEFINED if check function not defined
+  #
+  proc checkIfObjectExists { ObjectType ObjectId args } {
+    
+    set FunctionName [lindex [info level 0] 0]
+    set ::errorInfo ""
+    set Status "ERROR"
+    set blnCheckFuncNotDefined false
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with ObjectType >$ObjectType< and ObjectId >$ObjectId<"
+    
+    # Check the object existence in the RestLogix system
+    if {$ObjectType == "H9_itemCad" || $ObjectType == "Item"} {
+      # Call RestLogix API to check if item exists
+      set Status [::T4S::IDGEN::CUSTOM::checkIfObjectExists4MaterialMaster $ObjectType $ObjectId]
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Called checkIfObjectExists4MaterialMaster"
+    } else {
+      set Status "UNDEFINED"
+      set blnCheckFuncNotDefined true
+      tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype WARN "$FunctionName - Check function not defined for ObjectType >$ObjectType<"
+    }
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - blnCheckFuncNotDefined >$blnCheckFuncNotDefined<"
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$Status<"
+    
+    if { !$blnCheckFuncNotDefined } {
+      return $Status
+    } else {
+      # In this case we raise an exception to make sure that this problem is visible in the session log
+      return -code error "$FunctionName - Missing function for ObjectType >$ObjectType<. Please implement check function for this type."
+    }
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Helper function - wrapper for backward compatibility
+  #                 This function maintains compatibility with any code that might
+  #                 call the old function name directly
+  #
+  # \param          args Arguments passed through
+  #
+  # \return         Result from getReservedNumber4MaterialNumber
+  #
+  proc getReservedMaterialNumber { args } {
+    set FunctionName [lindex [info level 0] 0]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Redirecting to getReservedNumber4MaterialNumber"
+    return [::T4S::IDGEN::CUSTOM::getReservedNumber4MaterialNumber "Item" {*}$args]
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Helper function - wrapper for backward compatibility
+  #                 This function maintains compatibility with any code that might
+  #                 call the old function name directly
+  #
+  # \param          ObjectId Object ID to check
+  # \param          args     Additional arguments
+  #
+  # \return         Result from checkIfObjectExists4MaterialMaster
+  #
+  proc checkIfMaterialExists { ObjectId args } {
+    set FunctionName [lindex [info level 0] 0]
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName - Redirecting to checkIfObjectExists4MaterialMaster"
+    return [::T4S::IDGEN::CUSTOM::checkIfObjectExists4MaterialMaster "Item" $ObjectId {*}$args]
+  }
+}

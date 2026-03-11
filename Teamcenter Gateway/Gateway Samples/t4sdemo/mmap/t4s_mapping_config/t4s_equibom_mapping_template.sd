@@ -1,0 +1,436 @@
+##
+#===================================================
+# \copyright     2014-2019
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Equipment Bill of Material Mapping
+#
+# \file          t4s_equibom_mapping_template.sd
+# \pre           For the Equipment Bill of Material (EQUI BOM)
+#                the following preference are used:
+#                  T4S_EquiBillOfMaterialTypeList
+#                  T4S_EquiBillOfMaterialMapping4<ViewType>
+#                  T4S_EquiBillOfMaterialHeaderTypeList or T4S_MaterialMasterTypeList
+#                  T4S_EquiBillOfMaterialHeaderMapping4<ObjectType> or T4S_MaterialMasterMapping4<ObjectType>
+#                  T4S_EquiBillOfMaterialLineMapping4<ObjectType> or T4S_MaterialMasterMapping4<ObjectType>
+#                  T4S_EquiBillOfMaterialOccurrenceNotes4<BOM View>
+#                  T4S_EquiBillOfMaterialMapping2<ViewType>
+#                  T4S_EquiBillOfMaterialFieldMapping2<RelationInformation>
+#
+#
+#
+namespace eval ::T4S::EQUIBOM::CUSTOM::MAPPING {
+  namespace export TC_Object2SAP_BillOfMaterial
+  namespace export TC_Object2SAP_BillOfMaterialPostAction
+  namespace export TC_Object2SAP_BillOfMaterialPosition
+  namespace export SAP_BillOfMaterial2TC_Object
+  
+  variable BomPositionInfo
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          This function is called to extract the Equipment BOM data for a given BOM view tag, the resulting 
+  #                 Tc data is stored in the TcData buffer.
+  #                 
+  # \author         J.S., 20130306
+  #
+  # \param          ObjectTag of the BOM view that represents the WBS BOM in Tc.
+  # \param          args not used
+  #
+  # \return         ITK_ok (=0) or List of ITK status and error message.
+  #
+  #
+  proc getTcData {ObjectTag args} {
+    # the rules can be added here 
+    # they are evaluated only for batch jobs
+    # set ObjectStatus [::ITK::getObjectData $ObjectTag T4S EQUIBOM EquiBillOfMaterial MaterialMaster -unpack_all_bomlines=true -hide_variants_bomlines=true]
+    set ObjectStatus [::ITK::getObjectData $ObjectTag T4S EQUIBOM EquiBillOfMaterial MaterialMaster]
+    return $ObjectStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific Equipment BOM header mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  # \param          args not used
+  #
+  # \author         J.S., 20040512
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterial {TransactionId ItemType ItemRevisionType args} {
+
+    global errorCode
+    global errorInfo
+    set errorCode "NONE"
+    set errorInfo ""
+
+    variable BomPositionInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUIBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterial Start"
+
+    set ItemID [::T4X::TC::MAPPING::IndexedFieldMapping "0" "${ItemRevisionType}:items_tag:${ItemType}" "item_id"]
+
+    #set the equipment number of the BOM header:
+    set sEquipmentNumber    [::T4X::TC::MAPPING::IndexedFieldMapping "0" "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAP2EquiNo"]
+    # ckeck if with this ItemRevision a SAP-EquipmentMaster has been created yet
+    if {$sEquipmentNumber eq ""} {
+       ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID no Equipment Master has been created yet" ERROR
+       # return "ERROR"
+    } else {
+    # check if the number in SAP2EquiNo exits in SAP
+      set ::SAPDat(EQUI:PARAMETER:EQUIPMENT) $sEquipmentNumber
+      if {[lindex [::TPSAP::EQUI::Equi_getDetail] 0] eq "OK"} {
+        set ::SAPDat(EQUIBOM:ECSIN:EQUNR) $sEquipmentNumber
+      } else {
+        ::T4X::CORE::storeMessage2 MAPPING "ItemRevision $ItemID has an invalid EquipmentNumber number" ERROR
+        # return "ERROR"
+      }
+      unset ::SAPDat(EQUI:PARAMETER:EQUIPMENT)
+    }
+    #
+    set Plant    [string toupper [::T4X::TC::MAPPING::IndexedFieldMapping "0" "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "sap2Plant"]]
+    if {$Plant eq ""} {
+      ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID, no assigned Plant found" ERROR
+      return "ERROR"
+    }
+    #
+    set ::SAPDat(EQUIBOM:PARAMETER:FL_DEFAULT_VALUES) ""
+    #
+    set ::SAPDat(EQUIBOM:ECSIN:WERKS)                 $Plant ; # Plant
+    # set the BOM alternative:
+    set ::SAPDat(EQUIBOM:ECSIN:STLAL)                 "1" ; # Bom Alternative
+    # set the BOM usage:
+    set ::SAPDat(EQUIBOM:ECSIN:STLAN)                 "4" ; # Bom Usage
+    #
+    # Caution: do not use ChangeNumber and BomValidFrom together!
+    #
+    #set ::SAPDat(EQUIBOM:ECSIN:AENNR)                [::T4X::TC::MAPPING::IndexedFieldMapping "0" "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "sap2ChangeNo"] ; # ChangeNumber
+    set ::SAPDat(EQUIBOM:ECSIN:DATUV)                [clock format [clock seconds] -format "%Y%m%d"] ; # Valid from
+    #set ::SAPDat(EQUIBOM:ESTKOB:STKTX)               "" ; # Alternative Text
+    #set ::SAPDat(EQUIBOM:ESTKOB:STLST)               "" ; # Status
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUIBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterial returns"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::EQUIBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPostAction
+  # \brief          This function is called AFTER the general mapping and can be used
+  #                 to perform additional steps after the header and position mapping.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType
+  # \param          ItemRevisionType
+  # \param          MappingStatus
+  # \param          args Not used
+  #
+  # \author         kh, 20131022
+  #
+  # \return         OK
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterialPostAction { TransactionId ItemType ItemRevisionType MappingStatus args } {
+    #
+    variable BomPositionInfo
+    variable BomHeaderInfo
+    #
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set Status "OK"
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransactionId >$TransactionId<, ItemType >$ItemType<, ItemRevisionType >$ItemRevisionType< and MappingStatus >$MappingStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName finished with >$Status<"
+    #
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific Equipment BOM position mapping function template
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          PositionIndex Tc BOMLine index
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #
+  # \author         J.S., 20040512
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping 
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc TC_Object2SAP_BillOfMaterialPosition {TransactionId PositionIndex ItemType ItemRevisionType args} {
+
+    global errorCode
+    global errorInfo
+    set errorCode "NONE"
+    set errorInfo ""
+
+    variable BomPositionInfo
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUIBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPosition Start $TransactionId $PositionIndex $ItemType $ItemRevisionType"
+    #
+    # get position information for position
+    #
+     # set the values for each position
+
+    # set the position number:
+    set Position       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_sequence_no"]
+    # set the position type:
+    set PositionType   "L"
+    # set the equipment number:
+    set sMaterialNumber [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAPMatNo"]
+    set ItemID [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "${ItemRevisionType}:items_tag:${ItemType}" "item_id"]
+    # ckeck if with this ItemRevision a SAP-MaterialMaster has been created yet
+    if {$sMaterialNumber eq ""} {
+       ::T4X::CORE::storeMessage2 MAPPING "For ItemRevision $ItemID no Material Master has been created yet" ERROR
+       # return "ERROR"
+    } else {
+    # check if the number in SAPMatNo exits in SAP
+      if {[::TPSAP::MM::checkMaterialMasterExistence $sMaterialNumber] eq "OK"} {
+        set MaterialNumber [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex "${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" "SAPMatNo"]
+      } else {
+        ::T4X::CORE::storeMessage2 MAPPING "ItemRevision $ItemID has an invalid SAPMatNo number" ERROR
+        # return "ERROR"
+      }
+    }
+   
+    # set description:
+    #set Description    [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex $ItemRevisionType "object_ame"]
+    set SortField      ""
+    # set quantity:
+    set Quantity       [::T4X::TC::MAPPING::IndexedFieldMapping $PositionIndex BOMLine "bl_quantity"]
+
+    if {[string length [string trim $Quantity]] == 0 || [string trim $Quantity] == 0} {
+      set Quantity       "1"
+    }
+    # Force the number to have exactly three decimals (and if they are only zeros;
+    #    if the input string is longer, then it is rounded):
+    set Quantity  [format "%0.3f" $Quantity]
+    # Replace the dot in the Quantity string by a comma:
+    regsub -all {\.} $Quantity  {,} Quantity
+
+    # set the values for each position
+
+    set ::SAPDat(EQUIBOM:T_STPOB:IDNRK:$PositionIndex)       [::TPSAP::MM::getInternalMaterialNumber $sMaterialNumber]
+    set ::SAPDat(EQUIBOM:T_STPOB:MENGE:$PositionIndex)       $Quantity
+    set ::SAPDat(EQUIBOM:T_STPOB:POSNR:$PositionIndex)       $Position
+    set ::SAPDat(EQUIBOM:T_STPOB:POSTP:$PositionIndex)       $PositionType
+    set ::SAPDat(EQUIBOM:T_STPOB:SANKA:$PositionIndex)       "X"
+    set ::SAPDat(EQUIBOM:T_STPOB:SORTF:$PositionIndex)       $SortField
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUIBOM::CUSTOM::MAPPING::TC_Object2SAP_BillOfMaterialPosition Returns $PositionIndex"
+    return "OK"
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific Equipment BOM reverse mapping function template
+  # \author         J.S., 20040512
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Status Transfer Status
+  #                 The following values are valid:
+  #                   - SKIPPED the transfer was skipped
+  #                   - ERROR the transfer was stopped by an error
+  #                   - UNKNOWN the transfer was stopped by an unknown error
+  #                   - UPDATED_WITH_ERROR the transfer was stopped by an minor error in one of the additional transfer steps
+  #                   - CREATED, CHANGED, UPDATED and some other values are used for a successful transfer
+  #  
+  # \param          args not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping 
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the TcData object 
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  #
+  proc SAP_BillOfMaterial2TC_Object {TransactionId Status args} {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    set MappingStatus "OK"
+
+    set BomViewType $::TcData(ItemInfo:TypeName)
+
+    set ItemRevisionType $::TcData(0:ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+    set ItemType [string trim $ItemType]
+    
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUIBOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object Start $TransactionId $Status"
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute EquiBomHeader "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" sap2SentBOMToSAP "ERROR ($Status)"
+    } else {
+      ::T4X::TC::MAPPING::storeReverseMappingAttribute EquiBomHeader "${BomViewType}:structure_revisions:${ItemRevisionType}:IMAN_master_form_rev:${ItemRevisionType} Master" sap2SentBOMToSAP "[clock format [clock seconds] -format "BOM: %d.%m.%Y %H:%M:%S"]"
+      #
+      # do something else, if one of the additional transactions failed
+      #
+      if {$Status eq "UPDATED_WITH_ERROR"} {
+        #
+        #
+      }
+    }
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUIBOM::CUSTOM::MAPPING::SAP_BillOfMaterial2TC_Object Returns $MappingStatus"
+    return $MappingStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::EQUIBOM::CUSTOM::MAPPING::ctrlBeforeMultiTransferLoop
+  # \brief          Customer specific mapping function to control the
+  #                 MultiTransferLoop. This function is called before
+  #                 every transfer within such a loop. It can be used
+  #                 to perform any action in between two transfers
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          args Not used
+  #
+  # \author         kh, 20131211
+  #
+  # \return         Status to control the loop (OK (=continue), SKIPPED (=skip this transfer) or ERROR (=stop loop))
+  #
+  #
+  proc ctrlBeforeMultiTransferLoop { TransactionId TransferIndex args } {
+    #
+    set rc "OK"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::EQUIBOM::CUSTOM::MAPPING::ctrlAfterMultiTransferLoop
+  # \brief          Customer specific mapping function to control the
+  #                 MultiTransferLoop. This function is called after
+  #                 every transfer within such a loop. It can be used
+  #                 to perform any action in between two transfers or
+  #                 to cancel the loop by modified the returned status.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          TransferStatus The status of the previously performed transfer
+  # \param          args Not used
+  #
+  # \author         kh, 20131211
+  #
+  # \return         Status of the transfer
+  #
+  #
+  proc ctrlAfterMultiTransferLoop { TransactionId TransferIndex TransferStatus args } {
+    #
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex< and TransferStatus >$TransferStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $TransferStatus] "$FunctionName finished with >$TransferStatus<"
+    #
+    return $TransferStatus
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::EQUIBOM::CUSTOM::MAPPING::ctrlAfterMultiTransferLoop_ContinueOnError
+  # \brief          Customer specific mapping function to control, if the
+  #                 MultiTransferLoop should continue even if there was
+  #                 an error in the previous transfer during the loop.
+  #
+  # \param          TransactionId Unique ID for the transfer transaction
+  # \param          TransferIndex The MultiTransferLoop index
+  # \param          TransferStatus The status of the previously performed transfer
+  # \param          args Not used
+  #
+  # \author         kh, 20140204
+  #
+  # \return         TRUE -> Loop will continue in case of an ERROR; FALSE -> Loop will stop in case of an ERROR (default)
+  #
+  #
+  proc ctrlAfterMultiTransferLoop_ContinueOnError { TransactionId TransferIndex TransferStatus args } {
+    #
+    set rc "FALSE"
+    set FunctionName "[lindex [info level 0] 0]"
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "$FunctionName starts with TransferIndex >$TransferIndex< and TransferStatus >$TransferStatus<"
+    #
+    # Add your code here...
+    #
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype [::PL4X::CORE::getLogLineMessageType4rc $rc] "$FunctionName finished with >$rc<"
+    #
+    return $rc
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # \brief          Customer specific Equipment BOM RuleHandler function template
+  #
+  # \author         J.S., 20130306
+  #
+  # \param          TransactionId unique ID for the transfer transaction
+  # \param          Action Work flow action
+  # \param          RuleName specified rule name in the work flow arguments 
+  #                 named "-user_rule". If the argument is not specified the value 
+  #                 is "Default"
+  # \param          ItemType 
+  # \param          ItemRevisionType 
+  #
+  # \param          args not used
+  #  
+  # \return         EPM_nogo or EPM_go
+  #
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName ItemType ItemRevisionType args} {
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::PL4X::CORE::getSessionLogChannel] -mtype INTERN "::T4S::EQUIBOM::CUSTOM::MAPPING::callCustomerRuleHandler Starts with $TransactionId $Action $RuleName $ItemType $ItemRevisionType"
+
+    set Decision "EPM_nogo"
+    set Status "OK"
+
+    if {[string toupper $RuleName] eq "CHECK_EQUIBOMHEADER"} {
+      if {[string length $::SAPDat(EQUIBOM:ECSIN:EQUNR)] > 0} {
+        set Decision "EPM_go"
+      } else {
+        #
+        # here you can add your error message for the portal
+        #
+      }
+    }
+    tpwrite  "::T4S::EQUIBOM::CUSTOM::MAPPING::callCustomerRuleHandler Returns $Decision"
+    return $Decision
+  }
+}

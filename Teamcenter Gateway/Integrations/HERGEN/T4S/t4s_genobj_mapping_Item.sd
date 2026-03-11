@@ -1,0 +1,420 @@
+##
+#===================================================
+# \copyright     2024
+#                Siemens Product Lifecycle Management Software Inc.
+#                All Rights Reserved.
+#===================================================
+#
+# \brief         T4S / Generic Object Mapping - Hergen API Integration
+#
+# \file          t4s_genobj_mapping_hergen_api.sd
+#
+# \note          For the data exchange between Teamcenter and T4S the internal TCL dictionary \c :: is used.
+#                It contains specific attributes of the Teamcenter object to be transferred
+#                and additional information about the current transaction.
+#                For the data exchange between T4S and SAP the internal TCL array \c ::SAPDat is used.\n
+#                Teamcenter attributes can be read from \c :: with function \c ::T4X::TC::MAPPING::FieldMapping.\n
+#                Teamcenter attributes can be written to \c :: with function \c ::T4X::TC::MAPPING::storeReverseMappingAttribute.\n
+#
+# \pre           For the "Generic Object" transfer the following preferences are used:
+#                \li \c T4S_<GenObj>TypeList : list of allowed Teamcenter object types
+#                \li \c T4S_<GenObj>Mapping4<ObjectType> : list of Teamcenter data types to read attributes from
+#                \li \c T4S_<GenObj>Mapping2<ObjectType> : list of Teamcenter data types to write back during reverse mapping
+#                \li \c T4S_<GenObj>FieldMapping2<DataType> : list of Teamcenter attributes to write back during reverse mapping (optional)
+#
+#                <GenObj> stands for the specified workflow argument "-TargetTypeName" value used in the generic transfer handler
+#
+
+namespace eval ::T4S::GENOBJ::CUSTOM::ITEM {
+  namespace export TC_Object2SAP_Object
+  namespace export SAP_Object2TC_Object
+  namespace export getObjectInfo
+  namespace export performSapTransfer
+  namespace export callCustomerRuleHandler
+
+  ##
+  # \brief This variable stores the JSON payload for the Hergen API
+  variable payload
+  ##
+  # \brief Variable to store the output of the API call
+  variable APIOutputDat
+  ##
+  # \brief Mode of the export: UPDATE or CREATE
+  variable Mode
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::HERGENAPI::TC_Object2SAP_Object
+  # \brief          Customer specific object mapping function for Hergen API Integration
+  #
+  # \param          TransactionId     TC session id
+  # \param          TargetTypeName    TargetTypeName specified in the TC preferences
+  # \param          ItemType          TC Item Type
+  # \param          ItemRevisionType  TC Item Revision Type
+  # \param          args              not used
+  #
+  # \return         MappingStatus used by the following transfer function.
+  #                 The following values are valid:
+  #                   - OK T4S will continue with the next transfer step
+  #                   - REVERSEMAPPINGONLY T4S will skip the transfer to SAP and will just do the reverse mapping
+  #                   - SKIPPED T4S will skip the transfer to SAP
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  proc TC_Object2SAP_Object { TransactionId TargetTypeName ItemType ItemRevisionType args } {
+
+    variable payload
+    variable APIOutputDat
+    variable Mode
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $TargetTypeName $ItemType"
+
+    set APIOutputDat  ""
+    set Mode          "CREATE"
+
+    ::T4X::TC::MAPPING::printTcData *
+
+    # Definir objetos base
+    set Item               $ItemRevisionType:items_tag:$ItemType
+    set ItemMaster        "$ItemRevisionType:items_tag:$ItemType:IMAN_master_form:$ItemType Master"
+    set ItemRev            $ItemRevisionType
+    set ItemRevMaster     "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+
+    # Mapeamento de campos principais
+    set ItemCode          [::T4X::TC::MAPPING::FieldMapping $Item item_id]
+    set Peso              [::T4X::TC::MAPPING::FieldMapping $ItemRev h9_pesoLiquido]
+    set TipoItem          [::T4X::TC::MAPPING::FieldMapping $ItemRev h9_tipo]
+    set ItemDesc          [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]
+    
+     # Unidade de Medida
+	set ItemUnitOfMeasure     [::T4X::TC::MAPPING::FieldMapping $Item uom_tag]
+	if {$ItemUnitOfMeasure eq ""} {
+		set ItemUnitOfMeasure   "UN";# Default value
+	}
+
+    # Campos customizados - adapte conforme seus campos no Teamcenter
+    set ItemRevObjectTag      [::T4X::TC::MAPPING::FieldMapping $ItemRev object_tag]
+    set DescReduzida      [::T4X::TC::MAPPING::FieldMapping $ItemRev object_name]
+    set UnidadeMedida     $ItemUnitOfMeasure
+
+    # Ler Campos com ITK
+    set Connection [::ITK::connect2TcDB]
+    set Peso [string trim [lindex [ITK::AOM_ask_values $ItemRevObjectTag "h9_pesoLiquido"] 1]]
+    set TipoItem [string trim [lindex [ITK::AOM_ask_values $ItemRevObjectTag "h9_tipo"] 1]]
+    set Situacao          ""
+
+    # Tratamento de algumas propriedades (logicas do Negocio)
+    set GrupoEstoque ""
+    set Familia ""
+    # Regra para Grupo de Estoque
+    if {$TipoItem eq "P" || $TipoItem eq "F" || $TipoItem eq "T" } {
+        set GrupoEstoque "6"
+    }
+    if {$TipoItem eq "C"} {
+        set GrupoEstoque "1"
+    }
+    if {$TipoItem eq "B"} {
+        set GrupoEstoque "59"
+    }  
+    # Regra para Familia
+    if {$TipoItem eq "F"} {
+        set Familia "139"
+    }
+    if {$TipoItem eq "B"} {
+        set Familia "401"
+    }
+    if {$TipoItem eq "P"} {
+        set Familia "402"
+    }
+    if {$TipoItem eq "C"} {
+        set Familia "403"
+    }
+    
+    # Valores padrão se campos estiverem vazios
+    if {$ItemDesc eq ""} { set ItemDesc "CRIADO TEAMCENTER" }
+    if {$DescReduzida eq ""} { set DescReduzida "CRIADO TEAMCENTER" }
+    if {$UnidadeMedida eq ""} { set UnidadeMedida "PC" }
+    if {$Peso eq ""} { set Peso "0" }
+    if {$TipoItem eq ""} { set TipoItem "C" }
+    if {$Familia eq ""} { set Familia "1" }
+    if {$GrupoEstoque eq ""} { set GrupoEstoque "1" }
+    if {$Situacao eq ""} { set Situacao "A" }
+
+    # Log dos campos mapeados
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItemCode > $ItemCode"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "ItemDesc > $ItemDesc"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Peso > $Peso"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "TipoItem > $TipoItem"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Familia > $Familia"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "GrupoEstoque > $GrupoEstoque"
+
+    # Construção do JSON payload conforme modelo Hergen API
+    set payload "\{"
+    append payload "\"Empresa\":\"02\","
+    append payload "\"Item\":\"$ItemCode\","
+    append payload "\"Descricao\":\"$ItemDesc\","
+    append payload "\"Descricao_Reduzida\":\"$DescReduzida\","
+    append payload "\"Unidade_Medida\":\"$UnidadeMedida\","
+    append payload "\"Peso\":$Peso,"
+    append payload "\"Tipo_Item\":\"$TipoItem\","
+    append payload "\"Familia\":\"$Familia\","
+    append payload "\"Grupo_Estoque\":\"$GrupoEstoque\","
+    append payload "\"Situacao\":\"$Situacao\""
+    append payload "\}"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "JSON Payload construído com sucesso"
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Payload: $payload"
+    
+    set Status "OK"
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+	
+    return $Status
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::HERGENAPI::performSapTransfer
+  # \brief          Customer specific function to perform the actual transfer to the Hergen API
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          args            not used
+  #
+  # \return         StatusDict dict structure with the following element:
+  #                          - Status OK|ERROR
+  #                          - OBJECT_KEY object key of the resulting object in the external system
+  #                          - ErrorMessage last error message
+  #                          - NoOfMessages 0 or n (optional if more that one error messages needs to be returned)
+  #                          - LogMessageMessage(1 .. n) (optional if more that one error messages needs to be returned)
+  #                          - LogMessageSeverity(1 .. n) (optional if more that one error messages needs to be returned)
+  #
+  proc performSapTransfer { TransactionId TargetTypeName args } {
+
+    variable Mode
+    variable payload
+    variable APIOutputDat
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    # Inicializar StatusDict
+    dict set StatusDict Status "ERROR"
+    dict set StatusDict OBJECT_KEY ""
+    dict set StatusDict ErrorMessage ""
+    dict set StatusDict Status "OK"
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $TransactionId ($Mode)"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Iniciando Integração do Item com API Hergen"
+         
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Payload: $payload"
+
+    # Credenciais de autenticação - CONFIGURAR AQUI
+    set username "admlog"
+    set password "w28r12w2"
+    
+    # Encode Basic Authentication manually (without base64 package)
+    # Simple base64 encoding for Basic auth
+    #binary scan "${username}:${password}" H* hex
+    #set auth "Basic [binary format H* $hex]"
+
+    set authString "$username:$password"
+
+    # Base64 nativo (sem package)
+    set auth [binary encode base64 $authString]
+    
+    # Set the URL of the web service
+    set url "http://192.168.11.245:8299/rest/rest/restlogix/here/v1/item"
+    
+    # Set the JSON body
+    set body $payload
+
+    # Set the headers for Basic Authentication and JSON content
+    set headers [list "Authorization: $auth" "Content-Type: application/json" "accept: application/json"]
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Headers configurados"
+
+    # Make the HTTP POST request using tpco_httpClient
+    set response ""
+    
+    if {[catch {
+        set response [tpco_httpClient -post $body -exheader $headers $url]
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Response: $response"
+        
+        # Simple parsing of JSON response without requiring json package
+        # Parse JSON response using regex
+        if {[regexp {"Status":"([^"]+)"} $response -> responseStatus]} {
+            # Extract Mensagem
+            set mensagem "Sem mensagem retornada"
+            if {[regexp {"Mensagem":"([^"]+)"} $response -> mensagem]} {
+                # Mensagem found
+            }
+            
+            # Validar Status
+            if {$responseStatus == "201" || $responseStatus == 201} {
+                dict set StatusDict Status "OK"
+                dict set StatusDict ErrorMessage ""
+                set APIOutputDat "$mensagem"
+                
+                # Log do Código_Item se disponível
+                if {[regexp {"Código_Item":"([^"]+)"} $response -> codigoItem]} {
+                    dict set StatusDict OBJECT_KEY $codigoItem
+                    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$mensagem. Código: $codigoItem"
+                } else {
+                    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$mensagem"
+                }
+            } else {
+                dict set StatusDict Status "ERROR"
+                dict set StatusDict ErrorMessage "$mensagem"
+                set APIOutputDat "$mensagem"
+                tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro: $mensagem (Status: $responseStatus)"
+            }
+        } else {
+            dict set StatusDict Status "ERROR"
+            dict set StatusDict ErrorMessage "Resposta da API não contém campo Status"
+            set APIOutputDat "Resposta da API não contém campo Status"
+            tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Campo Status não encontrado na resposta JSON"
+        }
+
+    } errorMsg]} {
+        dict set StatusDict Status "ERROR"
+        dict set StatusDict ErrorMessage "Erro na comunicação com API Hergen: $errorMsg"
+        tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro na chamada HTTP: $errorMsg"
+        set APIOutputDat "Erro na comunicação com API Hergen: $errorMsg"
+    }
+        
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName returns OK"
+	
+    return $StatusDict
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::HERGENAPI::getObjectInfo
+  # \brief          Customer specific Mapping function to retrieve the object information from the API
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          ObjectKey       API object id of the transferred object
+  # \param          args            not used
+  #
+  # \return         list of status and object key
+  #
+  proc getObjectInfo { TransactionId TargetTypeName ObjectKey args } {
+  
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    set Status "OK"
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $TargetTypeName with ObjectKey: $ObjectKey"
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName returns $Status"
+
+    return $Status
+  }
+  
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::HERGENAPI::SAP_Object2TC_Object
+  # \brief          Customer specific object reverse mapping function for Hergen API
+  #
+  # \param          TransactionId   TC session id
+  # \param          TargetTypeName  TargetTypeName specified in the TC preferences
+  # \param          Status          Transfer status like CREATED, ERROR ...
+  # \param          ObjectKey       API object id of the transferred object
+  # \param          args            not used
+  #
+  # \return         MappingStatus used by the following Tc object update function.
+  #                 The following values are valid:
+  #                   - OK T4S will update the Tc object based on the reverse mapping
+  #                        preferences and the reverse mapping buffer.
+  #                   - SKIPPED T4S will skip the object
+  #                   - ERROR T4S will stop transfer and raise an error
+  #
+  proc SAP_Object2TC_Object { TransactionId TargetTypeName Status ObjectKey args } {
+
+    variable APIOutputDat
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+    
+    set rc "OK"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts with $Status, $ObjectKey"
+
+    set ItemRevisionType $::TcData(ItemInfo:TypeName)
+    regsub -all "Revision" $ItemRevisionType {} ItemType
+
+    set ItemType       [string trim $ItemType]
+    if {$ItemType eq "Item"} {
+      set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:$ItemRevisionType Master"
+    } else {
+      set ItemRevMaster  "$ItemRevisionType:IMAN_master_form_rev:${ItemRevisionType}Master"
+    }
+
+    # Preparar mensagem de comentário com timestamp
+    set timestamp [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S"]
+    
+    if {($Status eq "ERROR") || ($Status eq "UNKNOWN")} {
+      set comment "Hergen API Integration ERROR - $timestamp\n$APIOutputDat"
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype ERROR "Erro na integração: $APIOutputDat"
+    } else {
+      set comment "Hergen API Integration SUCCESS - $timestamp\n$APIOutputDat"
+      if {$ObjectKey ne ""} {
+        append comment "\nObject Key: $ObjectKey"
+      }
+      tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "Integração bem sucedida: $APIOutputDat"
+    }
+    
+    # Gravar comentário no item
+    #::T4X::TC::MAPPING::storeReverseMappingAttribute $ItemRevMaster item_comment $comment
+    
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName returns $rc"
+	
+    return "OK"
+  }
+
+  # ---------------------------------------------------------------------
+  ##
+  # Method:         ::T4S::GENOBJ::CUSTOM::HERGENAPI::callCustomerRuleHandler
+  # \brief          Customer specific object RuleHandler function template
+  #
+  # \param          TransactionId     TC session id
+  # \param          Action            TC RuleHandler action
+  # \param          RuleName          TC RuleHandler rule name
+  # \param          args              not used (can include ItemType, ItemRevisionType)
+  #
+  # \return         EPM_nogo or EPM_go
+  #
+  proc callCustomerRuleHandler {TransactionId Action RuleName args} {
+
+    set FunctionName [lindex [info level 0] 0]
+
+    set ::errorCode "NONE"
+    set ::errorInfo ""
+
+    set Decision "EPM_nogo"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName starts for $Action $RuleName"
+
+    # Lógica customizada do RuleHandler pode ser implementada aqui
+    set Decision "EPM_go"
+
+    ::T4X::TRANSLOG::writeCustomMappingLog $TransactionId INFO "$FunctionName returns $Decision"
+
+    tpwrite -logchannel [::T4X::CORE::getTransactionLogChannel] -mtype INTERN "$FunctionName returns $Decision"
+
+    return $Decision
+  }
+}

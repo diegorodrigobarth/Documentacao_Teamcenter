@@ -1,0 +1,34 @@
+****************************
+   PLMXML Log File Header   
+   ----------------------   
+            EXPORT          
+****************************
+Server Hostname :  SRVTCCORP-DEV
+Teamcenter version :  Teamcenter V12000.4.1.14_20210309.00
+Syslog-FileName :  C:\Users\DIEGO~1.BAR\AppData\Local\Temp\3\tcserver.exe2a3446e2.syslog
+LOG-FileName is:  FER - Adicionar Cliente.xml.log
+XML-FileName is:  FER - Adicionar Cliente.xml
+XSLT-FileName is:  
+TransferMode Name :  workflow_template_mode
+OverWrite-ExistingData is:  0
+CheckOutObjects-UponExport is:  0
+CheckFor-ExportPrivilege is:  1
+****************************
++++ Object [kREAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate FER - Adicionar Cliente - Projeto PS - CodReferencia e Quantidade Atômica" does not have a master value.
++++ Object [0BBAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Add Cliente Projeto CodReferencia" does not have a master value.
++++ Object [0VMAwQOxZ14QYA] of type [EPMTaskTemplate]: The property "fnd0Instructions" of object "EPMTaskTemplate Add Quantidades Sumarizadas" does not have a master value.
+///// Teamcenter Export Summary BEGIN: Processed the following Teamcenter Objects
+ TCObject:: EPMAction                                          Count:: 3 
+ TCObject:: EPMBRHandler                                       Count:: 1 
+ TCObject:: EPMBusinessRule                                    Count:: 1 
+ TCObject:: EPMHandler                                         Count:: 5 
+ TCObject:: EPMTaskTemplate                                    Count:: 3 
+///// Teamcenter Export Summary: Generated the following PLMXML Elements
+ Element:: WorkflowAction                                     Count:: 3 
+ Element:: WorkflowBusinessRule                               Count:: 1 
+ Element:: WorkflowBusinessRuleHandler                        Count:: 1 
+ Element:: WorkflowHandler                                    Count:: 5 
+ Element:: WorkflowTemplate                                   Count:: 3 
+///// Teamcenter Export Summary END: /////
+
+
